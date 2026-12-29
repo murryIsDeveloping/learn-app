@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "id": "link-previews",
+  "kind": "lesson",
+  "title": "\"Show a preview when they paste a link\"",
+  "goal": "You'll be able to see what a fetching server brings back, not just where it can go.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "Vows is a wedding planning app. When someone pastes a link, the app's server opens it and shows a card to everyone on the plan. What can go wrong even when the link is an ordinary public site?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The website reads the couple's login cookie",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "The page changes after the card was made",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Visiting the link uses up a one-time invitation",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The couple's browser downloads a harmful file",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "The page's title contains something harmful",
+          "correct": true
+        }
+      ],
+      "explanation": "What comes back is **untrusted content**, written by a stranger. Some links *do* something when opened. And a card can stay friendly while the page turns nasty. The couple's browser and cookies aren't involved: your *server* made the visit."
+    },
+    {
+      "id": "want",
+      "type": "concept",
+      "title": "A small robot that opens links",
+      "body": "You may know the classic risk, **SSRF**: your server is sent to places only it can reach, such as an admin page without a login, or its own cloud keys. In 2019 data on about 106 million people left Capital One that way, reports say. A regulator fined it $80 million for weak cloud risk checks. Now see the whole trip.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Couple",
+            "icon": "💍"
+          },
+          {
+            "id": "n2",
+            "label": "Vows server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n3",
+            "label": "Any website",
+            "icon": "🌍"
+          },
+          {
+            "id": "n4",
+            "label": "Preview card",
+            "icon": "🃏"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "pastes link",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "visits",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "title, photo",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "saves",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "side-effects",
+      "type": "choice",
+      "prompt": "Guests of a wedding app paste their personal \"confirm attendance\" links into the chat. Previews start confirming people who never clicked. Whose design is wrong?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Mostly the guests', since they shared a private link",
+          "correct": false,
+          "feedback": "They did what people do with links."
+        },
+        {
+          "id": "o3",
+          "text": "Mostly the browser's, for loading links ahead of time",
+          "correct": false,
+          "feedback": "A good guess in general. Here no browser was involved: your server went."
+        },
+        {
+          "id": "o1",
+          "text": "Mostly the RSVP site's, as opening a page shouldn't act",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Mostly ours, as previews must skip links that do things",
+          "correct": false,
+          "feedback": "We can't tell which ones do. A confirm link looks like any other."
+        }
+      ],
+      "explanation": "By web convention a GET request is **safe**: it reads and changes nothing. A site that breaks this gets surprised by previews, mail filters and browsers that load pages early. In *your* app, put every action behind a button that sends a POST."
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Help couples compare venues at a glance, with a preview service that an awkward link can't turn against you.",
+      "intro": "Links can point anywhere, so there's no list of good sites. Choose where the fetcher runs, and what it brings home.",
+      "controls": [
+        {
+          "id": "net",
+          "label": "The fetcher runs",
+          "options": [
+            {
+              "id": "app",
+              "label": "Inside the main app"
+            },
+            {
+              "id": "iso",
+              "label": "Alone, public internet only"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "It returns",
+          "options": [
+            {
+              "id": "html",
+              "label": "The page's HTML"
+            },
+            {
+              "id": "fields",
+              "label": "Title and a re-saved image"
+            },
+            {
+              "id": "none",
+              "label": "Nothing. Show the bare address"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "net": "app",
+            "back": "html"
+          },
+          "output": "It can reach your database host, and it brings\nstrangers' HTML home. Two for the price of one.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🤖",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Card",
+                "icon": "🃏",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can reach",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "raw HTML",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "app",
+            "back": "fields"
+          },
+          "output": "The card is tidy. The fetcher can still be pointed at\nan admin page without a login, or the server's cloud keys.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🤖",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Card",
+                "icon": "🃏",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can reach",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "plain text",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "iso",
+            "back": "html"
+          },
+          "output": "It can't reach anything of yours.\nThen it hands you a stranger's web page to display.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🤖",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Card",
+                "icon": "🃏",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "raw HTML",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "iso",
+            "back": "fields"
+          },
+          "output": "Nothing to reach, and only two harmless things to return.\nA very dull robot. Perfect.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🤖",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Card",
+                "icon": "🃏",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "plain text",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "back": "none"
+          },
+          "output": "Safe, and useless. Forty grey links, one of them the castle.\nThe couple goes back to sending screenshots.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🤖",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Card",
+                "icon": "🃏",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never asked",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "no title, no photo",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Checking addresses in code still helps, but OWASP notes that you can't allowlist when any site is permitted. So let the *network* decide what is reachable. The cost is one more small service to run."
+    },
+    {
+      "id": "whose",
+      "type": "choice",
+      "prompt": "A wedding app also previews links to private documents, by using the document account that the person who pasted the link had connected. The card appears for all 12 people on the plan. What just happened?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The document became public on the internet",
+          "correct": false,
+          "feedback": "Only the plan can see it. That's still eleven too many."
+        },
+        {
+          "id": "o4",
+          "text": "The document account was given a new owner",
+          "correct": false,
+          "feedback": "The account is untouched. Its contents travelled."
+        },
+        {
+          "id": "o3",
+          "text": "Nothing, since all twelve can open the link",
+          "correct": false,
+          "feedback": "They can click it. The document site will then ask who they are."
+        },
+        {
+          "id": "o1",
+          "text": "One person's access was shared with twelve",
+          "correct": true
+        }
+      ],
+      "explanation": "The fetch used one person's rights and the result went to a wider audience. Ask of any fetch: **with whose identity, and shown to whom?** A safer design shows only a title and lets each viewer open the document with their own rights.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Paster's account",
+            "icon": "🔑"
+          },
+          {
+            "id": "n2",
+            "label": "Private document",
+            "icon": "📄"
+          },
+          {
+            "id": "n3",
+            "label": "Preview card",
+            "icon": "🃏"
+          },
+          {
+            "id": "n4",
+            "label": "12 people",
+            "icon": "👥"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "opens",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "copied into",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "shown to",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "words",
+      "type": "blank",
+      "prompt": "A design note for a link preview service. Fill in the right terms.",
+      "template": "Links can point anywhere, so we control {{1}} traffic at the network. We save only a few {{2}} from each page. Opening a link must never have a {{3}}, because robots open links too.",
+      "answers": [
+        "outgoing",
+        "fields",
+        "side effect"
+      ],
+      "distractors": [
+        "incoming",
+        "cookies",
+        "timeout"
+      ],
+      "code": false,
+      "explanation": "Outgoing traffic control is also called **egress control**. Most firewalls are proud of what they keep out. This feature needs one that cares about what goes out."
+    },
+    {
+      "id": "import",
+      "type": "swipe",
+      "prompt": "\"Import from a URL\" is the big sister of the link preview. Does this need the same care as fetching a pasted link?",
+      "leftLabel": "No, different problem",
+      "rightLabel": "Yes, our server fetches it",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Subscribing to a calendar by its address",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "A form saves a homepage address and never opens it",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The visitor's browser shows a venue's map in a frame",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Checking whether a user's homepage is online",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Importing recipes from a website",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Setting a profile picture from a web address",
+          "side": "right"
+        }
+      ],
+      "explanation": "If only the visitor's browser goes, or nobody does, it's a different problem. The wording changes, the shape doesn't: a user picks an address and *your server* goes there. An import that repeats every night is stricter still, because the address can change its mind after you approved it."
+    }
+  ],
+  "takeaway": "For any server-side fetch ask: where can it go, whose identity does it use, what comes back, and who gets to see it?"
+}

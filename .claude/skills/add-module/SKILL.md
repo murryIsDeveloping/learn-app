@@ -75,7 +75,7 @@ Fix every error, and every warning unless you can say why it is right. Then:
 node .claude/skills/add-module/scripts/review.ts stats <module-id>
 ```
 
-It reports what the validator does not: answers guessable by length in either direction, prompts that lean on an earlier card, markup in simulator output, too few visuals. Items marked LOOK are hints to judge, not rules.
+It reports what the validator does not: answers guessable by length in either direction, prompts that lean on an earlier card, simulators that a fixed position solves, markup in simulator output, too few visuals. Items marked LOOK are hints to judge, not rules.
 
 In PowerShell use `npm.cmd`. If `node` is not found, CLAUDE.md has the fix.
 

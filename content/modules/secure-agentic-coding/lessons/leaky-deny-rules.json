@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "id": "leaky-deny-rules",
+  "kind": "lesson",
+  "title": "The list of bad words",
+  "goal": "You'll be able to see why command deny lists leak and why some guards wave everything through.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "curl",
+      "type": "multi",
+      "prompt": "To keep an agent off the internet, a team denies the command pattern `curl *`. Which of these commands still get out?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`/usr/bin/curl https://example.com`",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "`sh -c \"curl https://example.com\"`",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "`python fetch.py`, which makes a web request",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "`curl https://example.com`",
+          "correct": false
+        }
+      ],
+      "explanation": "The rule matches how the command is **spelled**. A full path, a shell inside a shell, or any language with a network library spells it differently. Claude Code's docs (December 2026) list the full path and the inner shell as known gaps."
+    },
+    {
+      "id": "denylist",
+      "type": "concept",
+      "title": "A fence around a word",
+      "body": "A **denylist** names what's forbidden and lets the rest through. It's fine against accidents. It fails against anything that looks for another way, including an eager agent that hits 'command not allowed' and helpfully tries the next tool.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Denylist",
+          "tone": "warn",
+          "lines": [
+            "Blocks what you thought of",
+            "New trick? It gets through"
+          ]
+        },
+        "right": {
+          "title": "Allowlist",
+          "tone": "good",
+          "lines": [
+            "Permits what you named",
+            "New trick? It gets refused"
+          ]
+        }
+      }
+    },
+    {
+      "id": "two-sites",
+      "type": "choice",
+      "prompt": "An agent needs to read documentation from two websites, and nothing else on the internet. Which control really gives you that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deny `curl`, `wget`, `nc` and `Invoke-WebRequest` by name",
+          "correct": false,
+          "feedback": "Four down. Every programming language to go."
+        },
+        {
+          "id": "b",
+          "text": "Allow those two hosts at the network layer, refuse others",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Ask a person to approve each command that uses the network",
+          "correct": false,
+          "feedback": "It works until lunch. Then somebody clicks yes to everything."
+        },
+        {
+          "id": "d",
+          "text": "List the two allowed sites clearly in the instruction file",
+          "correct": false,
+          "feedback": "Clear, polite and optional."
+        }
+      ],
+      "explanation": "The network layer sees the connection, not the spelling. Whatever the agent runs, only two doors exist. Same idea as before: control the **effect**, not the words."
+    },
+    {
+      "id": "hook-exit",
+      "type": "spot",
+      "prompt": "This Claude Code hook has default settings and runs before each command. It prints 'Blocked', and then `terraform apply` runs anyway. Tap the line to blame.",
+      "language": "bash",
+      "code": [
+        "#!/bin/bash",
+        "# Runs before every shell command",
+        "cmd=$(jq -r '.tool_input.command')",
+        "",
+        "if [[ \"$cmd\" == *\"terraform apply\"* ]]; then",
+        "  echo \"Blocked: use the pipeline\" >&2",
+        "  exit 1",
+        "fi",
+        "",
+        "exit 0"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "By default (docs, December 2026), exit code **2** blocks here. Exit 1 means 'the hook had a problem', and the action goes ahead, unless the hook sets `onFailure: \"block\"`. Windows without Git Bash is different: there, a failed hook can block. So test it on the machine that needs it.",
+      "hint": "The message printed, so the match worked. What happened after that?"
+    },
+    {
+      "id": "fail-open",
+      "type": "concept",
+      "title": "Broken, therefore open",
+      "body": "A guard **fails open** when a crash, a timeout or the wrong exit code lets the action through. **What happens when it breaks?** Ask it of hooks, scanners and permission services, then break one and look. Some have a switch: a Claude Code hook can set `onFailure: \"block\"`.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "terraform apply"
+          },
+          {
+            "kind": "error",
+            "text": "Blocked: use the pipeline"
+          },
+          {
+            "kind": "output",
+            "text": "Apply complete! 14 destroyed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dotenv",
+      "type": "simulate",
+      "prompt": "Let an agent work on your project, but keep it from getting live keys out of `.env` by any route.",
+      "intro": "The rules here follow Claude Code's docs, December 2026. A Read rule covers the agent's own file tool. The sandbox wraps the commands and scripts it runs.",
+      "controls": [
+        {
+          "id": "rule",
+          "label": "Read rule",
+          "options": [
+            {
+              "id": "none",
+              "label": "None"
+            },
+            {
+              "id": "env",
+              "label": "Deny .env"
+            },
+            {
+              "id": "all",
+              "label": "Deny the whole project"
+            }
+          ]
+        },
+        {
+          "id": "box",
+          "label": "Command sandbox",
+          "options": [
+            {
+              "id": "off",
+              "label": "Off, the default"
+            },
+            {
+              "id": "on",
+              "label": "On, no retries outside"
+            }
+          ]
+        },
+        {
+          "id": "keys",
+          "label": ".env holds",
+          "options": [
+            {
+              "id": "live",
+              "label": "Live keys"
+            },
+            {
+              "id": "test",
+              "label": "Test keys only"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "rule": "all"
+          },
+          "output": "Very safe.\nThe agent asks what your project is about. It isn't allowed to look.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Its own Read tool",
+                "icon": "📖",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "A script it runs",
+                "icon": "🐍",
+                "detail": "Mostly refused",
+                "tone": "warn"
+              },
+              {
+                "label": "The actual work",
+                "icon": "🛠️",
+                "detail": "Impossible",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "keys": "test"
+          },
+          "output": "STRIPE_KEY=sk_test_...\nIt may read this all day. There's nothing worth stealing.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Its own Read tool",
+                "icon": "📖",
+                "detail": "Finds a test key",
+                "tone": "good"
+              },
+              {
+                "label": "A script it runs",
+                "icon": "🐍",
+                "detail": "Finds a test key",
+                "tone": "good"
+              },
+              {
+                "label": "The actual work",
+                "icon": "🛠️",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "rule": "none",
+            "box": "off"
+          },
+          "output": "STRIPE_KEY=sk_live_...\nIt was only trying to help with a login bug.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Its own Read tool",
+                "icon": "📖",
+                "detail": "Reads the live key",
+                "tone": "bad"
+              },
+              {
+                "label": "A script it runs",
+                "icon": "🐍",
+                "detail": "Reads the live key",
+                "tone": "bad"
+              },
+              {
+                "label": "The actual work",
+                "icon": "🛠️",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "none",
+            "box": "on"
+          },
+          "output": "STRIPE_KEY=sk_live_...\nThe sandbox limits writing and the network. By default it still lets commands read this file.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Its own Read tool",
+                "icon": "📖",
+                "detail": "Reads the live key",
+                "tone": "bad"
+              },
+              {
+                "label": "A script it runs",
+                "icon": "🐍",
+                "detail": "Reads the live key",
+                "tone": "bad"
+              },
+              {
+                "label": "The actual work",
+                "icon": "🛠️",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "env",
+            "box": "off"
+          },
+          "output": "Read tool: denied. Lovely.\npython dump.py: STRIPE_KEY=sk_live_...\nPython has never heard of your rule.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Its own Read tool",
+                "icon": "📖",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "A script it runs",
+                "icon": "🐍",
+                "detail": "Reads the live key",
+                "tone": "bad"
+              },
+              {
+                "label": "The actual work",
+                "icon": "🛠️",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "env",
+            "box": "on"
+          },
+          "output": "Read tool: denied.\npython dump.py: denied.\nWith the sandbox on, the same rule reaches its scripts too.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Its own Read tool",
+                "icon": "📖",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "A script it runs",
+                "icon": "🐍",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "The actual work",
+                "icon": "🛠️",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two ways to win. The rule and the sandbox cover each other's gap, but only together. By default, Claude Code may retry a failed command outside the sandbox, so turn that off (strict sandbox mode). Test keys need no guard at all: a live key that isn't there can't leak. Start with that one."
+    },
+    {
+      "id": "terms",
+      "type": "blank",
+      "prompt": "A colleague asks how these guards differ. Complete the sentences.",
+      "template": "A {{1}} blocks what you named and lets the rest in. An {{2}} permits what you named and refuses the rest. A guard that crashes and lets everyone in has {{3}}.",
+      "answers": [
+        "denylist",
+        "allowlist",
+        "failed open"
+      ],
+      "distractors": [
+        "audit log",
+        "failed closed"
+      ],
+      "code": false,
+      "explanation": "**Failing closed** is the other half: the guard breaks, so nothing passes. It's safer and more annoying, and somebody will ask you to switch it off. Agree in advance what may stop when it does."
+    }
+  ],
+  "takeaway": "Pick one guard you rely on and ask: 'What does it do when it crashes?' If nobody knows, break it on purpose somewhere safe.",
+  "mission": {
+    "title": "Read what a rule does not match",
+    "brief": "Vendors list the gaps in their own guards. Reading one such list changes how you read all the others.",
+    "minutes": 15,
+    "steps": [
+      "Open the permissions or sandbox page in a coding agent's official docs, for example Claude Code or Codex.",
+      "Find what its command rules or sandbox do not cover.",
+      "Write down two gaps, each in one plain sentence.",
+      "For each gap, name the layer that would catch it."
+    ],
+    "done": "You can explain two gaps and what covers them, without the page open."
+  }
+}

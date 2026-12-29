@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "white-label",
+  "kind": "lesson",
+  "title": "\"Put it on their own domain\"",
+  "goal": "You'll be able to keep custom domains from ending up in the wrong hands.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "order",
+      "prompt": "A driving school uses a course platform on its own address, `learn.drive.example`. Later a stranger controls that page. Put the story in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The school points its DNS name at the platform"
+        },
+        {
+          "id": "i2",
+          "text": "The school cancels, but forgets the DNS record"
+        },
+        {
+          "id": "i3",
+          "text": "The platform frees the name for new customers"
+        },
+        {
+          "id": "i4",
+          "text": "A stranger signs up and claims the name"
+        }
+      ],
+      "explanation": "The leftover record is a **dangling DNS** entry, and claiming it is a **subdomain takeover**. No password was stolen. The page sits on the school's real address, and the stranger can get a valid HTTPS certificate for it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "The school",
+            "icon": "🚗"
+          },
+          {
+            "id": "n2",
+            "label": "DNS record",
+            "icon": "📇"
+          },
+          {
+            "id": "n3",
+            "label": "Platform",
+            "icon": "🎓"
+          },
+          {
+            "id": "n4",
+            "label": "A stranger",
+            "icon": "🕵️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "creates",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "points to",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n3",
+            "label": "signs up",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof",
+      "type": "concept",
+      "title": "A pointer isn't proof",
+      "body": "\"The name points at us, so it must be this customer's.\" That proves someone once set it up. It doesn't prove *who is asking now*. Give each customer a secret value to put in a **TXT record**. Only someone who controls the domain can add it. The price: one more record, and some support calls.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "learn.drive.example",
+          "  CNAME  sites.platform.example",
+          "",
+          "_verify.learn.drive.example",
+          "  TXT    \"cust-4417-x9Tq2LrB\""
+        ],
+        "caption": "First record routes. Second record proves."
+      }
+    },
+    {
+      "id": "claim",
+      "type": "spot",
+      "prompt": "This endpoint connects a custom domain to a customer's site. Tap the line whose test a stranger would pass for a former customer's domain.",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/domains\", auth, async (req, res) => {",
+        "  const host = normaliseHost(req.body.host);",
+        "  if (!host) return res.sendStatus(400);",
+        "  if (await domains.isTaken(host)) {",
+        "    return res.sendStatus(409);",
+        "  }",
+        "  const target = await dns.resolveCname(host);",
+        "  if (!target.includes(\"sites.platform.example\")) {",
+        "    return res.status(422).send(\"Add the CNAME first\");",
+        "  }",
+        "  await domains.attach(host, req.user.siteId);",
+        "  await certificates.request(host);",
+        "  res.sendStatus(201);",
+        "});"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "It accepts \"points at us\" as proof of ownership, and a leftover record passes. Ask for a TXT value tied to *this* customer before attaching. `isTaken` is a fair check, but the old customer has left, so the name is free."
+    },
+    {
+      "id": "neighbours",
+      "type": "choice",
+      "prompt": "A course platform gives every school a free address: `anything.platform.example`. Schools can add their own JavaScript. The platform's own dashboard is at `app.platform.example`. What is the risky part?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Customer code shares a parent domain with the app",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "One certificate covers too many school addresses",
+          "correct": false,
+          "feedback": "Worth a thought, but schools never hold its key."
+        },
+        {
+          "id": "o3",
+          "text": "A school could choose a rude or misleading name",
+          "correct": false,
+          "feedback": "Embarrassing. Someone will. It isn't a break-in."
+        },
+        {
+          "id": "o2",
+          "text": "The school addresses are easy to guess and list",
+          "correct": false,
+          "feedback": "True, and those pages are public anyway."
+        }
+      ],
+      "explanation": "Browsers treat these as one **site**. A school's script can set cookies for all of `platform.example`, and some defences see its requests as coming from family. Put customer pages on a separate domain, never next to the login.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "School page",
+            "icon": "🏫"
+          },
+          {
+            "id": "n2",
+            "label": "platform.example",
+            "icon": "🌐"
+          },
+          {
+            "id": "n3",
+            "label": "Dashboard",
+            "icon": "🔐"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "lives under",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "lives under",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "psl",
+      "type": "concept",
+      "title": "The list that builds fences",
+      "body": "Browsers know that `a.co.uk` and `b.co.uk` are strangers, thanks to the **Public Suffix List**. Platforms can ask to add the domain their customers live under, as `github.io` did. Then each customer is a separate site. It can take months to reach every browser.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Not on the list",
+          "tone": "bad",
+          "lines": [
+            "`a.sites.example`",
+            "can set a cookie that",
+            "`b.sites.example` gets"
+          ]
+        },
+        "right": {
+          "title": "On the list",
+          "tone": "good",
+          "lines": [
+            "`a.sites.example`",
+            "can only set cookies",
+            "for itself"
+          ]
+        }
+      }
+    },
+    {
+      "id": "duty",
+      "type": "swipe",
+      "prompt": "A platform offers custom domains. Who can fix each problem?",
+      "leftLabel": "Platform can",
+      "rightLabel": "Only the customer can",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "Domains are attached without proof",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Customer pages sit beside the login page",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A domain name that has expired",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A DNS record left behind after cancelling",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "A freed name can be claimed by anyone",
+          "side": "left"
+        }
+      ],
+      "explanation": "You can't edit your customers' DNS. So design for the day they forget: require fresh proof on every claim, keep freed names out of reach for a while, and send \"remove this record\" *before* you switch the site off."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "Sales has promised \"your own domain\" to a large customer. All four are fair security questions. Which one exposes a risk that good defaults won't cover?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "What happens to the name when they leave?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Do we force HTTPS on their domain?",
+          "correct": false,
+          "feedback": "Yes. One setting, and the same answer for everyone."
+        },
+        {
+          "id": "o3",
+          "text": "Can they add their own scripts to their pages?",
+          "correct": false,
+          "feedback": "On their own domain, their scripts stay with them. It's *shared* domains that worry you."
+        },
+        {
+          "id": "o4",
+          "text": "Where do we keep the certificate keys?",
+          "correct": false,
+          "feedback": "Important, and the same job as for your own domain."
+        }
+      ],
+      "explanation": "Everyone designs the first day. Takeovers live on the last one. For any feature that hands out names, ask about the end of its life: who can claim it next, and who gets told?"
+    }
+  ],
+  "takeaway": "When customers bring their own domain, ask for proof of ownership on every claim, and plan the leaving day first."
+}

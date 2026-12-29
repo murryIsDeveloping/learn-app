@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "id": "make-a-pdf",
+  "kind": "lesson",
+  "title": "\"Let them download it as a PDF\"",
+  "goal": "You'll be able to run a document renderer without giving it your network.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Bilge makes inspection reports for boats. The surveyor's notes go straight into an HTML page, and the server turns that into a PDF. The notes contain a picture tag that points somewhere else. Who fetches that picture?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The customer's PDF reader, on opening",
+          "correct": false,
+          "feedback": "By then the picture is already printed on the page."
+        },
+        {
+          "id": "o4",
+          "text": "The app's content delivery network",
+          "correct": false,
+          "feedback": "It serves your files. It isn't the one drawing the page."
+        },
+        {
+          "id": "o3",
+          "text": "The surveyor's browser, on saving",
+          "correct": false,
+          "feedback": "It only sends the text along."
+        },
+        {
+          "id": "o1",
+          "text": "The server, from inside its network",
+          "correct": true
+        }
+      ],
+      "explanation": "It's the link preview problem in a suit: **server-side request forgery** through a document. The report may then even *show* what was fetched. PDF features are easy to miss in a review, because nobody typed a URL field."
+    },
+    {
+      "id": "want",
+      "type": "concept",
+      "title": "There's a browser in your basement",
+      "body": "Bilge uses the usual recipe: build an HTML page, open it in an invisible browser on your server, print. Pretty. But a browser *loads things*, and this one sits where your databases and admin pages live. It will open them for anyone who can write a note.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Surveyor's notes",
+            "icon": "🛥️"
+          },
+          {
+            "id": "n2",
+            "label": "HTML page",
+            "icon": "📄"
+          },
+          {
+            "id": "n3",
+            "label": "Browser on your server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n4",
+            "label": "PDF",
+            "icon": "📕"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "filled in",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "opens",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "prints",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cleaner",
+      "type": "swipe",
+      "prompt": "A teammate says: \"We already run notes through our XSS sanitiser, so PDFs are fine.\" Which content does a sanitiser for comments usually remove, and which does it let through?",
+      "leftLabel": "Usually removed",
+      "rightLabel": "Often let through",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Links to other sites",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Script tags",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Click handlers on a button",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A table 5,000 rows long",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Pictures from another address",
+          "side": "right"
+        }
+      ],
+      "explanation": "It was built to stop *scripts in a visitor's browser*. A picture from anywhere is fine there. On your server, the same picture is an outgoing request. OWASP says it directly: an XSS sanitiser isn't enough here."
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Print what the surveyor wrote, with nothing leaking or falsified: now, and next year when someone forgets to escape a new field.",
+      "intro": "The notes ask for an internal address. Choose how the notes go in, and what the renderer can reach.",
+      "controls": [
+        {
+          "id": "input",
+          "label": "Notes go in as",
+          "options": [
+            {
+              "id": "html",
+              "label": "HTML"
+            },
+            {
+              "id": "reject",
+              "label": "Refused if they contain < or >"
+            },
+            {
+              "id": "text",
+              "label": "Escaped text"
+            }
+          ]
+        },
+        {
+          "id": "net",
+          "label": "The renderer can reach",
+          "options": [
+            {
+              "id": "all",
+              "label": "The whole network"
+            },
+            {
+              "id": "none",
+              "label": "Only our own fonts and logo"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "input": "html",
+            "net": "all"
+          },
+          "output": "Page 4 of the boat report shows an internal admin page.\nThe hull is in good condition.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Notes",
+                "icon": "📝",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Renderer",
+                "icon": "🖨️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as HTML",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fetches",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "input": "html",
+            "net": "none"
+          },
+          "output": "The request goes nowhere, so there's an empty box on page 4.\nA note can still redraw the page: \"Condition: excellent\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Notes",
+                "icon": "📝",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Renderer",
+                "icon": "🖨️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as HTML",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "input": "text",
+            "net": "all"
+          },
+          "output": "The tag is printed as text. Fine, until somebody adds\na \"custom footer\" field and forgets to escape it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Notes",
+                "icon": "📝",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Renderer",
+                "icon": "🖨️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as text",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "could fetch",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "input": "text",
+            "net": "none"
+          },
+          "output": "Strange text on page 4, exactly as typed.\nAnd a forgotten field next year has nowhere to go.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Notes",
+                "icon": "📝",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Renderer",
+                "icon": "🖨️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as text",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "input": "reject",
+            "net": "all"
+          },
+          "output": "\"Oil pressure < 2 bar\" is refused. The surveyor types\n\"oil pressure fine\" and goes to lunch.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Notes",
+                "icon": "📝",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Renderer",
+                "icon": "🖨️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "altered",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "could fetch",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "input": "reject",
+            "net": "none"
+          },
+          "output": "Nothing leaks. But \"oil pressure < 2 bar\" is refused,\nso the report now says \"oil pressure low-ish\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Notes",
+                "icon": "📝",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Renderer",
+                "icon": "🖨️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Internal network",
+                "icon": "🏠",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "altered",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Escaping handles the fields you remembered. The *network* rule handles the ones you forgot. The price: escaped text loses bold and lists. If surveyors need those, store structured blocks and let your own code write the tags, as with comments."
+    },
+    {
+      "id": "box",
+      "type": "explore",
+      "title": "A room for one print job",
+      "body": "Tap each wall of the renderer's room.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "No way out",
+          "icon": "🌐",
+          "detail": "Outgoing traffic is denied by default. Fonts and logos come from an allowed place, or are built in."
+        },
+        {
+          "id": "h2",
+          "label": "A clock and a ceiling",
+          "icon": "⏱️",
+          "detail": "Limit time, memory and pages. A short document can take a very long time to draw."
+        },
+        {
+          "id": "h3",
+          "label": "A clean room",
+          "icon": "🧼",
+          "detail": "Start each job fresh, so one customer's report can't leave anything for the next."
+        },
+        {
+          "id": "h4",
+          "label": "Empty pockets",
+          "icon": "🔑",
+          "detail": "No database password, no cloud role. A renderer needs to draw, not to know things."
+        }
+      ]
+    },
+    {
+      "id": "redact",
+      "type": "choice",
+      "prompt": "A surveyor hides the seller's phone number in a finished report by drawing a black box over it in a PDF editor. The file goes to the buyer. What does the buyer have?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Most likely the number, still there under the box",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A report from which the number was removed",
+          "correct": false,
+          "feedback": "It *looks* removed. That's the trap."
+        },
+        {
+          "id": "o4",
+          "text": "A report the buyer can't search or copy from",
+          "correct": false,
+          "feedback": "The text is all there, including the part under the box."
+        },
+        {
+          "id": "o3",
+          "text": "The number, but only in the file's metadata",
+          "correct": false,
+          "feedback": "Closer to home: it's in the page itself."
+        }
+      ],
+      "explanation": "A PDF is a list of drawing instructions, and \"black box on top\" is usually just one more. Text under it can often be copied out. Real **redaction** removes the data. The best place is your code: don't pass the field to the template."
+    },
+    {
+      "id": "stored",
+      "type": "choice",
+      "prompt": "A boat app makes a PDF of each unsigned draft report once, and stores it. The owner then corrects a mistake, and a former employee still has the old link. Which design solves both?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Give each version a new long random address",
+          "correct": false,
+          "feedback": "The old link still works. So does the mistake."
+        },
+        {
+          "id": "o4",
+          "text": "Require a login before showing the stored file",
+          "correct": false,
+          "feedback": "That stops the employee. The mistake stays until someone remembers."
+        },
+        {
+          "id": "o3",
+          "text": "Overwrite the stored file after every correction",
+          "correct": false,
+          "feedback": "The mistake is gone. The former employee isn't."
+        },
+        {
+          "id": "o1",
+          "text": "Build it on request, and check access each time",
+          "correct": true
+        }
+      ],
+      "explanation": "A stored document is another copy that forgets the rules. If building it is slow, cache it briefly under a key that includes the version, and *still* check access before handing it over. Once a report is signed, the opposite holds: that version must never change."
+    }
+  ],
+  "takeaway": "A PDF generator is a browser inside your network. Escape what goes in, and give it nowhere to go."
+}

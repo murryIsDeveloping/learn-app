@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "id": "builder-platforms",
+  "title": "When Users Build the Apps",
+  "tagline": "You check every door. The data uses a copy.",
+  "description": "People build their own apps on your services and data, often with AI. Learn what that brings in: borrowed power, data that outruns its permissions, strangers' code, and trust that has to last.",
+  "icon": "🧱",
+  "color": "teal",
+  "category": "Cybersecurity",
+  "order": 67,
+  "prerequisites": [
+    "security-foundations",
+    "api-server-security"
+  ],
+  "units": [
+    {
+      "id": "whose-power",
+      "title": "Whose Power Is It?",
+      "description": "Builder, app, viewer, platform: who is really asking?",
+      "icon": "👑",
+      "lessons": [
+        "leak-with-no-bug",
+        "four-identities",
+        "confused-deputy",
+        "consent-that-means-something"
+      ],
+      "boss": "power-boss"
+    },
+    {
+      "id": "escaped-data",
+      "title": "Data That Escapes",
+      "description": "Copies forget their rules. Learn what makes rules travel, and what it costs.",
+      "icon": "🫗",
+      "lessons": [
+        "copies-forget",
+        "sticky-labels",
+        "what-it-has-read",
+        "sums-tell-secrets",
+        "revoked-not-gone"
+      ],
+      "boss": "escape-boss"
+    },
+    {
+      "id": "strangers-code",
+      "title": "Strangers' Code, Your Servers",
+      "description": "Pick the right box, then watch what leaves it.",
+      "icon": "📦",
+      "lessons": [
+        "pick-a-box",
+        "origins-for-strangers",
+        "the-way-out",
+        "keys-and-neighbours"
+      ],
+      "boss": "strangers-boss"
+    },
+    {
+      "id": "built-by-ai",
+      "title": "Built by a Machine",
+      "description": "The app works on the first try. That is the problem.",
+      "icon": "🪄",
+      "lessons": [
+        "works-on-first-try",
+        "one-big-grant",
+        "data-that-gives-orders",
+        "rails-not-reminders"
+      ],
+      "boss": "ai-boss"
+    },
+    {
+      "id": "trust-over-time",
+      "title": "Trust, Later",
+      "description": "Approved in March, dangerous by May.",
+      "icon": "⏳",
+      "lessons": [
+        "what-review-sees",
+        "quiet-updates",
+        "apps-nobody-owns",
+        "find-and-stop"
+      ],
+      "boss": "trust-boss"
+    },
+    {
+      "id": "design-the-platform",
+      "title": "You Design the Platform",
+      "description": "Defaults, tiers, responsibility, and choosing what to give up.",
+      "icon": "📐",
+      "lessons": [
+        "safe-by-default",
+        "tiers-by-data",
+        "who-carries-what",
+        "what-checks-cant-decide",
+        "four-ways-compared"
+      ],
+      "boss": "platform-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Access control",
+      "definition": "Deciding whether someone may open a thing. The usual kind says nothing about where the contents go afterwards."
+    },
+    {
+      "term": "Discretionary access control (DAC)",
+      "definition": "Whoever has access may pass it on or set new rules, so a copy starts with the rules its owner picks (NIST)."
+    },
+    {
+      "term": "Mandatory access control (MAC)",
+      "definition": "The system sets the rule for everyone. A reader may not pass information on to people or places the rule excludes (NIST)."
+    },
+    {
+      "term": "No write down",
+      "definition": "A mandatory rule from the Bell-LaPadula model: after reading something secret, do not write to a less secret place. Its formal name is the *-property."
+    },
+    {
+      "term": "High-water mark",
+      "definition": "A level that rises to match the most sensitive thing read so far, and does not fall by itself."
+    },
+    {
+      "term": "Noninterference",
+      "definition": "The strict ideal of flow control: nothing that outsiders can see changes when the secret changes."
+    },
+    {
+      "term": "Information flow control (IFC)",
+      "definition": "Rules about where information may travel, whoever read it first. Also called information flow enforcement (NIST SP 800-53, AC-4)."
+    },
+    {
+      "term": "Broken information flow",
+      "definition": "A plain description used in this module: every access check passed, yet data reached someone who should not have it."
+    },
+    {
+      "term": "Viewer",
+      "definition": "The person using an app right now. Scheduled jobs have none."
+    },
+    {
+      "term": "Builder",
+      "definition": "The person who made an app, often its owner. Also called maker or citizen developer."
+    },
+    {
+      "term": "Run as viewer",
+      "definition": "The app uses the rights of the person using it. Also called invoker's rights."
+    },
+    {
+      "term": "Run as owner",
+      "definition": "The app lends its owner's rights to everyone who uses it. Also called definer's rights."
+    },
+    {
+      "term": "Impersonation",
+      "definition": "Acting so that a request looks exactly like it came from the other person."
+    },
+    {
+      "term": "Delegation",
+      "definition": "Acting for someone while still showing who is really acting, for example with the act claim in a token."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "A program with authority that is led into using it for someone who lacks it. Named by Norm Hardy in 1988. It does not fit a reader who was allowed to read a copy."
+    },
+    {
+      "term": "Ambient authority",
+      "definition": "Rights that apply to everything a program does, without it saying which right it is using or for whom."
+    },
+    {
+      "term": "Capability",
+      "definition": "A reference that both names one thing and grants the right to use it, like a signed upload link."
+    },
+    {
+      "term": "Scope",
+      "definition": "One named permission that an app asks for, such as reading bug reports."
+    },
+    {
+      "term": "Intersection of rights",
+      "definition": "A request passes only if the app was granted it and the viewer may do it."
+    },
+    {
+      "term": "Consent phishing",
+      "definition": "Tricking someone into granting a malicious app access on a genuine consent page. Also called an illicit consent grant."
+    },
+    {
+      "term": "Token exchange",
+      "definition": "An OAuth flow (RFC 8693) that swaps one token for another, often narrower and naming both the user and the actor."
+    },
+    {
+      "term": "Derived data",
+      "definition": "Anything made from other data: summaries, totals, embeddings, thumbnails. It can reveal what it was made from."
+    },
+    {
+      "term": "Attribute-based access control (ABAC)",
+      "definition": "Deciding access from attributes of the person, the object, the action and the situation (NIST SP 800-162)."
+    },
+    {
+      "term": "Label",
+      "definition": "A tag on data that says who may receive it. In flow control, results inherit the labels of everything they were made from."
+    },
+    {
+      "term": "Join (of labels)",
+      "definition": "The label of a mix: the least strict one that is still at least as strict as every ingredient. Only readers whom every ingredient allows."
+    },
+    {
+      "term": "Taint tracking",
+      "definition": "Following marked data through code as it is copied and combined."
+    },
+    {
+      "term": "Label creep",
+      "definition": "Labels only get stricter as data mixes, until hardly anyone can read anything."
+    },
+    {
+      "term": "Declassification",
+      "definition": "A deliberate, recorded decision to lower a label, made by someone with the right to."
+    },
+    {
+      "term": "Implicit flow",
+      "definition": "Leaking through what a program does instead of what it copies, such as writing \"yes\" only if a secret is true."
+    },
+    {
+      "term": "Inference",
+      "definition": "Working out something you may not see from things you may."
+    },
+    {
+      "term": "Aggregation",
+      "definition": "Harmless pieces that together become sensitive."
+    },
+    {
+      "term": "Differencing attack",
+      "definition": "Subtracting two allowed totals to learn about one person."
+    },
+    {
+      "term": "New enemy problem",
+      "definition": "Someone who lost access sees new content, because the check used old permissions or ignored the order of changes. Described in Google's Zanzibar paper."
+    },
+    {
+      "term": "Permission-checked live query",
+      "definition": "A plain description: ask the source again for each viewer, instead of keeping a copy. It only helps if the app cannot save the answer."
+    },
+    {
+      "term": "Per-viewer storage",
+      "definition": "A plain description: whatever an app saves for one viewer can only be read back by that viewer."
+    },
+    {
+      "term": "Strictest-label storage",
+      "definition": "A plain description: a stored record keeps the labels of everything it was made from, and only people allowed to see all of it may read it."
+    },
+    {
+      "term": "No shared writes after a private read",
+      "definition": "A plain description of a simple \"no write down\" rule: once an app has read private data, it may only write to places at least as private."
+    },
+    {
+      "term": "Isolation boundary",
+      "definition": "The barrier that untrusted code must break to reach anything else. Ask what is shared on both sides of it."
+    },
+    {
+      "term": "microVM",
+      "definition": "A very small virtual machine with its own kernel, such as Firecracker."
+    },
+    {
+      "term": "V8 isolate",
+      "definition": "A separate JavaScript heap. Many share one process, so they start fast but have a thinner wall."
+    },
+    {
+      "term": "gVisor",
+      "definition": "A sandbox that answers most system calls itself, so the app rarely touches the host kernel."
+    },
+    {
+      "term": "Same-site",
+      "definition": "Two addresses that share a registrable domain. Cookies can reach across subdomains of one site."
+    },
+    {
+      "term": "Public Suffix List",
+      "definition": "A shared list of domains under which strangers register names. Browsers will not let a cookie cover a whole listed suffix."
+    },
+    {
+      "term": "Cookie tossing",
+      "definition": "A page on one subdomain sets a cookie that a sibling or parent domain receives."
+    },
+    {
+      "term": "Opaque origin",
+      "definition": "The identity of a sandboxed frame that matches no site, so it gets no cookies or storage of yours."
+    },
+    {
+      "term": "Egress control",
+      "definition": "Limits on where code may send data. An allowlist of destinations, usually enforced by a proxy."
+    },
+    {
+      "term": "DNS exfiltration",
+      "definition": "Smuggling data out inside domain name lookups."
+    },
+    {
+      "term": "Credential broker",
+      "definition": "A platform service that attaches secrets to outgoing calls, so app code never holds them. Also called a credential-injecting proxy."
+    },
+    {
+      "term": "Noisy neighbour",
+      "definition": "One tenant using so much shared capacity that others suffer."
+    },
+    {
+      "term": "Blind trust",
+      "definition": "First on the OWASP Citizen Development Top 10: accepting generated code or templates without checking them."
+    },
+    {
+      "term": "Guardrail",
+      "definition": "A limit that holds even if the builder, the model or the prompt is wrong. A request in a prompt is not one."
+    },
+    {
+      "term": "Stored prompt injection",
+      "definition": "Instructions planted in data now, obeyed later when an assistant reads them for someone else."
+    },
+    {
+      "term": "Capability diff",
+      "definition": "A plain description: what an update can do that the approved version could not."
+    },
+    {
+      "term": "Re-consent",
+      "definition": "Asking for approval again because an update wants more access or a new destination."
+    },
+    {
+      "term": "Orphaned app",
+      "definition": "An app that still runs and still has access, but nobody owns."
+    },
+    {
+      "term": "Data lineage",
+      "definition": "A record of where data came from and what was made from it."
+    },
+    {
+      "term": "Kill switch",
+      "definition": "A tested way to stop one app, one version or one connection quickly."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How much can go wrong if one thing fails or turns hostile."
+    },
+    {
+      "term": "Escape hatch",
+      "definition": "An approved way around a default, with a reason, an owner and an end date."
+    },
+    {
+      "term": "Tier",
+      "definition": "A bundle of rules that an app gets because of the most sensitive data it touches."
+    },
+    {
+      "term": "Residual risk",
+      "definition": "What is left after your controls. Someone with the authority should accept it by name."
+    },
+    {
+      "term": "Covert channel",
+      "definition": "A path for information that nobody meant as one, such as timing, error messages or the size of a file."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Norm Hardy: The Confused Deputy (1988)",
+      "url": "https://css.csail.mit.edu/6.5660/2011/readings/confused-deputy.html"
+    },
+    {
+      "title": "Myers and Liskov: A Decentralized Model for Information Flow Control (1997)",
+      "url": "https://www.cs.cornell.edu/andru/papers/iflow-sosp97/paper.html"
+    },
+    {
+      "title": "Sabelfeld and Myers: Language-Based Information-Flow Security (2003)",
+      "url": "https://www.cse.chalmers.se/~andrei/jsac.pdf"
+    },
+    {
+      "title": "Saltzer and Schroeder: The Protection of Information in Computer Systems (1975)",
+      "url": "https://web.mit.edu/Saltzer/www/publications/protection/Basic.html"
+    },
+    {
+      "title": "Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)",
+      "url": "https://www.usenix.org/system/files/atc19-pang.pdf"
+    },
+    {
+      "title": "NIST SP 800-162: Guide to Attribute Based Access Control",
+      "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+    },
+    {
+      "title": "NIST SP 800-53 Rev. 5: Security and Privacy Controls (AC-4, AC-16)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+    },
+    {
+      "title": "RFC 8693: OAuth 2.0 Token Exchange",
+      "url": "https://www.rfc-editor.org/rfc/rfc8693.html"
+    },
+    {
+      "title": "PostgreSQL: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "title": "PostgreSQL: CREATE VIEW (security_invoker)",
+      "url": "https://www.postgresql.org/docs/current/sql-createview.html"
+    },
+    {
+      "title": "PostgreSQL: CREATE FUNCTION (SECURITY DEFINER)",
+      "url": "https://www.postgresql.org/docs/current/sql-createfunction.html"
+    },
+    {
+      "title": "PostgreSQL: Materialized Views",
+      "url": "https://www.postgresql.org/docs/current/rules-materializedviews.html"
+    },
+    {
+      "title": "OWASP Citizen Development Top 10",
+      "url": "https://owasp.org/www-project-citizen-development-top-10/"
+    },
+    {
+      "title": "OWASP Top 10 for LLM Applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "title": "OWASP Top 10 for Agentic Applications 2026",
+      "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+    },
+    {
+      "title": "Google Apps Script: Web Apps",
+      "url": "https://developers.google.com/apps-script/guides/web"
+    },
+    {
+      "title": "Microsoft Power Apps: Connections and secure implicit connections",
+      "url": "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections-list"
+    },
+    {
+      "title": "Microsoft Power Platform: Connector classification",
+      "url": "https://learn.microsoft.com/en-us/power-platform/admin/dlp-connector-classification"
+    },
+    {
+      "title": "Microsoft Entra: Protect against consent phishing",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/protect-against-consent-phishing"
+    },
+    {
+      "title": "Microsoft: Detect and remediate illicit consent grants",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-illicit-consent-grants"
+    },
+    {
+      "title": "Atlassian Forge: App versions",
+      "url": "https://developer.atlassian.com/platform/forge/versions/"
+    },
+    {
+      "title": "Atlassian Forge: Runtime egress permissions",
+      "url": "https://developer.atlassian.com/platform/forge/runtime-egress-permissions/"
+    },
+    {
+      "title": "gVisor: Security Model",
+      "url": "https://gvisor.dev/docs/architecture_guide/security/"
+    },
+    {
+      "title": "Firecracker: Design",
+      "url": "https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md"
+    },
+    {
+      "title": "Cloudflare Workers: Security model",
+      "url": "https://developers.cloudflare.com/workers/reference/security-model/"
+    },
+    {
+      "title": "WebAssembly: Security",
+      "url": "https://webassembly.org/docs/security/"
+    },
+    {
+      "title": "Node.js: The vm module",
+      "url": "https://nodejs.org/api/vm.html"
+    },
+    {
+      "title": "MDN: The iframe element (sandbox)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe"
+    },
+    {
+      "title": "Public Suffix List",
+      "url": "https://publicsuffix.org/learn/"
+    },
+    {
+      "title": "GitHub: Yummy cookies across domains",
+      "url": "https://github.blog/engineering/yummy-cookies-across-domains/"
+    },
+    {
+      "title": "BeyondTrust: DNS exfiltration from a sandboxed code interpreter",
+      "url": "https://www.beyondtrust.com/blog/entry/pwning-aws-agentcore-code-interpreter"
+    },
+    {
+      "title": "NVD: CVE-2025-48757",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-48757"
+    },
+    {
+      "title": "Model Context Protocol: Security Best Practices",
+      "url": "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"
+    },
+    {
+      "title": "CaMeL: Defeating Prompt Injections by Design",
+      "url": "https://arxiv.org/abs/2503.18813"
+    },
+    {
+      "title": "FIDES: Securing AI Agents with Information-Flow Control",
+      "url": "https://arxiv.org/abs/2505.23643"
+    },
+    {
+      "title": "Cyberhaven: Analysis of the malicious Chrome extension (archived)",
+      "url": "https://web.archive.org/web/2025/https://www.cyberhaven.com/engineering-blog/cyberhavens-preliminary-analysis-of-the-recent-malicious-chrome-extension"
+    },
+    {
+      "title": "Chrome for Developers: Permission warning guidelines",
+      "url": "https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings"
+    },
+    {
+      "title": "npm: Details about the event-stream incident",
+      "url": "https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident"
+    },
+    {
+      "title": "OpenLineage",
+      "url": "https://openlineage.io/docs/"
+    },
+    {
+      "title": "NIST Glossary: Mandatory access control",
+      "url": "https://csrc.nist.gov/glossary/term/mandatory_access_control"
+    },
+    {
+      "title": "NIST Glossary: Discretionary access control",
+      "url": "https://csrc.nist.gov/glossary/term/discretionary_access_control"
+    },
+    {
+      "title": "Bell and LaPadula: Secure Computer System, Unified Exposition (1976)",
+      "url": "https://csrc.nist.gov/csrc/media/publications/conference-paper/1998/10/08/proceedings-of-the-21st-nissc-1998/documents/early-cs-papers/bell76.pdf"
+    },
+    {
+      "title": "Hails: Protecting Data Privacy in Untrusted Web Applications (OSDI 2012)",
+      "url": "https://www.usenix.org/system/files/conference/osdi12/osdi12-final-35.pdf"
+    },
+    {
+      "title": "AWS Lambda: Best practices",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html"
+    },
+    {
+      "title": "Microsoft Power Platform: Advanced connector policies",
+      "url": "https://learn.microsoft.com/en-us/power-platform/admin/advanced-connector-policies"
+    },
+    {
+      "title": "Weissman: Security Controls in the ADEPT-50 Time-Sharing System (1969)",
+      "url": "https://mirrorservice.org/sites/www.bitsavers.org/pdf/sdc/adept-50/Weissman_-_Security_Controls_In_The_ADEPT-50_Time-Sharing_System.pdf"
+    },
+    {
+      "title": "Goguen and Meseguer: Security Policies and Security Models (1982)",
+      "url": "https://www.cs.purdue.edu/homes/ninghui/readings/AccessControl/goguen_meseguer_82.pdf"
+    }
+  ]
+}

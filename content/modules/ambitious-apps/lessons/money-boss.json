@@ -1,0 +1,778 @@
+{
+  "schemaVersion": 1,
+  "id": "money-boss",
+  "kind": "boss",
+  "title": "Boss: The Muddy Millions",
+  "goal": "You'll be able to say which money risks a new app brings, and which it doesn't.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Mudfest is a festival app with four big features. Match each one to the trouble it brings.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Money kept on a wristband",
+          "right": "Every penny needs a ledger entry"
+        },
+        {
+          "id": "p2",
+          "left": "Food stalls paid nightly",
+          "right": "Money leaves before disputes arrive"
+        },
+        {
+          "id": "p3",
+          "left": "Gift bands with a code",
+          "right": "Whoever holds the code can spend it"
+        },
+        {
+          "id": "p4",
+          "left": "Bank details editable by phone",
+          "right": "A stolen login redirects the money"
+        }
+      ],
+      "explanation": "Nightly payouts and editable bank details both lose payout money, so they get mixed up. In the first the *stall* may be the crook. In the second the stall is the victim. They need different defences.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Wristband wallet",
+            "icon": "📿",
+            "detail": "Top up on the provider's hosted page, tap to pay, refund leftovers"
+          },
+          {
+            "label": "120 food stalls",
+            "icon": "🌮",
+            "detail": "Paid every night for 3 days. Many are new"
+          },
+          {
+            "label": "Gift bands",
+            "icon": "🎁",
+            "detail": "Buy one for a friend, activate with a code"
+          },
+          {
+            "label": "Stall settings",
+            "icon": "🏦",
+            "detail": "Change bank details any time, from a phone"
+          }
+        ]
+      }
+    },
+    {
+      "id": "applies",
+      "type": "multi",
+      "prompt": "Mudfest: visitors top up a wristband on the payment provider's hosted page and tap to pay. 120 stalls are paid nightly. Gift bands use a code. Which risks does this design bring?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Card numbers stolen from Mudfest's database",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A skimmer reading Mudfest's own card form",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Stalls are paid before chargebacks arrive",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Wallet totals that nobody can explain",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Gift codes that can be guessed or resold",
+          "correct": true
+        }
+      ],
+      "explanation": "Cards are typed on the provider's page, so Mudfest has no card form and no card numbers to lose. Knowing what does *not* apply saves a week. The money it holds and pays out is where the danger is.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Visitor",
+            "icon": "🎪"
+          },
+          {
+            "id": "n2",
+            "label": "Provider page",
+            "icon": "💳"
+          },
+          {
+            "id": "n3",
+            "label": "Wallet",
+            "icon": "📿"
+          },
+          {
+            "id": "n4",
+            "label": "Stall",
+            "icon": "🌮"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "tops up",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "credit",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "tap to pay",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "worst",
+      "type": "choice",
+      "prompt": "Mudfest pays 120 mostly new stalls every night for three days, then the festival is over. A fake stall charges stolen cards all weekend. Why is this worse than on a year-round marketplace?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Three days is too short to run any checks at all",
+          "correct": false,
+          "feedback": "You can check stalls in the weeks before."
+        },
+        {
+          "id": "o2",
+          "text": "Stolen cards work better where the signal is bad",
+          "correct": false,
+          "feedback": "Offline payments do have risks. They're not special to a short event."
+        },
+        {
+          "id": "o4",
+          "text": "Festival visitors can't dispute their payments",
+          "correct": false,
+          "feedback": "They can, for months. That's the trouble."
+        },
+        {
+          "id": "o1",
+          "text": "Next week there's no future payout to hold back",
+          "correct": true
+        }
+      ],
+      "explanation": "A lasting marketplace can recover losses from later sales. Mudfest's stalls vanish with the tents, while chargebacks run for months. So keep a reserve after the event, and check new stalls before it."
+    },
+    {
+      "id": "ledger",
+      "type": "spot",
+      "prompt": "Mudfest's ledger for Saturday. Every transaction should add up to zero. Tap the line that breaks one.",
+      "language": "text",
+      "code": [
+        "S-88 top-up",
+        "  processor         -50.00",
+        "  band:7741         +50.00",
+        "S-89 tacos",
+        "  band:7741         -12.00",
+        "  stall:tacos       +11.40",
+        "  fees              + 0.60",
+        "S-90 gift band activated",
+        "  band:9002         +30.00",
+        "S-91 leftover refund",
+        "  band:7741         -38.00",
+        "  processor         +38.00"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "S-90 puts 30 on a band and takes it from nowhere. It should come from a \"gift bands sold\" account, credited when someone paid. S-89 has three lines and is fine: a movement can be split, as long as it adds up to zero."
+    },
+    {
+      "id": "combine",
+      "type": "choice",
+      "prompt": "Two festival features are harmless apart: gift bands bought by card, and \"refund my leftover balance to any bank account\". What do they make together?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A leak of every visitor's bank details",
+          "correct": false,
+          "feedback": "They type their own. Nothing leaks here."
+        },
+        {
+          "id": "o4",
+          "text": "A wallet that can drop below zero",
+          "correct": false,
+          "feedback": "A bug could do that. This works as designed."
+        },
+        {
+          "id": "o1",
+          "text": "A machine that turns stolen cards into cash",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A way to pay the same food stall twice",
+          "correct": false,
+          "feedback": "Neither feature touches the stalls."
+        }
+      ],
+      "explanation": "Buy a gift band with a stolen card, activate it, ask for the \"leftover\" back. No tacos needed. One rule helps most: refunds go back to the card that paid. Look for money that enters one way and leaves another.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Card",
+            "icon": "💳"
+          },
+          {
+            "id": "n2",
+            "label": "Gift band",
+            "icon": "🎁"
+          },
+          {
+            "id": "n3",
+            "label": "Balance",
+            "icon": "📿"
+          },
+          {
+            "id": "n4",
+            "label": "Any bank",
+            "icon": "🏦"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "buys",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "activates",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "refund",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "design",
+      "type": "simulate",
+      "prompt": "Set a festival's payout rules so a hijacked stall account loses nothing.",
+      "intro": "At 22:40 on Friday a thief uses \"I lost my phone\" to reset the taco stall's login. He adds his own passkey, then changes the email and bank details. Payouts run at 23:30 and again tomorrow.",
+      "controls": [
+        {
+          "id": "change",
+          "label": "New bank details",
+          "options": [
+            {
+              "id": "tomorrow",
+              "label": "Used after 24 hours"
+            },
+            {
+              "id": "now",
+              "label": "Used at once"
+            }
+          ]
+        },
+        {
+          "id": "tell",
+          "label": "Who hears about it",
+          "options": [
+            {
+              "id": "new",
+              "label": "The address on file now"
+            },
+            {
+              "id": "old",
+              "label": "Old and new contacts"
+            }
+          ]
+        },
+        {
+          "id": "step",
+          "label": "Changing bank details needs",
+          "options": [
+            {
+              "id": "session",
+              "label": "An open session"
+            },
+            {
+              "id": "passkey",
+              "label": "A fresh passkey check"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "change": "now",
+            "tell": "new",
+            "step": "session"
+          },
+          "output": "23:30: paid to the thief.\nThe warning went to his address. He had changed that too.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "23:30",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "change": "now",
+            "tell": "new",
+            "step": "passkey"
+          },
+          "output": "The passkey check passed. It was his passkey.\n23:30: paid to the thief. He got the warning too.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "23:30",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "change": "now",
+            "tell": "old",
+            "step": "session"
+          },
+          "output": "The owner read the text at 23:50.\nThe money left at 23:30.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "20 min too early",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "change": "now",
+            "tell": "old",
+            "step": "passkey"
+          },
+          "output": "The passkey check passed. It was his passkey.\nThe owner read the text at 23:50. Too late.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "20 min too early",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "change": "tomorrow",
+            "tell": "new",
+            "step": "session"
+          },
+          "output": "Friday is safe. But nobody told the owner,\nso Saturday's payout went to the thief.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "a day later",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "change": "tomorrow",
+            "tell": "new",
+            "step": "passkey"
+          },
+          "output": "His own passkey let him in. Nobody told the owner,\nso Saturday's payout went to the thief.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "a day later",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "change": "tomorrow",
+            "tell": "old",
+            "step": "session"
+          },
+          "output": "The text arrived. The owner had a whole day to object.\nThe money went to tacos, as intended.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "old account",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "change": "tomorrow",
+            "tell": "old",
+            "step": "passkey"
+          },
+          "output": "His own passkey fooled the check. But the old phone\nbuzzed, and the owner had a whole day to object.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Taco stall",
+                "icon": "🌮",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Payout",
+                "icon": "💸",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Thief",
+                "icon": "🦝"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "old account",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The passkey check is a good control, and useless here: he added his own passkey during recovery. Step-up is only as strong as the way back in. A delay plus a warning to the *old* contacts gives the owner time and a reason to use it. The price: honest stalls wait a day too."
+    },
+    {
+      "id": "noise",
+      "type": "swipe",
+      "prompt": "A colleague lists worries for a festival app: card top-ups only, on the provider's hosted page, a stored-value wallet, gift codes and nightly payouts to stalls. Drop it, or raise it now?",
+      "leftLabel": "Drop it",
+      "rightLabel": "Raise it now",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "\"Are we allowed to hold visitors' money?\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "\"Who reconciles wallets with the bank each night?\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Forged banknotes at the top-up desk need a check\"",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "\"We must encrypt the card numbers we store\"",
+          "side": "left"
+        },
+        {
+          "id": "c7",
+          "text": "\"Who loses when a stall is fake?\"",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "\"How many wrong gift codes can one person try?\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"Our own card form needs a skimmer check\"",
+          "side": "left"
+        }
+      ],
+      "explanation": "Each dropped one is ruled out by a fact in the plan: cards are typed on the provider's page, and nobody tops up with cash. They would be sharp questions for a slightly different app."
+    },
+    {
+      "id": "first",
+      "type": "choice",
+      "prompt": "A cashless festival app opens in six weeks. There's time to settle one thing before coding starts. Which would be hardest to change later?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "How long a new bank account must wait",
+          "correct": false,
+          "feedback": "A setting. You'll tune it anyway."
+        },
+        {
+          "id": "o4",
+          "text": "How large a stall's reserve is",
+          "correct": false,
+          "feedback": "A business dial, and you can turn it on Friday."
+        },
+        {
+          "id": "o2",
+          "text": "How many times a gift code can be tried",
+          "correct": false,
+          "feedback": "One number in the config. Change it on the day."
+        },
+        {
+          "id": "o1",
+          "text": "How the wallet records its money",
+          "correct": true
+        }
+      ],
+      "explanation": "All four matter. But limits, delays and reserves are dials, while the ledger is the foundation. Swapping a `balance` column for a real ledger, with live money in it, is surgery on a runner. Settle the shape first."
+    }
+  ],
+  "takeaway": "Trace every way money can enter and leave. If it can come in one way and go out another, look there first.",
+  "mission": {
+    "title": "Follow the money on paper",
+    "brief": "Drawing money routes is a fast way to find fraud in a design, and it needs no code.",
+    "minutes": 20,
+    "steps": [
+      "Invent an app that holds or moves value: a tool library with deposits, a school lunch card, a tip jar.",
+      "Draw every way value gets in, and every way it gets out.",
+      "Circle each pair where it enters one way and leaves another.",
+      "For each circle, write who loses if the money that came in is later reversed."
+    ],
+    "done": "A one-page sketch with at least one circled pair, and one rule that would close it."
+  }
+}

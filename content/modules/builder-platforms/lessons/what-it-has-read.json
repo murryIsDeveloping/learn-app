@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 1,
+  "id": "what-it-has-read",
+  "kind": "lesson",
+  "title": "Everything it has read",
+  "goal": "You'll be able to say how a platform tracks what an app has read, and when that mark may reset.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "dac-mac",
+      "type": "concept",
+      "title": "Who decides about the copy?",
+      "body": "On most systems, whoever may read a thing may also pass it on, and a copy gets whatever rules its new owner picks. That's **discretionary access control**. Under **mandatory access control** the *system* sets the rule for everyone, and a reader can't pass it on, even on purpose.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Discretionary",
+          "tone": "info",
+          "lines": [
+            "Owner decides",
+            "A copy starts fresh",
+            "Shared drives, most databases"
+          ]
+        },
+        "right": {
+          "title": "Mandatory",
+          "tone": "info",
+          "lines": [
+            "System decides",
+            "A copy can't escape the rule",
+            "Labels plus enforcement"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dac-or-mac",
+      "type": "swipe",
+      "prompt": "**Fermata** lets orchestra staff build apps on players' data. Is this rule discretionary, or mandatory?",
+      "leftLabel": "Discretionary",
+      "rightLabel": "Mandatory",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A folder owner decides who else gets in",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Text from a medical note can't be posted publicly, even by its author",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "An app picks who may read the table it made",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Whatever an app writes after reading payroll is marked payroll",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A pasted copy follows the rules of its new folder",
+          "side": "left"
+        }
+      ],
+      "explanation": "Now the module's leak has a cause with a name. The note was guarded by a discretionary rule, and the app, allowed to read it, set a new rule on its copy. That's discretionary control working as designed. A mandatory rule would have followed the contents."
+    },
+    {
+      "id": "no-write-down",
+      "type": "concept",
+      "title": "Up is fine. Down is not.",
+      "body": "The Bell-LaPadula model, made for military computers in the 1970s, has a blunt mandatory rule: after reading something secret, **no write down** to a less secret place. A level that rises with the most secret thing read so far is a **high-water mark**. Nobody has to understand the data.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Medical note",
+            "icon": "🩺",
+            "tone": "bad"
+          },
+          {
+            "id": "n2",
+            "label": "App: now red",
+            "icon": "🧩",
+            "tone": "bad"
+          },
+          {
+            "id": "n3",
+            "label": "Red store",
+            "icon": "🔒",
+            "tone": "good"
+          },
+          {
+            "id": "n4",
+            "label": "Public board",
+            "icon": "📋",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "has read",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "may write",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "refused",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "write-down",
+      "type": "spot",
+      "prompt": "A platform for orchestra apps keeps a high-water mark per session: green or red. The log shows each target's level. Tap the write that \"no write down\" must refuse.",
+      "language": "log",
+      "code": [
+        "s7  start                     mark=green",
+        "s7  write  rehearsal-board    green",
+        "s7  read   concert-dates      green",
+        "s7  read   medical-note-12    red",
+        "s7  write  doctor-summary     red",
+        "s7  read   concert-dates      green",
+        "s7  write  rehearsal-board    green"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The first write to the board was fine. In between, the session read a red note. Reading green dates afterwards doesn't wash it clean, since the mark only rises. Is the refused text about lunch? Quite possibly. The platform can't know, so it says no."
+    },
+    {
+      "id": "implicit-spot",
+      "type": "spot",
+      "prompt": "A newsroom platform follows copies and blocks any call that passes labelled data to a public channel. This app gets past it. Tap the line where the secret becomes visible to others.",
+      "language": "typescript",
+      "code": [
+        "const s = await vault.read('source-17') // label: editor",
+        "const title = await cms.title('story-9') // label: public",
+        "",
+        "channel.post('#general', title)",
+        "if (s.role === 'minister') {",
+        "  channel.post('#general', 'Lunch is on me')",
+        "}",
+        "audit.log('vault read', { by: app.id })"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The text is harmless, so a filter that follows copies lets it pass. But it only appears when the secret is true: an **implicit flow**, a leak by *what a program does*. The `if` chooses; the post is what others see. A mark on the whole session refuses this post too, because it never asks what the text says."
+    },
+    {
+      "id": "reset-lab",
+      "type": "simulate",
+      "prompt": "Keep medical notes off the public board, and let people who read nothing private keep posting.",
+      "intro": "The builder is hostile. Vera, the orchestra's doctor, opens the app in the morning, and it reads a note. Tom opens it later to post the lunch menu. For now, it can remember things only in its process.",
+      "controls": [
+        {
+          "id": "mark",
+          "label": "The mark sticks to",
+          "options": [
+            {
+              "id": "click",
+              "label": "One click (request)"
+            },
+            {
+              "id": "proc",
+              "label": "The running process"
+            },
+            {
+              "id": "app",
+              "label": "The app, for good"
+            }
+          ]
+        },
+        {
+          "id": "proc",
+          "label": "After each click, the process is",
+          "options": [
+            {
+              "id": "warm",
+              "label": "Kept warm and reused"
+            },
+            {
+              "id": "fresh",
+              "label": "Thrown away"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "mark": "click",
+            "proc": "warm"
+          },
+          "output": "Vera's click: the app keeps the note in a global variable.\nTom's click starts with no mark. The app posts the note.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Medical note",
+                "icon": "🩺"
+              },
+              {
+                "id": "n2",
+                "label": "App process",
+                "icon": "⚙️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Board",
+                "icon": "📋",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Tom posts lunch",
+                "icon": "🥪",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "note in memory",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "note posted",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n4",
+                "to": "n3",
+                "label": "mark: none",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "mark": "click",
+            "proc": "fresh"
+          },
+          "output": "Vera's click ends. Its memory and its mark go together.\nTom's click knows nothing private. Lunch is posted.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Medical note",
+                "icon": "🩺"
+              },
+              {
+                "id": "n2",
+                "label": "App process",
+                "icon": "⚙️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Board",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom posts lunch",
+                "icon": "🥪",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "memory wiped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "only lunch",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n4",
+                "to": "n3",
+                "label": "works",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "mark": "proc",
+            "proc": "warm"
+          },
+          "output": "The note stays in memory, and so does the mark. Nothing leaks.\nTom's lunch menu is refused, because of what Vera opened.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Medical note",
+                "icon": "🩺"
+              },
+              {
+                "id": "n2",
+                "label": "App process",
+                "icon": "⚙️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Board",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom posts lunch",
+                "icon": "🥪",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "still marked",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing private",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n4",
+                "to": "n3",
+                "label": "refused",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "mark": "proc",
+            "proc": "fresh"
+          },
+          "output": "Each click gets a new process, with no mark and no memories.\nLunch is posted.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Medical note",
+                "icon": "🩺"
+              },
+              {
+                "id": "n2",
+                "label": "App process",
+                "icon": "⚙️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Board",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom posts lunch",
+                "icon": "🥪",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "new for each",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "only lunch",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n4",
+                "to": "n3",
+                "label": "works",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "mark": "app",
+            "proc": "warm"
+          },
+          "output": "One note, read once in March.\nThis app will never post a lunch menu again.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Medical note",
+                "icon": "🩺"
+              },
+              {
+                "id": "n2",
+                "label": "App process",
+                "icon": "⚙️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Board",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom posts lunch",
+                "icon": "🥪",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "marked for good",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing private",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n4",
+                "to": "n3",
+                "label": "refused",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "mark": "app",
+            "proc": "fresh"
+          },
+          "output": "One note, read once in March.\nThis app will never post a lunch menu again.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Medical note",
+                "icon": "🩺"
+              },
+              {
+                "id": "n2",
+                "label": "App process",
+                "icon": "⚙️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Board",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom posts lunch",
+                "icon": "🥪",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "marked for good",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing private",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n4",
+                "to": "n3",
+                "label": "refused",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The rule behind both winners: **the mark may go only when the memory goes.** Reset it sooner and the app remembers what the platform has forgotten. Never reset it and the app dies of label creep. A mark for good is safe, by the way. It just isn't a platform anyone uses. And memory hides elsewhere too: next step."
+    },
+    {
+      "id": "memory-left",
+      "type": "multi",
+      "prompt": "A platform wipes the mark after every click. Where could a hostile app hide what it read, and pick it up in the next, unmarked click?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A global variable in a process that stays warm",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A temporary file on the server",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The text of a job it queues for tonight",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The page in the viewer's browser, which sends it back later",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "The platform's audit log, which apps cannot read",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "The public concert calendar it also fetched",
+          "correct": false
+        }
+      ],
+      "explanation": "Everything the app can write now and read later needs a mark or a wipe. This isn't exotic: AWS tells Lambda users not to keep user data in the reusable environment, because it can leak between calls. The browser is the one people forget. It's outside, and it talks back."
+    },
+    {
+      "id": "night-job",
+      "type": "choice",
+      "prompt": "An orchestra app reads medical notes during a click, then queues a job for 02:00 with a text to post. No viewer is present at 02:00. Which mark should the job start with?",
+      "options": [
+        {
+          "id": "b",
+          "text": "None, because it is a new process with an empty memory",
+          "correct": false,
+          "feedback": "Its memory isn't empty. The queued text is in it."
+        },
+        {
+          "id": "c",
+          "text": "The highest mark there is, because nobody is watching",
+          "correct": false,
+          "feedback": "Safe, and then no job could ever post anything, including tomorrow's rehearsal time."
+        },
+        {
+          "id": "a",
+          "text": "The mark of the click that queued it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The mark of the app's builder, who is responsible for it",
+          "correct": false,
+          "feedback": "Responsibility isn't the question. The builder may never have read this note."
+        }
+      ],
+      "explanation": "A queue is a store: what goes in must come out with its mark still on. Same for messages between apps and for webhooks. If any of these is unmarked, builders will find it, some by accident."
+    },
+    {
+      "id": "mark-words",
+      "type": "match",
+      "prompt": "Match each term to its plain meaning.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Discretionary access control",
+          "right": "Whoever holds it may pass it on"
+        },
+        {
+          "id": "b",
+          "left": "Mandatory access control",
+          "right": "The system decides, and holders can't change it"
+        },
+        {
+          "id": "c",
+          "left": "No write down",
+          "right": "After secret reads, only secret writes"
+        },
+        {
+          "id": "d",
+          "left": "High-water mark",
+          "right": "A level that rises and stays up"
+        }
+      ],
+      "explanation": "In a meeting, one sentence does it: \"Our permissions are discretionary, so a copy gets new rules. For red data we want a mandatory rule: no write down, tracked per click.\" Somebody will ask what happens to warm processes. Now you know why they ask."
+    }
+  ],
+  "takeaway": "If a platform says it tracks what apps have read, ask three things: who records the reads, what does the mark stick to, and when does it reset?"
+}

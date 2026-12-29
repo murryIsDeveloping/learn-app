@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "id": "same-email-new-owner",
+  "kind": "lesson",
+  "title": "Same Email, Different Person",
+  "goal": "You'll be able to link logins to accounts without handing someone else the keys.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "matched-by-email",
+      "type": "simulate",
+      "prompt": "Brass Tacks rents out power tools. It has added \"Sign in with your company account\". On this test system, get into Ines's existing account.",
+      "intro": "You are Marlowe. You control a small company's login provider.",
+      "controls": [
+        {
+          "id": "match",
+          "label": "Brass Tacks finds accounts by",
+          "options": [
+            {
+              "id": "email",
+              "label": "Email address"
+            },
+            {
+              "id": "sub",
+              "label": "Issuer + subject ID"
+            }
+          ]
+        },
+        {
+          "id": "idp",
+          "label": "Your provider",
+          "options": [
+            {
+              "id": "strict",
+              "label": "Only sends emails it has verified"
+            },
+            {
+              "id": "loose",
+              "label": "Sends whatever an admin types"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "match": "email",
+            "idp": "loose"
+          },
+          "output": "You type ines@example.com in your own staff directory.\nBrass Tacks: \"Welcome back, Ines!\"\n\nHer tools, her address, her saved card.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your directory",
+                "icon": "🏢",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Brass Tacks",
+                "icon": "🔩",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Ines's account",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "ines@example.com",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "same email",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "match": "email",
+            "idp": "strict"
+          },
+          "output": "Your provider wants proof that you own that inbox. You do not.\nStopped, but by someone else's rule. Brass Tacks just got lucky.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your directory",
+                "icon": "🏢"
+              },
+              {
+                "id": "n2",
+                "label": "Brass Tacks",
+                "icon": "🔩"
+              },
+              {
+                "id": "n3",
+                "label": "Stopped",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no proof",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing sent",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "match": "sub"
+          },
+          "output": "Issuer: your company. Subject: 00417.\nNo account has that pair. You get a new, empty one.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your directory",
+                "icon": "🏢",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Brass Tacks",
+                "icon": "🔩",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Empty account",
+                "icon": "📭",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "your own ID",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Email is a contact detail that somebody typed. Who typed it, and did anyone check? Microsoft tells developers never to use the email claim for access decisions, because tenant admins and sometimes users can control it."
+    },
+    {
+      "visual": {
+        "kind": "code",
+        "language": "sql",
+        "lines": [
+          "CREATE TABLE logins (",
+          "  issuer  text NOT NULL,",
+          "  subject text NOT NULL,",
+          "  user_id uuid NOT NULL",
+          "    REFERENCES users,",
+          "  PRIMARY KEY (issuer, subject)",
+          ");"
+        ],
+        "caption": "One user can have many logins. No email in sight."
+      },
+      "id": "iss-sub",
+      "type": "concept",
+      "title": "The only stable name",
+      "body": "OpenID Connect says only two claims **together** identify a person: `iss` (who is speaking) and `sub` (their permanent ID for this person).\n\nEmails change hands: people leave, companies fold, domains expire. A `sub` must never be given to someone else."
+    },
+    {
+      "id": "what-identifies",
+      "type": "swipe",
+      "prompt": "An app has \"Sign in with\" buttons for three providers. A person comes back. Does this prove, by itself, that it is the same person as last time?",
+      "leftLabel": "Proves it",
+      "rightLabel": "Does not",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`iss` and `sub`, both unchanged",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The same `email`, marked as verified",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "The same `sub`, provider not compared",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The same `iss` and the same `email`",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "The same `preferred_username`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A passkey that the app registered for them",
+          "side": "left"
+        }
+      ],
+      "explanation": "\"Verified\" means somebody checked the address *once*. A company can give a leaver's address to a new colleague, so even `iss` plus `email` can be a different person. And two providers may use the same `sub` for different people."
+    },
+    {
+      "id": "pre-hijack",
+      "type": "choice",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "March",
+            "detail": "Marlowe signs up with Ines's email",
+            "icon": "🥷"
+          },
+          {
+            "label": "April",
+            "detail": "Nothing happens",
+            "icon": "💤"
+          },
+          {
+            "label": "May",
+            "detail": "Ines clicks \"Sign in with Google\"",
+            "icon": "👩‍🔧"
+          }
+        ]
+      },
+      "prompt": "Marlowe signed up at Brass Tacks with Ines's email and a password, and never confirmed it. Months later Ines uses \"Sign in with Google\", and the app merges the two by email. What does Marlowe have now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A password that opens Ines's account",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "An unconfirmed account that will expire",
+          "correct": false,
+          "feedback": "It was confirmed for him, by Ines's own login."
+        },
+        {
+          "id": "o3",
+          "text": "Nothing, since Google checked her email",
+          "correct": false,
+          "feedback": "Google checked *her*. Nobody checked the account she was merged into."
+        },
+        {
+          "id": "o4",
+          "text": "A copy of the profile Ines had in March",
+          "correct": false,
+          "feedback": "She had no account in March. That is why this works."
+        }
+      ],
+      "explanation": "This is **account pre-hijacking**: the attacker arrives first and waits. If you must merge into an unconfirmed account, throw away its password and sessions first. Test it: sign up unconfirmed, log in socially, then try the old password."
+    },
+    {
+      "id": "safe-link",
+      "type": "order",
+      "prompt": "A returning customer uses a new \"Sign in with...\" button, and an account with that email already exists. Order the steps of a safe link.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The provider confirms the new login"
+        },
+        {
+          "id": "i2",
+          "text": "The app notices an account with that email"
+        },
+        {
+          "id": "i3",
+          "text": "The app asks for a login to that *old* account"
+        },
+        {
+          "id": "i4",
+          "text": "The app saves the new issuer and subject on it"
+        },
+        {
+          "id": "i5",
+          "text": "The app tells the owner a login was added"
+        }
+      ],
+      "explanation": "The middle step is the one teams drop, because it adds friction. Proof of the new login is not proof of the old account. The notice comes last: it reports a link that now exists."
+    },
+    {
+      "id": "link-friction",
+      "type": "choice",
+      "prompt": "Brass Tacks now asks for the old login before it links a new one. Support is flooded: people forgot their old password. Which change keeps the protection?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A one-time link to the address the old account confirmed",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A waiver when the new provider says the email is verified",
+          "correct": false,
+          "feedback": "That provider may be a small company's directory, where an admin types what he likes."
+        },
+        {
+          "id": "o3",
+          "text": "An instant link, plus an email with an \"undo\" button",
+          "correct": false,
+          "feedback": "By the time she reads it, the stranger has been inside."
+        },
+        {
+          "id": "o4",
+          "text": "A second login at the new provider, to be quite sure",
+          "correct": false,
+          "feedback": "It proves the new login twice, and the old account not at all."
+        }
+      ],
+      "explanation": "Whoever reads that inbox could reset the old password anyway. But name the new login in the mail, and let the link work only in the browser that asked. Otherwise the owner may approve a *stranger's* login with one click. What counts is *which account* gets proven. The price: one more step, and some support work."
+    }
+  ],
+  "takeaway": "Match people on issuer plus subject, never on email. The price is one extra proof when somebody links an old account, and a few complaints about it."
+}

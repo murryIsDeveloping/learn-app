@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "id": "tiers-by-data",
+  "kind": "lesson",
+  "title": "Not every app is a bank vault",
+  "goal": "You'll be able to set rules that get stricter with the data, and notice when an app changes class.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "sort-data",
+      "type": "swipe",
+      "prompt": "**Commonpot** is a savings cooperative where staff build apps. Light rules or strict rules for an app that reads this?",
+      "leftLabel": "Light",
+      "rightLabel": "Strict",
+      "cards": [
+        {
+          "id": "f",
+          "text": "Staff sick days",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Branch opening hours",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Number of members per branch",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Meeting room bookings, without names",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Members' transactions",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Branch visits, with member numbers",
+          "side": "right"
+        }
+      ],
+      "explanation": "A count of members is dull; a member number next to a visit is a person. If opening hours need a review board, people learn to avoid the board. If transactions don't, you'll be in the news. So: **tiers**. Deciding by properties of the data, the person and the app is **attribute-based access control** (ABAC)."
+    },
+    {
+      "id": "tier",
+      "type": "concept",
+      "title": "The strictest thing it touches",
+      "body": "An app's **tier** comes from the *most sensitive* data it can read, not from what it's called or how small it is. The tier then sets everything else: who can open it, where it stores, what leaves, who reviews. One decision, many consequences.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Green",
+            "icon": "🟢",
+            "detail": "Public or harmless. Publish it yourself"
+          },
+          {
+            "label": "Amber",
+            "icon": "🟡",
+            "detail": "Internal. Automatic checks, declared hosts"
+          },
+          {
+            "label": "Red",
+            "icon": "🔴",
+            "detail": "Personal or secret. Human review, no outside hosts, storage checked per viewer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tier-lab",
+      "type": "simulate",
+      "prompt": "A lunch menu app starts green, and everyone can open it. In version 5 it also reads transactions, \"to suggest a budget\". Make the platform react.",
+      "intro": "Nobody is being evil. The builder had an idea and added one line.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "The tier is set",
+          "options": [
+            {
+              "id": "builder",
+              "label": "By the builder, in a form"
+            },
+            {
+              "id": "change",
+              "label": "By the platform, whenever access changes"
+            },
+            {
+              "id": "first",
+              "label": "By the platform, at first publish"
+            }
+          ]
+        },
+        {
+          "id": "then",
+          "label": "When it goes up",
+          "options": [
+            {
+              "id": "note",
+              "label": "A note goes in the log"
+            },
+            {
+              "id": "hold",
+              "label": "The app is held until red rules apply"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "builder",
+            "then": "note"
+          },
+          "output": "Form: \"Does your app use sensitive data?\"\n\"No\", it said in version 1. Nobody asked again.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lunch menu v5",
+                "icon": "🥗"
+              },
+              {
+                "id": "n2",
+                "label": "Tier",
+                "icon": "🏷️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Transactions",
+                "icon": "💳",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "All staff",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "still green",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "open to 600",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "builder",
+            "then": "hold"
+          },
+          "output": "Form: \"Does your app use sensitive data?\"\n\"No\", it said in version 1. Nobody asked again.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lunch menu v5",
+                "icon": "🥗"
+              },
+              {
+                "id": "n2",
+                "label": "Tier",
+                "icon": "🏷️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Transactions",
+                "icon": "💳",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "All staff",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "still green",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "open to 600",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "first",
+            "then": "note"
+          },
+          "output": "It was green on day one, correctly.\nIt still says green. It now reads everybody's transactions.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lunch menu v5",
+                "icon": "🥗"
+              },
+              {
+                "id": "n2",
+                "label": "Tier",
+                "icon": "🏷️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Transactions",
+                "icon": "💳",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "All staff",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "still green",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "open to 600",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "first",
+            "then": "hold"
+          },
+          "output": "It was green on day one, correctly.\nIt still says green. It now reads everybody's transactions.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lunch menu v5",
+                "icon": "🥗"
+              },
+              {
+                "id": "n2",
+                "label": "Tier",
+                "icon": "🏷️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Transactions",
+                "icon": "💳",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "All staff",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "still green",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "open to 600",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "change",
+            "then": "note"
+          },
+          "output": "Log: \"lunch-menu: tier green to red\".\nIt is line 48,112. 600 people have the app open.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lunch menu v5",
+                "icon": "🥗"
+              },
+              {
+                "id": "n2",
+                "label": "Tier",
+                "icon": "🏷️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Transactions",
+                "icon": "💳",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "All staff",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "now red",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "open to 600",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "change",
+            "then": "hold"
+          },
+          "output": "Version 5 is held. The builder gets a message: \"This makes your app red. Only advisers could open it.\"\nBuilder: \"Oh. Then no budget feature.\"",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lunch menu v5",
+                "icon": "🥗"
+              },
+              {
+                "id": "n2",
+                "label": "Tier",
+                "icon": "🏷️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Transactions",
+                "icon": "💳",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "All staff",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "now red",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held back",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "not shown",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Apps change class by growing, one line at a time. So tie the tier to the *access itself*: asking for red data makes you red, no form needed. The nicest outcome is that the builder drops the idea when they see the price."
+    },
+    {
+      "id": "tier-config",
+      "type": "spot",
+      "prompt": "A savings cooperative wrote these rules for its strictest app tier. Tap the line that lets red data reach apps with weaker rules.",
+      "language": "yaml",
+      "code": [
+        "red:",
+        "  data: [transactions, member_notes]",
+        "  audience: named_people",
+        "  run_as: viewer",
+        "  storage: strictest_label",
+        "  outside_hosts: none",
+        "  shared_connection_with: green",
+        "  review: human",
+        "  log_reads: record_ids_only"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "A red app that shares a connection with green ones can pass data to an app that everybody may open. A tier is only as strong as its *borders*. The log line keeps IDs and no contents, so it isn't a second copy."
+    },
+    {
+      "id": "connector-groups",
+      "type": "choice",
+      "prompt": "Microsoft's classic Power Platform data policies sort connectors into Business, Non-Business and Blocked. One app can't use a Business and a Non-Business connector together. Which leak does this *not* stop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Payroll data copied to another Business service",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Customer data sent to a private mailbox",
+          "correct": false,
+          "feedback": "That's what it's made for, with the mailbox in Non-Business: work data on one side, private services on the other."
+        },
+        {
+          "id": "c",
+          "text": "Customer data sent to a service nobody approved yet",
+          "correct": false,
+          "feedback": "New connectors land in a default group, Non-Business unless changed. So a Business app can't use it."
+        },
+        {
+          "id": "d",
+          "text": "A file saved to a Non-Business storage service",
+          "correct": false,
+          "feedback": "Different groups, so one app cannot connect both."
+        }
+      ],
+      "explanation": "A practical form of flow control, and a simple one. But inside a group, data moves freely, and \"Business\" may hold both payroll and the all-staff site. A newer kind of policy, an allowlist, has no such groups (late 2026)."
+    },
+    {
+      "id": "two-ambers",
+      "type": "choice",
+      "prompt": "At a savings cooperative two amber apps read harmless internal data: branch visits, and what each adviser specialises in. A third app joins both, and shows which members saw the debt adviser. What tier should it get?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Amber, because the strictest of its parts is amber",
+          "correct": false,
+          "feedback": "That's what the label rule says, and here the rule falls short."
+        },
+        {
+          "id": "c",
+          "text": "Amber, with its users limited to branch managers",
+          "correct": false,
+          "feedback": "Better than nothing. But who may know about a member's debts isn't settled by job title, and amber still allows outside hosts."
+        },
+        {
+          "id": "d",
+          "text": "Amber now, and red if it starts storing the result",
+          "correct": false,
+          "feedback": "Showing it is already the harm. Storing makes it last longer."
+        },
+        {
+          "id": "a",
+          "text": "Red, since the combination reveals something new",
+          "correct": true
+        }
+      ],
+      "explanation": "**Aggregation**. Automatic tiers take the maximum of the ingredients and can't see that this pair means \"in financial trouble\". Give data owners a way to say \"these two together are red\", and expect to miss some."
+    },
+    {
+      "id": "tier-cost",
+      "type": "multi",
+      "prompt": "What are honest downsides of having tiers?",
+      "options": [
+        {
+          "id": "c",
+          "text": "A wrong label is wrong for every app at once",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Every app has to go through a human review",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "Someone has to classify the data, and keep it current",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "People will argue that their app is really green",
+          "correct": true
+        }
+      ],
+      "explanation": "Classification is the dull work everything rests on. Human review is what tiers *save* you: only red needs it. Unlabelled data should count as amber or red: not knowing isn't the same as harmless."
+    }
+  ],
+  "takeaway": "Let the data an app can read decide its rules, and recalculate whenever that access changes."
+}

@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "id": "customers-sign-the-notes",
+  "kind": "lesson",
+  "title": "When Customers Sign the Notes",
+  "goal": "You'll be able to accept a customer's own login, and limit whom that customer can speak for.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "customers-idp",
+      "type": "concept",
+      "title": "When a customer signs the letters",
+      "body": "Big customers ask for **SAML** or OIDC single sign-on. Their own **identity provider** (IdP) then signs a note, an **assertion**, saying who logged in.\n\nSo a customer's admin decides what it says. Trust it about *that customer's* people and nobody else.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Customer's admin",
+            "icon": "🧑‍💼",
+            "tone": "warn"
+          },
+          {
+            "id": "n2",
+            "label": "Customer's IdP",
+            "icon": "🏢"
+          },
+          {
+            "id": "n3",
+            "label": "Your app",
+            "icon": "🔩"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "types a name",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "signs it",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "saml-spot",
+      "type": "spot",
+      "prompt": "Brass Tacks handles company logins here. A customer's admin can get into accounts at *other* companies. Tap the line that picks the wrong person.",
+      "language": "typescript",
+      "code": [
+        "async function onSamlLogin(org, xml, session) {",
+        "  const note = await saml.verify(xml, org.idpCertificate)",
+        "  requireAudience(note, 'https://brasstacks.example')",
+        "  requireNotExpired(note)",
+        "  requireInResponseTo(note, session.samlRequestId)",
+        "  const user = await users.findByEmail(note.email)",
+        "  if (!user) return startSession(await signUp(org, note))",
+        "  return startSession(user)",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The signature is right, for *this* company. The lookup then searches *every* company. Look up by `org.id` plus the IdP's own ID for the person. In a codebase, search for `findByEmail` inside login code."
+    },
+    {
+      "id": "new-sam",
+      "type": "simulate",
+      "prompt": "Sam Lee left Fig & Fern last year. A *new* Sam Lee starts today, and gets the same address, `sam@`. Find the lookup that is already limited to this customer, and still opens the wrong account.",
+      "intro": "Choose how Brass Tacks finds the account, and who signs in.",
+      "controls": [
+        {
+          "id": "find",
+          "label": "It looks for",
+          "options": [
+            {
+              "id": "all",
+              "label": "The email, at every customer"
+            },
+            {
+              "id": "org",
+              "label": "The email, at this customer"
+            },
+            {
+              "id": "id",
+              "label": "The customer + the IdP's own ID"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "Signing in",
+          "options": [
+            {
+              "id": "other",
+              "label": "An admin who typed another firm's email"
+            },
+            {
+              "id": "sam",
+              "label": "The new Sam Lee"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "find": "all",
+            "who": "other"
+          },
+          "output": "Another firm's account opens.\nTrue, but this lookup is not limited to one customer.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Typed email",
+                "icon": "⌨️",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "All customers",
+                "icon": "🌍",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Another firm",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "found",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "find": "all",
+            "who": "sam"
+          },
+          "output": "The old Sam's account opens.\nTrue, but this lookup is not limited to one customer.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "New Sam",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "All customers",
+                "icon": "🌍",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Old Sam's account",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "found",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "find": "org",
+            "who": "other"
+          },
+          "output": "Fig & Fern has nobody with that email.\nThe other firm is out of reach.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Typed email",
+                "icon": "⌨️",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Fig & Fern",
+                "icon": "🌿",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Nobody",
+                "icon": "📭",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not found",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "find": "org",
+            "who": "sam"
+          },
+          "output": "sam@ at Fig & Fern: found!\n\nThe new Sam sees the old Sam's rentals, invoices and approval rights.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "New Sam",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "Fig & Fern",
+                "icon": "🌿",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Old Sam's account",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "same address",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "find": "id",
+            "who": "sam"
+          },
+          "output": "The IdP gave the new Sam a new ID. No account has it.\nHe starts fresh.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "New Sam",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "Customer + ID",
+                "icon": "🪪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "New account",
+                "icon": "📭",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "find": "id",
+            "who": "other"
+          },
+          "output": "The email is not used for the lookup.\nThe admin lands in his own account.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Typed email",
+                "icon": "⌨️"
+              },
+              {
+                "id": "n2",
+                "label": "Customer + ID",
+                "icon": "🪪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "His own account",
+                "icon": "👤",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "ignored",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Limiting the lookup to one customer stops *other firms*. It does not stop *time*. Use an ID that the customer's IdP never hands to a second person, and have the setup page say which one you expect. The price: a customer who switches IdP must have its people linked again."
+    },
+    {
+      "id": "saml-checks",
+      "type": "match",
+      "prompt": "A SAML assertion has a valid signature. Match each further check to what it stops.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Audience",
+          "right": "A note written for a different app"
+        },
+        {
+          "id": "p2",
+          "left": "`InResponseTo`",
+          "right": "A login your app never asked for"
+        },
+        {
+          "id": "p3",
+          "left": "`NotOnOrAfter`",
+          "right": "An old note, sent hours later"
+        },
+        {
+          "id": "p4",
+          "left": "Remembering assertion IDs",
+          "right": "The same note, twice in one minute"
+        }
+      ],
+      "explanation": "`NotOnOrAfter` and remembering IDs get confused. An expiry leaves a window of minutes, and a note can be **replayed** inside it. Only remembering the IDs closes that. Do not assume your SAML library does all four: ask, or read its settings."
+    },
+    {
+      "id": "idp-initiated",
+      "type": "choice",
+      "prompt": "A customer wants staff to click a tile in their own portal and land in your app, logged in. This is **IdP-initiated** SSO: your app never asked for the login. What do you give up?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Matching each login to a request you made",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Checking the signature on the assertion",
+          "correct": false,
+          "feedback": "You still can, and must."
+        },
+        {
+          "id": "o3",
+          "text": "Knowing which customer sent the person",
+          "correct": false,
+          "feedback": "The issuer and its certificate tell you."
+        },
+        {
+          "id": "o4",
+          "text": "Setting how long your own sessions last",
+          "correct": false,
+          "feedback": "That stays your decision."
+        }
+      ],
+      "explanation": "With no request there is no `InResponseTo` to check, so a stolen or planted assertion is harder to notice. Many products offer it because customers ask. A middle way: let the tile open your app, and let *your app* start the login."
+    },
+    {
+      "id": "idp-is-down",
+      "type": "choice",
+      "prompt": "A big customer switches on \"company login only\" for its 900 people. One Monday its identity provider is down, and nobody can work. Which fallback keeps most of what the customer wanted?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Two emergency logins per customer, with an alarm on each",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Passwords for everybody until the provider is back",
+          "correct": false,
+          "feedback": "People who left would have a way in again. Blocking them centrally was the reason for buying this."
+        },
+        {
+          "id": "o3",
+          "text": "Friday's signed notes, accepted for one more day",
+          "correct": false,
+          "feedback": "You would be replaying old notes on purpose. So could a thief."
+        },
+        {
+          "id": "o4",
+          "text": "Login links by email, for anyone at the customer",
+          "correct": false,
+          "feedback": "It skips the customer's own second factor, and a leaver's private inbox may still be on file."
+        }
+      ],
+      "explanation": "This is what company login *costs*: their outage becomes yours. Emergency accounts, often called **break-glass** access, keep the exception small and loud. Agree on it before launch, because on that Monday somebody will suggest the passwords."
+    }
+  ],
+  "takeaway": "A signed note proves which customer wrote it, and nothing more. Let each customer speak only for its own people, and match them on an ID that is never reused.",
+  "mission": {
+    "title": "Read how SAML logins were forged",
+    "brief": "GitHub's security team found a way to sign in as anyone through a popular SAML library. A real case makes the checks from this lesson much easier to argue for.",
+    "minutes": 20,
+    "steps": [
+      "Search for \"GitHub blog bypassing SAML SSO parser differentials\" and open the post on github.blog.",
+      "Read until the two XML parsers disagree. Skim the rest.",
+      "Write one sentence for each: what was signed, and what was read as the user's name.",
+      "Write the one question you would ask a team that is choosing a SAML library."
+    ],
+    "done": "Three written sentences: what was signed, what was read, and your question."
+  }
+}

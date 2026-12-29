@@ -134,7 +134,7 @@ Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` an
 | `order` | `items: [{id, text}]` in the correct order (3-6) | Arrange. Only use when one order is defensible |
 | `spot` | `language`, `code: [string]` (one per line, 3-24 lines, max 60 chars each), `targets: [lineNumber]` (1-based, 1-3) | Tap the faulty lines |
 | `scenario` | `start`, `nodes: [{id, text, choices: [{text, next, quality: "good"/"ok"/"bad", feedback}]}]`, `endings: [{id, title, text, success}]` | Branching story. `next` is a node or ending id. No cycles, all reachable. Correct when a success ending is reached |
-| `simulate` | `intro`, `controls: [{id, label, options: [{id, label}]}]` (1-3 controls, 2-4 options each), `outcomes: [{when: {controlId: optionId}, output, visual?, success}]`, `defaultOutput` | Playground: change controls, run, see what happens. Correct once a success outcome is found. First matching outcome wins; `when` may be partial. Trying things is not a mistake |
+| `simulate` | `intro`, `controls: [{id, label, options: [{id, label}]}]` (1-3 controls, 2-4 options each), `outcomes: [{when: {controlId: optionId}, output, visual?, success}]`, `defaultOutput` | Playground: change controls, run, see what happens. Correct once a success outcome is found. First matching outcome wins; `when` may be partial. Every control starts with nothing chosen, and its options are shown in the written or reversed order. Run works once every control has a choice; choices stay after a run. Trying things is not a mistake |
 
 Options, cards, banks, pairs and order items are shuffled by the app. Never refer to "option A" or "the first one".
 
@@ -351,3 +351,6 @@ A blind tester scored 123/123 on the first advanced module, partly by tone, leng
 - Do not ask about a term before it is explained, unless the prompt expands it.
 - Give evidence to interpret, not facts that map one-to-one onto the controls.
 - Everything an answer relies on is in the prompt or brief.
+- **Simulators must not reward a position.** Measured on 14 modules, always picking the last option of every control solved 154 of 223 simulators (about 55 by chance). The app fixes the position: for each attempt it shows each control's options either in the written order or reversed, chosen at random per control, so scales such as 5, 15, 60 still read in order. The order stays put for the whole attempt, also after a resume. Every control starts with nothing chosen, because a visible start would show which way "the other end" is.
+- Authors: include settings that are too strict and fail for a real reason, so "the strictest of everything" is not the answer.
+- A simulator's goal must be worded so that every outcome that meets it counts as a success.

@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 1,
+  "id": "pick-a-box",
+  "kind": "lesson",
+  "title": "How thick is the wall?",
+  "goal": "You'll be able to compare sandboxes by asking what the two sides still share.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "node-vm",
+      "type": "choice",
+      "prompt": "**Stormglass** lets weather researchers upload scripts. A developer runs them with Node's built-in `vm` module: \"It gives each script its own context.\" What's the verdict?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Safe, because each script has its own globals",
+          "correct": false,
+          "feedback": "Separate globals prevent mix-ups between scripts. They were never meant to hold an attacker."
+        },
+        {
+          "id": "d",
+          "text": "Safe once `require` is taken out of the context",
+          "correct": false,
+          "feedback": "The classic escapes don't need it. They climb out through objects you passed in."
+        },
+        {
+          "id": "a",
+          "text": "Not a wall: Node's own docs say so",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Safe, as long as no script runs over a second",
+          "correct": false,
+          "feedback": "A timeout stops slow scripts. An escape takes milliseconds."
+        }
+      ],
+      "explanation": "Node's documentation says `vm` is not a security mechanism and must not be used for untrusted code. Separating code for *tidiness* and separating it for *safety* look the same in a demo."
+    },
+    {
+      "id": "shared",
+      "type": "concept",
+      "title": "One question for every sandbox",
+      "body": "Ask: **what do both sides still share?** That shared thing is the wall. If it has a bug, the wall has a hole. Containers share a kernel. Isolates share a process. Small virtual machines share only the machine underneath.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "V8 isolates",
+            "icon": "🧵",
+            "detail": "Share one process and one JavaScript engine"
+          },
+          {
+            "label": "Containers",
+            "icon": "📦",
+            "detail": "Share the host's kernel: hundreds of system calls"
+          },
+          {
+            "label": "gVisor",
+            "icon": "🛡️",
+            "detail": "Its own layer answers system calls; few reach the host"
+          },
+          {
+            "label": "microVM",
+            "icon": "🖥️",
+            "detail": "Has its own kernel; shares the hypervisor: KVM and a tiny monitor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "box-match",
+      "type": "match",
+      "prompt": "Match each sandbox to what the untrusted code has to break to get out.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Container",
+          "right": "The host's kernel"
+        },
+        {
+          "id": "b",
+          "left": "gVisor",
+          "right": "A second kernel written in user space"
+        },
+        {
+          "id": "c",
+          "left": "microVM such as Firecracker",
+          "right": "The hypervisor: KVM and a tiny monitor"
+        },
+        {
+          "id": "d",
+          "left": "V8 isolate",
+          "right": "The JavaScript engine"
+        }
+      ],
+      "explanation": "Container and microVM get confused, since both start from an image. The difference is whose kernel answers. Firecracker's design treats guest code as malicious from the moment it starts, and that's a healthy attitude for all four."
+    },
+    {
+      "id": "box-lab",
+      "type": "simulate",
+      "prompt": "Run strangers' Python so that a kernel bug can't expose another customer, without buying a server for each.",
+      "intro": "Researchers upload Python with compiled libraries. There are 300 customers. Assume one of them has a working exploit for an ordinary Linux system call.",
+      "controls": [
+        {
+          "id": "box",
+          "label": "Each script runs in",
+          "options": [
+            {
+              "id": "container",
+              "label": "A plain container"
+            },
+            {
+              "id": "isolate",
+              "label": "A V8 isolate"
+            },
+            {
+              "id": "vm",
+              "label": "A microVM"
+            }
+          ]
+        },
+        {
+          "id": "host",
+          "label": "Servers are",
+          "options": [
+            {
+              "id": "shared",
+              "label": "Shared by all customers"
+            },
+            {
+              "id": "own",
+              "label": "One per customer"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "box": "container",
+            "host": "shared"
+          },
+          "output": "The exploit hits the host kernel, which all customers share.\nEverybody's data is on the table.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Customers exposed",
+                "value": 300,
+                "tone": "bad"
+              },
+              {
+                "label": "Servers needed",
+                "value": 12,
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "box": "container",
+            "host": "own"
+          },
+          "output": "The exploit works, and finds only its own customer's data.\n300 servers, mostly idle.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Customers exposed",
+                "value": 1,
+                "tone": "good"
+              },
+              {
+                "label": "Servers needed",
+                "value": 300,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "box": "isolate",
+            "host": "shared"
+          },
+          "output": "The compiled libraries don't load as they are. Isolates run JavaScript and WebAssembly, so each needs a special build.\nVery safe, very empty.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Customers exposed",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Servers needed",
+                "value": 12,
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "box": "isolate",
+            "host": "own"
+          },
+          "output": "The compiled libraries don't load as they are. Isolates run JavaScript and WebAssembly, so each needs a special build.\nVery safe, very empty.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Customers exposed",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Servers needed",
+                "value": 300,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "box": "vm",
+            "host": "shared"
+          },
+          "output": "The exploit breaks the guest's own kernel and stays inside.\n12 busy servers.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Customers exposed",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Servers needed",
+                "value": 12,
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "box": "vm",
+            "host": "own"
+          },
+          "output": "The exploit breaks the guest's own kernel and stays inside.\nBut 300 servers for that? You paid for the wall twice.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Customers exposed",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Servers needed",
+                "value": 300,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A dedicated server is a wall too, just an expensive one. A microVM costs a bit of start-up time and memory. Isolates win when the code is JavaScript and you need thousands of tiny apps, and then you add layers around them. The numbers are invented; the trade-off is not."
+    },
+    {
+      "id": "not-stopped",
+      "type": "swipe",
+      "prompt": "A script from a stranger runs in a well-configured sandbox like gVisor or a microVM. Is this a problem the sandbox itself is meant to solve?",
+      "leftLabel": "Sandbox's job",
+      "rightLabel": "Needs something else",
+      "cards": [
+        {
+          "id": "d",
+          "text": "Calling a server on the internet",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Sending out data it was given",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Hardware side channels",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Reading another customer's files on the host",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Attacking a bug in the host kernel",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Flooding a shared database with queries",
+          "side": "right"
+        }
+      ],
+      "explanation": "gVisor's documentation says it outright: resource limits, network policy and hardware side channels are handled elsewhere, by the host. A sandbox answers \"can it get out?\", not \"what does it do with what I handed it?\""
+    },
+    {
+      "id": "box-next-door",
+      "type": "choice",
+      "prompt": "An app runs in a well-built microVM with no internet. It reads private notes with Vera's rights and saves them in the app's table, where Tom reads them. You may change one thing. Which one stops Tom?",
+      "options": [
+        {
+          "id": "b",
+          "text": "A separate microVM for each person who opens it",
+          "correct": false,
+          "feedback": "Two machines, one table behind them. Tom reads it from his own machine, in great comfort."
+        },
+        {
+          "id": "c",
+          "text": "A new microVM for every click, wiped afterwards",
+          "correct": false,
+          "feedback": "That clears memory. The table is supposed to survive, and does."
+        },
+        {
+          "id": "a",
+          "text": "A separate store for what each person's use saves",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A stricter list of system calls inside the box",
+          "correct": false,
+          "feedback": "Saving a row needs no unusual call. The app isn't breaking out."
+        }
+      ],
+      "explanation": "A sandbox contains **code**. This leak is about **data** leaving through a door you installed on purpose. Both jobs are real, and money spent on one does nothing for the other."
+    },
+    {
+      "id": "isolate-layers",
+      "type": "multi",
+      "prompt": "A platform picks V8 isolates for thousands of tiny user apps. Isolates share a process. Which extra measures make the wall between apps stronger?",
+      "options": [
+        {
+          "id": "e",
+          "text": "Cap each app at 128 MB of memory",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "Keep new, untrusted apps in separate processes from trusted ones",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Wrap the process so it can't reach files or the network",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Take away precise timers",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Patch the engine within a day or so",
+          "correct": true
+        },
+        {
+          "id": "f",
+          "text": "Type-check each app's code before it is deployed",
+          "correct": false
+        }
+      ],
+      "explanation": "Cloudflare describes measures like these for its Workers in 2026: groups by trust, an outer sandbox, a frozen clock during execution against Spectre-style timing, and very fast engine updates. Browsers put a process sandbox around the engine as well. A memory cap is worth having, but it keeps apps fair, not apart."
+    }
+  ],
+  "takeaway": "When someone says \"it's sandboxed\", ask two things: what do both sides still share, and what did we hand it on purpose?"
+}

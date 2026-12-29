@@ -3,7 +3,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StepOf } from '../../content/index.ts'
 import { gradeStep } from '../../engine/index.ts'
-import { all, button, click, playStep, tap, wait } from '../test-tools.tsx'
+import { all, button, click, playStep, render, tap, wait } from '../test-tools.tsx'
+import { StepView } from './index.tsx'
 import { throwSide } from './SwipeStep.tsx'
 
 beforeEach(() => {
@@ -203,10 +204,97 @@ describe('simulate', () => {
     controls: [{ id: 'k', label: 'Knob', options: [{ id: 'a', label: 'Low' }, { id: 'b', label: 'High' }, { id: 'c', label: 'Max' }] }],
     outcomes: [{ when: { k: 'b' }, output: '*raw* `text`', success: true }, { when: { k: 'c' }, output: 'Too much', success: false }],
   }
+  const shown = () => all('.lab-option').map((e) => e.textContent)
   const choose = (label: string) => click(all('.lab-option').find((e) => e.textContent === label)!.querySelector('input')!)
 
+  const checked = () => all('.lab-option input:checked').map((e) => e.parentElement?.textContent)
+  const two: typeof step = {
+    ...step,
+    controls: [...step.controls, { id: 'm', label: 'Mode', options: [{ id: 'x', label: 'Slow' }, { id: 'y', label: 'Fast' }] }],
+  }
+
+  it('starts with nothing chosen and says what is missing until everything is', () => {
+    playStep(two)
+    const reason = () => document.getElementById(button('Run it').getAttribute('aria-describedby')!)?.textContent
+    const isBlocked = () => button('Run it').getAttribute('aria-disabled')
+    const marked = () => all('.lab-todo').map((e) => e.closest('fieldset')!.querySelector('legend')!.firstChild!.textContent)
+    expect(checked()).toEqual([])
+    expect(isBlocked()).toBe('true')
+    expect(reason()).toBe('Still to choose: Knob, Mode.')
+    expect(document.querySelector('.lab-top')?.textContent).toBe('2 to choose')
+    expect(marked()).toEqual(['Knob', 'Mode'])
+    // The button can be reached, and leads to the first control that needs a choice.
+    choose('High')
+    expect(marked()).toEqual(['Mode'])
+    expect(isBlocked()).toBe('true')
+    expect(reason()).toBe('Still to choose: Mode.')
+    tap('Run it')
+    wait(600)
+    expect(document.activeElement).toBe(all('fieldset')[1]!.querySelector('input'))
+    expect(checked()).toEqual(['High'])
+    expect(document.querySelector('.lab-count')?.textContent).toBe('')
+    choose('Fast')
+    expect(isBlocked()).toBe('false')
+    expect(reason()).toContain('All set')
+    expect(document.querySelector('.lab-top')?.textContent).toBe('Ready')
+    expect(marked()).toEqual([])
+    tap('Run it')
+    wait(600)
+    expect(document.querySelector('.lab-count')?.textContent).toBe('Run 1')
+  })
+  it('ignores a second press during a run, without taking the button away from the keyboard', () => {
+    playStep(two)
+    choose('Max')
+    choose('Fast')
+    tap('Run it')
+    expect(button('Running').disabled).toBe(false)
+    expect(button('Running').getAttribute('aria-disabled')).toBe('true')
+    wait(300)
+    tap('Running')
+    wait(300)
+    expect(document.querySelector('.lab-count')?.textContent).toBe('Run 1')
+    // The second press would have ended 550 ms after it, in the middle of the next run.
+    tap('Run again')
+    wait(300)
+    expect(button('Running')).toBeDefined()
+    wait(300)
+    expect(document.querySelector('.lab-count')?.textContent).toBe('Run 2')
+  })
+  it('keeps the choices after a run, so one change is enough to try again', () => {
+    playStep(two)
+    choose('Max')
+    choose('Fast')
+    tap('Run it')
+    wait(600)
+    expect(checked().toSorted()).toEqual(['Fast', 'Max'])
+    choose('High')
+    tap('Run again')
+    wait(600)
+    expect(document.querySelector('.lab-count')?.textContent).toBe('Run 2')
+    expect(document.querySelector('.is-solved')).not.toBeNull()
+  })
+  it('shows options in either order, with none chosen', () => {
+    const orders = new Set<string>()
+    for (let seed = 0; seed < 12; seed++) {
+      document.body.innerHTML = ''
+      const show = () => render(<StepView step={step} seed={seed} result={null} onAnswer={() => {}} onContinue={() => {}} />)
+      const { rerender } = show()
+      const order = shown().join()
+      orders.add(order)
+      expect(checked()).toEqual([])
+      choose('High')
+      rerender(<StepView step={step} seed={seed + 1} result={null} onAnswer={() => {}} onContinue={() => {}} />)
+      expect(shown().join()).toBe(order)
+      // Leaving and coming back: a saved run keeps its seed.
+      document.body.innerHTML = ''
+      show()
+      expect(shown().join()).toBe(order)
+    }
+    expect([...orders].toSorted()).toEqual(['Low,High,Max', 'Max,High,Low'])
+  })
   it('shows the default output only after a run that matches nothing', () => {
     playStep(step)
+    choose('Low')
     expect(document.body.textContent).not.toContain('No match output')
     tap('Run it')
     wait(600)

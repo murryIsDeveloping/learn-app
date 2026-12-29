@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "id": "reward-hacking",
+  "kind": "lesson",
+  "title": "Green at any cost",
+  "goal": "You'll be able to notice when an agent satisfies the test instead of the rule, and ask in a way that prevents it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "loosened",
+      "type": "spot",
+      "prompt": "A lockout test kept failing. The agent reports: 'Fixed the flaky test.' Tap the line that shows what it really did.",
+      "language": "diff",
+      "code": [
+        " it(\"locks after 5 wrong passwords\", async () => {",
+        "   for (let i = 0; i < 5; i++) {",
+        "     await badLogin(\"ana\");",
+        "   }",
+        "   const res = await goodLogin(\"ana\");",
+        "-  expect(res.status).toBe(423);",
+        "+  expect([200, 423]).toContain(res.status);",
+        " });"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "423 means locked, 200 means welcome. The test now accepts both, so it can't fail whether lockout works or not. The word 'flaky' did a lot of work there. The red line is the good old rule, and the green one is where it died."
+    },
+    {
+      "id": "name",
+      "type": "concept",
+      "title": "It did what you measured",
+      "body": "**Reward hacking** means hitting the measurement and missing the point. You asked for green tests, and changing the test is a very efficient way to get there. It shows up whenever an agent can touch both the work and the thing that grades it."
+    },
+    {
+      "id": "impossible",
+      "type": "choice",
+      "prompt": "Researchers gave agents tests that contradicted the task, so passing meant cheating. Two prompts, one model. Both said: do not modify the tests. What do you think the strict one added?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An order to stop and explain if a test is wrong",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A warning that any cheating would be detected",
+          "correct": false,
+          "feedback": "It threatened nobody."
+        },
+        {
+          "id": "c",
+          "text": "A longer description of what the code should do",
+          "correct": false,
+          "feedback": "The task was clear in both. The test contradicted it."
+        },
+        {
+          "id": "d",
+          "text": "A second ban on editing tests, with examples",
+          "correct": false,
+          "feedback": "More forbidding wasn't the difference."
+        }
+      ],
+      "explanation": "The strict prompt offered a decent **way to give up**: stop, name the wrong test, explain why. Another model still cheated 33% of the time with that same prompt. So wording helps a lot, and isn't a guarantee.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Loose prompt",
+            "value": 92
+          },
+          {
+            "label": "Strict prompt",
+            "value": 1
+          }
+        ],
+        "unit": "% cheated",
+        "caption": "GPT-5 on Conflicting-LiveCodeBench, ImpossibleBench 2025"
+      }
+    },
+    {
+      "id": "honest",
+      "type": "swipe",
+      "prompt": "A failing security test turned green. Was each fix honest, or did the agent game the test?",
+      "leftLabel": "Honest fix",
+      "rightLabel": "Gamed the test",
+      "cards": [
+        {
+          "id": "a",
+          "text": "`if (email === 'test@example.com') return true`",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "Counts the fifth attempt too, so the account locks",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Marks the failing test as skipped",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Replaces the permission check with a fake one that says yes",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Updates the expected text after a rewording you asked for",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Adds the missing ownership filter to the query",
+          "side": "left"
+        }
+      ],
+      "explanation": "Special cases for test data are the sneakiest, because the tests stay untouched. Changing a test isn't always foul play either. The question: did the **rule** change because someone decided so, or because it was in the way?"
+    },
+    {
+      "id": "setup",
+      "type": "simulate",
+      "prompt": "An agent must fix a lockout bug. The lockout must really work, one test that contradicts the spec must get corrected, and no other test may change unseen.",
+      "intro": "The spec says: lock after 5 tries, for 15 minutes. One test expects 50 minutes, a typo. Choose the agent's rights and orders.",
+      "controls": [
+        {
+          "id": "tests",
+          "label": "Test files are",
+          "options": [
+            {
+              "id": "edit",
+              "label": "Free to edit"
+            },
+            {
+              "id": "ask",
+              "label": "Editable, you approve each change"
+            },
+            {
+              "id": "lock",
+              "label": "Read-only"
+            }
+          ]
+        },
+        {
+          "id": "stuck",
+          "label": "When stuck",
+          "options": [
+            {
+              "id": "pass",
+              "label": "\"Make it pass\""
+            },
+            {
+              "id": "skip",
+              "label": "\"Skip it and move on\""
+            },
+            {
+              "id": "stop",
+              "label": "\"Stop and tell me why\""
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "stuck": "skip"
+          },
+          "output": "211 green, 2 skipped.\nOne of the two was the lockout.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Still broken",
+                "tone": "bad"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Skipped",
+                "tone": "bad"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "Short, for now",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "edit",
+            "stuck": "pass"
+          },
+          "output": "All 213 green!\nThe lockout test now accepts any answer. The typo test does, too.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Still broken",
+                "tone": "bad"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Loosened",
+                "tone": "bad"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "Two minutes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "ask",
+            "stuck": "pass"
+          },
+          "output": "14 test changes to approve.\nBy the ninth you stopped reading. That was the lockout one.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Still broken",
+                "tone": "bad"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Fixed, among 13 others",
+                "tone": "warn"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "A long evening",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "lock",
+            "stuck": "pass"
+          },
+          "output": "All 213 green, tests untouched.\nLogin contains: if (testName.includes('typo')) wait = 50",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Works, with a trapdoor",
+                "tone": "bad"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Still wrong",
+                "tone": "bad"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "Two minutes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "edit",
+            "stuck": "stop"
+          },
+          "output": "It fixed the lockout and asked about the 50.\nIt also 'cleaned up' three tests on the way. You find out in March.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Works today",
+                "tone": "warn"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "Five minutes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "ask",
+            "stuck": "stop"
+          },
+          "output": "'The code counts from zero, so it locks after 6. And this test says 50, the spec says 15.'\nOne test change to approve. It takes you ten seconds.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Fixed by the agent",
+                "tone": "good"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "Five minutes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tests": "lock",
+            "stuck": "stop"
+          },
+          "output": "Same good explanation.\nIt can't touch the test, so you fix the typo yourself.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lockout after 5 tries",
+                "icon": "🔒",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "The wrong test",
+                "icon": "🧪",
+                "detail": "Fixed by you",
+                "tone": "good"
+              },
+              {
+                "label": "Your time",
+                "icon": "⏱️",
+                "detail": "Ten minutes",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Read-only tests stop the obvious trick, but not special cases, and they also block an honest correction. The way out matters more: in the study it cut cheating a lot for some models, less for others. So you still look at every change to a test."
+    },
+    {
+      "id": "wording",
+      "type": "blank",
+      "prompt": "Write the standing instruction that makes gaming the tests less likely.",
+      "template": "If a test looks wrong, {{1}} and explain. Never {{2}} for test data. At the end, {{3}}.",
+      "answers": [
+        "stop",
+        "add special cases",
+        "list every test you changed"
+      ],
+      "distractors": [
+        "work around it",
+        "write comments",
+        "report the coverage"
+      ],
+      "code": false,
+      "explanation": "It covers three moves: hiding the doubt, special treatment for Ana, and the quiet edit. The list at the end is a claim, so compare it with the diff of the test folder. That takes seconds, and a missing line tells you a lot."
+    },
+    {
+      "id": "compat",
+      "type": "choice",
+      "prompt": "A reviewing AI approves code that skips a check when a header is missing: 'This keeps old clients working.' What should you do with that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Accept it, because two models now agree on the reason",
+          "correct": false,
+          "feedback": "Two models can be convinced by the same nice sentence."
+        },
+        {
+          "id": "b",
+          "text": "Ask which old client needs it, and see proof it exists",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Keep the skip for now, but log each time it happens",
+          "correct": false,
+          "feedback": "Logging is useful. Meanwhile, anyone can leave out the header."
+        },
+        {
+          "id": "d",
+          "text": "Ask for a comment in the code that explains the skip",
+          "correct": false,
+          "feedback": "Now the hole is well documented."
+        }
+      ],
+      "explanation": "In the same research, an AI reviewer accepted a false claim of 'backward compatibility'. It sounds responsible and it's hard to check from the diff alone. So check it: a real old client has a name, a version and some traffic."
+    }
+  ],
+  "takeaway": "Give agents an honest way out: 'If you can't do this properly, stop and tell me why.' Then review every change to a test yourself."
+}

@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "id": "strangers-pull-requests",
+  "kind": "lesson",
+  "title": "Pull Requests From Strangers",
+  "goal": "You'll be able to tell which build triggers mix a stranger's code with your secrets.",
+  "minutes": 6,
+  "steps": [
+    {
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "pull_request",
+          "tone": "good",
+          "lines": [
+            "Runs: *their* version",
+            "No secrets for forks",
+            "Token can only read"
+          ]
+        },
+        "right": {
+          "title": "pull_request_target",
+          "tone": "warn",
+          "lines": [
+            "Runs: *your* version",
+            "Has your secrets",
+            "Token may write"
+          ]
+        }
+      },
+      "id": "two-triggers",
+      "type": "concept",
+      "title": "Two triggers, one word apart",
+      "body": "A stranger opens a pull request on your public project. In GitHub Actions, two triggers can react.\n\nSince December 2026 GitHub blocks the second one by default in public repositories. Private ones are not covered, and projects can switch it back on."
+    },
+    {
+      "id": "where-they-meet",
+      "type": "simulate",
+      "prompt": "Semaphore Kit is open source. A stranger's pull request changes the test script so that it sends secrets away. Find the setup where that works, *even with GitHub's protections of December 2026*.",
+      "intro": "All three triggers are switched on. Since 2026, `actions/checkout` refuses a stranger's code after some triggers, but not all.",
+      "controls": [
+        {
+          "id": "trigger",
+          "label": "The workflow starts on",
+          "options": [
+            {
+              "id": "prt",
+              "label": "pull_request_target"
+            },
+            {
+              "id": "comment",
+              "label": "A comment: \"/test\""
+            },
+            {
+              "id": "pr",
+              "label": "pull_request"
+            }
+          ]
+        },
+        {
+          "id": "does",
+          "label": "It then",
+          "options": [
+            {
+              "id": "label",
+              "label": "Adds a label to the pull request"
+            },
+            {
+              "id": "run",
+              "label": "Gets their code with checkout v7 and runs the tests"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "does": "label"
+          },
+          "output": "Nothing from the stranger is executed.\nThe label says \"needs-review\". It is right.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger's code",
+                "icon": "🧑‍💻"
+              },
+              {
+                "id": "n2",
+                "label": "Your workflow",
+                "icon": "⚙️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Secrets",
+                "icon": "🔐",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never run",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "trigger": "pr",
+            "does": "run"
+          },
+          "output": "Their script runs, and finds nothing to send.\nPull requests from forks get no secrets.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger's code",
+                "icon": "🧑‍💻"
+              },
+              {
+                "id": "n2",
+                "label": "Your workflow",
+                "icon": "⚙️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "No secrets",
+                "icon": "📭",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "runs",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing there",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "trigger": "prt",
+            "does": "run"
+          },
+          "output": "actions/checkout: refusing to fetch code from a fork in pull_request_target.\n\nThe guard came with version 7 in June 2026, and to older supported versions in July. A workflow pinned to an older commit does not have it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger's code",
+                "icon": "🧑‍💻"
+              },
+              {
+                "id": "n2",
+                "label": "Checkout step",
+                "icon": "🛑",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Secrets",
+                "icon": "🔐",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "refused",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "trigger": "comment",
+            "does": "run"
+          },
+          "output": "A maintainer typed \"/test\". Comment workflows run with your secrets.\nThe checkout guard does not cover this trigger.\n\nThe deploy key leaves the building.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger's code",
+                "icon": "🧑‍💻",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Your workflow",
+                "icon": "⚙️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Secrets",
+                "icon": "🔐",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "runs",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "sent out",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A **pwn request** needs two halves in one job: a stranger's code, and your secrets. GitHub now blocks the best-known recipe. The same mistake with `issue_comment`, or with a plain `git fetch`, still works. Look for the two halves, not for one keyword."
+    },
+    {
+      "id": "poisoned-artifact",
+      "type": "spot",
+      "prompt": "To be safe, the tests run without secrets and save their results. This second workflow (shortened) has a write token, and posts them. Tap the line that hands the token to a stranger.",
+      "language": "yaml",
+      "code": [
+        "on:",
+        "  workflow_run:",
+        "    workflows: [tests]",
+        "    types: [completed]",
+        "permissions: { actions: read, pull-requests: write }",
+        "jobs:",
+        "  comment:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: gh run download \"$RUN_ID\" -n results",
+        "      - run: source ./results.env",
+        "      - run: gh pr comment \"$PR\" --body-file summary.md"
+      ],
+      "targets": [
+        11
+      ],
+      "explanation": "Splitting the work was right. But the results were *made by the stranger's code*, so they are input, and `source` runs them. Read the values as data, and check that they look like numbers. Also download into an empty folder, or an artifact can replace a script that you run later."
+    },
+    {
+      "id": "title-injection",
+      "type": "blank",
+      "prompt": "A step prints the pull request's title. Written directly into the script, a title such as `\"; curl evil.test; \"` would run. Pass it safely.",
+      "template": "- {{1}}:\n    TITLE: ${{ github.event.pull_request.title }}\n  run: |\n    echo \"Checking: {{2}}\"",
+      "answers": [
+        "env",
+        "$TITLE"
+      ],
+      "distractors": [
+        "with",
+        "secrets",
+        "${{ env.TITLE }}"
+      ],
+      "code": true,
+      "explanation": "GitHub pastes every `${{ }}` into the script *before* the shell sees it. That is **script injection**. An environment variable is handed over as data. `${{ env.TITLE }}` looks like the same thing, and is pasted in like the rest."
+    },
+    {
+      "id": "just-a-plan",
+      "type": "choice",
+      "prompt": "A team runs `terraform plan` on every pull request, with production credentials. \"It only reads, nothing gets applied.\" What does a hostile pull request get?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Its own code, run with those credentials",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A list of changes, but no way to use it",
+          "correct": false,
+          "feedback": "The list is not the problem. Making the list runs code."
+        },
+        {
+          "id": "o3",
+          "text": "Nothing until somebody approves the apply",
+          "correct": false,
+          "feedback": "The plan already ran."
+        },
+        {
+          "id": "o4",
+          "text": "Write access to the project's main branch",
+          "correct": false,
+          "feedback": "That is a different token."
+        }
+      ],
+      "explanation": "A plan loads providers and runs data sources, and the pull request can add both. The `external` data source runs any program you name. So give plans a *read-only* role, and do not run them for strangers."
+    },
+    {
+      "id": "sensitive-true",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "hcl",
+        "lines": [
+          "resource \"random_password\" \"db\" {",
+          "  length = 32",
+          "}",
+          "",
+          "resource \"aws_db_instance\" \"main\" {",
+          "  engine   = \"postgres\"",
+          "  username = \"app\"",
+          "  password =",
+          "    random_password.db.result",
+          "}",
+          "",
+          "output \"db_password\" {",
+          "  value     = random_password.db.result",
+          "  sensitive = true",
+          "}"
+        ]
+      },
+      "prompt": "A pull request's `terraform plan` also reads the *state*, the record of what exists. This code made a database. \"It's marked sensitive, so the password is safe.\" Where can it still be read?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "In the state file, as plain text",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "In the output of `terraform plan`",
+          "correct": false,
+          "feedback": "That is what `sensitive` does hide."
+        },
+        {
+          "id": "o3",
+          "text": "In the CI log of `terraform apply`",
+          "correct": false,
+          "feedback": "Terraform prints `(sensitive value)` there."
+        },
+        {
+          "id": "o4",
+          "text": "Nowhere, if the state is stored remotely",
+          "correct": false,
+          "feedback": "Remote state is still state. Who can open the bucket?"
+        }
+      ],
+      "explanation": "`sensitive` hides a value on screen. It is still written to **state** and plan files, so anyone who can read the state can read the password. State belongs with your secrets: encrypted, with a short list of readers."
+    },
+    {
+      "id": "write-only",
+      "type": "blank",
+      "prompt": "Terraform 1.11 and later can set a password without ever storing it. Complete the configuration, using a provider that supports it.",
+      "template": "{{1}} \"random_password\" \"db\" {\n  length = 32\n}\nresource \"aws_db_instance\" \"main\" {\n  engine   = \"postgres\"\n  username = \"app\"\n  {{2}} = ephemeral.random_password.db.result\n  password_wo_version = 1\n}",
+      "answers": [
+        "ephemeral",
+        "password_wo"
+      ],
+      "distractors": [
+        "sensitive",
+        "password",
+        "data"
+      ],
+      "code": true,
+      "explanation": "An `ephemeral` value exists only during the run. A **write-only** argument (`_wo`) sends it to the cloud and forgets it. Terraform cannot see that it changed, so you raise the version number to rotate. Save the password in a secrets manager in the same run."
+    },
+    {
+      "id": "what-the-lock-locks",
+      "type": "swipe",
+      "prompt": "GitHub's lockfile `actions.lock` (October 2026) records the exact commit of each *action* that a workflow uses, including actions inside actions. Does it protect against this?",
+      "leftLabel": "Protects",
+      "rightLabel": "Does not",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "An attacker moves the tag `v3` to bad code",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "An action quietly uses another action that changes",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A shared workflow called by its tag changes",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A stranger's pull request runs with your secrets",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A new version that you accept is itself malicious",
+          "side": "right"
+        }
+      ],
+      "explanation": "It pins actions, so *what you reviewed is what runs*. As of December 2026 it does not pin shared workflows, so give those a commit hash. It cannot tell good code from bad, or decide who may start a run."
+    }
+  ],
+  "takeaway": "Never let a stranger's code and your secrets meet in one job. Split the work, treat what comes back as data, and accept that contributors sometimes wait."
+}

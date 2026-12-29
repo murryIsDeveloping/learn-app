@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "id": "photo-uploads",
+  "kind": "lesson",
+  "title": "\"Let them upload a photo\"",
+  "goal": "You'll be able to plan the whole life of an uploaded file, from arrival to deletion.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Inkling is a booking app for tattoo studios. Clients upload a phone photo, taken at home, of where the tattoo will go. File type and size are checked. What else may arrive that nobody meant to send?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Where the photo was taken",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A link back to the client's photo library",
+          "correct": false,
+          "feedback": "The picker hands over a copy, not access."
+        },
+        {
+          "id": "o4",
+          "text": "The phone's network address at the time",
+          "correct": false,
+          "feedback": "Your server sees the address of the *upload*. The photo doesn't hold one."
+        },
+        {
+          "id": "o3",
+          "text": "The other pictures taken that evening",
+          "correct": false,
+          "feedback": "The picker hands over only the chosen file."
+        }
+      ],
+      "explanation": "Phone photos can carry **metadata**: time, device and sometimes GPS coordinates. A shoulder photo can include a home address. Some phones and pickers now strip the location, others don't, so don't count on it. Re-encode the image and drop the metadata.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Client at home",
+            "icon": "🏠"
+          },
+          {
+            "id": "n2",
+            "label": "Phone photo",
+            "icon": "📷"
+          },
+          {
+            "id": "n3",
+            "label": "Tattoo studio",
+            "icon": "🖋️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "takes",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "uploads",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "life",
+      "type": "explore",
+      "title": "A file has a life story",
+      "body": "Most reviews stop at \"check the type\". Tap each stage.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Arrival",
+          "icon": "📥",
+          "detail": "It is unverified. Keep it somewhere nobody else can open. This is **quarantine**."
+        },
+        {
+          "id": "h2",
+          "label": "Processing",
+          "icon": "🔬",
+          "detail": "Your code opens a stranger's file. Do it in an isolated worker with limits on time and memory."
+        },
+        {
+          "id": "h3",
+          "label": "Serving",
+          "icon": "🌐",
+          "detail": "Use a separate host for user files, so a file that turns out to be a web page isn't *your* page."
+        },
+        {
+          "id": "h4",
+          "label": "Deletion",
+          "icon": "🗑️",
+          "detail": "The booking is deleted. Are the original, the three thumbnails and the cached copy gone too?"
+        }
+      ],
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "photo.jpg",
+          "  Size      4032 x 3024",
+          "  Camera    Phone, rear",
+          "  Taken     Sunday 21:14",
+          "  GPS       51.5 N, 0.1 W"
+        ],
+        "caption": "What travels with the picture"
+      }
+    },
+    {
+      "id": "flow",
+      "type": "order",
+      "prompt": "A studio app lets phones upload straight to cloud storage with a signed URL. Put the safe path of one photo in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The app checks that this client may add a photo"
+        },
+        {
+          "id": "i2",
+          "text": "The app signs a short-lived upload URL"
+        },
+        {
+          "id": "i3",
+          "text": "The phone sends the file to a private holding area"
+        },
+        {
+          "id": "i4",
+          "text": "A worker re-encodes it and drops the metadata"
+        },
+        {
+          "id": "i5",
+          "text": "The new copy is attached to the booking"
+        }
+      ],
+      "explanation": "The app gives permission *before* the file exists, so the signature says nothing about what arrives. That's why the worker must run before anyone else sees it. Attaching too early is the usual slip: for a few seconds, everyone gets the raw file."
+    },
+    {
+      "id": "signed",
+      "type": "concept",
+      "title": "What a signed URL really is",
+      "body": "AWS describes presigned URLs as **bearer tokens**: whoever has one can use it, and more than once, until it expires. Uploading to an existing name replaces the old file. So choose the file name yourself, make it unique, and keep the lifetime to minutes.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "App",
+            "icon": "📱"
+          },
+          {
+            "id": "n2",
+            "label": "Signed URL",
+            "icon": "🎫",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Holding area",
+            "icon": "📦"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "5 minutes",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "one new name",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "bomb",
+      "type": "simulate",
+      "prompt": "Process clients' phone photos without taking bookings down: not today, and not when a flaw is found in the image library.",
+      "intro": "A 500 KB file claims to be 60,000 by 60,000 pixels. Opened in memory, that is over 10 GB. Choose the limits.",
+      "controls": [
+        {
+          "id": "limit",
+          "label": "Limit",
+          "options": [
+            {
+              "id": "bytes",
+              "label": "File size: 10 MB"
+            },
+            {
+              "id": "pixels",
+              "label": "File size and pixel count"
+            },
+            {
+              "id": "tiny",
+              "label": "File size, and at most 2 megapixels"
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "label": "Resize images in",
+          "options": [
+            {
+              "id": "web",
+              "label": "The booking server"
+            },
+            {
+              "id": "worker",
+              "label": "A separate worker"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "limit": "bytes",
+            "where": "web"
+          },
+          "output": "500 KB? Welcome in!\nThe booking site is down for every studio.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Size check",
+                "icon": "📏",
+                "detail": "Passed: 500 KB",
+                "tone": "bad"
+              },
+              {
+                "label": "Image library",
+                "icon": "🖼️",
+                "detail": "Asks for 10 GB",
+                "tone": "bad"
+              },
+              {
+                "label": "Booking site",
+                "icon": "📅",
+                "detail": "Down",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "limit": "bytes",
+            "where": "worker"
+          },
+          "output": "The worker falls over and restarts, then tries again.\nBookings still work. Photos don't.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Size check",
+                "icon": "📏",
+                "detail": "Passed: 500 KB",
+                "tone": "bad"
+              },
+              {
+                "label": "Image library",
+                "icon": "🖼️",
+                "detail": "Worker crashes",
+                "tone": "warn"
+              },
+              {
+                "label": "Booking site",
+                "icon": "📅",
+                "detail": "Up",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "limit": "pixels",
+            "where": "web"
+          },
+          "output": "Refused. Next month a flaw is found in the image library,\nand it runs right beside your bookings.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Size check",
+                "icon": "📏",
+                "detail": "Refused: too many pixels",
+                "tone": "good"
+              },
+              {
+                "label": "Image library",
+                "icon": "🖼️",
+                "detail": "Runs next to everything",
+                "tone": "warn"
+              },
+              {
+                "label": "Booking site",
+                "icon": "📅",
+                "detail": "Up, for now",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "limit": "pixels",
+            "where": "worker"
+          },
+          "output": "Refused before decoding. And if the library has a bad day,\nit has it alone.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Size check",
+                "icon": "📏",
+                "detail": "Refused: too many pixels",
+                "tone": "good"
+              },
+              {
+                "label": "Image library",
+                "icon": "🖼️",
+                "detail": "Isolated",
+                "tone": "good"
+              },
+              {
+                "label": "Booking site",
+                "icon": "📅",
+                "detail": "Up",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "limit": "tiny"
+          },
+          "output": "The bomb is refused. So is every normal phone photo,\nand clients start sending them by private message.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Size check",
+                "icon": "📏",
+                "detail": "Refused: the bomb and everyone else",
+                "tone": "bad"
+              },
+              {
+                "label": "Image library",
+                "icon": "🖼️",
+                "detail": "Has nothing to do",
+                "tone": "warn"
+              },
+              {
+                "label": "Booking site",
+                "icon": "📅",
+                "detail": "Up",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A **decompression bomb** is small when stored and enormous when opened. Limit what comes *out*, not only what goes in. The isolated worker is for the problems you haven't heard of yet."
+    },
+    {
+      "id": "random",
+      "type": "choice",
+      "prompt": "A tattoo studio app stores client photos at long random addresses, open to anyone who has the address. A developer says \"nobody can guess them, so they're private\". What does that miss?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "An address can be shared, logged and never taken back",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Search engines can list every file in a storage bucket",
+          "correct": false,
+          "feedback": "Only if listing is switched on, which is another mistake."
+        },
+        {
+          "id": "o2",
+          "text": "Long random addresses can be guessed within a few days",
+          "correct": false,
+          "feedback": "Not with enough randomness. Guessing isn't the weak point."
+        },
+        {
+          "id": "o4",
+          "text": "Browsers refuse to show images without a login check",
+          "correct": false,
+          "feedback": "They show them happily. That's the issue."
+        }
+      ],
+      "explanation": "It works like a key with no name on it, and it can't tell a client from an ex-employee. For body photos, check access on each request and hand out short-lived links. For a public avatar, the random address is fine."
+    },
+    {
+      "id": "ask",
+      "type": "multi",
+      "prompt": "A tattoo app adds photo uploads. File names are generated, a worker re-saves each picture without metadata, and access is checked at each view. Which questions are still open?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "What if someone uploads something illegal?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Can one upload replace another client's photo?",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Can a former employee open a photo from an old link?",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Which copies exist, and what deletes them?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Can a photo tell the studio where the client lives?",
+          "correct": false
+        }
+      ],
+      "explanation": "Illegal content is the one that surprises teams. The moment strangers can store files with you, you are a **host**, and need a way to report, remove and escalate. Laws differ by country, so ask a lawyer before launch and not after the first report."
+    }
+  ],
+  "takeaway": "Treat an uploaded file as unverified until your own worker has rebuilt it. Then give it an owner, a viewer list and an end."
+}

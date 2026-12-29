@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "id": "confused-deputy",
+  "kind": "lesson",
+  "title": "The helpful compiler",
+  "goal": "You'll be able to recognise a confused deputy, design one out, and say when the name doesn't fit.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "hardy",
+      "type": "concept",
+      "title": "A bill disappears",
+      "body": "A nearly true story, as Norm Hardy put it in 1988. A shared computer had a compiler that could write to a system folder, because it kept statistics there. Users could name a file for debug output. One day somebody named the **billing file**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "User",
+            "icon": "🧑‍💻"
+          },
+          {
+            "id": "n2",
+            "label": "Compiler",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n3",
+            "label": "Statistics",
+            "icon": "📈"
+          },
+          {
+            "id": "n4",
+            "label": "Billing file",
+            "icon": "🧾"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "output name",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "may write",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "may write",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler-why",
+      "type": "choice",
+      "prompt": "In Hardy's 1988 story, a user could not write to the billing file. They gave its name to the compiler as an output file, and it was overwritten. What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The compiler used its own rights for the user's wish",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The user broke into the system folder directly",
+          "correct": false,
+          "feedback": "They only typed a file name. The compiler did the rest."
+        },
+        {
+          "id": "c",
+          "text": "The compiler should never have had write access",
+          "correct": false,
+          "feedback": "It needed that access for its statistics. That part was legitimate."
+        },
+        {
+          "id": "d",
+          "text": "The operating system forgot to check the write",
+          "correct": false,
+          "feedback": "It checked. The compiler was allowed to write there, so it said yes."
+        }
+      ],
+      "explanation": "The compiler served two masters: itself and the user. It couldn't say *which* one a given write was for. Hardy named this the **confused deputy**: a program with authority, talked into using it for someone without."
+    },
+    {
+      "id": "ambient",
+      "type": "concept",
+      "title": "Power that is just in the air",
+      "body": "The root cause has a name: **ambient authority**. The program's rights apply to everything it does, without it saying which right it's using, or for whom. The opposite is a **capability**: something that names one object *and* grants the right to use it.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Ambient authority",
+          "tone": "warn",
+          "lines": [
+            "\"Write to /bill\"",
+            "Checked against all my rights",
+            "Why am I allowed? No idea"
+          ]
+        },
+        "right": {
+          "title": "Capability",
+          "tone": "good",
+          "lines": [
+            "\"Write to *this*\"",
+            "It is the right itself",
+            "No thing handed over, no access"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ambient-or-not",
+      "type": "swipe",
+      "prompt": "Is this ambient authority, or a capability for one thing?",
+      "leftLabel": "Ambient",
+      "rightLabel": "Capability",
+      "cards": [
+        {
+          "id": "c",
+          "text": "A database login shared by every app feature",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A signed URL to upload one file, once",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "An open file handle passed to a helper process",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "An invite link that opens one document",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "A cloud role attached to the whole server",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A session cookie the browser adds by itself",
+          "side": "left"
+        }
+      ],
+      "explanation": "If it silently applies to whatever you do next, it's ambient. If it only works for the thing it came with, it's a capability. CSRF is a confused deputy too: the browser adds your cookie to someone else's idea."
+    },
+    {
+      "id": "export-deputy",
+      "type": "spot",
+      "prompt": "A clinic platform lets apps ask for exports. The export service can write to every clinic's folder. Tap the line that makes it a confused deputy.",
+      "language": "typescript",
+      "code": [
+        "app.post('/export', auth, async (req, res) => {",
+        "  const { report, path } = req.body",
+        "  await assertCanRead(req.user, report)",
+        "  const pdf = await render(report)",
+        "  // storage uses the service's own credentials",
+        "  await storage.put(path, pdf)",
+        "  res.sendStatus(204)",
+        "})"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The read is checked against the user. The write isn't: the caller picks `path`, and the service's own rights decide. Fix it by checking the user may write there, or by having the user hand over a one-time upload link. Reading `path` from the body is harmless until it's used."
+    },
+    {
+      "id": "definer",
+      "type": "blank",
+      "prompt": "In PostgreSQL, a builder writes a function that staff may call. Choose whose rights it runs with.",
+      "template": "-- runs with the caller's rights\nCREATE FUNCTION a() ... SECURITY {{1}};\n-- runs with the owner's rights\nCREATE FUNCTION b() ... SECURITY {{2}};",
+      "answers": [
+        "INVOKER",
+        "DEFINER"
+      ],
+      "distractors": [
+        "VIEWER",
+        "BARRIER"
+      ],
+      "code": true,
+      "explanation": "`INVOKER` is the default. `DEFINER` lends the owner's rights to every caller, so it's a deputy by design. The docs tell you to pin its `search_path` and take `EXECUTE` away from `PUBLIC`, who gets it by default."
+    },
+    {
+      "id": "deputy-or-flow",
+      "type": "swipe",
+      "prompt": "Confused deputy: someone without the right gets a program to use *its* right for them. Broken information flow: every reader was allowed, but the contents went too far. Which is it?",
+      "leftLabel": "Confused deputy",
+      "rightLabel": "Broken flow",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Vera's note is summarised in a table that Tom, an app member, may read",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "The app fetches the note for Tom with its builder's rights",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A dashboard emails one manager's view to her whole team",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A caller types a folder name, and an export service writes there",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A visitor changes the ID on a page that runs as its owner",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A bot answers an allowed question in a channel of 12 people",
+          "side": "right"
+        }
+      ],
+      "explanation": "Try the deputy's fix: check whether *this person* may do *this thing*. It stops the export and the visitor. It does nothing about Tom, who tricked nobody and **is** allowed to read that row. So lead with **broken information flow** when a copy is the problem. \"Deputy\" sends people to a check that passes."
+    }
+  ],
+  "takeaway": "When a service acts on a name, path or ID someone gave it, ask whose rights decide. If the answer is \"ours\", you may have a confused deputy.",
+  "mission": {
+    "title": "Read the original, it is short",
+    "brief": "Hardy's paper is a couple of pages, funny, and still describes last month's incident somewhere.",
+    "minutes": 15,
+    "steps": [
+      "Search for \"The Confused Deputy Hardy 1988\" and open a university copy.",
+      "Find the sentence where the compiler has two sources of authority.",
+      "Think of one modern service that takes a path, URL or ID and acts with its own credentials.",
+      "Retell the story to someone in under a minute, with your modern example at the end."
+    ],
+    "done": "You told the story once, out loud, and the other person got it."
+  }
+}

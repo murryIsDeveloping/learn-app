@@ -126,6 +126,14 @@ export function runSimulation(
   }
 }
 
+/** The controls that still need a choice. A run only makes sense when there are none. */
+export function openControls<C extends { id: string; options: readonly { id: string }[] }>(
+  controls: readonly C[],
+  settings: Readonly<Record<string, string>>,
+): C[] {
+  return controls.filter((control) => !control.options.some((option) => option.id === settings[control.id]))
+}
+
 export type ScenarioPosition =
   | { kind: 'node'; node: StepOf<'scenario'>['nodes'][number] }
   | { kind: 'ending'; ending: StepOf<'scenario'>['endings'][number] }

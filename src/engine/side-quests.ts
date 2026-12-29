@@ -41,13 +41,13 @@ export function newBookmarkCode(rng: Rng, taken: Progress['bookmarks'], modules:
   for (;;) {
     const code = Array.from({ length: CODE_LENGTH }, () => pickOne(CODE_LETTERS, rng)).join('')
     // A code that a side quest already lists would be ready at once.
-    if (!Object.hasOwn(taken, code) && !findAnswer(modules, code)) return code
+    if (!Object.hasOwn(taken, code) && !isAnswered(modules, code)) return code
   }
 }
 
-/** The side quest that answers a bookmark. */
-export function findAnswer(modules: readonly Module[], code: string): SideQuestModule | null {
-  return modules.filter(isSideQuest).find(({ sideQuest }) => sideQuest.bookmarks?.includes(code)) ?? null
+/** Whether a side quest answers a bookmark. More than one may. */
+export function isAnswered(modules: readonly Module[], code: string): boolean {
+  return modules.some(({ sideQuest }) => sideQuest?.bookmarks?.includes(code))
 }
 
 /** Adds a bookmark or changes it. An edit also brings back one that was deleted in another tab. */
@@ -70,7 +70,7 @@ export function tidyQuestion(text: string): string {
 export function waitingBookmarks(progress: Pick<Progress, 'bookmarks'>, modules: readonly Module[]): BookmarkEntry[] {
   return Object.entries(progress.bookmarks)
     .map(([code, bookmark]) => ({ code, ...bookmark }))
-    .filter(({ code }) => !findAnswer(modules, code))
+    .filter(({ code }) => !isAnswered(modules, code))
     .toSorted((a, b) => b.createdAt - a.createdAt || a.code.localeCompare(b.code))
 }
 

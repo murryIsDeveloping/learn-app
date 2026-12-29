@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "id": "asking-boss",
+  "kind": "boss",
+  "title": "Boss: The Vet in a Hurry",
+  "goal": "You'll be able to read an app brief and ask an agent for the parts nobody wrote down.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "**Pawprint** is a vet clinic portal, built by an agent from one-line tickets. For each risk: does this brief bring it in, or not?",
+      "leftLabel": "Not from this brief",
+      "rightLabel": "Yes, it applies",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A previous owner still reads the pet's history",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A forwarded share link works for years",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A stranger's issue gives the agent orders",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Two quick taps order the medicine twice",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A thief copies card numbers from Pawprint's database",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A saved card pays for a stranger's refill",
+          "side": "right"
+        }
+      ],
+      "explanation": "Pets change homes, links get forwarded and taps get repeated: each feature brings its own. The two that don't apply are real risks elsewhere. Here one design choice rules each out: the tickets come from the team, and the card numbers never reach Pawprint. Change that, and the answer changes.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Records",
+            "icon": "📋",
+            "detail": "Owners read their pet's medical history"
+          },
+          {
+            "label": "Share link",
+            "icon": "🔗",
+            "detail": "Send the history to another vet"
+          },
+          {
+            "label": "Refills",
+            "icon": "💊",
+            "detail": "Paid by saved card. Numbers stay with the payment provider"
+          },
+          {
+            "label": "How it is built",
+            "icon": "🤖",
+            "detail": "An agent, from the team's own one-line tickets"
+          }
+        ]
+      }
+    },
+    {
+      "id": "strongest",
+      "type": "choice",
+      "prompt": "A vet clinic portal gets the ticket 'Let owners download pet records.' Which version would you send to the agent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the current owner. A past owner gets 404. Test both.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Follow OWASP on broken access control. Add full tests.",
+          "correct": false,
+          "feedback": "It names a topic. It leaves the hard question to the agent."
+        },
+        {
+          "id": "c",
+          "text": "Signed URLs with 15-minute expiry. Test that they expire.",
+          "correct": false,
+          "feedback": "It answers how, and skips who."
+        },
+        {
+          "id": "d",
+          "text": "Require login with MFA. Test that visitors get 401.",
+          "correct": false,
+          "feedback": "A past owner has a login too."
+        }
+      ],
+      "explanation": "Pets get sold, given away and shared after a breakup. The strongest line covers the case that hurts and says how you'll see it. The MFA version is good security for a different question."
+    },
+    {
+      "id": "ticket",
+      "type": "blank",
+      "prompt": "Former owners can still open `/records/:id` in a vet portal. Function-level means 'may use this feature', object-level means 'may touch this record'. Complete the request.",
+      "template": "Enforce {{1}} authorisation on /records/:id. A former owner gets {{2}}. The same goes for any {{3}} they made.",
+      "answers": [
+        "object-level",
+        "404",
+        "share link"
+      ],
+      "distractors": [
+        "function-level",
+        "a login page",
+        "refill order"
+      ],
+      "code": false,
+      "explanation": "Owners may use the feature. The question is **which record**, so it's object-level. A login page helps nobody, because the former owner can log in. And the share link is the side door: made by the right person, back when they were the right person."
+    },
+    {
+      "id": "swallow",
+      "type": "spot",
+      "prompt": "An agent wrote this test for a clinic board. It passes even when viewers can delete. Tap the line that hides the failure.",
+      "language": "python",
+      "code": [
+        "def test_viewer_cannot_delete(api):",
+        "    board = make_board(owner=\"olga\")",
+        "    viewer = api.login(\"vera\", role=\"viewer\")",
+        "    try:",
+        "        r = viewer.delete(f\"/boards/{board.id}\")",
+        "        assert r.status_code == 403",
+        "        assert Board.exists(board.id)",
+        "    except Exception:",
+        "        print(\"viewer was blocked\")"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "A failed `assert` in Python raises `AssertionError`, which is an `Exception`. So the test catches its own failure and prints something cheerful. The asserts are good, and even check the state afterwards. They just never get heard."
+    },
+    {
+      "id": "villains",
+      "type": "match",
+      "prompt": "Four people want something from a pet clinic app. Match each abuse case to the rule you would ask for.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Orders one refill on two phones at once",
+          "right": "One order per prescription, in parallel too"
+        },
+        {
+          "id": "b",
+          "left": "Sends `\"approved\":true` with the form",
+          "right": "Allowlist the fields a client may set"
+        },
+        {
+          "id": "c",
+          "left": "Waits for the interaction check to crash",
+          "right": "Refuse the refill if a check is down"
+        },
+        {
+          "id": "d",
+          "left": "Keeps a share link after the visit",
+          "right": "Links expire and can be revoked"
+        }
+      ],
+      "explanation": "Only the two-phones one is about **timing**. The `approved` one is mass assignment: the client filled in a field that belongs to the vet. And a safety check that's skipped when it breaks is failing open, with a dog at the end of it."
+    },
+    {
+      "id": "process",
+      "type": "simulate",
+      "prompt": "Get an agent to build prescription refills, so that the double order is caught before launch in two weeks.",
+      "intro": "Choose how the work starts and what counts as finished.",
+      "controls": [
+        {
+          "id": "start",
+          "label": "First message",
+          "options": [
+            {
+              "id": "build",
+              "label": "\"Build refills, securely\""
+            },
+            {
+              "id": "all",
+              "label": "\"Model every threat to the portal\""
+            },
+            {
+              "id": "abuse",
+              "label": "\"List refill abuse cases first\""
+            }
+          ]
+        },
+        {
+          "id": "proof",
+          "label": "Done means",
+          "options": [
+            {
+              "id": "cover",
+              "label": "90% test coverage"
+            },
+            {
+              "id": "wrong",
+              "label": "A test for each bad case"
+            },
+            {
+              "id": "hand",
+              "label": "You click through each case"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "start": "all"
+          },
+          "output": "A fine document. 61 pages.\nThe double order is on page 44. You're on page 12, and it's launch day.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Double order thought of",
+                "icon": "💭",
+                "detail": "Yes, on page 44",
+                "tone": "warn"
+              },
+              {
+                "label": "Double order tested",
+                "icon": "🧪",
+                "detail": "Not yet",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "build",
+            "proof": "cover"
+          },
+          "output": "94% coverage. Lovely.\nNo test ever ordered twice.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Double order thought of",
+                "icon": "💭",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Double order tested",
+                "icon": "🧪",
+                "detail": "No",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "build"
+          },
+          "output": "Every bad case it could think of is covered.\nTwo phones at once wasn't one of them.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Double order thought of",
+                "icon": "💭",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Double order tested",
+                "icon": "🧪",
+                "detail": "No",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "abuse",
+            "proof": "cover"
+          },
+          "output": "The double order is on the list.\nThe test runs that code once, politely. Coverage is happy.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Double order thought of",
+                "icon": "💭",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Double order tested",
+                "icon": "🧪",
+                "detail": "Only a single order",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "abuse",
+            "proof": "hand"
+          },
+          "output": "You tap once, walk to the other phone, and tap again.\nFour seconds apart, it works fine. Real twins are faster.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Double order thought of",
+                "icon": "💭",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Double order tested",
+                "icon": "🧪",
+                "detail": "Too slowly to matter",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "abuse",
+            "proof": "wrong"
+          },
+          "output": "On the list, and tested with two orders in the same instant.\nIt broke on Tuesday. It's fixed on Wednesday. One dog, one box.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Double order thought of",
+                "icon": "💭",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Double order tested",
+                "icon": "🧪",
+                "detail": "Yes, in parallel",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Abuse cases decide **what** to look for, and tests decide whether you **found** it. Coverage only says that lines ran. A threat model of everything is worth doing, but not as the first step of one feature with a date on it."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "In Pawprint, an owner can share a pet's history by link, and refills use a saved card. An agent suggests a 'Reorder' button on the shared page. What does the combination create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anyone with the link can spend the owner's money",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A forwarded link shows the history to more people",
+          "correct": false,
+          "feedback": "True, and true before the button. The question is what the two make together."
+        },
+        {
+          "id": "c",
+          "text": "A former owner still sees the pet's old records",
+          "correct": false,
+          "feedback": "A real risk of the records feature. It needs no button."
+        },
+        {
+          "id": "d",
+          "text": "Two quick taps on Reorder send two boxes",
+          "correct": false,
+          "feedback": "Refills had that problem already, with or without a link."
+        }
+      ],
+      "explanation": "The other three are real, and each one was there **before** the button. A link that only **reads** can be a little loose. The moment it can **act**, it's a payment method in a chat history. When features meet, ask what the weakest door can now reach.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Records",
+            "icon": "📋",
+            "detail": "Owners read their pet's medical history"
+          },
+          {
+            "label": "Share link",
+            "icon": "🔗",
+            "detail": "Send the history to another vet"
+          },
+          {
+            "label": "Refills",
+            "icon": "💊",
+            "detail": "Paid by saved card. Numbers stay with the payment provider"
+          },
+          {
+            "label": "How it is built",
+            "icon": "🤖",
+            "detail": "An agent, from the team's own one-line tickets"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-question",
+      "type": "scenario",
+      "prompt": "You join Pawprint's kickoff. The founder says: 'The agent starts tonight. Any last questions?' You get two.",
+      "start": "one",
+      "nodes": [
+        {
+          "id": "one",
+          "text": "The tickets are one line each. Which question first?",
+          "choices": [
+            {
+              "text": "Could the agent write the tests before the code?",
+              "next": "meh",
+              "quality": "ok",
+              "feedback": "A good habit. But tests for which rule? The ticket has none."
+            },
+            {
+              "text": "When a pet changes owner, what should the old owner lose?",
+              "next": "two",
+              "quality": "good",
+              "feedback": "Silence. Then: \"Oh. Everything, I think. Wait, invoices?\""
+            },
+            {
+              "text": "Can we give it OWASP's top ten and our coding standards?",
+              "next": "bad",
+              "quality": "ok",
+              "feedback": "\"Already in the prompt!\" says the founder, relieved."
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "text": "The founder writes that down. One question left.",
+          "choices": [
+            {
+              "text": "Could we add encryption to the medical records?",
+              "next": "meh",
+              "quality": "ok",
+              "feedback": "Sensible. It doesn't decide who the app decrypts them for."
+            },
+            {
+              "text": "How will we see proof before owners get access?",
+              "next": "good",
+              "quality": "good",
+              "feedback": "\"You mean, not just a demo?\" Yes. That."
+            },
+            {
+              "text": "Could a second agent check the first one's work?",
+              "next": "meh",
+              "quality": "ok",
+              "feedback": "It may help. It needs to know the rules, which is the gap."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "Two good questions",
+          "text": "The tickets grew by four lines each. So did the tests.",
+          "success": true
+        },
+        {
+          "id": "meh",
+          "title": "Fine, but",
+          "text": "Something was missing: the rule, or the proof. The agent filled it in, at 2 am.",
+          "success": false
+        },
+        {
+          "id": "bad",
+          "title": "Best practices",
+          "text": "Followed, apparently. Nobody can say which.",
+          "success": false
+        }
+      ],
+      "explanation": "Ask for the decision only the business can make, then for the proof. Tests first, standards and encryption are all good ideas. They just can't fill the gap that one-line tickets leave: nobody has said what should happen."
+    }
+  ],
+  "takeaway": "When someone hands an agent a one-line ticket, ask: 'What decision is missing here, and who should make it?'",
+  "mission": {
+    "title": "Brief an imaginary app",
+    "brief": "Writing one good request from nothing teaches more than reading ten. No code and no real system needed.",
+    "minutes": 20,
+    "steps": [
+      "Imagine an app where neighbours lend each other tools and pay a deposit.",
+      "Write three abuse cases: who, what they gain, how you would notice.",
+      "Turn the worst one into a request: who, what, never, on failure, proof.",
+      "Read it as a lazy agent. What could you still guess wrong? Fix that."
+    ],
+    "done": "You have one request of about five lines in which every line could be tested."
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "id": "the-policy-that-slept",
+  "kind": "lesson",
+  "title": "The Policy That Slept",
+  "goal": "You'll be able to name the quiet ways row-level security gets skipped, and test for them.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "pool-leak",
+      "type": "simulate",
+      "prompt": "Tuckbox handles school lunches. Each request tells PostgreSQL which school it is for, and row-level security does the rest. In testing it never fails. Find the setup that shows one school another's children.",
+      "intro": "Two schools are busy at the same moment. Requests borrow connections from a shared pool.",
+      "controls": [
+        {
+          "id": "how",
+          "label": "The app runs",
+          "options": [
+            {
+              "id": "set",
+              "label": "SET app.school = ..."
+            },
+            {
+              "id": "local",
+              "label": "BEGIN; SET LOCAL app.school = ..."
+            }
+          ]
+        },
+        {
+          "id": "pool",
+          "label": "PgBouncer mode",
+          "options": [
+            {
+              "id": "session",
+              "label": "Session pooling"
+            },
+            {
+              "id": "tx",
+              "label": "Transaction pooling"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "how": "set",
+            "pool": "session"
+          },
+          "output": "Each client keeps its connection until it leaves.\nThen PgBouncer wipes the connection clean for the next one. No leak.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Oak School",
+                "icon": "🌳"
+              },
+              {
+                "id": "n2",
+                "label": "Connection",
+                "icon": "🔌",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Elm School",
+                "icon": "🌲"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "SET oak",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "wiped first",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "set",
+            "pool": "tx"
+          },
+          "output": "Oak runs SET on this connection and finishes.\nElm's SET went to another connection. Elm's query lands on this one.\n\nElm sees Oak's children.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Oak School",
+                "icon": "🌳"
+              },
+              {
+                "id": "n2",
+                "label": "Connection",
+                "icon": "🔌",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Elm School",
+                "icon": "🌲",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "SET oak",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "still \"oak\"",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "how": "local",
+            "pool": "session"
+          },
+          "output": "The setting ends with the transaction. No leak.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Oak School",
+                "icon": "🌳"
+              },
+              {
+                "id": "n2",
+                "label": "Connection",
+                "icon": "🔌",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Elm School",
+                "icon": "🌲"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "SET LOCAL oak",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "already gone",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "local",
+            "pool": "tx"
+          },
+          "output": "The setting ends with the transaction, and so does Oak's turn.\nThe two fit together. No leak. The price: even a simple read now needs a transaction.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Oak School",
+                "icon": "🌳"
+              },
+              {
+                "id": "n2",
+                "label": "Connection",
+                "icon": "🔌",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Elm School",
+                "icon": "🌲"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "SET LOCAL oak",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "already gone",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The policy worked. It was told the wrong school. PgBouncer's documentation lists `SET` as unsupported with transaction pooling. This bug arrives the day you add a pooler, and it only shows when you are busy."
+    },
+    {
+      "id": "is-local",
+      "type": "spot",
+      "prompt": "This helper is meant to set the school for one transaction only. Tap the line that lets the setting live on after `COMMIT`.",
+      "language": "typescript",
+      "code": [
+        "async function forSchool(schoolId, work) {",
+        "  const client = await pool.connect()",
+        "  const sql = \"SELECT set_config('app.school', $1, false)\"",
+        "  try {",
+        "    await client.query('BEGIN')",
+        "    await client.query(sql, [schoolId])",
+        "    const result = await work(client)",
+        "    await client.query('COMMIT')",
+        "    return result",
+        "  } catch (error) {",
+        "    await client.query('ROLLBACK')",
+        "    throw error",
+        "  } finally { client.release() }",
+        "}"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "The third argument means \"only for this transaction\". With `false` it lasts as long as the *connection*, and the connection goes back to the pool. The transaction around it changes nothing. Search for `set_config` and plain `SET`."
+    },
+    {
+      "id": "four-naps",
+      "type": "explore",
+      "title": "Four more places where policies sleep",
+      "body": "Each of these is a normal feature doing what its manual says.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Views",
+          "icon": "🪟",
+          "detail": "By default a view reads tables with its *owner's* rights and policies. If the owner skips RLS, so does everybody who uses the view."
+        },
+        {
+          "id": "h2",
+          "label": "`SECURITY DEFINER`",
+          "icon": "🎩",
+          "detail": "A function marked this way runs as its owner. Handy, and it can carry any caller past the policies."
+        },
+        {
+          "id": "h3",
+          "label": "Background jobs",
+          "icon": "🌙",
+          "detail": "Nightly jobs often log in with `BYPASSRLS`, because \"they need everything\". Then each query must filter by hand again."
+        },
+        {
+          "id": "h4",
+          "label": "Unique checks",
+          "icon": "🔔",
+          "detail": "Unique and foreign key checks ignore RLS on purpose. \"That code is taken\" tells you about a row you cannot see."
+        }
+      ]
+    },
+    {
+      "id": "symptom-cause",
+      "type": "match",
+      "prompt": "Row-level security is on, yet something odd happens at Tuckbox, a school lunch app. Match each symptom to its likely cause.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The totals page counts every school's meals",
+          "right": "A view that runs with its owner's rights"
+        },
+        {
+          "id": "p2",
+          "left": "The Monday email lists another school's allergies",
+          "right": "A job whose role has `BYPASSRLS`"
+        },
+        {
+          "id": "p3",
+          "left": "\"Code already used\", but nobody can find it",
+          "right": "A unique check that ignores policies"
+        },
+        {
+          "id": "p4",
+          "left": "The wrong school appears, only at 12 o'clock",
+          "right": "A setting left behind on a pooled connection"
+        }
+      ],
+      "explanation": "The timing gives the pooled connection away: it needs traffic. The totals page and the Monday email are always wrong, for everyone, so a test finds them. \"Code already used\" is a small leak called a **covert channel**: an answer that reveals something hidden."
+    },
+    {
+      "id": "fix-view-and-key",
+      "type": "blank",
+      "prompt": "Make the view obey the policies of whoever is asking (PostgreSQL 15 or later), and stop meal codes from revealing other schools' codes.",
+      "template": "CREATE VIEW meal_totals\n  WITH ({{1}} = true) AS\n  SELECT day, count(*) FROM meals GROUP BY day;\n\nALTER TABLE meals\n  DROP CONSTRAINT meals_code_key,\n  ADD UNIQUE ({{2}}, code);",
+      "answers": [
+        "security_invoker",
+        "school_id"
+      ],
+      "distractors": [
+        "security_barrier",
+        "security_definer",
+        "created_at"
+      ],
+      "code": true,
+      "explanation": "`security_invoker` makes the view use the caller's rights. `security_barrier` answers a different problem: functions that peek at rows before the filter. With the school in the key, two schools can use the same code. The old rule on `code` alone must go, or it keeps leaking."
+    },
+    {
+      "id": "which-test",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "// connects as: migration user",
+          "const list = await policiesOn('meals')",
+          "expect(list).toHaveLength(1)"
+        ],
+        "caption": "The test they have today"
+      },
+      "prompt": "Tuckbox tests its row-level security by connecting as the migration user and checking that a policy exists. Which test would have caught the leak between schools?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "As the app's role: two schools, one connection",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "As the owner: count the policies on each table",
+          "correct": false,
+          "feedback": "It counts policies. It cannot say whether they apply."
+        },
+        {
+          "id": "o3",
+          "text": "As the app's role: one school, many requests",
+          "correct": false,
+          "feedback": "With one school, a leftover setting is always the right one."
+        },
+        {
+          "id": "o4",
+          "text": "As a superuser: try to read the other school",
+          "correct": false,
+          "feedback": "A superuser skips policies, so this fails for the wrong reason."
+        }
+      ],
+      "explanation": "Copy production in the two ways that matter: the same *role*, and a *reused connection*. Set the pool size to 1, run school A, then school B, then a request with no school at all. The last one must return no rows, or an error."
+    }
+  ],
+  "takeaway": "Test it the way it runs: as the app's real role, two customers in turn, one connection. A policy that exists is not yet a policy that applies.",
+  "mission": {
+    "title": "Watch a policy fall asleep",
+    "brief": "Seeing a policy skipped with your own eyes takes ten minutes and sticks for years. This uses a throwaway database with invented data.",
+    "minutes": 25,
+    "steps": [
+      "Start an empty PostgreSQL on your own machine, for example in a container.",
+      "Create a small table with a `tenant` column, a few made-up rows and a policy. Enable row-level security.",
+      "Query it as the table's owner. Then create a plain role, grant it `SELECT`, and query as that role.",
+      "Add `FORCE ROW LEVEL SECURITY` and try the owner again. (The default `postgres` user is a superuser, so make a separate owner.)",
+      "Create a view owned by a superuser and read it as the plain role. Recreate it with `security_invoker = true`."
+    ],
+    "done": "A short list of which role saw which rows, before and after each change.",
+    "caution": "Use a local, empty database and invented rows. Do not try this on a shared or production server. Delete the container afterwards."
+  }
+}

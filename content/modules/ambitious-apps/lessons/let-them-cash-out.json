@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "id": "let-them-cash-out",
+  "kind": "lesson",
+  "title": "\"Let people withdraw instantly\"",
+  "goal": "You'll be able to protect the moment money leaves, even when the login looks fine.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "order",
+      "prompt": "A thief has a delivery rider's stolen session in an earnings app. He wants the money, and no warning to the rider. Put his evening in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Gets into the account with the stolen session"
+        },
+        {
+          "id": "i2",
+          "text": "Changes the contact email, so later alerts miss her"
+        },
+        {
+          "id": "i3",
+          "text": "Adds his own bank account"
+        },
+        {
+          "id": "i4",
+          "text": "Withdraws the week's earnings to it"
+        }
+      ],
+      "explanation": "The money moves last. Alerts must be silenced before the noisy steps, and the bank account must exist before a withdrawal. Every step used a normal feature. This is **account takeover**, or ATO, and no single request looks wrong.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Rider's login",
+            "icon": "🛵"
+          },
+          {
+            "id": "n2",
+            "label": "Profile",
+            "icon": "👤"
+          },
+          {
+            "id": "n3",
+            "label": "Bank details",
+            "icon": "🏦"
+          },
+          {
+            "id": "n4",
+            "label": "Withdraw",
+            "icon": "💸"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "stepup",
+      "type": "concept",
+      "title": "Being logged in is not enough",
+      "body": "Login proves who came through the door this morning. For risky actions, ask again: **step-up authentication**. A fresh passkey check at the moment of withdrawal costs a rider two seconds, and stops a stolen session dead.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Look around",
+            "icon": "👀",
+            "detail": "Session is enough"
+          },
+          {
+            "label": "Change email or bank",
+            "icon": "✏️",
+            "detail": "Fresh passkey, and tell the old address",
+            "tone": "warn"
+          },
+          {
+            "label": "Send money",
+            "icon": "💸",
+            "detail": "Fresh passkey for this exact amount and payee",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "risky",
+      "type": "swipe",
+      "prompt": "Which actions in an earnings app deserve a fresh identity check?",
+      "leftLabel": "Session is enough",
+      "rightLabel": "Ask again",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "Switching the app to dark mode",
+          "side": "left"
+        },
+        {
+          "id": "c7",
+          "text": "Creating an API key",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Viewing last week's deliveries",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Reading a help article",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Changing the phone number",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Turning off two-step login",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Adding a new bank account",
+          "side": "right"
+        }
+      ],
+      "explanation": "The tempting mistake is guarding only the withdrawal. The thief wins earlier, at the email, the phone and the login settings. Protect anything that changes who gets told, who gets in or who gets paid."
+    },
+    {
+      "id": "binding",
+      "type": "choice",
+      "prompt": "A rider approves \"Confirm withdrawal?\" on her phone. Malware changed the request on the way, and £400 goes to a stranger. What was missing?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The app didn't encrypt the approval message",
+          "correct": false,
+          "feedback": "It arrived safely. It just didn't say much."
+        },
+        {
+          "id": "o4",
+          "text": "The approval arrived on the same phone as the app",
+          "correct": false,
+          "feedback": "Not ideal, but another device showing \"Confirm?\" fails too."
+        },
+        {
+          "id": "o2",
+          "text": "The approval code didn't have enough digits",
+          "correct": false,
+          "feedback": "A longer code approves the same lie."
+        },
+        {
+          "id": "o1",
+          "text": "The approval didn't include the amount and payee",
+          "correct": true
+        }
+      ],
+      "explanation": "Show *what* is being approved, and tie the approval to exactly that. Change the amount or payee and it stops working. EU and UK payment rules call this **dynamic linking**. The idea is good far beyond banking.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Rider",
+            "icon": "🛵"
+          },
+          {
+            "id": "n2",
+            "label": "\"Confirm?\"",
+            "icon": "📱"
+          },
+          {
+            "id": "n3",
+            "label": "API",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n4",
+            "label": "A stranger",
+            "icon": "🕴️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "yes",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "approved",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "£400",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "type": "spot",
+      "prompt": "This handler checks a passkey before sending money. Tap the line that lets an approval for £5 be used for £500.",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/withdraw\", auth, async (req, res) => {",
+        "  const { amount, payeeId, proof } = req.body;",
+        "  const payee = await payees.owned(req.user.id, payeeId);",
+        "  if (!payee) return res.sendStatus(404);",
+        "  const okay = await passkeys.verify({",
+        "    user: req.user.id,",
+        "    challenge: await challenges.take(req.user.id),",
+        "    proof,",
+        "  });",
+        "  if (!okay) return res.sendStatus(403);",
+        "  await ledger.withdraw(req.user.id, payee, amount);",
+        "  res.sendStatus(202);",
+        "});"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The challenge belongs to the user and to nothing else. Store it with the amount and payee, and compare them before the money moves. The `withdraw` line looks guilty, but it does as it is told. Line 3 already checks that the payee is hers."
+    },
+    {
+      "id": "slow",
+      "type": "concept",
+      "title": "Let some things take a day",
+      "body": "New bank account? Accept it now, and pay to it tomorrow. A **cooling-off period**, plus a message to the *old* email and phone, gives the real owner time to shout. Thieves need speed. Owners rarely do.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "18:02",
+            "detail": "New bank account added",
+            "icon": "✏️",
+            "tone": "warn"
+          },
+          {
+            "label": "18:02",
+            "detail": "Old phone gets: \"Wasn't you?\"",
+            "icon": "📱",
+            "tone": "info"
+          },
+          {
+            "label": "18:30",
+            "detail": "The rider reads it and taps \"Not me\"",
+            "icon": "🙅",
+            "tone": "good"
+          },
+          {
+            "label": "Tomorrow 18:02",
+            "detail": "The first payout would have left",
+            "icon": "🔒"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recovery",
+      "type": "choice",
+      "prompt": "An earnings app uses passkeys and step-up checks everywhere. A thief still gets in and changes everything. Where would you look first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "How someone recovers a lost account",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "How strong the passkey algorithm is",
+          "correct": false,
+          "feedback": "Nobody broke the maths. They walked around it."
+        },
+        {
+          "id": "o4",
+          "text": "How the app stores bank details",
+          "correct": false,
+          "feedback": "He typed in new ones. Encryption didn't mind."
+        },
+        {
+          "id": "o3",
+          "text": "How often sessions are renewed",
+          "correct": false,
+          "feedback": "Useful, but the step-up checks already cover an old session."
+        }
+      ],
+      "explanation": "Your login is as strong as the easiest way around it. If \"I lost my phone\" ends in one text message, a **SIM swap** (moving your number to the thief's SIM) beats every passkey. Recovery needs its own delays and alerts."
+    }
+  ],
+  "takeaway": "List the actions that change who gets told, who gets in and who gets paid. Ask for a fresh check on each."
+}

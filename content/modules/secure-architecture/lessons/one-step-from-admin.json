@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "id": "one-step-from-admin",
+  "kind": "lesson",
+  "title": "One Permission From Admin",
+  "goal": "You'll be able to spot permissions that look small and lead to everything.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "small-role",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "\"Effect\": \"Allow\",",
+          "\"Action\": [",
+          "  \"lambda:CreateFunction\",",
+          "  \"lambda:InvokeFunction\",",
+          "  \"iam:PassRole\"",
+          "],",
+          "\"Resource\": \"*\""
+        ]
+      },
+      "prompt": "On AWS, a contractor's role has only the permissions shown. No admin rights at all. The account has an admin role that Lambda is allowed to use. What can the contractor do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Run their own code with the admin role",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Create functions that have no permissions",
+          "correct": false,
+          "feedback": "They choose the role, and nothing limits the choice."
+        },
+        {
+          "id": "o3",
+          "text": "Read the code of the existing functions",
+          "correct": false,
+          "feedback": "That would need a different permission."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing useful without `iam:CreateRole`",
+          "correct": false,
+          "feedback": "The role they need already exists."
+        }
+      ],
+      "explanation": "`iam:PassRole` lets you hand a role to a service. Create a function, hand it the admin role, run it: your code is now admin. A chain like this is a **privilege escalation path**."
+    },
+    {
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Contractor",
+            "icon": "👷"
+          },
+          {
+            "id": "n2",
+            "label": "A function",
+            "icon": "⚡",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Admin role",
+            "icon": "👑",
+            "tone": "bad"
+          },
+          {
+            "id": "n4",
+            "label": "Everything",
+            "icon": "🏦",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "creates",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "wears",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "can do",
+            "animated": true
+          }
+        ]
+      },
+      "id": "what-you-can-become",
+      "type": "concept",
+      "title": "You are what you can become",
+      "body": "A person's real power is their own permissions **plus those of everything they can turn into or control**.\n\nThis arrives with \"let teams deploy for themselves\". Handing out self-service is good. It needs a ceiling."
+    },
+    {
+      "id": "harmless-or-path",
+      "type": "swipe",
+      "prompt": "You are reading AWS policies. Taken alone, is this harmless, or a path to more power?",
+      "leftLabel": "Harmless",
+      "rightLabel": "A path",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`iam:CreatePolicyVersion` on a policy attached to yourself",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "`iam:UpdateAssumeRolePolicy` on an admin role",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "`s3:GetObject` on one bucket of public reports",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "`lambda:UpdateFunctionCode` on a function with an admin role",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "`iam:PassRole`, only for one role that writes logs",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "`cloudwatch:GetMetricData`",
+          "side": "left"
+        }
+      ],
+      "explanation": "Three patterns to look for: *change my own rules*, *change who may become admin*, and *change code that already runs as admin*. The last contains no \"iam\" at all, so searching policies for `iam:*` misses it."
+    },
+    {
+      "id": "give-a-ceiling",
+      "type": "simulate",
+      "prompt": "Teams at Gantry should create roles and functions for themselves. Find a setup where they can, and *cannot reach admin*.",
+      "intro": "A permissions boundary is a ceiling: a role never gets more than its boundary allows, whatever its own policies say.",
+      "controls": [
+        {
+          "id": "pass",
+          "label": "They may pass",
+          "options": [
+            {
+              "id": "any",
+              "label": "Any role"
+            },
+            {
+              "id": "prefix",
+              "label": "Only roles named app-*"
+            }
+          ]
+        },
+        {
+          "id": "create",
+          "label": "They may create roles",
+          "options": [
+            {
+              "id": "free",
+              "label": "With any permissions"
+            },
+            {
+              "id": "bound",
+              "label": "Only with the team boundary"
+            },
+            {
+              "id": "none",
+              "label": "Not at all"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "pass": "any",
+            "create": "free"
+          },
+          "output": "They pass the existing admin role to a function. Done in two steps.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Team",
+                "icon": "👥"
+              },
+              {
+                "id": "n2",
+                "label": "Admin role",
+                "icon": "👑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Everything",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "pass",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pass": "any",
+            "create": "bound"
+          },
+          "output": "New roles have a ceiling. The OLD admin role does not, and they may pass it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Team",
+                "icon": "👥"
+              },
+              {
+                "id": "n2",
+                "label": "Admin role",
+                "icon": "👑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Everything",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "pass",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pass": "prefix",
+            "create": "free"
+          },
+          "output": "They create a role called app-totally-normal, with admin rights.\nThe name fits. Off it goes.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Team",
+                "icon": "👥"
+              },
+              {
+                "id": "n2",
+                "label": "app-normal",
+                "icon": "🥸",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Everything",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "create + pass",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pass": "prefix",
+            "create": "bound"
+          },
+          "output": "Old admin role: the name does not fit.\nNew role: hits the ceiling.\n\nThey can still ship on their own.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Team",
+                "icon": "👥"
+              },
+              {
+                "id": "n2",
+                "label": "app-parcels",
+                "icon": "📦",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Team's things",
+                "icon": "🧰",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "create + pass",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "up to the ceiling",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pass": "any",
+            "create": "none"
+          },
+          "output": "No new roles. But the old admin role is still there, and they may pass it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Team",
+                "icon": "👥"
+              },
+              {
+                "id": "n2",
+                "label": "Admin role",
+                "icon": "👑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Everything",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "pass",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pass": "prefix",
+            "create": "none"
+          },
+          "output": "Admin is out of reach. So is Tuesday's release.\nEach new role is now a ticket for the platform team.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Team",
+                "icon": "👥"
+              },
+              {
+                "id": "n2",
+                "label": "Ticket queue",
+                "icon": "🎫",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Platform team",
+                "icon": "🧯",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "please?",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "4 days",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Name rules control roles that *exist*. The **permissions boundary** controls roles that *will* exist. Also forbid removing or editing the boundary, or the ceiling has a hatch. The price: somebody maintains it, and \"Access Denied\" gets harder to explain."
+    },
+    {
+      "id": "narrow-pass",
+      "type": "blank",
+      "prompt": "Limit this permission: the team may hand over only its own app roles, and only to Lambda (AWS).",
+      "template": "\"Effect\": \"Allow\",\n\"Action\": \"iam:PassRole\",\n\"Resource\":\n  \"arn:aws:iam::111122223333:role/{{1}}\",\n\"Condition\": { \"StringEquals\": {\n  \"iam:{{2}}\": \"lambda.amazonaws.com\"\n} }",
+      "answers": [
+        "app-*",
+        "PassedToService"
+      ],
+      "distractors": [
+        "*",
+        "SourceAccount",
+        "PrincipalTag"
+      ],
+      "code": true,
+      "explanation": "Which role, and to whom. Without the second part, the same role could be handed to a virtual machine that somebody logs in to. In a policy review, `iam:PassRole` with `\"Resource\": \"*\"` is the first thing to search for."
+    },
+    {
+      "id": "ceilings",
+      "type": "match",
+      "prompt": "These AWS words come up whenever someone asks \"how do we stop that?\". Match them.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Identity policy",
+          "right": "What this role may do"
+        },
+        {
+          "id": "p2",
+          "left": "Trust policy",
+          "right": "Who may become this role"
+        },
+        {
+          "id": "p3",
+          "left": "Permissions boundary",
+          "right": "A ceiling on what one role's own policies can give"
+        },
+        {
+          "id": "p4",
+          "left": "Service control policy",
+          "right": "A ceiling for all roles in a member account"
+        }
+      ],
+      "explanation": "Permissions boundaries and service control policies only *limit*. Neither gives anybody a permission by itself. Service control policies also leave the organisation's *management account* untouched, so run nothing there. Trust policy and identity policy get swapped: one is the door, the other is the room behind it."
+    },
+    {
+      "id": "other-clouds",
+      "type": "choice",
+      "prompt": "A team moves to Google Cloud and says: \"PassRole is an AWS thing. We're safe now.\" Which permission is closest to the same path?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Acting as a stronger service account",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Reading the logs of another project",
+          "correct": false,
+          "feedback": "That may leak data. It does not lend you power."
+        },
+        {
+          "id": "o3",
+          "text": "Viewing who holds which role in the project",
+          "correct": false,
+          "feedback": "Useful for planning an attack. It lends nobody any power."
+        },
+        {
+          "id": "o4",
+          "text": "Creating a service account that has no roles",
+          "correct": false,
+          "feedback": "An identity without power, until somebody grants it some."
+        }
+      ],
+      "explanation": "If you may *act as* or impersonate a service account, you have what it has. Every platform has a version: Kubernetes, CI systems, even automation tools at the office. Ask \"whose power can this person borrow?\""
+    }
+  ],
+  "takeaway": "When reading any permission, do not stop at \"what can it do?\". Ask \"what can it become?\""
+}

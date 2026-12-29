@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "id": "rank-things",
+  "kind": "lesson",
+  "title": "\"Let's add a Top 10\"",
+  "goal": "You'll be able to see a ranking the way someone who wants to be on it does.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A recipe app adds a public \"Top 10 this week\", ordered by likes. A sauce brand would love to be on it. What did the app just create?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A burden on the database every week",
+          "correct": false,
+          "feedback": "One query. It will cope."
+        },
+        {
+          "id": "o2",
+          "text": "A fair picture of the best recipes",
+          "correct": false,
+          "feedback": "It was one, until it became worth money."
+        },
+        {
+          "id": "o4",
+          "text": "A privacy problem for the people who like",
+          "correct": false,
+          "feedback": "Maybe a small one. The brand isn't after names."
+        },
+        {
+          "id": "o1",
+          "text": "A prize for anyone who can produce likes",
+          "correct": true
+        }
+      ],
+      "explanation": "Before the list, a fake like was worth nothing. Now ten of them might sell sauce. **Goodhart's law**: when a measure becomes a target, it stops being a good measure. Rankings, reviews and \"trending\" are all targets.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Likes",
+            "icon": "👍"
+          },
+          {
+            "id": "n2",
+            "label": "Top 10",
+            "icon": "🏆"
+          },
+          {
+            "id": "n3",
+            "label": "Visitors",
+            "icon": "🍝"
+          },
+          {
+            "id": "n4",
+            "label": "Sauce brand",
+            "icon": "🥫"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "sorted by",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "seen by",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "buy",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sybil",
+      "type": "concept",
+      "title": "One person, 500 faces",
+      "body": "A **Sybil attack** is one person pretending to be many. Every \"one vote each\" rule quietly assumes that identities are scarce. With free sign-up they aren't. So the real question isn't \"is this account real?\" but \"what did this account *cost*?\"",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "One person",
+            "icon": "🧍",
+            "tone": "bad"
+          },
+          {
+            "id": "n2",
+            "label": "500 accounts",
+            "icon": "🎭",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Top 10",
+            "icon": "🏆"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "an afternoon",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "500 likes",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "rank-lab",
+      "type": "simulate",
+      "prompt": "Keep a paid campaign out of a recipe app's Top 10, and still count the likes of real new cooks.",
+      "intro": "The campaign has 500 new accounts. A genuinely good recipe has 90 likes from regulars. The scores are illustrative.",
+      "controls": [
+        {
+          "id": "weight",
+          "label": "A like counts",
+          "options": [
+            {
+              "id": "same",
+              "label": "The same from everyone"
+            },
+            {
+              "id": "earned",
+              "label": "More from accounts with history"
+            },
+            {
+              "id": "year",
+              "label": "Only from accounts a year old"
+            }
+          ]
+        },
+        {
+          "id": "shape",
+          "label": "A sudden burst",
+          "options": [
+            {
+              "id": "raw",
+              "label": "Counts in full"
+            },
+            {
+              "id": "damped",
+              "label": "Is slowed and looked at"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "weight": "same",
+            "shape": "raw"
+          },
+          "output": "1. \"Just add Sauce X\"\nThe regulars leave a few comments. Not nice ones.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Paid recipe",
+                "value": 500,
+                "tone": "bad"
+              },
+              {
+                "label": "Good recipe",
+                "value": 90
+              }
+            ],
+            "unit": "points"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "weight": "same",
+            "shape": "damped"
+          },
+          "output": "The campaign spreads its likes over the week.\nStill first.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Paid recipe",
+                "value": 260,
+                "tone": "bad"
+              },
+              {
+                "label": "Good recipe",
+                "value": 90
+              }
+            ],
+            "unit": "points"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "weight": "earned",
+            "shape": "raw"
+          },
+          "output": "New accounts count for little, but 500 littles add up.\nVery close.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Paid recipe",
+                "value": 95,
+                "tone": "warn"
+              },
+              {
+                "label": "Good recipe",
+                "value": 90
+              }
+            ],
+            "unit": "points"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "weight": "earned",
+            "shape": "damped"
+          },
+          "output": "New accounts are cheap, so their likes are too.\nTo win, they must behave like real cooks for months.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Paid recipe",
+                "value": 30,
+                "tone": "good"
+              },
+              {
+                "label": "Good recipe",
+                "value": 90
+              }
+            ],
+            "unit": "points"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "weight": "year",
+            "shape": "raw"
+          },
+          "output": "The campaign is gone. So is every new cook.\nThe list hasn't changed since spring.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Paid recipe",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Good recipe",
+                "value": 35,
+                "tone": "warn"
+              }
+            ],
+            "unit": "points"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "weight": "year",
+            "shape": "damped"
+          },
+          "output": "The campaign is gone. So is every new cook,\nand a person now checks every busy evening.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Paid recipe",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Good recipe",
+                "value": 30,
+                "tone": "warn"
+              }
+            ],
+            "unit": "points"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "You don't have to prove who is fake. You make influence cost time. The downside is real: newcomers count for less, so tell them so, and let their weight grow."
+    },
+    {
+      "id": "names",
+      "type": "match",
+      "prompt": "Match each trick on a ranking to its name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "One person votes from 500 accounts",
+          "right": "Sybil attack"
+        },
+        {
+          "id": "p2",
+          "left": "Sellers praise each other in turn",
+          "right": "Review ring"
+        },
+        {
+          "id": "p3",
+          "left": "An angry crowd gives one star",
+          "right": "Review bombing"
+        },
+        {
+          "id": "p4",
+          "left": "Fake tastes teach the \"for you\" feed",
+          "right": "Data poisoning"
+        }
+      ],
+      "explanation": "A review ring and a Sybil attack look the same in the totals. In a ring the accounts belong to real, separate people, so identity checks pass. What gives them away is the pattern: always the same circle, always five stars."
+    },
+    {
+      "id": "rival",
+      "type": "choice",
+      "prompt": "A hotel site hides any review that gets five \"fake\" reports, until a person checks it. What will a hotel do with this feature?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Report the honest bad reviews of itself",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Report only the reviews that it knows are fake",
+          "correct": false,
+          "feedback": "A lovely hotel. Design for the other one."
+        },
+        {
+          "id": "o3",
+          "text": "Stop writing fake reviews, for fear of reports",
+          "correct": false,
+          "feedback": "It might, if reports only ever hit fakes."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing, since guests are the ones who report",
+          "correct": false,
+          "feedback": "Anyone with five accounts is a guest."
+        }
+      ],
+      "explanation": "Every defence is also a button, and someone will press it for profit. Automatic hiding is a gift to whoever can produce five reports. Weigh the reporters like you weigh the voters, and look at who gains."
+    },
+    {
+      "id": "legal",
+      "type": "swipe",
+      "prompt": "You run a shop's review section. Which of these is an honest nudge, and which one invites trouble with the law in places such as the US?",
+      "leftLabel": "Honest",
+      "rightLabel": "Trouble",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Asking every buyer to leave a review",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Explaining how the score is worked out",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Buying fake followers to look popular",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Showing whether a reviewer bought the item",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Paying for reviews that must be positive",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Staff reviewing the shop as \"a customer\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "In the US, an FTC rule in force since October 2024 bans fake reviews, payment for a *particular opinion*, undisclosed insider reviews and fake followers bought to look popular. Other countries have their own versions. General information, not legal advice."
+    }
+  ],
+  "takeaway": "If first place is worth more than it costs to fake, change the rule before you hunt the fakes."
+}

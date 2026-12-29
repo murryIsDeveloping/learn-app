@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "kind": "lesson",
+  "minutes": 4,
+  "id": "new-country",
+  "title": "\"Let's just translate it\"",
+  "goal": "You'll be able to raise what a new country changes before the launch date is fixed.",
+  "takeaway": "Before a launch date is fixed, write down what you collect there, who can see it, and who answers the phone when it leaks on a Friday.",
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "A Canadian drawing app opens in Germany and Australia. The code stays the same, and only the words are translated. What changes anyway?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "How soon a leak must be reported",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "What users can demand about their data",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Which suppliers may receive their data",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "How passwords should be stored",
+          "correct": false
+        }
+      ],
+      "explanation": "Passwords are stored the same way everywhere: slowly hashed. But a user in Germany brings German and EU rights along, and a log tool abroad may now be an **international transfer**. You ship one codebase, and get several sets of duties.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "App",
+            "icon": "🎨"
+          },
+          {
+            "id": "n2",
+            "label": "Germany",
+            "icon": "🇩🇪"
+          },
+          {
+            "id": "n3",
+            "label": "Australia",
+            "icon": "🇦🇺"
+          },
+          {
+            "id": "n4",
+            "label": "Log tool abroad",
+            "icon": "📜"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "new users",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "new users",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n4",
+            "label": "errors, with user data",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "clocks",
+      "type": "concept",
+      "title": "The clock starts when you notice",
+      "body": "A leak on Friday evening. Under GDPR, in the EU and the UK, you generally have **72 hours** from becoming aware to tell the regulator, unless a risk to people is unlikely. In Australia you get up to 30 days to *assess* a suspicion, then notify as soon as practicable. (As of December 2026.)",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Friday 18:00",
+            "detail": "An engineer spots the leak",
+            "icon": "🔎"
+          },
+          {
+            "label": "Friday 18:05",
+            "detail": "In the EU and UK, the 72 hours are likely running",
+            "icon": "⏱️",
+            "tone": "warn"
+          },
+          {
+            "label": "Monday 09:00",
+            "detail": "The lawyer reads her email",
+            "icon": "☕",
+            "tone": "warn"
+          },
+          {
+            "label": "Monday 18:00",
+            "detail": "Time is up",
+            "icon": "⌛",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "partial",
+      "type": "choice",
+      "prompt": "By Saturday a team is sure that EU users' home addresses leaked. It doesn't know how many, or how. The 72 hours to tell the regulator are running. What should it plan?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Report in time what it knows, and add details later",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Count everyone first, so that one report is complete",
+          "correct": false,
+          "feedback": "It reads better. It also arrives on Thursday."
+        },
+        {
+          "id": "o3",
+          "text": "Close the hole first, since a fixed leak need not be told",
+          "correct": false,
+          "feedback": "Close it, yes. The addresses are still out there."
+        },
+        {
+          "id": "o4",
+          "text": "Ask the hosting company to report, as it was their server",
+          "correct": false,
+          "feedback": "They must tell *you*. Telling the regulator is your job."
+        }
+      ],
+      "explanation": "GDPR allows details to follow in phases, because nobody knows everything by Monday. So prepare the boring part now: a draft form, the regulator's address and two people who may send it. General information, not legal advice."
+    },
+    {
+      "id": "dpia",
+      "type": "match",
+      "prompt": "A **DPIA** is a data protection impact assessment, a written look at a risky plan. Match each sentence from a drawing app's DPIA to the question it answers.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"Birth year, for the age filter\"",
+          "right": "What do we collect, and why?"
+        },
+        {
+          "id": "p2",
+          "left": "\"A stranger could find a child's school\"",
+          "right": "Who could be hurt, and how?"
+        },
+        {
+          "id": "p3",
+          "left": "\"Location tags are now off\"",
+          "right": "What did we change?"
+        },
+        {
+          "id": "p4",
+          "left": "\"The founder accepts the rest, in May\"",
+          "right": "Who decided to live with it?"
+        }
+      ],
+      "explanation": "People often stop at the danger. The tags and the founder make it useful: something changed, and a person put their name to the rest. In the UK and EU, a DPIA is required when the risk to people is likely to be high. The UK Children's Code also calls for one if children are likely to use the app. Not legal advice."
+    },
+    {
+      "id": "launch",
+      "type": "scenario",
+      "prompt": "Get a drawing app ready for three countries.",
+      "start": "monday",
+      "nodes": [
+        {
+          "id": "monday",
+          "text": "You lead a drawing app. It's Monday. Sales wants to launch in three countries in six weeks. \"We'll just translate it.\"",
+          "choices": [
+            {
+              "text": "Ask who will use it there, and list what we collect.",
+              "next": "list",
+              "quality": "good",
+              "feedback": "Two boring lists that answer most later questions."
+            },
+            {
+              "text": "Start in the smallest country, and learn from that.",
+              "next": "fine",
+              "quality": "bad",
+              "feedback": "A fair way to test sales. A small country can have strict rules."
+            },
+            {
+              "text": "Have a lawyer there translate our privacy notice.",
+              "next": "fine",
+              "quality": "bad",
+              "feedback": "A perfect translation of promises made for another country."
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "text": "The list shows: exact birthdays, location in every picture, and chat logs kept forever.",
+          "choices": [
+            {
+              "text": "Stop collecting what no feature uses, then get advice.",
+              "next": "ready",
+              "quality": "good",
+              "feedback": "What you don't have can't leak, and the advice gets cheaper."
+            },
+            {
+              "text": "Encrypt all of it, and limit who can open it.",
+              "next": "fine",
+              "quality": "ok",
+              "feedback": "Better than nothing. You still hold it, and must explain why."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "ready",
+          "title": "Launched, and slept well",
+          "text": "Birth *year* only, tags off, chat with friends only. Six weeks became eight.",
+          "success": true
+        },
+        {
+          "id": "fine",
+          "title": "A letter from the regulator",
+          "text": "It begins with \"Please explain\". You can't, really.",
+          "success": false
+        }
+      ],
+      "explanation": "Six weeks of coding were never the problem. The plan moved because two lists showed data that no feature needed. Dropping it early is cheap: later it has been copied into backups, reports and a partner's system."
+    },
+    {
+      "id": "lawyer",
+      "type": "choice",
+      "prompt": "You get one hour with a lawyer who knows the new country. Which one thing do you bring, to get the most out of it?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A list of what you collect, why, and who sees it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Your terms and privacy notice, freshly translated",
+          "correct": false,
+          "feedback": "That's what you *say* you do. The lawyer will ask what you do."
+        },
+        {
+          "id": "o3",
+          "text": "Your latest penetration test and its open findings",
+          "correct": false,
+          "feedback": "Shows how well you guard it. Not whether you may have it."
+        },
+        {
+          "id": "o4",
+          "text": "A competitor's notice that passed in that country",
+          "correct": false,
+          "feedback": "It fits their data. Yours is different, and so are the answers."
+        }
+      ],
+      "explanation": "Nearly every rule about personal data starts from those facts. With the list, an hour gives you decisions. Without it, you pay someone to ask you what's in your own database."
+    }
+  ]
+}

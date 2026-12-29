@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "who-is-nearby",
+  "kind": "lesson",
+  "title": "\"Let's show who is nearby\"",
+  "goal": "You'll be able to spot how a location feature can lead someone to a front door.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A running app shows \"2.4 km away\" next to each stranger, never a map. Someone creates three fake accounts and sets each one to a different place. What can he work out?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Only that the runner is somewhere within 2.4 km",
+          "correct": false,
+          "feedback": "That's one account. He has three."
+        },
+        {
+          "id": "o1",
+          "text": "The runner's rough position, where circles meet",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Nothing, because the app never shows a map",
+          "correct": false,
+          "feedback": "He has his own map."
+        },
+        {
+          "id": "o3",
+          "text": "The direction in which the runner is running",
+          "correct": false,
+          "feedback": "A distance has no direction. Three of them don't need one."
+        }
+      ],
+      "explanation": "Each distance is a circle. Three circles cross in one small area, and repeating the trick shrinks it. It's called **trilateration**, and researchers have shown it to work on several well-known dating apps. \"We only show the distance\" isn't a defence.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Fake one",
+            "icon": "📍"
+          },
+          {
+            "id": "n2",
+            "label": "Fake two",
+            "icon": "📍"
+          },
+          {
+            "id": "n3",
+            "label": "Fake three",
+            "icon": "📍"
+          },
+          {
+            "id": "n4",
+            "label": "Runner",
+            "icon": "🏃"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n4",
+            "label": "2.4 km",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "1.1 km",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "3.0 km",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "round",
+      "type": "choice",
+      "prompt": "A running app now rounds distances to whole kilometres. An attacker moves his fake position bit by bit and watches for the moment that \"2 km\" turns into \"3 km\". Why does this beat the rounding?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The point where it flips is an exact distance",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Whole kilometres are too small as steps",
+          "correct": false,
+          "feedback": "Bigger steps flip as well, at an exact spot too."
+        },
+        {
+          "id": "o3",
+          "text": "Rounding makes the average more accurate",
+          "correct": false,
+          "feedback": "No averages needed. One flip will do."
+        },
+        {
+          "id": "o2",
+          "text": "The app forgets to round when he moves",
+          "correct": false,
+          "feedback": "It rounds perfectly, every time."
+        }
+      ],
+      "explanation": "The label is vague, but its *edge* is sharp. Instead, move the person to the centre of a coarse grid square first, and calculate from there. Then all the maths in the world leads to a square and not to a door. The price: \"nearby\" gets vaguer for honest runners too."
+    },
+    {
+      "id": "known",
+      "type": "concept",
+      "title": "The attacker may have a key to the flat",
+      "body": "For location, the usual threat isn't a hacker. It's an ex-partner, a relative or a colleague. They know the birthday, the pet's name, sometimes the passcode. Specialists call this **intimate threat**. \"Logged in on her own phone\" proves nothing here.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Stranger",
+            "icon": "🌍",
+            "detail": "Needs a flaw"
+          },
+          {
+            "label": "Colleague",
+            "icon": "💼",
+            "detail": "Knows your routine",
+            "tone": "warn"
+          },
+          {
+            "label": "Ex-partner",
+            "icon": "🏠",
+            "detail": "Knows your passwords, maybe still shares a plan",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "share-lab",
+      "type": "simulate",
+      "prompt": "Let friends watch over Mia during her run tonight. Her ex must not see tonight's run, or any later one.",
+      "intro": "An ex-partner is still in her friends list. She has forgotten.",
+      "controls": [
+        {
+          "id": "time",
+          "label": "Sharing lasts",
+          "options": [
+            {
+              "id": "on",
+              "label": "Until switched off"
+            },
+            {
+              "id": "run",
+              "label": "Until this run ends"
+            },
+            {
+              "id": "late",
+              "label": "As one position, sent afterwards"
+            }
+          ]
+        },
+        {
+          "id": "seen",
+          "label": "Mia is told",
+          "options": [
+            {
+              "id": "no",
+              "label": "Once, the first time she shares"
+            },
+            {
+              "id": "yes",
+              "label": "At every start, with who can see her"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "time": "on",
+            "seen": "no"
+          },
+          "output": "Switched on in March. It's October.\nHe knows where she sleeps.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Mia",
+                "icon": "🏃‍♀️"
+              },
+              {
+                "id": "n2",
+                "label": "Live location",
+                "icon": "📍",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "The ex",
+                "icon": "👤",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "since March",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "every day",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "time": "on",
+            "seen": "yes"
+          },
+          "output": "It started once, in March. He was her boyfriend then,\nso his name looked right. No new start, no new list.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Mia",
+                "icon": "🏃‍♀️"
+              },
+              {
+                "id": "n2",
+                "label": "Live location",
+                "icon": "📍",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "The ex",
+                "icon": "👤",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "since March",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "every day",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "time": "run",
+            "seen": "no"
+          },
+          "output": "It ends by itself. But she never learns\nthat he watched tonight's run.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Mia",
+                "icon": "🏃‍♀️"
+              },
+              {
+                "id": "n2",
+                "label": "Live location",
+                "icon": "📍",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "The ex",
+                "icon": "👤",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "40 min",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "tonight",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "time": "run",
+            "seen": "yes"
+          },
+          "output": "\"Visible to 6 friends, until you finish.\"\nShe spots his name before she starts.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Mia",
+                "icon": "🏃‍♀️"
+              },
+              {
+                "id": "n2",
+                "label": "Live location",
+                "icon": "📍",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "The ex",
+                "icon": "👤"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "40 min",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "removed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "time": "late",
+            "seen": "no"
+          },
+          "output": "Nobody can follow her. Nobody can help her\neither: she twisted an ankle at 21:10.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Mia",
+                "icon": "🏃‍♀️"
+              },
+              {
+                "id": "n2",
+                "label": "Live location",
+                "icon": "📍",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "The ex",
+                "icon": "👤"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "after the run",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "too late",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "time": "late",
+            "seen": "yes"
+          },
+          "output": "Nobody can follow her, and she sees his name.\nBut friends couldn't watch over her tonight.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Mia",
+                "icon": "🏃‍♀️"
+              },
+              {
+                "id": "n2",
+                "label": "Live location",
+                "icon": "📍",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "The ex",
+                "icon": "👤"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "after the run",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "removed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Good location design forgets by default and says out loud who is watching. Also think about the way out: if switching off sends him \"Mia stopped sharing\", she may not dare to do it."
+    },
+    {
+      "id": "nearby",
+      "type": "spot",
+      "prompt": "This endpoint lists runners near you. Tap the line that hands over an exact position, whatever the screen shows.",
+      "language": "typescript",
+      "code": [
+        "app.get(\"/nearby\", auth, async (req, res) => {",
+        "  const me = await positions.latest(req.user.id);",
+        "  const found = await positions.within(me, 5_000);",
+        "  const visible = found.filter((p) => p.sharing);",
+        "  res.json(",
+        "    visible.map((p) => ({",
+        "      name: p.nickname,",
+        "      distance: Math.round(metres(me, p) / 1000),",
+        "      position: { lat: p.lat, lng: p.lng },",
+        "    })),",
+        "  );",
+        "});"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "Somebody added the coordinates \"for the map later\". Anyone who looks at the network tab has them now. The rounded distance leaks more slowly, at its edges. Snap `p` to a grid square before *any* use, and the whole list is calmer."
+    },
+    {
+      "id": "heat",
+      "type": "choice",
+      "prompt": "A fitness app publishes a world map of all routes, summed up, without names. In the middle of an empty desert there's one bright loop. What has it shown?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Nothing personal, since no names appear",
+          "correct": false,
+          "feedback": "True. It still tells you where to point a drone."
+        },
+        {
+          "id": "o2",
+          "text": "A mistake in the satellite position data",
+          "correct": false,
+          "feedback": "Very regular, for a mistake. Every morning at six."
+        },
+        {
+          "id": "o1",
+          "text": "Where the few people out there work and live",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A popular route that tourists should try",
+          "correct": false,
+          "feedback": "They'd be met at the gate."
+        }
+      ],
+      "explanation": "This was noticed in January 2018: Strava's heatmap lit up military bases. Adding people up hides them in a *crowd*. With no crowd, the sum is the person. Leave out places with few users, and let people opt out before you publish."
+    }
+  ],
+  "takeaway": "Test a location feature with a jealous ex in mind, not a hacker. He knows her password, and he has all evening."
+}

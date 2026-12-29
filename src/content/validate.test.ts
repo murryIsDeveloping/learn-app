@@ -3,7 +3,7 @@ import { fixtureFiles, fixtureLesson } from '../../tests/helpers/content.ts'
 import type { Lesson } from './schema.ts'
 import {
   checkCanFail, checkLengthTells, checkMission, checkPositionReferences, checkTextLengths, checkVariety, countVisuals,
-  findPositionReference, lengthTell, validateContent, type ModuleFiles,
+  findAnswerPlace, findPositionReference, lengthTell, validateContent, type ModuleFiles,
 } from './validate.ts'
 
 type Json = Record<string, any>
@@ -135,6 +135,17 @@ describe('across modules', () => {
       ])
     })
   })
+  it('finds a circle of three side quests', () => {
+    const files = fixtureFiles()
+    const next: Record<string, [string, string]> = { coffee: ['espresso', 'grind'], espresso: ['tea', 'steeping'], tea: ['coffee', 'taste'] }
+    for (const file of files) {
+      const [module, lesson] = next[file.folder]!
+      file.module!.text = JSON.stringify({ ...JSON.parse(file.module!.text), prerequisites: [], sideQuest: { from: { module, lesson }, question: 'Q' } })
+    }
+    expect(validateContent(files).findings.map(({ module, problem }) => [module, problem.split(': ')[1]])).toEqual([
+      ['coffee', 'coffee -> espresso -> tea -> coffee'], ['espresso', 'espresso -> tea -> coffee -> espresso'], ['tea', 'tea -> coffee -> espresso -> tea'],
+    ])
+  })
   it('warns about the same order', () => {
     expect(withFile('module', (m) => { m['order'] = 2 })).toMatchObject([{ severity: 'warning', module: 'tea', field: 'order' }])
   })
@@ -193,6 +204,68 @@ describe('one lesson', () => {
     const choice = l.steps.find((step) => step.type === 'choice')!
     choice.options[1]!.feedback = 'No, option A.'
     expect(checkPositionReferences(l)).toMatchObject([{ severity: 'warning', field: 'options[1].feedback' }])
+  })
+  // Both lists are sentences from real lessons.
+  it.each<[string, string]>([
+    ['The first two get mixed up. Deception is repeatable.', 'The first two'],
+    ['The **first two** always fail.', 'The first two'],
+    ['Good. The last three are real risks, elsewhere.', 'The last three'],
+    ['The brief rules out the last two: hospitals see no names.', 'the last two'],
+    ['A bounty can come later, once the first three run smoothly.', 'the first three'],
+    ['Only the last one is an accident. The others are attacks on *trust*.', 'Only the last one'],
+    ['Ask who switched it off. Only the last one means there was nothing to fix.', 'Only the last one'],
+    ['The last one tempts people to say spoofing.', 'The last one'],
+    ['The *first* is believed input, the second is a cheap extra identity.', 'The first is'],
+    ['The first and the last are easily confused.', 'The first and the last'],
+    ['The first and second both end with the wrong person reading.', 'The first and second'],
+    ['It has a guess ready. The last card is where it earns its keep.', 'The last card'],
+    ['As the second answer shows, it depends.', 'the second answer'],
+    ['The last two options only limit.', 'The last two options'],
+    ['Unlike card 3, this one is safe.', 'card 3'],
+    ['Answer B would work as well.', 'Answer B'],
+  ])('finds the place in "%s"', (text, found) => {
+    expect(findAnswerPlace(text, 'match')).toBe(found)
+  })
+  it.each([
+    'The other three all assume you hold card data.',
+    'The other cards are real agent risks.',
+    'People often stop at the danger. The last two lines make it useful.',
+    'The first two people to try it got in.',
+    'The first and third requests are identical.',
+    'The first version was honest. Version 9 was not.',
+    'The first argument is fixed, but the second hands a stranger everything.',
+    'A signature catches the first and waves the second through.',
+    'Takeovers live on the last one. Ask about the end of its life.',
+    'What can it reach, and did anyone use it? The last one is the most forgotten.',
+    'Add a third one of a different kind.',
+    'Now last week’s reports do not match.',
+    'Kill the key first. Everything else is tidying up.',
+    'A parser that answers 400 is fine.',
+    'You learn that one function gives the same answer 40 times.',
+    'Never answer a question about a card a stranger found.',
+    'Read `the last two` as code.',
+  ])('leaves "%s" alone', (text) => {
+    expect(findAnswerPlace(text, 'match')).toBeNull()
+  })
+  it('knows what keeps its order', () => {
+    const find = (text: string) =>
+      (['choice', 'multi', 'match', 'swipe', 'scenario', 'blank', 'order', 'spot', 'simulate'] as const).filter((type) => findAnswerPlace(text, type))
+    // Events in a story and gaps in a text can be first or last. Their answers cannot.
+    expect(find('The last five were false alarms, so this feels reasonable.')).toEqual(['choice', 'multi', 'match', 'swipe'])
+    expect(find('The last answer was tempting.')).toEqual(['choice', 'multi', 'match', 'swipe', 'scenario', 'blank'])
+  })
+  it('looks for places only in what is shown after the answer', () => {
+    const l = lesson()
+    const choice = l.steps.find((step) => step.type === 'choice')!
+    choice.prompt = 'The last two are down. What now?'
+    choice.options[0]!.text = 'The last two'
+    choice.options[0]!.feedback = 'The last two are real.'
+    choice.explanation = 'The first two only limit.'
+    expect(checkPositionReferences(l).map((finding) => finding.field)).toEqual(['explanation', 'options[0].feedback'])
+    const b = boss()
+    const story = b.steps.find((step) => step.type === 'scenario')!
+    story.nodes[0]!.choices[1]!.feedback = 'The first choice was better.'
+    expect(checkPositionReferences(b).map((finding) => finding.field)).toEqual(['nodes[0].choices[1].feedback'])
   })
   it('warns when nothing can go wrong', () => {
     const b = boss()

@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "id": "edit-together",
+  "kind": "lesson",
+  "title": "\"Let's edit it live, together\"",
+  "goal": "You'll be able to spot where live editing leaks data after access is taken away.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Two law firms edit a contract live. At 10:00 one firm removes the other's access. The other side's tab is still open. The app checks permission when a document is opened. What does that tab show at 10:05?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The 10:00 version, frozen",
+          "correct": false,
+          "feedback": "The connection is still open, so edits keep flowing."
+        },
+        {
+          "id": "o2",
+          "text": "An \"access removed\" message",
+          "correct": false,
+          "feedback": "Something would have to send it. Nothing in this design does."
+        },
+        {
+          "id": "o1",
+          "text": "Every new edit, as it is typed",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A login page",
+          "correct": false,
+          "feedback": "Login is fine. It's the permission that has gone."
+        }
+      ],
+      "explanation": "A live connection is a tap. The app checked who could turn it on, at 9:00, and never looked again. Normal pages ask on every click. A **WebSocket** can stay open all day on this morning's answer.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Your firm",
+            "icon": "⚖️"
+          },
+          {
+            "id": "n2",
+            "label": "Editor server",
+            "icon": "📝"
+          },
+          {
+            "id": "n3",
+            "label": "Other firm",
+            "icon": "🕴️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "types",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "open since 9:00",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "socket",
+      "type": "spot",
+      "prompt": "A contract editor sends edits over WebSockets. Tap the line that keeps feeding people who were removed an hour ago.",
+      "language": "typescript",
+      "code": [
+        "wss.on(\"connection\", async (socket, req) => {",
+        "  const user = await sessionFrom(req);",
+        "  const docId = docIdFrom(req);",
+        "  if (!(await canOpen(user, docId))) return socket.close();",
+        "  room(docId).add(socket, user);",
+        "",
+        "  socket.on(\"message\", async (raw) => {",
+        "    const edit = parseEdit(raw);",
+        "    if (!(await canEdit(user, docId))) return;",
+        "    room(docId).everyone((s) => s.send(edit.toJson()));",
+        "  });",
+        "});"
+      ],
+      "targets": [
+        10
+      ],
+      "explanation": "Sending an edit is checked every time. *Receiving* never is: once in the room, always in the room. When access changes, remove that person's socket from the room. The check at the door is right, it just isn't enough."
+    },
+    {
+      "id": "hidden",
+      "type": "multi",
+      "prompt": "A contract editor has a \"private notes\" column, shown only to your own firm. The whole document, notes included, is synced to every browser, and the screen hides the column. Who can read the notes?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The other firm, using browser tools",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A person with no link to the document",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Anyone who saved the synced copy",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A browser extension on the other firm's laptop",
+          "correct": true
+        }
+      ],
+      "explanation": "Hidden is not absent. What reaches the browser has been delivered. Popular sync libraries share a *whole* document, and the Yjs docs say you can't practically enforce permissions inside one. Two audiences means two documents.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Your notes",
+            "icon": "🗒️"
+          },
+          {
+            "id": "n2",
+            "label": "One document",
+            "icon": "📄"
+          },
+          {
+            "id": "n3",
+            "label": "Your browser",
+            "icon": "⚖️"
+          },
+          {
+            "id": "n4",
+            "label": "Their browser",
+            "icon": "🕴️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "sync",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "sync, hidden",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "crdt",
+      "type": "concept",
+      "title": "Copies that merge without a referee",
+      "body": "A **CRDT** is a data type that lets everyone edit their own copy and still end up with the same result. No server decides. It's lovely for trains and tunnels. But if nobody is in charge, who says that Sam was removed *before* his last edit?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Ana's copy",
+            "icon": "👩‍⚖️"
+          },
+          {
+            "id": "n2",
+            "label": "Merged",
+            "icon": "📄"
+          },
+          {
+            "id": "n3",
+            "label": "Sam's copy",
+            "icon": "🧑‍⚖️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "removes Sam",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "edits clause 7",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "order",
+      "type": "choice",
+      "prompt": "In a design tool with no central server, Ana removes Sam while Sam is offline and editing. He comes back with changes dated just before the removal. Why is this hard?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Ana needs an admin to approve the removal",
+          "correct": false,
+          "feedback": "That's a policy. It doesn't settle the order."
+        },
+        {
+          "id": "o3",
+          "text": "Sam's changes were never encrypted",
+          "correct": false,
+          "feedback": "A different problem, with a different fix."
+        },
+        {
+          "id": "o1",
+          "text": "No copy can prove which of the two came first",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Sam's changes can't be merged with Ana's",
+          "correct": false,
+          "feedback": "They merge beautifully. That's the worry."
+        }
+      ],
+      "explanation": "Sam's clock is Sam's. He may be honest, or he may have back-dated a goodbye present. This is **concurrent revocation**, and it's an active research topic. A server that puts events in order makes it easy, so give one up only on purpose."
+    },
+    {
+      "id": "design",
+      "type": "swipe",
+      "prompt": "A team compares two designs for live editing. Which design makes each thing simpler?",
+      "leftLabel": "Server in charge",
+      "rightLabel": "Copies merge alone",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Editing for a week with no signal",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Working after the company shuts down",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Refusing an edit that breaks a rule",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Knowing which edit came first",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Cutting someone off at a known moment",
+          "side": "left"
+        }
+      ],
+      "explanation": "Neither is wrong. Many live editors keep a server in charge and borrow ideas from CRDTs. The security question is always the same: who gets to say no, and when does everybody else hear it?"
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A team wants live editing with outside partners. All four are fair security questions. Which one must be answered before choosing a sync library, because the answer rules some out?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Does everyone see the whole document?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Is the live connection encrypted?",
+          "correct": false,
+          "feedback": "It must be. Every serious library can do that, so it doesn't choose one."
+        },
+        {
+          "id": "o3",
+          "text": "How long do we keep the edit history?",
+          "correct": false,
+          "feedback": "A retention setting. You can shorten it next month."
+        },
+        {
+          "id": "o4",
+          "text": "Can partners remove their own people?",
+          "correct": false,
+          "feedback": "Useful. It's a button on top, whichever library you pick."
+        }
+      ],
+      "explanation": "If different people may see different parts, the document must be split before it's synced. Adding that later means changing the data model under live documents. Also ask what the **edit history** shows a newcomer."
+    }
+  ],
+  "takeaway": "For anything live, ask: \"when I remove someone, how many seconds until their open tab goes quiet?\""
+}

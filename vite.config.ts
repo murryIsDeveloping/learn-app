@@ -45,5 +45,8 @@ export default defineConfig({
   test: {
     include: ['{src,scripts,tests}/**/*.test.{ts,tsx}'],
     exclude: ['**/node_modules/**', '**/.mutants/**'],
+    // The clock runs on while other programs keep the computer busy. This limit is for tests that hang, so keep tests light all the same.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 })

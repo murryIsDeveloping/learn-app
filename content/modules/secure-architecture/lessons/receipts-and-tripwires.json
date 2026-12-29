@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 1,
+  "id": "receipts-and-tripwires",
+  "kind": "lesson",
+  "title": "Receipts and Tripwires",
+  "goal": "You'll be able to check where software came from, and choose alarms for what slips through.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "receipts-in-a-drawer",
+      "type": "choice",
+      "prompt": "Barnacle makes a tool that inspects ship hulls. Each release now gets a signed **attestation**: a receipt saying which code and which build made it. The deploy script has not changed. How much safer are the ships?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "No safer, as nobody checks the receipt",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Much safer, since builds are now signed",
+          "correct": false,
+          "feedback": "A signature nobody looks at stops nobody."
+        },
+        {
+          "id": "o3",
+          "text": "Safer, but only for open source releases",
+          "correct": false,
+          "feedback": "It has nothing to do with the licence."
+        },
+        {
+          "id": "o4",
+          "text": "A bit safer, as GitHub blocks unsigned files",
+          "correct": false,
+          "feedback": "GitHub serves the file either way. Refusing is up to whoever installs it."
+        }
+      ],
+      "explanation": "GitHub's own docs say that generating attestations gives no benefit by itself. *Verifying* them does. So the design question is \"**who refuses to run it, and where?**\": the deploy script, the cluster, or the customer's installer."
+    },
+    {
+      "id": "pick-the-check",
+      "type": "simulate",
+      "prompt": "Three files wait to be installed on ships. All three have a genuine, correctly signed receipt. Find a check that *insists on Barnacle's repository* and still lets through a file that is not a release.",
+      "intro": "Choose what the installer insists on, then the file.",
+      "controls": [
+        {
+          "id": "check",
+          "label": "The installer accepts",
+          "options": [
+            {
+              "id": "any",
+              "label": "Any valid receipt"
+            },
+            {
+              "id": "repo",
+              "label": "Receipts from our repository"
+            },
+            {
+              "id": "full",
+              "label": "Our repository + a version tag"
+            }
+          ]
+        },
+        {
+          "id": "file",
+          "label": "The file",
+          "options": [
+            {
+              "id": "copycat",
+              "label": "Built by a copycat repository"
+            },
+            {
+              "id": "branch",
+              "label": "Built from a trainee's test branch"
+            },
+            {
+              "id": "release",
+              "label": "Release v4.2.0"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "check": "any",
+            "file": "copycat"
+          },
+          "output": "Receipt: genuine. It truthfully says: built by barnacle-tool-free/barnacle.\nInstalled. But that is not our repository. Keep looking.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Copycat file",
+                "icon": "🦜",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Ship",
+                "icon": "🚢",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "installed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "any",
+            "file": "branch"
+          },
+          "output": "Installed. This check accepts anything that has a receipt.\nCan you do it with a check on the repository?",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Test build",
+                "icon": "🐣",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Ship",
+                "icon": "🚢",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "installed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "repo",
+            "file": "copycat"
+          },
+          "output": "Wrong repository. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Copycat file",
+                "icon": "🦜"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "repo",
+            "file": "branch"
+          },
+          "output": "Our repository: yes. Signed: yes.\nReviewed, merged, released: the receipt never claimed that.\n\nInstalled.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Test build",
+                "icon": "🐣",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Ship",
+                "icon": "🚢",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed, ours",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "installed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "check": "full",
+            "file": "release"
+          },
+          "output": "Our repository, tag v4.2.0. Installed, as intended.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "v4.2.0",
+                "icon": "🏷️"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Ship",
+                "icon": "🚢",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed, ours",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "installed",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "full"
+          },
+          "output": "No matching repository and version tag. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Other file",
+                "icon": "📦"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "file": "release"
+          },
+          "output": "Installed, and it should be. You are looking for a file that should not be.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "v4.2.0",
+                "icon": "🏷️"
+              },
+              {
+                "id": "n2",
+                "label": "Installer",
+                "icon": "📋",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Ship",
+                "icon": "🚢",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "signed",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "installed",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "**Provenance** proves *where* a file came from, not that it is good, reviewed or meant for release. You bring the expectations. Tags need protection as well: if anyone can create `v4.2.1`, the check proves little."
+    },
+    {
+      "id": "verify-it",
+      "type": "blank",
+      "prompt": "Check a downloaded file with GitHub's command line tool. It must come from Barnacle's repository *and* from the release tag.",
+      "template": "gh attestation verify barnacle.tgz \\\n  --{{1}} tidewell/barnacle \\\n  --{{2}} refs/tags/v4.2.0",
+      "answers": [
+        "repo",
+        "source-ref"
+      ],
+      "distractors": [
+        "token",
+        "branch",
+        "predicate-type"
+      ],
+      "code": true,
+      "explanation": "The first says whose build it is, the second says which version of the code. `--signer-workflow` can also pin the workflow that built it. In a pipeline, put this *before* the install step, and let a failure stop everything. A test that proves it: feed it a build from a test branch and expect a refusal."
+    },
+    {
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Recorded by default",
+          "tone": "good",
+          "lines": [
+            "New role created",
+            "Trust rule changed",
+            "Logging stopped"
+          ]
+        },
+        "right": {
+          "title": "Off until you ask",
+          "tone": "warn",
+          "lines": [
+            "File read from a bucket",
+            "Item read from a table",
+            "Function called"
+          ]
+        }
+      },
+      "id": "it-will-slip",
+      "type": "concept",
+      "title": "Something will slip through",
+      "body": "Every wall in this module fails one day. The next question is **how long until you know?**\n\nCloud audit logs help, but read the small print. AWS CloudTrail records *changes to the account* by default. *Reading files* in storage is a separate, paid setting."
+    },
+    {
+      "id": "forty-thousand",
+      "type": "choice",
+      "prompt": "Someone used a stolen role to read 40,000 files from a storage bucket on AWS. The company has a CloudTrail trail with default settings and nothing else. What will the trail show about the files?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Nothing. File reads were never recorded",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A line for each file, with name and time",
+          "correct": false,
+          "feedback": "Only if data events were switched on beforehand."
+        },
+        {
+          "id": "o3",
+          "text": "One summary line with the number of files",
+          "correct": false,
+          "feedback": "There is no such line."
+        },
+        {
+          "id": "o4",
+          "text": "The names, but not who has read the files",
+          "correct": false,
+          "feedback": "If it logged reads, it would log the identity too."
+        }
+      ],
+      "explanation": "The awkward part comes later: you must tell customers *what* was taken, and cannot. Log reads for the few places that hold sensitive data, and accept the bill there. Decide this at design time. You cannot switch on yesterday."
+    },
+    {
+      "id": "tripwires",
+      "type": "match",
+      "prompt": "Which story does each alarm tell? Match them.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The release role is used outside the build system",
+          "right": "Stolen credentials are in use"
+        },
+        {
+          "id": "p2",
+          "left": "A fake key, planted in a wiki, is tried",
+          "right": "Somebody is looking around inside"
+        },
+        {
+          "id": "p3",
+          "left": "A new outside party is added to a role's trust rule",
+          "right": "An intruder is building a way back in"
+        },
+        {
+          "id": "p4",
+          "left": "Audit logging is switched off",
+          "right": "Somebody is hiding what comes next"
+        }
+      ],
+      "explanation": "The planted key is a **canary token**. Nobody has a good reason to use it, so there are almost no false alarms. The trust rule change is **persistence**: resetting passwords does not remove it, so check for it after every incident."
+    }
+  ],
+  "takeaway": "For each protection you design, write down how you would find out that it failed, and how fast. If you cannot say, you have your next task."
+}

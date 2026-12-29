@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "id": "user-content-boss",
+  "kind": "boss",
+  "title": "Boss: The Generous Guest",
+  "goal": "You'll be able to find what goes wrong when strangers supply the words, files and links.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Patchwork is an app where neighbours ask for help repairing things. Match each feature to the question it raises.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Photos of the broken item",
+          "right": "What comes along that nobody meant to send?"
+        },
+        {
+          "id": "p2",
+          "left": "Paste a link to a spare part",
+          "right": "Where might we end up, and what comes back?"
+        },
+        {
+          "id": "p3",
+          "left": "Formatted repair guides",
+          "right": "What could it do on somebody else's screen?"
+        },
+        {
+          "id": "p4",
+          "left": "Filter helpers by distance",
+          "right": "What does each answer give away?"
+        }
+      ],
+      "explanation": "The distance filter looks the most innocent. \"Within 1 km?\" asked from a few places on a map gives away where someone lives. It's the hidden-field problem, wearing walking shoes.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Photos",
+            "icon": "📷",
+            "detail": "Taken at home, on a phone"
+          },
+          {
+            "label": "Links",
+            "icon": "🔗",
+            "detail": "Previewed by our server"
+          },
+          {
+            "label": "Guides",
+            "icon": "📝",
+            "detail": "Bold text, links, pictures"
+          },
+          {
+            "label": "Search",
+            "icon": "🔎",
+            "detail": "By skill and distance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "type": "multi",
+      "prompt": "Patchwork, an app for neighbours who repair things, is built as shown. Which risks are still open?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A guide that imitates the app's login box",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A preview that visits an internal address",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "A photo that gives away a home address",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A guide that runs a script on a moderator's page",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A search that narrows down where someone lives",
+          "correct": true
+        }
+      ],
+      "explanation": "The preview server can't reach your network, and guides are cleaned of scripts each time they are shown. Both features are still there, but those two doors are shut. Styling, metadata and exact distances are wide open.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Photos",
+            "icon": "📷",
+            "detail": "Members see the same file that the phone sent"
+          },
+          {
+            "label": "Link previews",
+            "icon": "🔗",
+            "detail": "Fetched by a machine with no route to ours"
+          },
+          {
+            "label": "Guides",
+            "icon": "📝",
+            "detail": "Scripts removed at display. Colour, size and position are free"
+          },
+          {
+            "label": "Search",
+            "icon": "🔎",
+            "detail": "Type any starting point, get the distance in metres"
+          }
+        ]
+      }
+    },
+    {
+      "id": "distance",
+      "type": "choice",
+      "prompt": "A repair app must show who is nearby without giving away home addresses. Which design keeps the feature and answers the least?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Store a coarse area and show \"in your area\"",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Show the distance rounded to the nearest kilometre",
+          "correct": false,
+          "feedback": "Rounding blurs one answer. Many answers from different places still narrow down to one roof."
+        },
+        {
+          "id": "o4",
+          "text": "Show exact distance only to members with a checked ID",
+          "correct": false,
+          "feedback": "Now you know who looked. The address is still given away."
+        },
+        {
+          "id": "o2",
+          "text": "Hide the distance, but keep filtering by exact position",
+          "correct": false,
+          "feedback": "The filter still answers. You've only removed the label."
+        }
+      ],
+      "explanation": "If the exact position is never stored, no filter, sort or bug can reveal it. This is **data minimisation**: the best answer to \"who can see it?\" is that you don't have it."
+    },
+    {
+      "id": "pipeline",
+      "type": "spot",
+      "prompt": "A repair app handles a new photo. Tap the line where other people can see the file too early.",
+      "language": "typescript",
+      "code": [
+        "async function onPhoto(job: PhotoJob) {",
+        "  const raw = await holding.read(job.fileKey);",
+        "  const info = await images.readHeader(raw);",
+        "  if (info.pixels > MAX_PIXELS) return reject(job);",
+        "  await posts.attachPhoto(job.postId, holding.url(job));",
+        "  const safe = await images.reencode(raw, \"webp\");",
+        "  const key = await gallery.save(randomName(), safe);",
+        "  await posts.setPhoto(job.postId, key);",
+        "  await holding.delete(job.fileKey);",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Line 5 attaches the *original*, straight from the holding area, \"so users see it faster\". For those seconds, and in every cached copy, the GPS data is public. Show a grey placeholder until line 8."
+    },
+    {
+      "id": "incident",
+      "type": "scenario",
+      "prompt": "Handle a report on a neighbourhood repair app.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "A member writes: \"A repair guide asked me to log in again, so I did. It looked odd.\" The guide has fancy formatting and a link. Your first move?",
+          "choices": [
+            {
+              "text": "Hide the guide, reset her password, end her sessions.",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "Reversible, and it locks out whoever has the password she typed."
+            },
+            {
+              "text": "Ask her for a screenshot before touching the guide.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "Careful work, and the guide is still up while you wait."
+            },
+            {
+              "text": "Delete the guide completely, straight away.",
+              "next": "blind",
+              "quality": "ok",
+              "feedback": "It's gone. So is your evidence of what it did."
+            }
+          ]
+        },
+        {
+          "id": "blind",
+          "text": "The guide is gone, including the database row. How do you find who else saw the fake login?",
+          "choices": [
+            {
+              "text": "Check the page logs for that guide's address.",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "You still have views, if not the content."
+            },
+            {
+              "text": "Post a general warning on the front page.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "Some will read it. The ones who logged in don't know it was them."
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "text": "Logs show 41 people opened the guide. What now?",
+          "choices": [
+            {
+              "text": "Tell all 41, reset them, and limit guide styling.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "Help the people, then close the door."
+            },
+            {
+              "text": "Block new guides that contain words like \"log in\".",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "\"Sign in\". \"L0gin\". A picture of the word."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "One guide, 41 messages",
+          "text": "Free positioning is gone. Guides now have three styles, and nobody misses the rest.",
+          "success": true
+        },
+        {
+          "id": "late",
+          "title": "A popular guide",
+          "text": "By the evening more neighbours had \"logged in again\".",
+          "success": false
+        }
+      ],
+      "explanation": "No script was involved, so a sanitiser alone wouldn't have flagged it. Content that *pretends* needs limits on looks, a report button, and staff who can hide things quickly without destroying them."
+    },
+    {
+      "id": "fetch",
+      "type": "swipe",
+      "prompt": "A repair app's link preview is under review. Which choices reduce the risk?",
+      "leftLabel": "Keeps the risk",
+      "rightLabel": "Reduces the risk",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "Re-saving the picture before display",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Saving the page's HTML for later",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Following redirects without checking them",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Refusing pages over a size limit",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Using the visitor's cookies for the fetch",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Running the fetcher in its own network",
+          "side": "right"
+        }
+      ],
+      "explanation": "The visitor's cookies are the sneaky one. They make more previews work, and they turn one person's private page into everybody's card."
+    },
+    {
+      "id": "two-facts",
+      "type": "choice",
+      "prompt": "The next version of a repair app works as shown. Which two facts together let a stranger's web page act with a moderator's powers?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Previews show other sites, and those sites can change",
+          "correct": false,
+          "feedback": "That explains a wrong title. To *act*, the page's HTML has to get in uncleaned."
+        },
+        {
+          "id": "o2",
+          "text": "Guides are cleaned once, and moderators open old ones",
+          "correct": false,
+          "feedback": "A real worry when the cleaning library had a flaw. Nothing here says it did."
+        },
+        {
+          "id": "o1",
+          "text": "Previews bring HTML, and join after the cleaning",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Moderators have more powers, and use an admin page",
+          "correct": false,
+          "feedback": "That makes it serious. It doesn't open the door."
+        }
+      ],
+      "explanation": "Two teams, two sensible reviews: guides are cleaned, previews are isolated. Nobody reviewed the moment they meet. Keep only a title and a re-saved picture, or clean last. The admin page then decides how bad it gets: here it could ban members in a moderator's name.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Guides",
+            "icon": "📝",
+            "detail": "Cleaned once, on saving"
+          },
+          {
+            "label": "Previews",
+            "icon": "🔗",
+            "detail": "Page HTML, added on display"
+          },
+          {
+            "label": "Moderators",
+            "icon": "🛠️",
+            "detail": "Review every reported guide"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A repair app's team has one hour to review photos, links, guides and filters before building. Which question finds the most problems?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Does everyone log in before posting?",
+          "correct": false,
+          "feedback": "They do. The guest is a member."
+        },
+        {
+          "id": "o2",
+          "text": "Are all the libraries that we use up to date?",
+          "correct": false,
+          "feedback": "Necessary, and none of the four problems is an old library."
+        },
+        {
+          "id": "o1",
+          "text": "Who else sees this, and with what powers?",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Is every input validated again on the server?",
+          "correct": false,
+          "feedback": "It should be. A photo with GPS data and a fake login box both pass."
+        }
+      ],
+      "explanation": "The question works on all four. Moderators see guides, everyone sees the photo's metadata, all members see what one person's link brought back, and a stranger sees an answer in a filter. Follow the content to its most powerful reader."
+    }
+  ],
+  "takeaway": "Follow user content to its most powerful reader. That is where it needs to be safe.",
+  "mission": {
+    "title": "Follow one comment",
+    "brief": "The page a comment was written for is only its first stop. Drawing the rest shows where a feature quietly grows.",
+    "minutes": 15,
+    "steps": [
+      "Choose any app with comments or reviews, real or imagined.",
+      "List everywhere one comment might show up: page, email, phone notification, search, export, staff tools.",
+      "Next to each, write who sees it and the most powerful thing that person can do.",
+      "Mark the place where you would insist on the strictest handling."
+    ],
+    "done": "A list of at least five places, each with a viewer and a power, and one marked."
+  }
+}

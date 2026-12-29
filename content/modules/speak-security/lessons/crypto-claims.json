@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "id": "crypto-claims",
+  "kind": "lesson",
+  "title": "Encrypted is not signed",
+  "goal": "You'll be able to hear what a crypto claim promises, and what it leaves out.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "rink",
+      "type": "choice",
+      "prompt": "An ice rink wants season passes as QR codes. A colleague says, \"We'll encrypt them so nobody can fake one.\" Which idea fits that goal best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Signing, so that any change is noticed",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Encryption, but with a much longer key",
+          "correct": false,
+          "feedback": "A bigger lock on a different door."
+        },
+        {
+          "id": "c",
+          "text": "Hashing, so that nobody can read it back",
+          "correct": false,
+          "feedback": "Anyone can hash a pass they made up."
+        },
+        {
+          "id": "d",
+          "text": "Encoding, so that all scanners accept it",
+          "correct": false
+        }
+      ],
+      "explanation": "They want **integrity** and **authenticity**: is it unchanged, and did we make it? Encryption is about **confidentiality**: who can read it. Some encryption modes let an attacker alter the content without anyone noticing."
+    },
+    {
+      "id": "promises",
+      "type": "concept",
+      "title": "Four promises, four words",
+      "body": "\"It's encrypted\" often means \"please stop asking\". Ask which promise is being made. NIST says a digital signature gives authenticity, integrity and support for non-repudiation. It doesn't hide anything.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Confidentiality",
+            "icon": "🤫",
+            "detail": "Outsiders can't read it"
+          },
+          {
+            "label": "Integrity",
+            "icon": "🧾",
+            "detail": "Changes are noticed"
+          },
+          {
+            "label": "Authenticity",
+            "icon": "✍️",
+            "detail": "It really came from them"
+          },
+          {
+            "label": "Non-repudiation",
+            "icon": "🤝",
+            "detail": "They can't credibly deny it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mechanisms",
+      "type": "match",
+      "prompt": "Match each mechanism to the strongest promise you can make about it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Encryption with no integrity check",
+          "right": "Outsiders can't read it"
+        },
+        {
+          "id": "p2",
+          "left": "A checksum on the same download page",
+          "right": "Accidental damage shows up"
+        },
+        {
+          "id": "p3",
+          "left": "A MAC, made with a shared key",
+          "right": "Someone holding our key made it"
+        },
+        {
+          "id": "p4",
+          "left": "A digital signature",
+          "right": "The private key's holder made it"
+        }
+      ],
+      "explanation": "MAC and signature are the close pair. Everyone who can check a MAC (message authentication code) could also have *made* it, because the key is shared. A signature is checked with a public key, so checkers can't forge. An attacker who swaps the file can swap the checksum too."
+    },
+    {
+      "id": "gates",
+      "type": "simulate",
+      "prompt": "Stop forged passes *and* shared screenshots at the ice rink.",
+      "intro": "Scanners at 40 gates check passes without internet, and one scanner has gone missing. Phones do have internet, so the app can fetch a new code whenever it likes.",
+      "controls": [
+        {
+          "id": "protect",
+          "label": "Protect the pass with",
+          "options": [
+            {
+              "id": "enc",
+              "label": "Encryption, key in each scanner"
+            },
+            {
+              "id": "sig",
+              "label": "A signature, public key in scanners"
+            },
+            {
+              "id": "mac",
+              "label": "A MAC, key in each scanner"
+            }
+          ]
+        },
+        {
+          "id": "fresh",
+          "label": "The code on the phone",
+          "options": [
+            {
+              "id": "same",
+              "label": "Stays the same all season"
+            },
+            {
+              "id": "new",
+              "label": "Is issued again every minute"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "protect": "sig",
+            "fresh": "new"
+          },
+          "output": "The missing scanner holds only a public key: it can check passes but not make them.\nA screenshot works for a minute at most, so it's useless in the group chat.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Thief with a scanner",
+              "tone": "good",
+              "lines": [
+                "Can check passes",
+                "Can't make any"
+              ]
+            },
+            "right": {
+              "title": "Friend with a screenshot",
+              "tone": "good",
+              "lines": [
+                "Dead within a minute",
+                "No use in a chat"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "protect": "sig",
+            "fresh": "same"
+          },
+          "output": "Nobody can forge a pass. Nobody needs to.\nOne screenshot, perfectly signed, lets in the whole hockey team.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Thief with a scanner",
+              "tone": "good",
+              "lines": [
+                "Can check passes",
+                "Can't make any"
+              ]
+            },
+            "right": {
+              "title": "Friend with a screenshot",
+              "tone": "bad",
+              "lines": [
+                "Signature is valid",
+                "Gate opens all season"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "protect": "mac",
+            "fresh": "new"
+          },
+          "output": "Screenshots die within a minute. But the key inside the missing scanner can make new passes, for any date.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Thief with a scanner",
+              "tone": "bad",
+              "lines": [
+                "Has the shared key",
+                "Makes fresh passes"
+              ]
+            },
+            "right": {
+              "title": "Friend with a screenshot",
+              "tone": "good",
+              "lines": [
+                "Dead within a minute",
+                "No use in a chat"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "protect": "mac",
+            "fresh": "same"
+          },
+          "output": "The thief makes passes. The friend shares one.\nThe queue is long and cheerful.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Thief with a scanner",
+              "tone": "bad",
+              "lines": [
+                "Has the shared key",
+                "Makes fresh passes"
+              ]
+            },
+            "right": {
+              "title": "Friend with a screenshot",
+              "tone": "bad",
+              "lines": [
+                "Pass is valid",
+                "Gate opens all season"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "protect": "enc",
+            "fresh": "new"
+          },
+          "output": "Nobody can read a pass, which nobody wanted to do anyway.\nWith the key from the missing scanner, the thief makes their own.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Thief with a scanner",
+              "tone": "bad",
+              "lines": [
+                "Has the shared key",
+                "Makes fresh passes"
+              ]
+            },
+            "right": {
+              "title": "Friend with a screenshot",
+              "tone": "good",
+              "lines": [
+                "Dead within a minute",
+                "No use in a chat"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "protect": "enc",
+            "fresh": "same"
+          },
+          "output": "It looks like gibberish, so it feels secure.\nA photo of gibberish opens the gate just as well.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Thief with a scanner",
+              "tone": "bad",
+              "lines": [
+                "Has the shared key",
+                "Makes fresh passes"
+              ]
+            },
+            "right": {
+              "title": "Friend with a screenshot",
+              "tone": "bad",
+              "lines": [
+                "Pass is valid",
+                "Gate opens all season"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "**Forgery** is making a pass, and a signature stops it. **Replay** is reusing a real one. A short life limits that to a minute; only single use stops it completely, and gates without internet can't easily share a list of used codes. A valid signature says \"we made this\", never \"this is the first time\"."
+    },
+    {
+      "id": "leaflet",
+      "type": "spot",
+      "prompt": "A meal-kit company answers a security questionnaire. One answer reveals a real problem. Tap it.",
+      "language": "text",
+      "code": [
+        "In transit: TLS 1.3 between app and server",
+        "At rest: AES-256-GCM on database disks",
+        "Passwords: encrypted, so we can remind users",
+        "App updates: signed, checked before install",
+        "Keys: held in a managed key service"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "If they can remind you, they can read it, and so can an intruder who gets the key. Passwords should be **hashed** with a slow password hash, which can be checked but not turned back. \"Encrypted\" sounds stronger here, and it's the warning sign."
+    },
+    {
+      "id": "at-rest",
+      "type": "multi",
+      "prompt": "A photo-printing kiosk company says, \"All photos are encrypted at rest, and the keys are stored elsewhere.\" Which of these does that *not* stop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A support worker browsing photos in the admin tool",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "SQL injection through the kiosk's own app",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A stolen staff login",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A thief who takes the disks",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The encrypted backup drive, left in a skip",
+          "correct": false
+        }
+      ],
+      "explanation": "Encryption at rest protects the *storage*. The running app decrypts for whoever it thinks is allowed, so anyone who comes in through the app gets readable photos. Ask, \"Encrypted against whom?\""
+    },
+    {
+      "id": "jwt-comment",
+      "type": "blank",
+      "prompt": "You review a pull request that puts a customer's home address in a login token. The token is made with a private key and is readable as it stands. Finish the comment.",
+      "template": "This token is {{1}}, not hidden: people can read it, but can't {{2}} it unnoticed. Keep {{3}} out of it.",
+      "answers": [
+        "signed",
+        "change",
+        "private data"
+      ],
+      "distractors": [
+        "encrypted",
+        "scan"
+      ],
+      "code": false,
+      "explanation": "A typical JSON Web Token is signed, or carries a MAC, and is merely *encoded*. Anyone who holds one can read it. That's fine for a user ID and wrong for an address. Some tokens are encrypted as well, but check rather than assume."
+    }
+  ],
+  "takeaway": "Next time someone says \"it's encrypted\", ask: against whom, and who holds the key?"
+}

@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 1,
+  "id": "letting-in-boss",
+  "kind": "boss",
+  "title": "Boss: The Gatecrasher",
+  "goal": "You'll be able to size up the ways into a new app, and spot the weakest one.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Stroke is an app for rowing clubs. Match each feature to the design question it raises.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Coaches invite rowers by link",
+          "right": "Is the person who arrives the one we meant?"
+        },
+        {
+          "id": "p2",
+          "left": "Sign in with a school account",
+          "right": "How much do we trust another system's word?"
+        },
+        {
+          "id": "p3",
+          "left": "A parent can recover a child's login",
+          "right": "Is this easier than logging in normally?"
+        },
+        {
+          "id": "p4",
+          "left": "One person can join many clubs",
+          "right": "Can power in one place leak into another?"
+        }
+      ],
+      "explanation": "Recovery and invites get swapped. An invite creates new access. Recovery returns *existing* access, which already has something worth taking.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Invites",
+            "icon": "✉️",
+            "detail": "Coaches share a link"
+          },
+          {
+            "label": "School login",
+            "icon": "🏫",
+            "detail": "Any school may connect"
+          },
+          {
+            "label": "Family recovery",
+            "icon": "👪",
+            "detail": "A parent can regain a child's account"
+          },
+          {
+            "label": "Clubs",
+            "icon": "🚣",
+            "detail": "Each has coaches, rowers and a treasurer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "type": "multi",
+      "prompt": "Stroke, an app for rowing clubs, lets people in as shown. Which risks are still open?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A school admin setting another person's email",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A leaked table of weak password hashes",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "An old invite that revives removed access",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "A forwarded invite letting in a stranger",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A role that follows a person into every club",
+          "correct": false
+        }
+      ],
+      "explanation": "A spent invite can't bring anyone back. Roles sit on each club membership. And there are no passwords to leak, since people use a school login or an emailed code. Leaving things off the list is half of a good review.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Invites",
+            "icon": "✉️",
+            "detail": "A random link. Spent after one use"
+          },
+          {
+            "label": "School login",
+            "icon": "🏫",
+            "detail": "Any school may connect. We look for the same email"
+          },
+          {
+            "label": "Everyone else",
+            "icon": "📧",
+            "detail": "A one-time code by email. No passwords"
+          },
+          {
+            "label": "Clubs",
+            "icon": "🚣",
+            "detail": "Role stored on each club membership"
+          }
+        ]
+      }
+    },
+    {
+      "id": "invite-code",
+      "type": "spot",
+      "prompt": "A rowing club app has shareable invites that should work once. Two people open the same link in the same second. Tap the line that decides on a value which may already be out of date.",
+      "language": "typescript",
+      "code": [
+        "async function acceptInvite(code: string, user: User) {",
+        "  const invite = await invites.byCode(code);",
+        "  if (!invite) throw notFound();",
+        "  if (invite.usedAt !== null) throw gone();",
+        "  await members.add(invite.clubId, user.id, invite.role);",
+        "  await invites.setUsed(invite.id);",
+        "  await audit.log(\"club.joined\", user.id, invite.id);",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Both requests can read \"unused\" before either one writes, so two people join. Replace the check and the write with one conditional update: set it to used *where* it is still unused, then check that a row changed. The role is fine, since it comes from the invite."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "A rowing app links a school login to an existing account when the email addresses match. Any school can connect its own login system. Club treasurers can see bank details. What do these three create together?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Any school's admin could reach a treasurer's view",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A school could lock treasurers out of their accounts",
+          "correct": false,
+          "feedback": "Linking adds a way in. It takes none away."
+        },
+        {
+          "id": "o4",
+          "text": "Bank details could end up in the school's own system",
+          "correct": false,
+          "feedback": "The login data flows the other way."
+        },
+        {
+          "id": "o2",
+          "text": "A treasurer could see another club's bank details",
+          "correct": false,
+          "feedback": "Roles belong to one club. A new login doesn't widen them."
+        }
+      ],
+      "explanation": "Each part is ordinary. Together, an outsider who controls the email field in *their own* system can become a treasurer in *yours*. The most valuable role sets the standard that every login route has to meet.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "School login",
+            "icon": "🏫",
+            "detail": "Each school runs its own system"
+          },
+          {
+            "label": "Account linking",
+            "icon": "📧",
+            "detail": "Same address, same account"
+          },
+          {
+            "label": "Treasurers",
+            "icon": "🏦",
+            "detail": "See the club's bank details"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix",
+      "type": "simulate",
+      "prompt": "Stop one school's login system from opening other people's accounts, without cutting off members who already have one.",
+      "intro": "Any school can connect. Choose how logins find accounts, and what happens at the first meeting.",
+      "controls": [
+        {
+          "id": "key",
+          "label": "Find the account by",
+          "options": [
+            {
+              "id": "email",
+              "label": "Email address"
+            },
+            {
+              "id": "sub",
+              "label": "Issuer and user ID"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "label": "First time with an existing account",
+          "options": [
+            {
+              "id": "auto",
+              "label": "Link if the email matches"
+            },
+            {
+              "id": "prove",
+              "label": "Ask for the existing login too"
+            },
+            {
+              "id": "refuse",
+              "label": "Refuse, and send them to support"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "key": "email",
+            "first": "auto"
+          },
+          "output": "A school admin types a treasurer's address into a field.\nWelcome back, treasurer.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "School login",
+                "icon": "🏫"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "says email",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "opens",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "email",
+            "first": "prove"
+          },
+          "output": "Safe on day one. Then the address changes hands,\nand the lookup finds the account by itself.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "School login",
+                "icon": "🏫"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "says email",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "opens later",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "sub",
+            "first": "auto"
+          },
+          "output": "A careful key, and a first meeting that ignores it.\nThe wrong login gets linked for good.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "School login",
+                "icon": "🏫"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "says ID",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "linked wrongly",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "sub",
+            "first": "prove"
+          },
+          "output": "The admin can claim any address they like.\nWithout the existing login, nothing is linked.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "School login",
+                "icon": "🏫"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer",
+                "icon": "🏦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "says ID",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "must prove both",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "first": "refuse"
+          },
+          "output": "900 rowers write to support in one week.\nKim links them all by hand. By email address.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "School login",
+                "icon": "🏫"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "refused",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "linked by Kim",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The key protects every later login. The proof protects the first one. Teams often fix the key and leave the \"helpful\" auto-link in place."
+    },
+    {
+      "id": "recovery",
+      "type": "swipe",
+      "prompt": "A rowing app lets a parent regain a child's account. Is this design choice a safeguard, or a shortcut that weakens it?",
+      "leftLabel": "Safeguard",
+      "rightLabel": "Shortcut",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "The parent's email is typed in during recovery",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "All active sessions end",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Support accepts a photo of the club newsletter",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "The parent was named before the login was lost",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A recovered account skips its second factor",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "The child's other addresses are told about it",
+          "side": "left"
+        }
+      ],
+      "explanation": "When a contact is named matters most. Chosen *beforehand*, it is evidence. Typed in *during* recovery, it is a stranger telling you where to send the keys."
+    },
+    {
+      "id": "review",
+      "type": "scenario",
+      "prompt": "Review a request that sounds like housekeeping.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "The product lead of a rowing app says: \"Coaches complain about invites. Let anyone with a club's email domain join automatically.\" The biggest club uses its own domain. What do you say?",
+          "choices": [
+            {
+              "text": "Yes. An address at the club shows they belong.",
+              "next": "open",
+              "quality": "bad",
+              "feedback": "One club's domain is also used by its café, its sponsors and 300 alumni."
+            },
+            {
+              "text": "Fine as an option an owner turns on, for the lowest role.",
+              "next": "which",
+              "quality": "good",
+              "feedback": "The owner knows who has those addresses. You don't."
+            },
+            {
+              "text": "No. Invites only, for ever.",
+              "next": "work",
+              "quality": "ok",
+              "feedback": "Safe. Coaches will respond by sharing one login."
+            }
+          ]
+        },
+        {
+          "id": "which",
+          "text": "The next club turns it on and types `gmail.com` as its domain. What did the design miss?",
+          "choices": [
+            {
+              "text": "The club must prove that it controls the domain.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "A DNS record settles it. Nobody at the rowing club can produce one for Gmail."
+            },
+            {
+              "text": "A blocklist of well-known free mail domains.",
+              "next": "open",
+              "quality": "bad",
+              "feedback": "That stops Gmail. The next typo is another company's domain."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Domains with proof",
+          "text": "Auto-join, lowest role, verified domain, owner's choice. Coaches are happy.",
+          "success": true
+        },
+        {
+          "id": "work",
+          "title": "Secure and shared",
+          "text": "Everyone uses coach1. The audit log says coach1 did everything.",
+          "success": false
+        },
+        {
+          "id": "open",
+          "title": "Open water",
+          "text": "Quite a lot of people have joined the rowing club.",
+          "success": false
+        }
+      ],
+      "explanation": "Automatic joining swaps \"this person was chosen\" for \"this address looks right\". That can be a good trade when the club has proved it owns the domain and the role is small."
+    },
+    {
+      "id": "first",
+      "type": "choice",
+      "prompt": "A rowing app must launch in two weeks and can fix one thing first. Which one protects the most people?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The sign-up page reveals which email addresses exist",
+          "correct": false,
+          "feedback": "A real privacy leak, but it opens nothing."
+        },
+        {
+          "id": "o2",
+          "text": "Invites stay valid for 30 days instead of 7",
+          "correct": false,
+          "feedback": "Worth trimming. Each one still opens a single club."
+        },
+        {
+          "id": "o1",
+          "text": "Logins from any school link accounts by email",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Two coaches share a login at one small club",
+          "correct": false,
+          "feedback": "Awkward, and limited to that club."
+        }
+      ],
+      "explanation": "Compare reach: how many accounts could one mistake open, and who can cause it? Linking by email lets any connected outsider reach any account. The others are smaller, or leak less."
+    }
+  ],
+  "takeaway": "Before adding a way in, compare it with the ways you already have. The weakest one sets the level for everybody.",
+  "mission": {
+    "title": "Sketch a front door",
+    "brief": "Designing entry on paper takes minutes. Changing it after launch means migrating everybody's accounts.",
+    "minutes": 20,
+    "steps": [
+      "Invent a small app with two roles and one valuable thing inside, such as a club with a bank account.",
+      "Draw every way in: sign-up, invite, outside login, recovery, support.",
+      "Next to each, write what it proves about the person, in five words or fewer.",
+      "Circle the weakest one and write a single change that would lift it."
+    ],
+    "done": "A one-page sketch with every way in, what each proves, and one circled weakest door with its fix."
+  }
+}

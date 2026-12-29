@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "stranger-at-five",
+  "kind": "lesson",
+  "title": "A stranger emails at five",
+  "goal": "You'll be able to handle a flaw reported from outside, from first reply to advisory.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "email",
+      "type": "scenario",
+      "prompt": "You make a bird feeder with a camera. On Tuesday at 17:00, a stranger writes.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "\"I can watch the camera of any BirdBox feeder. Video of my own two attached. Who handles this?\" You reply:",
+          "choices": [
+            {
+              "text": "\"Thank you. My name is Sofia, I'm your contact. More by Thursday.\"",
+              "next": "talk",
+              "quality": "good",
+              "feedback": "A person, and a date. Many reporters never get either."
+            },
+            {
+              "text": "\"Thank you. We've passed it to the relevant team.\"",
+              "next": "silence",
+              "quality": "bad",
+              "feedback": "Polite, and nobody has a name. To them, it's an automatic reply."
+            },
+            {
+              "text": "\"Before we go on, please confirm in writing that you won't share this with anyone.\"",
+              "next": "war",
+              "quality": "bad",
+              "feedback": "Understandable, and the first thing they hear from you is a demand."
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "text": "You confirm it: the video stream asks for no login. The fix needs five weeks. They plan to publish in three.",
+          "choices": [
+            {
+              "text": "\"The fix needs five weeks. Could we agree on day 40? Here's our plan, step by step.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "A date, and a reason to believe in it."
+            },
+            {
+              "text": "\"We need five weeks. Please hold it back until we're ready.\"",
+              "next": "war",
+              "quality": "bad",
+              "feedback": "No date, only \"later\". They've heard that before."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Published together",
+          "text": "On day 40, the fix and the advisory come out on the same morning, with a thank-you to R. Okafor.",
+          "success": true
+        },
+        {
+          "id": "war",
+          "title": "Published without you",
+          "text": "On day 21 their article is out, with your emails in it. The fix isn't.",
+          "success": false
+        },
+        {
+          "id": "silence",
+          "title": "Nobody ever answered",
+          "text": "After three weeks of silence, they publish. You read about it in the news.",
+          "success": false
+        }
+      ],
+      "explanation": "This is **coordinated vulnerability disclosure (CVD)**: finder and maker agree on when the public hears about it. The time before that is called an **embargo**. It's an agreement, not an order, and it ends early if attackers find the flaw too.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "s",
+            "label": "Stranger",
+            "icon": "🕵️"
+          },
+          {
+            "id": "m",
+            "label": "You, the maker",
+            "icon": "🏭"
+          },
+          {
+            "id": "o",
+            "label": "4,000 gardens",
+            "icon": "🐦"
+          }
+        ],
+        "edges": [
+          {
+            "from": "s",
+            "to": "m",
+            "label": "knows a flaw",
+            "animated": true
+          },
+          {
+            "from": "m",
+            "to": "o",
+            "label": "can update",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "words",
+      "type": "match",
+      "prompt": "A maker of bird feeder cameras sets up a way for outsiders to report flaws. Match the terms.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Vulnerability disclosure policy (VDP)",
+          "right": "The page that says how to report, and what is allowed"
+        },
+        {
+          "id": "p2",
+          "left": "Bug bounty",
+          "right": "Money for valid reports"
+        },
+        {
+          "id": "p3",
+          "left": "Safe harbour",
+          "right": "A promise not to take good-faith finders to court"
+        },
+        {
+          "id": "p4",
+          "left": "Embargo",
+          "right": "Agreed silence until a date"
+        },
+        {
+          "id": "p5",
+          "left": "Security advisory",
+          "right": "The public note: who is affected, what to do"
+        }
+      ],
+      "explanation": "VDP and bounty are the usual mix-up. A VDP is the front door, and everybody needs one. A bounty adds money, and with it a flood of reports. Opening a bounty before you can answer your email makes things worse."
+    },
+    {
+      "id": "clock",
+      "type": "concept",
+      "title": "Someone else may own the clock",
+      "body": "Reporters bring deadlines. CERT/CC, a US centre that coordinates reports, normally publishes after 45 days (2026 policy). Laws do too: since 11 September 2026, the EU's **Cyber Resilience Act** makes manufacturers report flaws in their products that are being *actively exploited*.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "24 hours",
+            "detail": "Early warning after becoming aware",
+            "icon": "🚨"
+          },
+          {
+            "label": "72 hours",
+            "detail": "Fuller notification",
+            "icon": "📝"
+          },
+          {
+            "label": "14 days",
+            "detail": "Final report, counted from when a fix is available",
+            "icon": "📦"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trigger",
+      "type": "choice",
+      "prompt": "A maker sells camera bird feeders in the EU. Which of these starts the 24-hour reporting clock for vulnerabilities in the Cyber Resilience Act?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Learning that attackers are using a flaw in the feeder",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Learning that a researcher found a flaw in the feeder",
+          "correct": false,
+          "feedback": "Serious, but nobody is exploiting it."
+        },
+        {
+          "id": "c",
+          "text": "Learning that a flaw in the feeder has a score over nine",
+          "correct": false,
+          "feedback": "The Act asks about attacks, not CVSS."
+        },
+        {
+          "id": "d",
+          "text": "Learning that a rival's feeder has a flaw like this",
+          "correct": false
+        }
+      ],
+      "explanation": "The trigger is *active exploitation*, the same idea as KEV. Severe security incidents have their own reports. So you need to be able to *notice* attacks, and to know who gets called at night. This is a pointer, not legal advice: ask a lawyer about your product."
+    },
+    {
+      "id": "advisory",
+      "type": "spot",
+      "prompt": "A maker drafts a public advisory for its bird feeder. One line would leave owners less safe. Tap it.",
+      "language": "text",
+      "code": [
+        "Advisory BB-7: BirdBox feeder camera",
+        "Affected: firmware 2.0 to 2.4",
+        "Fixed in: 2.5",
+        "Impact: minor stability improvements",
+        "Cause: video stream needed no login (CWE-306)",
+        "What to do: update, then restart the feeder",
+        "Found by: R. Okafor"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Strangers could watch your garden, and the note says \"stability\". Nobody hurries for stability. Naming the cause doesn't help attackers much: they compare the old and new firmware anyway. Hiding the impact only fools the owners."
+    },
+    {
+      "id": "policy",
+      "type": "swipe",
+      "prompt": "A company writes a disclosure policy. Will this line bring good reports in, or keep them away?",
+      "leftLabel": "Keeps them away",
+      "rightLabel": "Brings them in",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"We won't take legal action over good-faith research\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"By writing to us, you agree never to publish\"",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "\"We answer within three working days\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "\"Reports are only accepted by post\"",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"Stop when you see other people's data, and tell us\"",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "\"Please prove it on a live customer first\"",
+          "side": "left"
+        }
+      ],
+      "explanation": "\"Please prove it on a live customer first\" asks a stranger to attack your customer. Good policies set *limits* as well as promises: use your own account, stop at other people's data, no denial of service. CISA publishes a free template that covers other people's data and denial of service."
+    },
+    {
+      "id": "ready",
+      "type": "multi",
+      "prompt": "A small company sells smart bird feeders. What should be ready *before* the first report from a stranger arrives?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A contact address that somebody really reads",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A named person who decides on the reply",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A way to ship an update to all feeders",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A public bug bounty with high rewards",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A lawyer's letter for unwanted reports",
+          "correct": false
+        }
+      ],
+      "explanation": "A way to ship updates is the one that takes months, so it can't wait for the first report. NIST's SSDF has a whole group for this, *Respond to Vulnerabilities*. A bounty can come later, once the address, the person and the updates run smoothly."
+    }
+  ],
+  "takeaway": "Look for your company's `security.txt` or security contact. If a stranger found a flaw tonight, who would read the email?",
+  "mission": {
+    "title": "Read a disclosure policy as a finder",
+    "brief": "You'll see in fifteen minutes which promises make strangers help a company, and which lines scare them off.",
+    "minutes": 15,
+    "steps": [
+      "Pick three companies whose apps you use.",
+      "Look for /.well-known/security.txt on each site, or search the name plus \"vulnerability disclosure policy\".",
+      "For each, note: contact, response time, legal promise, limits.",
+      "Pick the one you would trust with a report, and write down the line that convinced you."
+    ],
+    "done": "A small table of three companies, and one quoted line.",
+    "caution": "Read only. Do not test anything, whatever the policy allows."
+  }
+}

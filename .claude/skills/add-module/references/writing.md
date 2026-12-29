@@ -70,9 +70,15 @@ Ask the learner to decide, fix, predict or find. Ask for a definition only when 
 
 **An explanation that only covers the right answer.** `match`, `order` and `spot` give no feedback on individual wrong items, so the explanation must deal with the most likely mistake: which pair gets mixed up, which two steps get reversed, which innocent line looks guilty. In `choice`, use `feedback` on tempting wrong options.
 
-**Referring to position.** Answers are shuffled. Name an answer by what it says.
+**Referring to position.** Answers are shuffled. Name an answer by what it says. This goes wrong most in explanations: "The first two get mixed up", "Only the last one is an accident". The validator finds the common wordings, not all of them.
 
 **A simulator with nothing to discover.** At least one failing combination should teach something, and the winning one should not be the obvious first try. If combinations fail, say what went wrong. Write an outcome for every combination and leave `defaultOutput` out, because it cannot show a picture.
+
+**A simulator solved by "the strictest of everything".** In the first 14 modules, setting every control to its last option solved 154 of 223 simulators, where chance would solve about 55. Authors write from careless to careful, so the careful end usually wins.
+
+- The app takes care of the position. Every control starts with nothing chosen, and its options are shown in your order or reversed, so a scale like 5, 15, 60 still reads well.
+- The app cannot hide meaning. "The strictest of everything" must not be a good guess, so include settings that are too strict and fail for a real reason: the queue that never empties, the user who is locked out.
+- Word the goal so that every outcome that meets it counts as a success. A learner who reached the goal must not be told "not there yet".
 
 **Decorative visuals.** A visual should show something the words cannot: a change, a comparison, a sequence, a size.
 
@@ -92,13 +98,14 @@ Go through each lesson as someone tired, on a bus, holding the phone in one hand
 1. Is there something to *do* within the first two screens?
 2. Can every graded prompt be understood alone, with no earlier card or question?
 3. Can every question be answered from what was taught so far, or by sensible reasoning?
-4. Is exactly one answer defensible? Argue for each wrong option, swap each blank, reverse each neighbouring pair in an order.
-5. Could someone who knows nothing win by length, tone or elimination?
-6. Cover the options and look only at the visual and the hint. Do they give the answer away, through labels, tones, icons or highlights?
-7. Does each explanation say why, and why the tempting answer fails?
-8. Does it take 2 to 4 minutes?
-9. Would you play the next one? If not, what would make you curious?
-10. Can the learner now do what `goal` promises?
-11. If there is a mission: could you start it today, and would you know when it is finished?
+4. Does every simulator have a setting that is too strict, so that "the most careful option of everything" is not a safe guess?
+5. Is exactly one answer defensible? Argue for each wrong option, swap each blank, reverse each neighbouring pair in an order.
+6. Could someone who knows nothing win by length, tone or elimination?
+7. Cover the options and look only at the visual and the hint. Do they give the answer away, through labels, tones, icons or highlights?
+8. Does each explanation say why, and why the tempting answer fails?
+9. Does it take 2 to 4 minutes?
+10. Would you play the next one? If not, what would make you curious?
+11. Can the learner now do what `goal` promises?
+12. If there is a mission: could you start it today, and would you know when it is finished?
 
 Then look at the module as a whole: do lessons sound alike, use the same step order every time, or repeat one scenario? Does the last unit really need the first?

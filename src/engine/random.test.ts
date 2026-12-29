@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRng, hashString, pickOne, shuffle, shuffleApart } from './random.ts'
+import { createRng, hashString, maybeReverse, pickOne, shuffle, shuffleApart } from './random.ts'
 
 const sequence = (...values: number[]) => () => values.shift() ?? 0
 
@@ -66,6 +66,15 @@ describe('shuffle', () => {
     }
     expect(Object.keys(counts)).toHaveLength(6)
     for (const count of Object.values(counts)) expect(Math.abs(count - 1000)).toBeLessThan(150)
+  })
+})
+
+describe('maybeReverse', () => {
+  it('keeps or reverses the order, and nothing else', () => {
+    const scale = [5, 15, 60]
+    expect(maybeReverse(scale, () => 0.499)).toEqual([5, 15, 60])
+    expect(maybeReverse(scale, () => 0.5)).toEqual([60, 15, 5])
+    expect(scale).toEqual([5, 15, 60])
   })
 })
 

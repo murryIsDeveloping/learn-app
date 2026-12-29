@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 1,
+  "id": "everywhere-boss",
+  "kind": "boss",
+  "title": "Boss: The Far-Flung Kraken",
+  "goal": "You'll be able to trace the risks of an app that lives on boats, buoys and laptops.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "first-look",
+      "type": "multi",
+      "prompt": "Read the plan for Reefwatch, an app for volunteers who survey coral reefs. Nobody has listed the risks yet. Which ones does *this* plan bring?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A deleted sighting that comes back from an old tablet",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "One opened buoy that gives away the key of all 300",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A video that makes the converter fetch an address",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A hacked update that installs itself on university PCs",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A removed partner whose open map keeps running",
+          "correct": true
+        }
+      ],
+      "explanation": "Each buoy has its own key, so one opened buoy is one buoy. The universities use a browser, so there's nothing of yours to update there. Both would be serious in a slightly different design. That is why you read the plan first, and worry second.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Dive tablets",
+            "icon": "🤿",
+            "detail": "Offline for days, then they sync"
+          },
+          {
+            "label": "Video uploads",
+            "icon": "🎬",
+            "detail": "Converted on our server"
+          },
+          {
+            "label": "300 buoys",
+            "icon": "🛟",
+            "detail": "Report every hour, each with its own key"
+          },
+          {
+            "label": "Live map",
+            "icon": "🗺️",
+            "detail": "Partner universities watch it in a browser"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fake",
+      "type": "choice",
+      "prompt": "A marine reserve closes when its buoys report warm water. One morning all 40 buoys in a bay report 33°C in the same second. Each reading is correctly signed. What is the best first response?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Ignore it, since the sea can't be that warm",
+          "correct": false,
+          "feedback": "Shallow bays can get very hot. Don't guess."
+        },
+        {
+          "id": "o4",
+          "text": "Replace the keys on all 40 of the buoys",
+          "correct": false,
+          "feedback": "Perhaps later. First find out what's real."
+        },
+        {
+          "id": "o2",
+          "text": "Close it now, since every reading is signed",
+          "correct": false,
+          "feedback": "Signed means \"from this buoy\". It doesn't mean true."
+        },
+        {
+          "id": "o1",
+          "text": "Compare with another source before closing",
+          "correct": true
+        }
+      ],
+      "explanation": "A signature proves which device spoke, not that it told the truth. A heater, a broken sensor or a stolen key all give \"valid\" readings. When data triggers an action, ask for a second, independent source."
+    },
+    {
+      "id": "tablet",
+      "type": "simulate",
+      "prompt": "A volunteer is removed after faking sightings. Keep her tablet from adding more, without losing honest divers' work.",
+      "intro": "She was removed on the 3rd. Her tablet syncs on the 9th, with sightings dated the 2nd.",
+      "controls": [
+        {
+          "id": "right",
+          "label": "Judge her by",
+          "options": [
+            {
+              "id": "device",
+              "label": "The rights stored on the tablet"
+            },
+            {
+              "id": "server",
+              "label": "The rights on the server"
+            }
+          ]
+        },
+        {
+          "id": "late",
+          "label": "Late uploads",
+          "options": [
+            {
+              "id": "accept",
+              "label": "Accepted if dated before removal"
+            },
+            {
+              "id": "review",
+              "label": "Held for a person if the sender was removed"
+            },
+            {
+              "id": "refuse",
+              "label": "All late uploads are refused"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "right": "device",
+            "late": "accept"
+          },
+          "output": "12 new reefs discovered. In her kitchen.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Reef map",
+                "icon": "🪸",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"the 2nd\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "added",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "right": "device",
+            "late": "review"
+          },
+          "output": "The tablet says she's still a member,\nso nothing was marked for review.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Reef map",
+                "icon": "🪸",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"member\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "added",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "right": "server",
+            "late": "accept"
+          },
+          "output": "The server knows she's out. But the date says the 2nd,\nand the date is hers to set.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Reef map",
+                "icon": "🪸",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"the 2nd\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "added",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "right": "server",
+            "late": "review"
+          },
+          "output": "Held. A colleague sees 12 perfect turtles\nand has some questions.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Review pile",
+                "icon": "🗂️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"the 2nd\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "right": "device",
+            "late": "refuse"
+          },
+          "output": "Her fakes are out. So is a week of honest work\nfrom every diver without a signal.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"the 2nd\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "everybody's",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "right": "server",
+            "late": "refuse"
+          },
+          "output": "Her fakes are out. So is a week of honest work\nfrom every diver without a signal.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"the 2nd\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "everybody's",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The date and the rights both come from her device, and both are only claims. Review costs a person some minutes, and an honest diver with a late tablet keeps her work."
+    },
+    {
+      "id": "combine",
+      "type": "choice",
+      "prompt": "A reef app's live map shows rare species only as a 10 km square, but partners' browsers receive the full record. Divers' videos are published unchanged. A ranger asks: \"Can a poacher find the exact spot?\"",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Yes, from the full record or from the video file",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Only from the full record, as videos show no map",
+          "correct": false,
+          "feedback": "The file may carry the position where it was filmed."
+        },
+        {
+          "id": "o3",
+          "text": "Only from the videos, as the map shows a square",
+          "correct": false,
+          "feedback": "The screen shows a square. The browser got everything."
+        },
+        {
+          "id": "o4",
+          "text": "No, unless he can log in as one of the divers",
+          "correct": false,
+          "feedback": "No diver needed. A partner's browser or a public video will do."
+        }
+      ],
+      "explanation": "The exact position is in the synced record *and* perhaps in the video's metadata. Two teams each thought the other had hidden it. Blur on the server, and strip the files. When something must stay secret, follow it through every feature.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Sighting",
+            "icon": "🐢"
+          },
+          {
+            "id": "n2",
+            "label": "Server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n3",
+            "label": "Partner browser",
+            "icon": "🗺️"
+          },
+          {
+            "id": "n4",
+            "label": "Public video",
+            "icon": "🎬"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "exact GPS",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "full record",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "original file",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "live",
+      "type": "spot",
+      "prompt": "A reef map pushes sightings to everyone who is watching. Tap the line that gives away what the screen is supposed to hide.",
+      "language": "typescript",
+      "code": [
+        "async function publish(sighting: Sighting) {",
+        "  const area = areaOf(sighting);",
+        "  for (const [socket, user] of watchers(area)) {",
+        "    if (!(await mayWatch(user, area))) {",
+        "      socket.close();",
+        "      continue;",
+        "    }",
+        "    const blur = sighting.rare && !user.isRanger;",
+        "    socket.send(JSON.stringify({ ...sighting, blur }));",
+        "  }",
+        "}"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "It sends the whole record plus a polite note asking the browser to blur it. Replace the position with the 10 km square *before* sending. The loop does re-check access on every event and closes old connections: that part is well done."
+    },
+    {
+      "id": "obey",
+      "type": "swipe",
+      "prompt": "A reef app's tablets, buoys and partner browsers are out of its hands. For each protection: does it need the device to play along, or does it work anyway?",
+      "leftLabel": "Needs the device",
+      "rightLabel": "Works anyway",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Wiping a lost tablet from a distance",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Refusing one buoy's key in the cloud",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A map page that hides exact positions",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Blurring positions before they are sent",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "An app that locks itself after 3 days offline",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Holding a removed diver's late uploads",
+          "side": "right"
+        }
+      ],
+      "explanation": "The left pile is still worth having. A lock after 3 days works on the honest and the lazy, and that's most drawers. Just don't build the important promise on it. What must hold against a determined person has to happen on your side."
+    },
+    {
+      "id": "buoy-fix",
+      "type": "choice",
+      "prompt": "Reef buoys accept any update signed by the project. A fix for a serious hole went out in May. In June somebody moors at one buoy and loads April's signed version. Which rule was missing?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Refuse versions below the installed one",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Give each buoy a key of its own",
+          "correct": false,
+          "feedback": "It has one. April's software is genuine, on any key."
+        },
+        {
+          "id": "o3",
+          "text": "Sign each update with a stronger algorithm",
+          "correct": false,
+          "feedback": "April's signature is real. A stronger one would be just as real."
+        },
+        {
+          "id": "o4",
+          "text": "Seal the case, so that opening it shows",
+          "correct": false,
+          "feedback": "It tells you afterwards, when somebody next visits. In August."
+        }
+      ],
+      "explanation": "A **rollback attack**, at sea. Old and genuine beats new and fixed, unless the device remembers how far it has come. The price: if May's version turns out to be broken, you can't go back either. You must ship a repaired June."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "You have ten minutes with the founder of an app that uses offline tablets, sea buoys, video uploads and a live map. All four are good questions. Which one covers the most ground?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "What do we still control once it leaves our server?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Is everything encrypted on its way to and from us?",
+          "correct": false,
+          "feedback": "It must be. A false reading then arrives perfectly safely."
+        },
+        {
+          "id": "o3",
+          "text": "How do we check a volunteer before they can post?",
+          "correct": false,
+          "feedback": "Good for the tablets. The buoys never applied."
+        },
+        {
+          "id": "o4",
+          "text": "Which file types and sizes do we accept?",
+          "correct": false,
+          "feedback": "Good for the videos, and silent on everything else."
+        }
+      ],
+      "explanation": "Copies on tablets, keys in buoys, data in browsers: every big risk here is about something that left. You can lend with an end date, check what comes back, and send less. What you can't do is reach out and take it back."
+    }
+  ],
+  "takeaway": "List everything that leaves your server: copies, keys, files, live streams. For each, write how it ends.",
+  "mission": {
+    "title": "The drawer test",
+    "brief": "A device forgotten in a drawer reveals more about a design than a diagram does.",
+    "minutes": 15,
+    "steps": [
+      "Choose an app you use that works offline: notes, maps, music, a field tool.",
+      "Imagine the device is lost today and found in three months.",
+      "Write what the finder could read, and what the device would send when it reconnects.",
+      "Look in the app's settings or help pages for a remote sign-out, and note what it promises."
+    ],
+    "done": "Two short lists, \"can still read\" and \"will try to send\", plus what remote sign-out does about them."
+  }
+}

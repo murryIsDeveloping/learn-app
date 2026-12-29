@@ -72,7 +72,7 @@ img, svg { display: block; }
   text-decoration: none;
   transition: transform 0.12s, box-shadow 0.2s, background-color 0.2s;
 }
-.button:active:not(:disabled) { transform: scale(0.97); }
+.button:active:not(:disabled, [aria-disabled='true']) { transform: scale(0.97); }
 .button.is-primary {
   background: var(--lamp);
   border-color: var(--lamp);
@@ -80,7 +80,7 @@ img, svg { display: block; }
   box-shadow: 0 0 0 5px var(--glow), 0 6px 26px var(--glow);
 }
 .button.is-primary:active { box-shadow: 0 0 0 9px var(--glow), 0 6px 40px var(--glow); }
-.button.is-primary:disabled {
+.button.is-primary:is(:disabled, [aria-disabled='true']) {
   background: var(--surface-2);
   border-color: var(--line);
   color: var(--ink-2);

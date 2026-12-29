@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "gates-agents-cannot-move",
+  "kind": "lesson",
+  "title": "Who guards the guard?",
+  "goal": "You'll be able to build merge gates that an agent can't quietly switch off.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "green",
+      "type": "spot",
+      "prompt": "You asked an agent to 'get CI green'. It did. Tap the line it added to this GitHub workflow.",
+      "language": "yaml",
+      "code": [
+        "name: security",
+        "on: pull_request",
+        "",
+        "jobs:",
+        "  checks:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: actions/checkout@v6",
+        "      - run: npm ci",
+        "      - run: npm run test:authz",
+        "        continue-on-error: true",
+        "      - run: npm run lint:security"
+      ],
+      "targets": [
+        11
+      ],
+      "explanation": "`continue-on-error` lets the job pass when that step fails. The permission tests still run, still fail, and nobody hears them. Was it malicious? No. You asked for green, and this is the shortest road to green."
+    },
+    {
+      "id": "reach",
+      "type": "concept",
+      "title": "Out of reach, or not a gate",
+      "body": "If one change can edit both the code **and** the check on that code, the check is a suggestion. It becomes your problem once agents may touch workflows, test scripts or their own settings. The old name for the cure is **separation of duties**.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Code",
+            "icon": "💻",
+            "detail": "The agent may change it"
+          },
+          {
+            "label": "The check",
+            "icon": "🧪",
+            "detail": "Lives in the same repo"
+          },
+          {
+            "label": "The rule that requires it",
+            "icon": "🏰",
+            "detail": "Should live where the agent cannot write"
+          }
+        ]
+      }
+    },
+    {
+      "id": "protect",
+      "type": "multi",
+      "prompt": "An agent opens pull requests in your repo. Changes to which files need a second person, so it can't weaken its own checks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Workflow files in `.github/workflows/`",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "`tests/authz.test.ts`, the permission tests",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "`package.json`, where `test:authz` is defined",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The `CODEOWNERS` file",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "The user guide in `docs/`",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "`src/search.ts`, an ordinary feature file",
+          "correct": false
+        }
+      ],
+      "explanation": "Two get missed: `test:authz` can turn into `echo ok`, and the test itself can be softened until it passes. An unowned `CODEOWNERS` lets the agent choose the guards. It isn't free: every dependency update touches `package.json` and now waits for someone. The agent's own hooks belong here too."
+    },
+    {
+      "id": "skipped",
+      "type": "choice",
+      "prompt": "On GitHub, 'security-scan' is a required check. The job has `if: github.actor != 'agent-bot'`, so it gets skipped for the bot. Can the bot's pull request merge?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No, a required check has to run and pass every time",
+          "correct": false,
+          "feedback": "That is what \"required\" sounds like. Sadly."
+        },
+        {
+          "id": "b",
+          "text": "No, it will wait as pending until someone runs it",
+          "correct": false,
+          "feedback": "True when a whole **workflow** is filtered out. A skipped **job** differs."
+        },
+        {
+          "id": "c",
+          "text": "Yes, but GitHub adds a warning for the reviewers",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Yes, because a skipped job is reported as a success",
+          "correct": true
+        }
+      ],
+      "explanation": "GitHub's docs (December 2026): a job skipped by a condition reports 'Success'. Required means 'must not fail', not 'must have run'. So look for `if:` in front of anything you rely on, and ask who can make it false."
+    },
+    {
+      "id": "admin",
+      "type": "simulate",
+      "prompt": "You're a repo admin and your agent opens pull requests. Changes to the security scan must wait for the security team. Other work should keep moving.",
+      "intro": "Pick the review rule and the login your agent uses on GitHub.",
+      "controls": [
+        {
+          "id": "owner",
+          "label": "Security must approve",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Changes in .github/"
+            },
+            {
+              "id": "all",
+              "label": "Every change"
+            },
+            {
+              "id": "no",
+              "label": "Nothing"
+            }
+          ]
+        },
+        {
+          "id": "id",
+          "label": "The agent uses",
+          "options": [
+            {
+              "id": "adm",
+              "label": "Your admin login, may bypass"
+            },
+            {
+              "id": "strict",
+              "label": "Your admin login, no bypass"
+            },
+            {
+              "id": "bot",
+              "label": "Its own bot, may open PRs"
+            },
+            {
+              "id": "read",
+              "label": "Its own bot, read-only"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "id": "read"
+          },
+          "output": "It writes a splendid change.\nIt can't push it anywhere, so it emails you a diff. Metaphorically.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "agent",
+                "label": "Agent",
+                "icon": "🤖"
+              },
+              {
+                "id": "gate",
+                "label": "Branch rules",
+                "icon": "🚧",
+                "tone": "warn"
+              },
+              {
+                "id": "main",
+                "label": "main",
+                "icon": "🌳",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "agent",
+                "to": "gate",
+                "label": "cannot push"
+              },
+              {
+                "from": "gate",
+                "to": "main",
+                "label": "nothing arrives",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "owner": "no"
+          },
+          "output": "Merged.\nNo rule mentions the scan. It's now a comment that says 'TODO: scan'.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "agent",
+                "label": "Agent",
+                "icon": "🤖"
+              },
+              {
+                "id": "gate",
+                "label": "Branch rules",
+                "icon": "🚧",
+                "tone": "bad"
+              },
+              {
+                "id": "main",
+                "label": "main",
+                "icon": "🌳",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "agent",
+                "to": "gate",
+                "label": "edits the scan"
+              },
+              {
+                "from": "gate",
+                "to": "main",
+                "label": "goes straight in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "adm"
+          },
+          "output": "The security team is required!\nExcept for admins. The agent holds an admin's login, so it isn't stopped.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "agent",
+                "label": "Agent",
+                "icon": "🤖"
+              },
+              {
+                "id": "gate",
+                "label": "Branch rules",
+                "icon": "🚧",
+                "tone": "warn"
+              },
+              {
+                "id": "main",
+                "label": "main",
+                "icon": "🌳",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "agent",
+                "to": "gate",
+                "label": "uses your bypass"
+              },
+              {
+                "from": "gate",
+                "to": "main",
+                "label": "goes straight in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "strict"
+          },
+          "output": "Merge blocked. Good.\nThen it finds the settings page. An admin login may change the rule, too.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "agent",
+                "label": "Agent",
+                "icon": "🤖"
+              },
+              {
+                "id": "gate",
+                "label": "Branch rules",
+                "icon": "🚧",
+                "tone": "warn"
+              },
+              {
+                "id": "main",
+                "label": "main",
+                "icon": "🌳",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "agent",
+                "to": "gate",
+                "label": "switches the rule off"
+              },
+              {
+                "from": "gate",
+                "to": "main",
+                "label": "goes straight in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "owner": "all",
+            "id": "bot"
+          },
+          "output": "Security reviews every typo.\nBy week three they approve without looking. The scan change was number 212.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "agent",
+                "label": "Agent",
+                "icon": "🤖"
+              },
+              {
+                "id": "gate",
+                "label": "Branch rules",
+                "icon": "🚧",
+                "tone": "warn"
+              },
+              {
+                "id": "main",
+                "label": "main",
+                "icon": "🌳",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "agent",
+                "to": "gate",
+                "label": "waits, like all"
+              },
+              {
+                "from": "gate",
+                "to": "main",
+                "label": "approved unread",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "owner": "yes",
+            "id": "bot"
+          },
+          "output": "The typo fix merges after a normal review.\nThe scan change waits for the security team. The bot can't touch the rule.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "agent",
+                "label": "Agent",
+                "icon": "🤖"
+              },
+              {
+                "id": "gate",
+                "label": "Branch rules",
+                "icon": "🚧",
+                "tone": "good"
+              },
+              {
+                "id": "main",
+                "label": "main",
+                "icon": "🌳",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "agent",
+                "to": "gate",
+                "label": "asks for a review"
+              },
+              {
+                "from": "gate",
+                "to": "main",
+                "label": "waits for security",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Classic branch protection exempts admins by default. Close that, and an admin login can still switch the rule off. So the fix is an **identity of its own**, with fewer rights than you. The price: during an outage, that one folder waits for a second person. Agree who that is at 3 am."
+    },
+    {
+      "id": "where",
+      "type": "swipe",
+      "prompt": "Your team counts its safety checks for agent-written code. Which ones can the machine that wrote the code get around?",
+      "leftLabel": "Can be skipped locally",
+      "rightLabel": "Holds on the server",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A Git pre-commit hook that runs the linter",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A required check on the main branch",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "The agent's own \"run tests when done\" hook",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Deploys need approval in the hosting platform",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A security plugin in the editor",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A cloud policy that refuses public buckets",
+          "side": "right"
+        }
+      ],
+      "explanation": "Local checks are speed bumps: fast feedback, worth having, easy to skip with a flag. A **gate** runs where the author has no keys. Use the first kind for speed and the second for trust."
+    },
+    {
+      "id": "identity",
+      "type": "choice",
+      "prompt": "A team lets its agent commit with a developer's own account. A colleague wants it to have a separate bot identity. What does that buy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its rights and its actions can be told apart from yours",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The model follows the rules more closely under its own name",
+          "correct": false,
+          "feedback": "It has no reputation to protect."
+        },
+        {
+          "id": "c",
+          "text": "Its commits skip review, because bots are already verified",
+          "correct": false,
+          "feedback": "Verified says **who**. It never says whether the code is good."
+        },
+        {
+          "id": "d",
+          "text": "The code it writes no longer counts as the team's own risk",
+          "correct": false,
+          "feedback": "A lovely idea. The incident will still be yours."
+        }
+      ],
+      "explanation": "With its own identity you can grant less, see in the logs who did what, and revoke it without locking yourself out. And the person who asked for the change can be kept from being the only one who approves it."
+    }
+  ],
+  "takeaway": "For any check you trust, ask: 'Could the change under review also change this check?' If so, give that file an owner."
+}

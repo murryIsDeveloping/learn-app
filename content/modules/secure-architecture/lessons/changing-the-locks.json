@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "id": "changing-the-locks",
+  "kind": "lesson",
+  "title": "Changing the Locks",
+  "goal": "You'll be able to say what a rotation really fixes, and replace a key without an outage.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "rotated-so-safe",
+      "type": "choice",
+      "prompt": "Pocket Press encrypts manuscripts with data keys, wrapped by a KMS key that rotates every year. Last month one *data key* leaked. The KMS key rotated yesterday. What has that rotation fixed for the leaked key?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Nothing. The files it encrypted still open",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "All of it. Old data keys stop working",
+          "correct": false,
+          "feedback": "They keep working, on purpose, or nobody could read old files."
+        },
+        {
+          "id": "o3",
+          "text": "Half of it. New readers are locked out",
+          "correct": false,
+          "feedback": "The holder of a plain data key does not need KMS."
+        },
+        {
+          "id": "o4",
+          "text": "Most of it. The files were re-encrypted",
+          "correct": false,
+          "feedback": "Rotation does not touch your files."
+        }
+      ],
+      "explanation": "AWS says it directly: rotating a KMS key does not re-encrypt data and does not limit a compromised data key. Rotation changes what is used *from now on*. To shut out a leaked data key, re-encrypt what it opened."
+    },
+    {
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Rewrap",
+          "tone": "info",
+          "lines": [
+            "Touches: small wrapped keys",
+            "Enough if: no *data* key was exposed"
+          ]
+        },
+        "right": {
+          "title": "Re-encrypt",
+          "tone": "warn",
+          "lines": [
+            "Touches: all the data",
+            "Needed if: a *data* key may have leaked"
+          ]
+        }
+      },
+      "id": "three-rotations",
+      "type": "concept",
+      "title": "\"We rotated it\" can mean three things",
+      "body": "**Rewrap**: wrap the data keys with a new KMS key. Quick.\n\n**Re-encrypt**: new data keys, and every file rewritten. Slow.\n\n**Replace a credential**: a new password or API key, and the old one switched off.\n\nAsk which one was done."
+    },
+    {
+      "id": "rewrap-or-re-encrypt",
+      "type": "swipe",
+      "prompt": "Pocket Press has 40 terabytes of manuscripts. Rewrapping all the data keys takes an hour. Re-encrypting the files takes three weeks. Which does each event need?",
+      "leftLabel": "Rewrap is enough",
+      "rightLabel": "Re-encrypt",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "An auditor wants a new wrapping key every year",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A data key was printed in a debug log",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "An intruder ran code on the app server for a week",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A customer wants its keys wrapped by its own KMS key",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "The files use a cipher that is now considered weak",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "The wrapping key moves to another cloud account",
+          "side": "left"
+        }
+      ],
+      "explanation": "Could somebody have seen a *data key*, or unwrapped one with a stolen wrapping key? Is the cipher itself weak? Then only new encryption helps. Otherwise rewrap. The three weeks shrink if each author has a separate key, because you redo only what was exposed."
+    },
+    {
+      "id": "zero-downtime",
+      "type": "order",
+      "prompt": "A service uses a database password that must be replaced without downtime. The database allows two users for the app. Order the steps.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Create the second user with a new password"
+        },
+        {
+          "id": "i2",
+          "text": "Deploy the app with the new user"
+        },
+        {
+          "id": "i3",
+          "text": "Check that nobody logs in as the old user any more"
+        },
+        {
+          "id": "i4",
+          "text": "Disable the old user and watch for errors"
+        },
+        {
+          "id": "i5",
+          "text": "Delete the old user"
+        }
+      ],
+      "explanation": "Two valid credentials for a short while: that overlap is what avoids the outage. Teams skip the check, disable the old user, and meet the forgotten nightly job. Disabling before deleting gives you a quick way back."
+    },
+    {
+      "id": "signing-overlap",
+      "type": "simulate",
+      "prompt": "Pocket Press signs its login tokens. Tokens live for one hour. Other services copy the public keys and refresh their copy once a day. Replace the signing key without a single failed login.",
+      "intro": "Choose when to publish the new key, and when to remove the old one.",
+      "controls": [
+        {
+          "id": "publish",
+          "label": "New key is published",
+          "options": [
+            {
+              "id": "same",
+              "label": "The moment signing switches"
+            },
+            {
+              "id": "before",
+              "label": "Two days before the switch"
+            }
+          ]
+        },
+        {
+          "id": "remove",
+          "label": "Old key is removed",
+          "options": [
+            {
+              "id": "later",
+              "label": "A few hours after"
+            },
+            {
+              "id": "once",
+              "label": "At the switch"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "publish": "same",
+            "remove": "once"
+          },
+          "output": "New tokens: nobody knows this key yet.\nOld tokens: their key is gone.\n\nBoth kinds fail. Good morning, on-call.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Switch",
+                "detail": "New key signs. Services still have yesterday's copy",
+                "icon": "❌",
+                "tone": "bad"
+              },
+              {
+                "label": "Same moment",
+                "detail": "Old key removed. Tokens up to an hour old fail",
+                "icon": "❌",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "publish": "same",
+            "remove": "later"
+          },
+          "output": "Old tokens work.\nNew ones fail until each service refreshes, up to a day.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Switch",
+                "detail": "New key signs. Services still have yesterday's copy",
+                "icon": "❌",
+                "tone": "bad"
+              },
+              {
+                "label": "Hours later",
+                "detail": "Old key removed. No old tokens left",
+                "icon": "✅",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "publish": "before",
+            "remove": "once"
+          },
+          "output": "New tokens work.\nEveryone who logged in during the last hour is thrown out.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Two days before",
+                "detail": "New key published. All services copy it",
+                "icon": "✅",
+                "tone": "good"
+              },
+              {
+                "label": "Switch",
+                "detail": "Old key removed. Tokens up to an hour old fail",
+                "icon": "❌",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "publish": "before",
+            "remove": "later"
+          },
+          "output": "Everyone knows the new key before it is used.\nThe old one stays until its last token has expired. Nobody notices a thing.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Two days before",
+                "detail": "New key published. All services copy it",
+                "icon": "✅",
+                "tone": "good"
+              },
+              {
+                "label": "Hours after the switch",
+                "detail": "Old key removed. No old tokens left",
+                "icon": "✅",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Publish, wait, switch, wait, remove. The first wait covers the slowest copy, the second the longest-lived token. Each token names its key in the `kid` header, so both can be valid at once. In an emergency you skip the waits and accept the pain."
+    },
+    {
+      "id": "shred-it",
+      "type": "choice",
+      "prompt": "A customer leaves and demands deletion, backups included. Editing old backups is hopeless. The team plans to delete the customer's encryption key instead, which is called **crypto-shredding**. What must be true first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "That key was never shared with another customer",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "No other copy of the encrypted backups exists",
+          "correct": false,
+          "feedback": "Copies are fine. Without the key they are all noise, which is the idea."
+        },
+        {
+          "id": "o3",
+          "text": "The key was rotated just before it was deleted",
+          "correct": false,
+          "feedback": "A rotated key still keeps its old versions. All of them must go."
+        },
+        {
+          "id": "o4",
+          "text": "The backups were encrypted with one shared key",
+          "correct": false,
+          "feedback": "Then deleting it would erase every customer. This customer needs its own."
+        }
+      ],
+      "explanation": "It works only if you gave each customer a separate key at the start. It also needs every copy of the key gone, caches included. And it cannot be undone, which is why AWS makes you wait 7 to 30 days before it deletes a KMS key."
+    }
+  ],
+  "takeaway": "New wrapping key, and no data key exposed: rewrap. A data key may have been seen: re-encrypt, however slow. Password: overlap two, then disable the old one. \"We rotated it\" could be any of these."
+}

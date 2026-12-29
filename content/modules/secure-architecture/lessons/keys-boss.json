@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "id": "keys-boss",
+  "kind": "boss",
+  "title": "Boss: The Last Letter",
+  "goal": "You'll be able to review a product built on encryption, and find what its keys do not cover.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "what-applies",
+      "type": "multi",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Letters",
+            "detail": "Encrypted in the app. A key per family, and each text sealed to its letter's ID",
+            "icon": "✉️"
+          },
+          {
+            "label": "Look-up",
+            "detail": "Staff find a person by national ID, through a hashed column",
+            "icon": "🔎"
+          },
+          {
+            "label": "Release",
+            "detail": "One solicitor uploads a death certificate, and the letters open",
+            "icon": "📜"
+          },
+          {
+            "label": "Certificates",
+            "detail": "Each released letter gets a signed certificate. 900 solicitors check them",
+            "icon": "🖋️"
+          },
+          {
+            "label": "Big customers",
+            "detail": "Hospices may bring a KMS key that they control",
+            "icon": "🏥"
+          }
+        ]
+      },
+      "prompt": "This is the plan for Heirloom, where people store letters to be opened after their death. Which risks does it bring in?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A lost or deleted key makes letters unreadable for good",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "One dishonest solicitor opens the letters of a living person",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "One leaked data key opens the letters of every family",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "A thief with the database disks reads the letters",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Someone changes the date on a finished certificate",
+          "correct": false
+        }
+      ],
+      "explanation": "Keys must outlive the staff, or the letters die with them. And no encryption helps when *one person's word* opens everything: a release this final deserves two people. A key per family, encryption before saving and a signature answer the other three."
+    },
+    {
+      "id": "two-mistakes",
+      "type": "spot",
+      "prompt": "Heirloom's plan says: letters are encrypted before saving. This is the code. `seal` encrypts, tied to a label. Tap the **two** lines a thief with a copy of the database would enjoy.",
+      "language": "typescript",
+      "code": [
+        "async function saveLetter(letter: NewLetter) {",
+        "  const key = await kms.newDataKey(letter.familyId)",
+        "  const label = `letter:${letter.id}`",
+        "",
+        "  await db.letters.insert({",
+        "    id: letter.id,",
+        "    familyId: letter.familyId,",
+        "    body: seal(letter.text, key.plain, label),",
+        "    wrappedKey: key.wrapped,",
+        "    ownerIndex: sha256(letter.nationalId),",
+        "    searchText: letter.text.slice(0, 200),",
+        "  })",
+        "}"
+      ],
+      "targets": [
+        10,
+        11
+      ],
+      "explanation": "A plain hash of an ID can be reversed by trying them all. And `searchText` stores the opening of every letter, unencrypted, to make search work. The body is done well: a wrapped key, and a label that stops swaps. Look for the *copies* of a secret."
+    },
+    {
+      "id": "hospice-key",
+      "type": "simulate",
+      "prompt": "A hospice brings its own KMS key, so that it can cut off Heirloom at any time. Find a setup where letters stop opening within minutes of the hospice saying no, *and other customers do not notice*.",
+      "intro": "The hospice has just disabled its key.",
+      "controls": [
+        {
+          "id": "wrap",
+          "label": "The hospice's letters use",
+          "options": [
+            {
+              "id": "shared",
+              "label": "Heirloom's shared data key"
+            },
+            {
+              "id": "own",
+              "label": "Data keys wrapped by its key"
+            }
+          ]
+        },
+        {
+          "id": "cache",
+          "label": "Plain keys stay in memory",
+          "options": [
+            {
+              "id": "five",
+              "label": "5 minutes"
+            },
+            {
+              "id": "restart",
+              "label": "Until the next deploy"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "wrap": "own",
+            "cache": "restart"
+          },
+          "output": "KMS says no. Heirloom does not ask: it has the plain key in memory.\nLetters still open for days.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hospice: \"no\"",
+                "icon": "🏥"
+              },
+              {
+                "id": "n2",
+                "label": "Heirloom",
+                "icon": "🗝️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Letters open",
+                "icon": "✉️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "key disabled",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "cached key",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "wrap": "own",
+            "cache": "five"
+          },
+          "output": "Within 5 minutes the cached key is gone, and KMS refuses a new one.\nEveryone else is unaffected.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hospice: \"no\"",
+                "icon": "🏥"
+              },
+              {
+                "id": "n2",
+                "label": "Heirloom",
+                "icon": "🗝️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Letters closed",
+                "icon": "🔒",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "key disabled",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "5 minutes",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "wrap": "shared"
+          },
+          "output": "The hospice's key was wrapped around nothing that matters.\nIts letters open with the shared key, as before.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hospice: \"no\"",
+                "icon": "🏥"
+              },
+              {
+                "id": "n2",
+                "label": "Heirloom",
+                "icon": "🗝️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Letters open",
+                "icon": "✉️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "key disabled",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "shared key",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A **customer-managed key**, often sold as \"bring your own key\", is a promise about *stopping*. A cache decides how fast you can keep it. Before selling it, ask: what stops, how quickly, and what about backups, search indexes and exports that were already made?"
+    },
+    {
+      "id": "does-it-help",
+      "type": "swipe",
+      "prompt": "Heirloom encrypts letters in the app, with a key per family in KMS. Suppose no plain copy exists in the database. Does the encryption stop this person from reading letters?",
+      "leftLabel": "Stopped",
+      "rightLabel": "Not stopped",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A database administrator who browses the tables",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Someone who uses SQL injection to dump the raw letters table",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "An intruder who runs code on the app server",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A support agent using the \"view as customer\" button",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Someone who finds last year's database backup",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A developer whose role may call `kms:Decrypt`",
+          "side": "right"
+        }
+      ],
+      "explanation": "App-level encryption is much stronger than disk encryption: it stops people who take raw data. It cannot stop people who reach the *app*, who trick it into loading other rows, or who may ask KMS themselves. The list of who may decrypt is your real access list."
+    },
+    {
+      "id": "solicitors",
+      "type": "choice",
+      "prompt": "900 solicitors must check that a Heirloom certificate is genuine, offline, for the next 30 years. Which design holds up?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A private-key signature, with published public keys",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "One HMAC key, sent securely to all the solicitors",
+          "correct": false,
+          "feedback": "Then 900 offices can each create certificates."
+        },
+        {
+          "id": "o3",
+          "text": "An encrypted certificate that only they can open",
+          "correct": false,
+          "feedback": "Being able to open it does not show who wrote it."
+        },
+        {
+          "id": "o4",
+          "text": "A web page that says whether a number is genuine",
+          "correct": false,
+          "feedback": "A good extra. It is not offline, and must live for 30 years."
+        }
+      ],
+      "explanation": "Anyone can check, and only you can create. The remaining work is time: keep old public keys available, record *when* each certificate was signed, and plan for replacing algorithms. In a 30-year product, that is not optional."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "Heirloom promises: \"Leave, and we delete your key, so even backups are unreadable.\" Which other feature quietly breaks that promise?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A nightly export of letter texts for the reports team",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A separate key in KMS for every single family",
+          "correct": false,
+          "feedback": "That is what makes the promise possible."
+        },
+        {
+          "id": "o3",
+          "text": "Backups of the encrypted letters, kept for 7 years",
+          "correct": false,
+          "feedback": "They hold only encrypted text, which is what the promise covers."
+        },
+        {
+          "id": "o4",
+          "text": "Yearly rotation of the keys inside the KMS",
+          "correct": false,
+          "feedback": "Old versions belong to the same key and go with it."
+        }
+      ],
+      "explanation": "**Crypto-shredding** deletes only what that key covers. Every plain copy survives: exports, logs, search indexes, a developer's laptop. When you hear a deletion promise, ask for the list of places the data was *copied* to."
+    },
+    {
+      "id": "ruled-out",
+      "type": "match",
+      "prompt": "Heirloom keeps private letters until their writer has died. Somebody raised these risks, and none applies. Match each to the design fact that rules it out.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A letter is moved to another row and opened there",
+          "right": "The letter's ID is part of the seal"
+        },
+        {
+          "id": "p2",
+          "left": "Letters open because an account was quiet for years",
+          "right": "Release needs a death certificate"
+        },
+        {
+          "id": "p3",
+          "left": "A hospice has no way to make us stop reading",
+          "right": "Hospices may bring a KMS key they control"
+        }
+      ],
+      "explanation": "Be exact about what a fact rules out. \"Release needs a death certificate\" stops accidents. It does not stop a *forged* certificate, or one dishonest solicitor. A fact answers one risk, not its neighbours."
+    },
+    {
+      "id": "the-breach-call",
+      "type": "scenario",
+      "prompt": "06:10. A data key for one family at Heirloom, a store for private letters, was printed in a debug log for two days. The log is readable by all 60 staff.",
+      "start": "call",
+      "nodes": [
+        {
+          "id": "call",
+          "text": "A colleague: \"I've rotated the KMS key. We're fine.\" You say:",
+          "choices": [
+            {
+              "text": "\"Good. Rewrap every data key with it, and we can close this.\"",
+              "next": "closed",
+              "quality": "bad",
+              "feedback": "Thorough, and aimed at the wrong key. The leaked data key still opens that family's letters."
+            },
+            {
+              "text": "\"Which letters does the leaked key open?\"",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "First the size, then the fix."
+            },
+            {
+              "text": "\"First, close the log to those 60.\"",
+              "next": "scope",
+              "quality": "ok",
+              "feedback": "Yes, do it at the same moment. It is not enough alone: anyone who copied the key still has it."
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "text": "You check: the leaked key opens one family, 214 letters. What next?",
+          "choices": [
+            {
+              "text": "Re-encrypt those 214 letters with a completely new data key",
+              "next": "again",
+              "quality": "good",
+              "feedback": "This is what makes the leaked key useless."
+            },
+            {
+              "text": "Rewrap that data key, and disable the old KMS key",
+              "next": "closed",
+              "quality": "bad",
+              "feedback": "A new envelope around the same key. The leaked copy never needed KMS."
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "text": "Done by 07:00. One more thing before breakfast?",
+          "choices": [
+            {
+              "text": "Check who read the log, and block keys from reaching logs",
+              "next": "won",
+              "quality": "good",
+              "feedback": "You learn whether to warn the family, and it will not happen again."
+            },
+            {
+              "text": "Rotate KMS keys monthly, and add that to the report",
+              "next": "half",
+              "quality": "ok",
+              "feedback": "Auditors like it. It would not have changed anything last night."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "won",
+          "title": "Handled",
+          "text": "The key opens nothing, you know who could have seen it, and a test now fails when a key reaches the logs.",
+          "success": true
+        },
+        {
+          "id": "half",
+          "title": "Mostly handled",
+          "text": "The letters are safe. Nobody knows who read the log, and the next key will land there too.",
+          "success": false
+        },
+        {
+          "id": "closed",
+          "title": "Closed, not fixed",
+          "text": "The ticket is green. The leaked key still opens 214 letters.",
+          "success": false
+        }
+      ],
+      "explanation": "Match the fix to the key that leaked. Rotating the KMS key helps future wrapping. Rewrapping changes only the *envelope*. If a data key may have been seen, re-encrypt. One key per family turned a disaster into 214 letters."
+    }
+  ],
+  "takeaway": "Behind every \"it's encrypted\" sit three facts: what one key opens, who may use it, and where plain copies went. The promise is as good as the worst of them.",
+  "mission": {
+    "title": "Raise the \"who can decrypt?\" question",
+    "brief": "Most teams can say what is encrypted. Few can say who is able to read it anyway. Asking is a small way to start a useful conversation.",
+    "minutes": 15,
+    "steps": [
+      "Pick a system that you or a colleague knows well. It can be a tool you use, not only one you build.",
+      "Ask: \"Which people and services can get this data decrypted today?\"",
+      "Ask: \"If one key leaked, how much would it open?\"",
+      "Ask: \"Where do plain copies end up?\" Think of search, logs, exports and test data."
+    ],
+    "done": "You asked someone all three questions, and can repeat the answer that surprised you most.",
+    "caution": "Talk about roles and systems, not real records. Keep sensitive answers in your team's own tools, not in this app or an unapproved one."
+  }
+}

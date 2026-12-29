@@ -231,7 +231,7 @@ One line is wrong in itself. The total looks suspicious too, so the explanation 
 
 ### simulate: cause and effect (finance)
 
-Every failing result teaches something, and two of them are nearly equal on purpose. All outcomes use the same picture, so the learner sees one bar move. Work out numbers with a tool, never in your head.
+Every failing result teaches something, and two of them are nearly equal on purpose. All outcomes use the same picture, so the learner sees one bar move. Here the most of everything wins, because that is the lesson. In most simulators it should not: include a setting that goes too far. Work out numbers with a tool, never in your head.
 
 ```json
 {
@@ -241,7 +241,7 @@ Every failing result teaches something, and two of them are nearly equal on purp
   "intro": "Interest is added once a year and left alone. Choose a rate and a time.",
   "controls": [
     { "id": "rate", "label": "Yearly growth", "options": [{ "id": "low", "label": "2%" }, { "id": "high", "label": "6%" }] },
-    { "id": "years", "label": "Leave it for", "options": [{ "id": "ten", "label": "10 years" }, { "id": "thirty", "label": "30 years" }] }
+    { "id": "years", "label": "Leave it for", "options": [{ "id": "thirty", "label": "30 years" }, { "id": "ten", "label": "10 years" }] }
   ],
   "outcomes": [
     {

@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "right-test",
+  "kind": "lesson",
+  "title": "That's not a pentest",
+  "goal": "You'll be able to order the right kind of test and spot a wrong one.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "offer",
+      "type": "choice",
+      "prompt": "A zoo gets an offer for its membership site: \"Pentest, three days. We run two leading scanners, a specialist removes false positives and rates every finding.\" What is it really?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A checked scan: nobody tries to get further",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A pentest: a specialist verifies every finding",
+          "correct": false,
+          "feedback": "Checking the scanner's list isn't the same as trying to break in."
+        },
+        {
+          "id": "c",
+          "text": "A red team exercise: it takes three whole days",
+          "correct": false,
+          "feedback": "Nobody is testing whether you'd notice."
+        },
+        {
+          "id": "d",
+          "text": "A code review: a specialist reads the results",
+          "correct": false,
+          "feedback": "Results, yes. Your code, no."
+        }
+      ],
+      "explanation": "Worth having, and not what the title says. A **vulnerability scan** compares what it sees with known problems. A pentester would also combine flaws, and try to open member B's data as member A. Look for verbs: \"we run\" and \"we rate\", but never \"we try\"."
+    },
+    {
+      "id": "kinds",
+      "type": "explore",
+      "title": "Four things people call \"a security test\"",
+      "body": "Tap each to see what it answers.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Vulnerability scan",
+          "icon": "📡",
+          "detail": "*Do we have known holes?* Automatic, broad and shallow. Run it all the time."
+        },
+        {
+          "id": "h2",
+          "label": "Pentest",
+          "icon": "🧑‍🔧",
+          "detail": "*How far can someone get in this system?* People, a fixed scope and a few days. They combine flaws and show the harm."
+        },
+        {
+          "id": "h3",
+          "label": "Red team",
+          "icon": "🥷",
+          "detail": "*Would we notice and react?* A goal, such as \"reach the payroll\", with real attacker behaviour. It tests your people and alarms, not one app."
+        },
+        {
+          "id": "h4",
+          "label": "Bug bounty",
+          "icon": "🪙",
+          "detail": "*What can a crowd find over time?* You pay for each valid report. You need people to read the reports first."
+        }
+      ]
+    },
+    {
+      "id": "need",
+      "type": "match",
+      "prompt": "Match what a zoo wants to know to the test that answers it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Is any known hole open on our 60 servers?",
+          "right": "Vulnerability scan"
+        },
+        {
+          "id": "p2",
+          "left": "Can a member turn small flaws into real harm?",
+          "right": "Pentest"
+        },
+        {
+          "id": "p3",
+          "left": "Would our team notice somebody in the network?",
+          "right": "Red team"
+        },
+        {
+          "id": "p4",
+          "left": "Can outsiders keep looking, all year round?",
+          "right": "Bug bounty"
+        }
+      ],
+      "explanation": "Pentest and red team are the pair people mix up. A pentest wants to find *many* ways in, and people usually know it's happening. A red team needs *one* way in, and the question is whether anyone notices. Without alarms to test, a red team is money wasted."
+    },
+    {
+      "id": "tools",
+      "type": "concept",
+      "title": "Four tools, four points of view",
+      "body": "The names in your pipeline tell you *where the tool stands*. Each one is blind to what the others see. All four are blind to \"members shouldn't cancel each other's tickets\", because no tool knows your rules unless you write them down.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "SAST",
+            "icon": "📖",
+            "detail": "Reads your code, runs nothing"
+          },
+          {
+            "label": "SCA",
+            "icon": "📦",
+            "detail": "Reads your list of libraries"
+          },
+          {
+            "label": "DAST",
+            "icon": "🌐",
+            "detail": "Attacks the running app from outside"
+          },
+          {
+            "label": "IAST",
+            "icon": "🔬",
+            "detail": "Watches from inside while tests run"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catches",
+      "type": "match",
+      "prompt": "A zoo's site has four problems. Match each to the tool with the best chance of catching it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A library with a published CVE",
+          "right": "SCA"
+        },
+        {
+          "id": "p2",
+          "left": "A security header that the live proxy removes",
+          "right": "DAST"
+        },
+        {
+          "id": "p3",
+          "left": "Raw input in a query, in code no test ever runs",
+          "right": "SAST"
+        },
+        {
+          "id": "p4",
+          "left": "Raw input seen reaching a query during a test run",
+          "right": "IAST"
+        }
+      ],
+      "explanation": "DAST sees what really goes out, proxy included. SAST sees code nobody runs. IAST needs traffic: if no test visits the route, it stays silent. So \"IAST found nothing\" also depends on how good your tests are.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "l",
+            "label": "Libraries",
+            "icon": "📦"
+          },
+          {
+            "id": "c",
+            "label": "Code",
+            "icon": "📝"
+          },
+          {
+            "id": "a",
+            "label": "Running app",
+            "icon": "🖥️"
+          },
+          {
+            "id": "p",
+            "label": "Live proxy",
+            "icon": "🔀"
+          },
+          {
+            "id": "v",
+            "label": "Visitor",
+            "icon": "🦒"
+          }
+        ],
+        "edges": [
+          {
+            "from": "l",
+            "to": "c",
+            "animated": true
+          },
+          {
+            "from": "c",
+            "to": "a",
+            "animated": true
+          },
+          {
+            "from": "a",
+            "to": "p",
+            "animated": true
+          },
+          {
+            "from": "p",
+            "to": "v",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "scope",
+      "type": "spot",
+      "prompt": "A zoo reads the scope page of its pentest report. Its worst fear is members seeing each other's data. Tap the line that should worry it most.",
+      "language": "text",
+      "code": [
+        "Target: staging.zoo.example, build 812",
+        "Time: 6 days, two testers",
+        "Accounts supplied: none",
+        "Method: OWASP testing guide, tools and by hand",
+        "Not included: the payment provider",
+        "Retest: one round, within 30 days"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "Without accounts, nobody could log in as member A and try to open member B's data. The report may be clean and still say nothing about the zoo's fear. Leaving out the payment provider is normal: that's somebody else's system."
+    },
+    {
+      "id": "before-signing",
+      "type": "multi",
+      "prompt": "A zoo is choosing a pentest company. Which questions are worth asking before signing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How much of the work is by hand, and who does it?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Will the report list what you couldn't test?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "What do you need from us, such as a login for each role?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Can you guarantee that no flaws are left afterwards?",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Can you promise that we'll have no critical findings?",
+          "correct": false
+        }
+      ],
+      "explanation": "A tester who promises a clean result is selling the result. Many reports only list failures, so ask for what was *covered* as well. Otherwise \"no findings\" could mean \"checked and fine\" or \"never looked\"."
+    }
+  ],
+  "takeaway": "Next time someone says \"we had it tested\", ask three things: which kind of test, with which accounts, and what was left out?"
+}

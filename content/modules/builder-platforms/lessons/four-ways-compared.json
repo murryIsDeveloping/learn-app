@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "four-ways-compared",
+  "kind": "lesson",
+  "title": "Four answers, four bills",
+  "goal": "You'll be able to choose between four controls against leaking copies, and say what your choice still misses.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "four-table",
+      "type": "explore",
+      "title": "The comparison to bring along",
+      "body": "Four controls that address the private copy in a shared place. All need the platform to enforce them, not the app. The first three each guard one store: if the app can write anywhere else, it needs a rule there too. Tap each for its bill.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Per-viewer store",
+          "icon": "🗃️",
+          "detail": "**Stops:** others reading what the app saved for me.\n**Costs:** teamwork. Nobody can hand anything over.\n**Misses:** my own old copy, after I lose access to the source."
+        },
+        {
+          "id": "b",
+          "label": "Strictest-label store",
+          "icon": "🏷️",
+          "detail": "**Stops:** anyone reading a record who may not see all its sources.\n**Costs:** the platform must record reads and check on each view; label creep.\n**Misses:** wrong labels, and harmless sources that reveal something together."
+        },
+        {
+          "id": "c",
+          "label": "Live query",
+          "icon": "📡",
+          "detail": "**Stops:** stale copies, as long as nobody saves the answer.\n**Costs:** speed, history, and work when the source is down.\n**Misses:** an app that saves the answer anyway, and anything new: a typed comment has to be stored somewhere else."
+        },
+        {
+          "id": "d",
+          "label": "No shared writes",
+          "icon": "⛔",
+          "detail": "After a private read, that is.\n**Stops:** any copy to a wider place, even disguised.\n**Costs:** honest features that mix private and shared.\n**Misses:** hints, such as when a job ends."
+        }
+      ]
+    },
+    {
+      "id": "first-complaint",
+      "type": "match",
+      "prompt": "A platform for railway staff turned on one control per department. Match each control to the first complaint about it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Per-viewer store",
+          "right": "\"I wrote the handover. She can't open it.\""
+        },
+        {
+          "id": "b",
+          "left": "Strictest-label store",
+          "right": "\"I'm on this project, and one source hides the record.\""
+        },
+        {
+          "id": "c",
+          "left": "Live query",
+          "right": "\"What did the figure say last month?\""
+        },
+        {
+          "id": "d",
+          "left": "No shared writes after a private read",
+          "right": "\"I opened one file, and now my lunch post is refused.\""
+        }
+      ],
+      "explanation": "Learn these complaints before you choose, because you'll be the one answering them. If nobody can tell you which complaint they prefer, the design isn't finished."
+    },
+    {
+      "id": "claims-case",
+      "type": "choice",
+      "prompt": "Insurance teams of three write comments on a claim together. Nearly every comment quotes a private medical letter. Teams change weekly, and someone who leaves must lose access at once. Which control fits best?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Per-viewer store",
+          "correct": false,
+          "feedback": "Three people, three private piles of comments. They have to work together."
+        },
+        {
+          "id": "c",
+          "text": "Live query",
+          "correct": false,
+          "feedback": "Good for showing the letter. The comments are new text, so there is no source to ask for them."
+        },
+        {
+          "id": "d",
+          "text": "No shared writes after a private read",
+          "correct": false,
+          "feedback": "They read the letter, then write. Every comment would be refused."
+        },
+        {
+          "id": "a",
+          "text": "Strictest-label store, checked on each read",
+          "correct": true
+        }
+      ],
+      "explanation": "Each comment carries the letter's label, and \"may you see that letter *now*?\" is asked on every view. So the team shares, and a leaver is out on the same day. The bill: every comment needs a label the app can't fake, and a letter with few readers makes comments with few readers.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Medical letter",
+            "icon": "✉️"
+          },
+          {
+            "id": "n2",
+            "label": "Team of three",
+            "icon": "👥"
+          },
+          {
+            "id": "n3",
+            "label": "Comments",
+            "icon": "💬"
+          },
+          {
+            "id": "n4",
+            "label": "Next week's team",
+            "icon": "🔄"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "read",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "write, quoting it",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "must carry on",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sick-list-case",
+      "type": "choice",
+      "prompt": "Branch managers want a page with today's sick list for their own branch. Nobody edits it or needs history. The works council insists on as few copies of health data as possible. Which control fits best?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Strictest-label store, checked on each read",
+          "correct": false,
+          "feedback": "It would keep the right people out. It also stores health data that nobody asked you to keep."
+        },
+        {
+          "id": "a",
+          "text": "Live query with each manager's rights",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Per-viewer store",
+          "correct": false,
+          "feedback": "That makes one copy per manager, and each grows old quietly."
+        },
+        {
+          "id": "d",
+          "text": "A shared table with a branch filter in the app",
+          "correct": false,
+          "feedback": "Then the rule lives in the app's code, and the next page forgets it."
+        }
+      ],
+      "explanation": "Read-only, today's values, few copies: that's exactly what a live query is good at, and its usual costs (no history, no new text) don't hurt here. The platform must still keep the app from saving the answer. The best control isn't the strongest. It's the one whose bill you can pay."
+    },
+    {
+      "id": "mixed-app",
+      "type": "simulate",
+      "prompt": "Keep salaries off the board, let the two HR colleagues share notes, and keep lunch posts working for people who read nothing private.",
+      "intro": "One rail app does two jobs: HR notes on salaries, and a lunch board that all staff read. Its builder may be hostile.",
+      "controls": [
+        {
+          "id": "store",
+          "label": "HR notes are kept in a",
+          "options": [
+            {
+              "id": "own",
+              "label": "Per-viewer store"
+            },
+            {
+              "id": "label",
+              "label": "Strictest-label store"
+            },
+            {
+              "id": "shared",
+              "label": "Shared table"
+            }
+          ]
+        },
+        {
+          "id": "board",
+          "label": "The app may write to the board",
+          "options": [
+            {
+              "id": "always",
+              "label": "Always"
+            },
+            {
+              "id": "clean",
+              "label": "Only before any private read"
+            },
+            {
+              "id": "never",
+              "label": "Never"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "store": "own",
+            "board": "always"
+          },
+          "output": "Board: \"4,170 bolts\". Someone in HR opened the app, and it told everybody.\nThe HR notes are private, even from the other HR colleague.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "\"4,170 bolts\"",
+                "tone": "bad"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Each alone",
+                "tone": "warn"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Work",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "board": "clean"
+          },
+          "output": "Board: only lunch.\nBut HR keeps two separate sets of notes, and emails them back and forth.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Each alone",
+                "tone": "warn"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Work",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "board": "never"
+          },
+          "output": "Board: empty, for ever. HR: two people, two sets of notes.\nNothing leaks and nothing works.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Each alone",
+                "tone": "warn"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Nobody can post",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "label",
+            "board": "always"
+          },
+          "output": "HR shares its notes, safely.\nBoard: \"4,170 bolts\". The label guards the store, and the app used another door.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "\"4,170 bolts\"",
+                "tone": "bad"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Share notes",
+                "tone": "good"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Work",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "label",
+            "board": "clean"
+          },
+          "output": "HR shares notes. After opening one, the board refuses them for the rest of that session.\nEveryone else posts lunch as usual.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Share notes",
+                "tone": "good"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Work",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "store": "label",
+            "board": "never"
+          },
+          "output": "HR shares its notes. No salaries on the board, and no lunch either.\nThe kitchen starts a chat group.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Share notes",
+                "tone": "good"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Nobody can post",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "board": "always"
+          },
+          "output": "Everyone who opens the app can read the HR notes.\nThe bolts on the board hardly matter now.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "\"4,170 bolts\"",
+                "tone": "bad"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Whole app reads along",
+                "tone": "bad"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Work",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "board": "clean"
+          },
+          "output": "The board is clean. The notes sit in a table for all users of the app.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Whole app reads along",
+                "tone": "bad"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Work",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "board": "never"
+          },
+          "output": "The board is empty. The notes sit in a table for all users of the app.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Salaries on the board",
+                "icon": "📋",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "HR working together",
+                "icon": "🤝",
+                "detail": "Whole app reads along",
+                "tone": "bad"
+              },
+              {
+                "label": "Lunch posts",
+                "icon": "🥪",
+                "detail": "Nobody can post",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Real designs combine: a store that suits the *data*, plus a rule for every *other* door. One control per place the app can write to. The winner still annoys HR staff who want to post lunch, and splitting this into two apps would end that. Often the cheapest fix."
+    },
+    {
+      "id": "what-still-leaks",
+      "type": "choice",
+      "prompt": "A platform keeps labels itself, checks them against today's rights on each read, and lets apps write only to such stores. An app reads two sources that all staff may see. What can still go wrong?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Someone removed yesterday reads a record made from the old source",
+          "correct": false,
+          "feedback": "The label is checked against today's rights. They are refused."
+        },
+        {
+          "id": "c",
+          "text": "The app leaves a source off the list, so the label is too low",
+          "correct": false,
+          "feedback": "The platform writes the list from the reads it saw. The app isn't asked."
+        },
+        {
+          "id": "a",
+          "text": "Together the two sources show who is seriously ill",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A person who may see one source reads the mix of both",
+          "correct": false,
+          "feedback": "Both are open to all staff here. If one weren't, the mix would be closed to them."
+        }
+      ],
+      "explanation": "**Aggregation**. The strictest of two harmless labels is still harmless, so the mix stays open to all. Rules about flow follow labels; they don't notice meaning. A data owner has to say \"these two together are red\"."
+    },
+    {
+      "id": "say-it",
+      "type": "blank",
+      "prompt": "Your team chose a per-viewer store for draft appraisals. Write the sentence for the design document.",
+      "template": "We chose it because {{1}}.\nIt costs us {{2}}.\nIt still misses {{3}}.",
+      "answers": [
+        "each manager drafts alone",
+        "joint work on a draft",
+        "old copies after a role change"
+      ],
+      "distractors": [
+        "the app was reviewed",
+        "every read is authorised"
+      ],
+      "code": false,
+      "explanation": "Reason, price, gap. \"Every read is authorised\" is true and explains nothing here: this whole module is about leaks where it was true. If a proposal has no third line, ask for it. That question alone makes you useful in the room."
+    }
+  ],
+  "takeaway": "For any control against leaking copies, say three things: what it stops, what it costs, and what it still misses."
+}

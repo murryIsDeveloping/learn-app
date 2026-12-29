@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 1,
+  "id": "invite-people",
+  "kind": "lesson",
+  "title": "\"Just add an invite link\"",
+  "goal": "You'll be able to say what an invite really grants, and bind it to the right person.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Choirbook lets a choir leader invite singers by email. An invite is a link with a long random code. Priya's invite gets forwarded to the whole alto section. Who can join with it?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Only people already in the choir",
+          "correct": false,
+          "feedback": "They're who it was meant for. The code can't tell."
+        },
+        {
+          "id": "o1",
+          "text": "Anyone who has the link",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Nobody, since the code is random",
+          "correct": false,
+          "feedback": "Random stops guessing. It doesn't stop forwarding."
+        },
+        {
+          "id": "o2",
+          "text": "Only Priya, as it was sent to her",
+          "correct": false,
+          "feedback": "The email went to her. The link doesn't know that unless you check."
+        }
+      ],
+      "explanation": "By default an invite is a **bearer link**: whoever holds it gets what it grants. That may be fine for a public rehearsal. It's less fine when the invite says \"treasurer\".",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Leader",
+            "icon": "🎼"
+          },
+          {
+            "id": "n2",
+            "label": "Priya",
+            "icon": "🎤"
+          },
+          {
+            "id": "n3",
+            "label": "Alto group chat",
+            "icon": "💬"
+          },
+          {
+            "id": "n4",
+            "label": "Join page",
+            "icon": "🚪"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "sends invite",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "forwards",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "opens link",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "parts",
+      "type": "explore",
+      "title": "An invite is a small promise",
+      "body": "Behind the friendly email sits a stored grant. Tap each part of it.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Who it's for",
+          "icon": "📧",
+          "detail": "An address, or \"anyone with this link\". Decide which one you are building. They have different risks."
+        },
+        {
+          "id": "h2",
+          "label": "What it grants",
+          "icon": "🎭",
+          "detail": "A role in one choir. Store it on the server. The page may show it, but must not decide it."
+        },
+        {
+          "id": "h3",
+          "label": "How long it lasts",
+          "icon": "⏳",
+          "detail": "An invite from two years ago is a door nobody remembers. Give it an end date."
+        },
+        {
+          "id": "h4",
+          "label": "Who promised it",
+          "icon": "🧾",
+          "detail": "If the inviter has since left or been demoted, should their promise still count? Someone has to decide."
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Let Priya in as treasurer and nobody else. And once she is removed, her old invite must not let her back in.",
+      "intro": "The invite will end up in a group chat. Choose what the join page checks.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "To accept",
+          "options": [
+            {
+              "id": "link",
+              "label": "Having the link is enough"
+            },
+            {
+              "id": "match",
+              "label": "Prove the invited address"
+            }
+          ]
+        },
+        {
+          "id": "uses",
+          "label": "The invite works",
+          "options": [
+            {
+              "id": "many",
+              "label": "Until it expires"
+            },
+            {
+              "id": "once",
+              "label": "Once"
+            },
+            {
+              "id": "hour",
+              "label": "Once, within one hour"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "link",
+            "uses": "many"
+          },
+          "output": "Eleven altos are now treasurers.\nThe choir's bank details have never been so popular.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Invite",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Group chat",
+                "icon": "💬",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer role",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "forwarded",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "11 people",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "link",
+            "uses": "once"
+          },
+          "output": "One treasurer. It's Doug.\nPriya gets \"invite already used\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Invite",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Group chat",
+                "icon": "💬",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer role",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "forwarded",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "Doug",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "match",
+            "uses": "many"
+          },
+          "output": "Only Priya gets in. Later she's removed from the choir,\nclicks the old invite, and is treasurer again.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Invite",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Group chat",
+                "icon": "💬",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer role",
+                "icon": "💰",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "forwarded",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "Priya, twice",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "match",
+            "uses": "once"
+          },
+          "output": "Doug is asked to prove he owns Priya's address. He can't.\nPriya joins, and the invite is spent.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Invite",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Group chat",
+                "icon": "💬",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer role",
+                "icon": "💰",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "forwarded",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "Priya, once",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "link",
+            "uses": "hour"
+          },
+          "output": "Doug was online. Priya was on a train.\nOne treasurer, and it's the wrong one.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Invite",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Group chat",
+                "icon": "💬",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer role",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "forwarded",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "Doug",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "match",
+            "uses": "hour"
+          },
+          "output": "Priya reads her email after rehearsal. Too late.\nBy the third invite, the leader just tells her his own password.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Invite",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Group chat",
+                "icon": "💬",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Treasurer role",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "forwarded",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "Priya, too late",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Two separate properties: **recipient-bound** (it only works for that person) and **single-use** (it can't revive access you took away). The price is support: people do sign up with a different address than the one you invited."
+    },
+    {
+      "id": "prehijack",
+      "type": "concept",
+      "title": "The account that was waiting for you",
+      "body": "Sign-up has a quieter risk. Someone registers *your* address first, never confirms it, and waits. If you later sign up and the two are merged, their open session or second login may still work. It's called **account pre-hijacking**. A 2022 study found at least 35 of 75 popular services open to some form of it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "January",
+            "detail": "A stranger registers with your address",
+            "icon": "🕵️",
+            "tone": "bad"
+          },
+          {
+            "label": "March",
+            "detail": "You sign up. The app says \"welcome back\"",
+            "icon": "👋",
+            "tone": "warn"
+          },
+          {
+            "label": "April",
+            "detail": "You upload your tax papers. The stranger's old session still opens them",
+            "icon": "📂",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-prehijack",
+      "type": "choice",
+      "prompt": "A sign-up form lets people use an app before they confirm their email address. The team worries about account pre-hijacking. What should happen when the real owner later proves the address is theirs?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Clear every password, session and link set before then",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Ask for a new password, and mark the address as confirmed",
+          "correct": false,
+          "feedback": "The other person's open session never needed the password."
+        },
+        {
+          "id": "o4",
+          "text": "Keep the account, and warn the owner about older activity",
+          "correct": false,
+          "feedback": "An honest warning. The older login still works while she reads it."
+        },
+        {
+          "id": "o2",
+          "text": "Keep the account, and end all sessions opened before then",
+          "correct": false,
+          "feedback": "Good, as far as it goes. A second login that was linked earlier still opens the door."
+        }
+      ],
+      "explanation": "Whatever was set up before the proof belongs to nobody in particular. The simplest design is to create nothing useful until the address is confirmed. If product wants instant access, reset everything at the moment of proof."
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "This handler accepts an invite to a choir. Tap the line that lets the visitor decide how important they are.",
+      "language": "typescript",
+      "code": [
+        "async function accept(req: Request, user: User) {",
+        "  const invite = await invites.find(req.body.code);",
+        "  if (!invite || invite.usedAt) throw gone();",
+        "  if (invite.expiresAt < new Date()) throw gone();",
+        "  if (invite.email !== user.verifiedEmail) throw no();",
+        "  await members.add({",
+        "    choirId: invite.choirId,",
+        "    userId: user.id,",
+        "    role: req.body.role,",
+        "  });",
+        "  await invites.markUsed(invite.id);",
+        "}"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "The role comes from the request, so the browser chooses it. Use `invite.role`, which the server stored when the leader made the promise. The choir on line 7 is right: it comes from the invite. A strict reviewer would also make checking and marking \"used\" one atomic step."
+    },
+    {
+      "id": "ask",
+      "type": "multi",
+      "prompt": "A choir app's invites use a random 128-bit code, sent to one address that the person must prove. The role is stored with the invite. Which questions are still open?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Can someone guess a code by trying many?",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Can an invite grant more than its sender has?",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Can a forwarded invite let in someone else?",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "What happens to open invites when the sender leaves?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Can the join page ask for a higher role?",
+          "correct": false
+        }
+      ],
+      "explanation": "The code can't be guessed, a forwarded copy fails the address check, and the role never comes from the browser. What's left is about the *promise*: who may make it, and whether it survives the person who made it."
+    }
+  ],
+  "takeaway": "For every invite link, know four things: who it is for, what it grants, when it ends, and whose promise it carries."
+}

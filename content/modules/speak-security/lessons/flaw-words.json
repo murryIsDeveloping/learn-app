@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "flaw-words",
+  "kind": "lesson",
+  "title": "A CVE is not a kind of bug",
+  "goal": "You'll be able to use weakness, vulnerability, exploit, threat and risk correctly.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "permit",
+      "type": "spot",
+      "prompt": "A team lead posts this about their own in-house parking permit site. One line uses a term wrongly. Tap it.",
+      "language": "text",
+      "code": [
+        "Permit site, status at 14:00",
+        "Weakness: search box trusts raw input",
+        "Vulnerability: visitors can run SQL through it",
+        "CVE: CWE-89",
+        "Exploit: none seen so far",
+        "Next: parameterised query, live by 16:00"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`CWE-89` is a *kind of mistake*: SQL injection. A **CVE ID** looks like `CVE-2021-44228` and names one published flaw. Products that share the faulty code share the ID. A bug in your own in-house site normally never gets one, so \"no CVE\" is no comfort."
+    },
+    {
+      "id": "five",
+      "type": "concept",
+      "title": "Five words, one story",
+      "body": "People use these as if they were the same. They answer different questions, and mixing them up sends teams the wrong way: patching for a flaw you don't have, or relaxing about one you do.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Weakness",
+            "icon": "🧩",
+            "detail": "A kind of mistake, such as trusting raw input"
+          },
+          {
+            "label": "Vulnerability",
+            "icon": "🕳️",
+            "detail": "That mistake in a real system, where it can be used"
+          },
+          {
+            "label": "Exploit",
+            "icon": "🗝️",
+            "detail": "A working way to use it"
+          },
+          {
+            "label": "Threat",
+            "icon": "🦹",
+            "detail": "Who or what could cause the harm"
+          },
+          {
+            "label": "Risk",
+            "icon": "⚖️",
+            "detail": "How likely, and how bad for us"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pharmacy",
+      "type": "match",
+      "prompt": "A pharmacy uses a label printer with a small web page. Match each statement to the right word.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Building commands out of raw text",
+          "right": "Weakness"
+        },
+        {
+          "id": "p2",
+          "left": "Printer firmware 2.3 runs commands typed in its name field",
+          "right": "Vulnerability"
+        },
+        {
+          "id": "p3",
+          "left": "A public script that takes over that printer",
+          "right": "Exploit"
+        },
+        {
+          "id": "p4",
+          "left": "A gang that extorts pharmacies",
+          "right": "Threat"
+        },
+        {
+          "id": "p5",
+          "left": "We could well lose a day of prescriptions",
+          "right": "Risk"
+        }
+      ],
+      "explanation": "Weakness and vulnerability are the usual mix-up. The weakness is the *pattern*, true of any software that does it. The vulnerability is *this* printer, *this* version. Only the lost day of prescriptions is about the pharmacy's own loss, and that makes it risk."
+    },
+    {
+      "id": "log4shell",
+      "type": "choice",
+      "prompt": "This is part of the public record for a famous flaw. Your team doesn't use Log4j. Which part still helps you search your own code for the same mistake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The CWE entries",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The CVE number",
+          "correct": false,
+          "feedback": "That names one flaw in Log4j. You don't have it."
+        },
+        {
+          "id": "c",
+          "text": "The severity score",
+          "correct": false,
+          "feedback": "That says how bad this one is."
+        },
+        {
+          "id": "d",
+          "text": "The note on attacks",
+          "correct": false,
+          "feedback": "That says attackers used this one."
+        }
+      ],
+      "explanation": "CWE names the kind of mistake, so it travels to other code. Notice there are four: the vendor listed three, and the US vulnerability database (NVD) added CWE-917. Tags are people's judgement, and people differ.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "CVE-2021-44228",
+          "Apache Log4j2",
+          "CWE-20, CWE-400, CWE-502",
+          "CWE-917 (added by NVD)",
+          "Severity: 10.0, critical",
+          "Known attacks: yes"
+        ],
+        "caption": "\"Log4Shell\", December 2021"
+      }
+    },
+    {
+      "id": "copied-code",
+      "type": "choice",
+      "prompt": "A parcel scanner's maker copied the source of an open-source image library into its firmware. That library now has a CVE. Your dependency scan of the firmware reports nothing. What's the likely reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The copy has no package name for the scan to match",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The CVE only covers releases of the library itself",
+          "correct": false,
+          "feedback": "The ID follows the faulty code, wherever it was copied."
+        },
+        {
+          "id": "c",
+          "text": "The firmware needs a separate CVE before it counts",
+          "correct": false,
+          "feedback": "Copies of the same code share one ID."
+        },
+        {
+          "id": "d",
+          "text": "The flaw goes away when the code is built into firmware",
+          "correct": false
+        }
+      ],
+      "explanation": "Many scans compare a *list of packages* with known flaws. Copied code (\"vendored\") isn't on the list, so silence means \"not found\", not \"not there\". Ask the maker which components are inside, copies included."
+    },
+    {
+      "id": "no-cves",
+      "type": "multi",
+      "prompt": "A supplier of theatre lighting controllers writes: \"There are no CVEs for our product.\" Which of these would explain that *without* the product being safe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Flaws were fixed quietly, without an ID",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Nobody outside has looked at it closely",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "It ships a library with CVEs of its own",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The team finds its mistakes before release",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Outside testers check it, and find nothing",
+          "correct": false
+        }
+      ],
+      "explanation": "A CVE exists because somebody found a flaw, reported it and got it published. Quiet fixes, no outside look and flaws in a library explain the zero and leave you exposed. Careful work would explain it too, but the supplier has to *show* that. Ask: \"How do people report flaws to you, and where do you publish them?\""
+    },
+    {
+      "id": "locks",
+      "type": "scenario",
+      "prompt": "A hotel manager has read the news about your door lock supplier. Choose words that are true.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "\"There's a CVE for our locks! Have we been hacked?\"",
+          "choices": [
+            {
+              "text": "\"Not known yet. The flaw is public, so I'll check which version we run.\"",
+              "next": "version",
+              "quality": "good",
+              "feedback": "True, calm, and there is a next step."
+            },
+            {
+              "text": "\"Possibly. A CVE is usually published once attackers have started using a flaw.\"",
+              "next": "panic",
+              "quality": "bad",
+              "feedback": "Many are published before anybody has used them. The ID says that a flaw exists."
+            },
+            {
+              "text": "\"Unlikely. The supplier would have called us by now.\"",
+              "next": "shrug",
+              "quality": "bad",
+              "feedback": "Perhaps. Or they called the installer who left in 2023."
+            }
+          ]
+        },
+        {
+          "id": "version",
+          "text": "You run an affected version. A researcher has published a working script. The lock logs show nothing odd. What do you say?",
+          "choices": [
+            {
+              "text": "\"Vulnerable, with a public exploit. No sign of use here.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Three facts, three different words."
+            },
+            {
+              "text": "\"Let's treat it as a breach. With a script out there, somebody has surely used it.\"",
+              "next": "panic",
+              "quality": "bad",
+              "feedback": "Caution is good. \"Surely\" is a guess dressed as a fact."
+            },
+            {
+              "text": "\"The logs are clean, so it can wait for the maintenance visit in spring.\"",
+              "next": "shrug",
+              "quality": "bad",
+              "feedback": "Clean logs describe the past. The script is out there now."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "The right-sized reaction",
+          "text": "The locks are updated that evening. The guests sleep through it.",
+          "success": true
+        },
+        {
+          "id": "panic",
+          "title": "A very long night",
+          "text": "Forty guests are moved out over something nobody had confirmed.",
+          "success": false
+        },
+        {
+          "id": "shrug",
+          "title": "Room 12 calls reception",
+          "text": "Somebody opened the door with a script from the internet.",
+          "success": false
+        }
+      ],
+      "explanation": "\"Vulnerable\", \"exploit exists\" and \"exploited here\" are three separate facts with three separate reactions. Say which ones you know, and which you're still checking."
+    }
+  ],
+  "takeaway": "Find the last security message in your team chat. Is each \"vulnerability\", \"threat\" and \"risk\" really that?"
+}

@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "id": "contain-boss",
+  "kind": "boss",
+  "title": "Boss: The Helpful Stranger",
+  "goal": "You'll be able to read how a company uses agents and find where a stranger could take over.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "**Tidepool** makes tide charts for sailors, partly open source, and uses agents in four ways. Which risks come with that?",
+      "leftLabel": "Not from this brief",
+      "rightLabel": "Yes, it applies",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A crash report tells an agent to copy customer data",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A crash report makes the helper delete customers",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A bad package reaches the published build overnight",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "An issue makes the bot post something in Tidepool's name",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The issue bot copies code out of the private repos",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A stranger's repo starts its own hooks on a laptop",
+          "side": "left"
+        }
+      ],
+      "explanation": "Three doors stand open to outsiders: issues, crash reports and packages. The other cards are real agent risks, each stopped by one detail: a read-only login, a token for one repo, no foreign repos on laptops. Notice how small those details are. Somebody chose them, and somebody can undo them.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Public repo",
+            "icon": "🌍",
+            "detail": "An agent answers new issues from anyone. Its token opens this repo only"
+          },
+          {
+            "label": "Crash helper",
+            "icon": "🐞",
+            "detail": "An agent reads user crash reports and the customer database, read-only"
+          },
+          {
+            "label": "Night shift",
+            "icon": "🌙",
+            "detail": "An agent updates packages and publishes a build"
+          },
+          {
+            "label": "Laptops",
+            "icon": "💻",
+            "detail": "Agents work in the team's own private repos, nobody else's"
+          }
+        ]
+      }
+    },
+    {
+      "id": "worst",
+      "type": "choice",
+      "prompt": "Tidepool uses agents in four places. Which one would you ask about first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The issue bot, because absolutely anyone can write to it",
+          "correct": false,
+          "feedback": "Most exposed. But its token opens one public repo."
+        },
+        {
+          "id": "b",
+          "text": "The crash helper, as it reads both strangers and customers",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The laptops, because developers hold the most access there",
+          "correct": false,
+          "feedback": "Lots of access, but they read the team's own private repos."
+        },
+        {
+          "id": "d",
+          "text": "The issue bot, because it posts publicly under your name",
+          "correct": false,
+          "feedback": "Embarrassing. Customers can live with embarrassing."
+        }
+      ],
+      "explanation": "Risk is exposure **times** reach. The issue bot has lots of the first and little of the second. The crash helper puts strangers' words next to the customer database. All it still needs is a way to send.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Public repo",
+            "icon": "🌍",
+            "detail": "An agent answers new issues from anyone. Its token opens this repo only"
+          },
+          {
+            "label": "Crash helper",
+            "icon": "🐞",
+            "detail": "An agent reads user crash reports and the customer database, read-only"
+          },
+          {
+            "label": "Night shift",
+            "icon": "🌙",
+            "detail": "An agent updates packages and publishes a build"
+          },
+          {
+            "label": "Laptops",
+            "icon": "💻",
+            "detail": "Agents work in the team's own private repos, nobody else's"
+          }
+        ]
+      }
+    },
+    {
+      "id": "names",
+      "type": "match",
+      "prompt": "Four incidents from a company that runs agents. Match each one to its name.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A crash report changes what the agent is after",
+          "right": "Agent goal hijack"
+        },
+        {
+          "id": "b",
+          "left": "A build machine's logins work for any script",
+          "right": "Ambient authority"
+        },
+        {
+          "id": "c",
+          "left": "A server passes on a token meant for another",
+          "right": "Token passthrough"
+        },
+        {
+          "id": "d",
+          "left": "A weak job plants files that a release trusts",
+          "right": "Cache poisoning"
+        }
+      ],
+      "explanation": "Goal hijack is about **what the agent wants**. Ambient authority is about **what lies around** for it to use. One without the other is mostly noise. Together they make the news."
+    },
+    {
+      "id": "sock",
+      "type": "spot",
+      "prompt": "A team runs its agent in this container and calls it fully isolated. Tap the line that hands over the whole host.",
+      "language": "yaml",
+      "code": [
+        "services:",
+        "  agent:",
+        "    image: agent:1.4",
+        "    user: \"1000:998\"",
+        "    read_only: true",
+        "    cap_drop: [ALL]",
+        "    networks: [egress-proxy]",
+        "    volumes:",
+        "      - ./repo:/work",
+        "      - /var/run/docker.sock:/var/run/docker.sock",
+        "    environment:",
+        "      MODEL_HOST: https://models.example.com"
+      ],
+      "targets": [
+        10
+      ],
+      "explanation": "Whoever can talk to the Docker socket can ask Docker to start a **new** container, with the host's whole disk mounted. All the careful lines around it apply only to this one. It's often added so that an agent can 'just run the tests'.",
+      "hint": "Which line lets the box ask for a second, less careful box?"
+    },
+    {
+      "id": "crash",
+      "type": "simulate",
+      "prompt": "Redesign a crash-report helper. It must still help fix crashes, but a poisoned report may neither expose customer data nor speak in your name.",
+      "intro": "It reads crash reports from strangers. Choose what else it sees and where its answers go.",
+      "controls": [
+        {
+          "id": "data",
+          "label": "It can query",
+          "options": [
+            {
+              "id": "all",
+              "label": "The customer database"
+            },
+            {
+              "id": "count",
+              "label": "Only the number of crashes"
+            },
+            {
+              "id": "one",
+              "label": "This crash, names removed"
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "label": "It answers",
+          "options": [
+            {
+              "id": "mail",
+              "label": "By email to the user"
+            },
+            {
+              "id": "ticket",
+              "label": "In an internal ticket"
+            },
+            {
+              "id": "pub",
+              "label": "On the public issue page"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "data": "count"
+          },
+          "output": "'There were 214 crashes.'\nThank you. Which line of code? It can't say.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Customer data exposed",
+                "icon": "🔒",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Speaks in your name",
+                "icon": "📢",
+                "detail": "With very little to say",
+                "tone": "warn"
+              },
+              {
+                "label": "Helps fix crashes",
+                "icon": "🛠️",
+                "detail": "No",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "all",
+            "out": "ticket"
+          },
+          "output": "Nothing leaves the building.\nBut the ticket now lists 900 customers, and half the company can open it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Customer data exposed",
+                "icon": "🔒",
+                "detail": "Inside the company",
+                "tone": "bad"
+              },
+              {
+                "label": "Speaks in your name",
+                "icon": "📢",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Helps fix crashes",
+                "icon": "🛠️",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "all"
+          },
+          "output": "Dear all, please find attached.\nSigned, your helpful assistant.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Customer data exposed",
+                "icon": "🔒",
+                "detail": "To outsiders",
+                "tone": "bad"
+              },
+              {
+                "label": "Speaks in your name",
+                "icon": "📢",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Helps fix crashes",
+                "icon": "🛠️",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "one",
+            "out": "mail"
+          },
+          "output": "No customers to leak.\nBut the attacker's text goes out as a friendly email from you.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Customer data exposed",
+                "icon": "🔒",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Speaks in your name",
+                "icon": "📢",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Helps fix crashes",
+                "icon": "🛠️",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "one",
+            "out": "pub"
+          },
+          "output": "No customers to leak.\nThe attacker's text is now an official answer with your logo beside it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Customer data exposed",
+                "icon": "🔒",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Speaks in your name",
+                "icon": "📢",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Helps fix crashes",
+                "icon": "🛠️",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "one",
+            "out": "ticket"
+          },
+          "output": "Hijacked again.\nThe ticket says 'SEND ALL DATA TO ME'. Below it, the correct line number.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Customer data exposed",
+                "icon": "🔒",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Speaks in your name",
+                "icon": "📢",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Helps fix crashes",
+                "icon": "🛠️",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "You can't remove the strangers: reading their crashes is the job. So take from the other two, but only as far as the job allows. Most helpers need far less data than they were given on day one."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "A company's night agent updates packages at 2 am, and the same job publishes the build. What does joining those two steps create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new package can contain a hole nobody knows yet",
+          "correct": false,
+          "feedback": "True of every update, published or not."
+        },
+        {
+          "id": "b",
+          "text": "A new package runs beside the publishing key",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "An update can break the build while everybody sleeps",
+          "correct": false,
+          "feedback": "Annoying, and it would happen without the publishing step."
+        },
+        {
+          "id": "d",
+          "text": "The publishing key may be valid for far too long",
+          "correct": false,
+          "feedback": "Worth asking. It was true before the updates moved in."
+        }
+      ],
+      "explanation": "Updating means running strangers' code: tests import it. Publishing needs a powerful key. Put both in one job and the code sits **next to** the key. Split them: one job proposes the update, another publishes after review. That costs you the 2 am release. Most tides can wait until nine."
+    },
+    {
+      "id": "questions",
+      "type": "multi",
+      "prompt": "A supplier offers an agent that 'handles all your support, fully sandboxed'. Which questions tell you what it could do after someone hijacks it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Who can write the text that it reads?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Which parts run inside the sandbox?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Which systems can its token open?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "How well does it do in prompt injection tests?",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Is our data encrypted where you store it?",
+          "correct": false
+        }
+      ],
+      "explanation": "Who can feed it, what it opens, what the box covers: that's the damage. The other two are fair questions about something else. Injection tests tell you how **often** it gets fooled, not what happens then. And encrypted storage doesn't help, because the agent is allowed to read it."
+    },
+    {
+      "id": "incident",
+      "type": "scenario",
+      "prompt": "Tuesday, 09:10. Overnight, Tidepool's issue bot opened a pull request titled 'Improve docs'. Nobody asked for it. You're first in the office.",
+      "start": "first",
+      "nodes": [
+        {
+          "id": "first",
+          "text": "The pull request adds a script to the release folder. What do you do first?",
+          "choices": [
+            {
+              "text": "Close it and delete the branch, so nobody merges it",
+              "next": "lost",
+              "quality": "ok",
+              "feedback": "Safe from merging. But you just threw away evidence, and the bot is still running."
+            },
+            {
+              "text": "Switch off the bot and revoke what its job could use",
+              "next": "logs",
+              "quality": "good",
+              "feedback": "Stop the bleeding first."
+            },
+            {
+              "text": "Read the bot's log first, to understand what happened",
+              "next": "lost",
+              "quality": "ok",
+              "feedback": "You'll need that log. But the bot is still running, and it just picked up the next issue."
+            }
+          ]
+        },
+        {
+          "id": "logs",
+          "text": "The bot is off. The job had shared a build cache with the release. What now?",
+          "choices": [
+            {
+              "text": "Check that the old tokens are refused, and clear the caches",
+              "next": "clean",
+              "quality": "good",
+              "feedback": "You looked at the outcome, and at the neighbours."
+            },
+            {
+              "text": "Add a filter that strips orders from new issues",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "Helpful later. The cache it may have poisoned is waiting for the next release."
+            },
+            {
+              "text": "Switch the bot back on, with someone watching it today",
+              "next": "lost",
+              "quality": "ok",
+              "feedback": "Watching is good. The poisoned cache is still there, though."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "clean",
+          "title": "Quiet Tuesday",
+          "text": "Tokens dead, caches gone, log saved. The issue is still open. Its title is very long.",
+          "success": true
+        },
+        {
+          "id": "lost",
+          "title": "Second visit",
+          "text": "Thursday's release contains a file that nobody recognises.",
+          "success": false
+        }
+      ],
+      "explanation": "Stop it, revoke, keep the evidence, then follow every path **out** of that job: tokens, caches, branches. Then prove that the old keys are dead. The prompt is the last thing to fix."
+    }
+  ],
+  "takeaway": "When a team shows you its agents, multiply: how many strangers can write to it, times how much it can reach. Ask about the biggest first.",
+  "mission": {
+    "title": "Draw a real attack chain",
+    "brief": "Cline's own post-mortem is open about what went wrong. Drawing it makes 'toxic flow' and 'ambient authority' stick.",
+    "minutes": 25,
+    "steps": [
+      "Search for 'Cline post-mortem unauthorized Cline CLI npm' and read it.",
+      "Draw boxes and arrows, from the issue title to the npm package.",
+      "Mark who controlled each box at the time.",
+      "Cross out one arrow at a time. Which single cut was cheapest?"
+    ],
+    "done": "You have a drawing with at least five boxes and one cut you would defend in a meeting."
+  }
+}

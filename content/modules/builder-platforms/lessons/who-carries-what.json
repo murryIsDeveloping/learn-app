@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "id": "who-carries-what",
+  "kind": "lesson",
+  "title": "Not my job. Whose, then?",
+  "goal": "You'll be able to say who carries which duty, and spot the ones nobody has.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "roles",
+      "type": "match",
+      "prompt": "**Clubroom** lets sports clubs build apps on member data. Match each party to the duty only they can carry.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Platform team",
+          "right": "Limits that hold for every app"
+        },
+        {
+          "id": "b",
+          "left": "Builder",
+          "right": "Rules that are special to this app"
+        },
+        {
+          "id": "c",
+          "left": "Data owner",
+          "right": "Deciding who may see what, and why"
+        },
+        {
+          "id": "d",
+          "left": "Club admin",
+          "right": "Choosing which apps the club uses"
+        }
+      ],
+      "explanation": "Data owner and platform team get mixed up. The platform team *enforces* access but shouldn't invent it: they don't know why the injury list is secret. The data owner knows why, and can't write a proxy rule."
+    },
+    {
+      "id": "shared-resp",
+      "type": "concept",
+      "title": "The gap between two shrugs",
+      "body": "Cloud providers call it **shared responsibility**: they carry some duties, you carry the rest. With builder platforms there's a third party who may never have written code. A duty belongs with somebody who *knows about it* and *can do something about it*.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Data owner",
+            "icon": "🗝️",
+            "detail": "Meaning: who may know what"
+          },
+          {
+            "label": "Builder",
+            "icon": "🧑‍🎨",
+            "detail": "This app's own rules"
+          },
+          {
+            "label": "Platform",
+            "icon": "🏗️",
+            "detail": "Identity, storage, exits, updates"
+          },
+          {
+            "label": "Nobody",
+            "icon": "🕳️",
+            "detail": "Everything the other three assume about each other"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fair-duty",
+      "type": "swipe",
+      "prompt": "A football coach builds an app by describing it to an AI. Is it fair to make this the coach's duty, or should the platform carry it?",
+      "leftLabel": "Coach's",
+      "rightLabel": "Platform's",
+      "cards": [
+        {
+          "id": "f",
+          "text": "Checking generated server code for missing checks",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Saying whether parents may open the app",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Saying that only trainers may edit the line-up",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Removing the app when the season is over",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Turning on row rules for new tables",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Keeping keys out of the page",
+          "side": "right"
+        }
+      ],
+      "explanation": "The coach can answer questions about football and people. They can't check what they can't see. If the platform wrote the code and hid it, \"the customer is responsible\" may hold up in a contract. It doesn't hold up as a design."
+    },
+    {
+      "id": "dispute",
+      "type": "choice",
+      "prompt": "Researchers report a flaw in 170 apps built on one platform: tables readable by strangers. Both sides point at each other. What is the best design response?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Require a signed security checklist to publish",
+          "correct": false,
+          "feedback": "People tick what they don't understand. Now you also have their signature."
+        },
+        {
+          "id": "d",
+          "text": "Tell all 170 customers, and offer free help",
+          "correct": false,
+          "feedback": "Right for today's victims. App 171 will be open too."
+        },
+        {
+          "id": "a",
+          "text": "Make the safe setting the default for all tables",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Show each customer a security score with tips",
+          "correct": false,
+          "feedback": "Useful for those who look, understand it and act. That is a small group."
+        }
+      ],
+      "explanation": "It's the argument behind CVE-2025-48757 again. Put the duty with whoever can fix it *once for everybody*. Contracts decide who pays. Defaults decide whether it happens.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "The platform says",
+          "tone": "neutral",
+          "lines": [
+            "Each customer secures",
+            "their own data"
+          ]
+        },
+        "right": {
+          "title": "The customer says",
+          "tone": "neutral",
+          "lines": [
+            "\"I never saw a table.\"",
+            "\"I asked for a football app.\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "meeting",
+      "type": "scenario",
+      "prompt": "A club wants an app that shows injuries to all parents \"so they can plan lifts\". Find someone who can decide, and get it decided.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "The coach asks you, the platform engineer: \"Is that OK?\" You say:",
+          "choices": [
+            {
+              "text": "Who at the club decides about injury data?",
+              "next": "who",
+              "quality": "good",
+              "feedback": "You found the missing person."
+            },
+            {
+              "text": "Every parent is signed in and belongs to the team, so access is properly controlled.",
+              "next": "silent",
+              "quality": "bad",
+              "feedback": "All true, and heard as permission. You answered whether they can get in, not whether they should know."
+            },
+            {
+              "text": "Health data needs a legal basis. I'd leave it out until that's been checked.",
+              "next": "chat",
+              "quality": "ok",
+              "feedback": "Sound, but the coach hears \"no\" and has no next step."
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "text": "The coach sighs: \"Then I'll post it in the parents' chat, like last year.\" You say:",
+          "choices": [
+            {
+              "text": "Hold the post for a day. I'll ask your welfare officer with you this afternoon.",
+              "next": "who",
+              "quality": "good",
+              "feedback": "Good save. The chat would have been worse than the app."
+            },
+            {
+              "text": "Then please keep it inside the group.",
+              "next": "silent",
+              "quality": "bad",
+              "feedback": "Reasonable-sounding, and now a health list lives in forty phones."
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "text": "The welfare officer says: \"Parents need to know who can't play. Not why.\" You suggest:",
+          "choices": [
+            {
+              "text": "Show \"not available\", nothing else.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "The need is met, and the secret stays where it was."
+            },
+            {
+              "text": "Store the reason, but show it to trainers only and hide it from the parents' page.",
+              "next": "silent",
+              "quality": "bad",
+              "feedback": "Trainers may need it. But now it sits in the app's shared table, and the next version of the page has a \"details\" button."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Less data, more football",
+          "text": "The app says who can play. The decision has a name and a date on it.",
+          "success": true
+        },
+        {
+          "id": "silent",
+          "title": "\"I thought you had checked\"",
+          "text": "A mother reads about another child's eating disorder. Everybody assumed that somebody had approved it.",
+          "success": false
+        }
+      ],
+      "explanation": "Platform people know what *will* happen. Data owners know what *should*. Put them in the same conversation, and the answer is often smaller than the request."
+    },
+    {
+      "id": "residual",
+      "type": "blank",
+      "prompt": "The club accepts a leftover risk. Write it so that it means something.",
+      "template": "{{1}} accepts that {{2}}, because {{3}}. We look at it again in March.",
+      "answers": [
+        "The welfare officer",
+        "parents may guess an injury",
+        "the lifts need planning"
+      ],
+      "distractors": [
+        "The project",
+        "all data is handled securely"
+      ],
+      "code": false,
+      "explanation": "What's left after your controls is the **residual risk**. It needs a person with the authority to accept it, a plain description of what may happen, and a reason. A project can't accept anything, and \"handled securely\" isn't a risk."
+    },
+    {
+      "id": "buying",
+      "type": "multi",
+      "prompt": "You are *buying* an app builder for people without a technical background. Which questions show who carries what?",
+      "options": [
+        {
+          "id": "e",
+          "text": "Is all customer data encrypted at rest and in transit?",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "What can other users see of a new app's data by default?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "If you find a flaw in generated apps, do you fix them or tell us?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Can we see every app and its access in one list?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Which security certifications does your company hold?",
+          "correct": false
+        }
+      ],
+      "explanation": "Certificates and encryption are fair questions about the *vendor's* house. They say nothing about the apps your colleagues will build in it. The question about flaws is the most revealing: listen for who does the work."
+    }
+  ],
+  "takeaway": "Write each security duty next to one name. Look hardest at those where two people point at each other.",
+  "mission": {
+    "title": "Read the small print as a designer",
+    "brief": "Every builder platform draws this line somewhere. Finding it in the docs takes minutes, and few people do.",
+    "minutes": 20,
+    "steps": [
+      "Choose a public app builder or low-code platform you have heard of.",
+      "Search its docs for \"shared responsibility\" or \"your responsibility\".",
+      "List three duties it gives to the customer.",
+      "For each one, decide: could somebody without a technical background see and do this?"
+    ],
+    "done": "Three duties, each marked fair or unfair, with a reason you could defend."
+  }
+}

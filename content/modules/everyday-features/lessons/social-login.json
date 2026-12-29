@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "social-login",
+  "kind": "lesson",
+  "title": "\"Add Sign in with Google\"",
+  "goal": "You'll be able to pick the right identifier when another company vouches for a user.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "want",
+      "type": "concept",
+      "title": "One button, one new boss",
+      "body": "Nightsky is a club app for amateur astronomers. A \"Sign in with...\" button means fewer passwords to store. It also means another company now says who your user is. That company is the **identity provider**, or IdP. The question is which of its statements you rely on.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Stargazer",
+            "icon": "🔭"
+          },
+          {
+            "id": "n2",
+            "label": "Identity provider",
+            "icon": "🪪"
+          },
+          {
+            "id": "n3",
+            "label": "Nightsky",
+            "icon": "🌌"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "signs in",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "\"this is Mo\"",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Nightsky receives a signed token saying who logged in. It needs to find the matching account in its own database. Which value should it look up?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The username shown on their profile",
+          "correct": false,
+          "feedback": "Made for display, and often editable."
+        },
+        {
+          "id": "o1",
+          "text": "The provider's ID plus its user ID",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The user's email address in lower case",
+          "correct": false,
+          "feedback": "The popular choice. An address is something you *have*, and it can change hands."
+        },
+        {
+          "id": "o4",
+          "text": "A hash of their full name and address",
+          "correct": false,
+          "feedback": "Hashing a changeable value gives you a scrambled changeable value."
+        }
+      ],
+      "explanation": "In OpenID Connect that pair is `iss` (who says so) and `sub` (their permanent ID for this user). Google's docs say to always use `sub`, because it stays the same when the email address changes.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "{",
+          "  \"iss\": \"https://idp.example\",",
+          "  \"sub\": \"248289761001\",",
+          "  \"email\": \"mo@stars.example\",",
+          "  \"name\": \"Mo Farouk\",",
+          "  \"aud\": \"nightsky-app\"",
+          "}"
+        ],
+        "caption": "What the token says"
+      }
+    },
+    {
+      "id": "claims",
+      "type": "swipe",
+      "prompt": "A login token carries several facts about a user. Which are safe to use as an account key, and which are only for display or contact?",
+      "leftLabel": "Display or contact",
+      "rightLabel": "Account key",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "The preferred username",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Issuer together with `sub`",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "The email address",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "The profile picture URL",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Microsoft tenant ID with object ID",
+          "side": "right"
+        }
+      ],
+      "explanation": "Microsoft's guidance is blunt: never use `email` or `preferred_username` to decide access. They aren't unique, and tenant admins or users may control them. Tenant ID plus object ID (`tid` and `oid`) never changes."
+    },
+    {
+      "id": "noauth",
+      "type": "concept",
+      "title": "When email was the key",
+      "body": "In June 2023 Microsoft warned about apps that identified people by the email in the token. An organisation's admin could set that field to an address they didn't own, so an app that trusted it could open somebody else's account. The researchers named it **nOAuth**. The login was real. The *lookup* was wrong.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Another company's admin",
+            "icon": "🏢"
+          },
+          {
+            "id": "n2",
+            "label": "Real, signed token",
+            "icon": "🪪"
+          },
+          {
+            "id": "n3",
+            "label": "Lookup by email",
+            "icon": "🔎",
+            "tone": "bad"
+          },
+          {
+            "id": "n4",
+            "label": "Your account",
+            "icon": "🔭",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "sets email field",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "valid",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "wrong person",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "linking",
+      "type": "scenario",
+      "prompt": "Decide how a club app joins two logins into one account.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Mo has had a Nightsky password for years. Today someone signs in with an identity provider for the first time, and the token carries Mo's email address. What does the app do?",
+          "choices": [
+            {
+              "text": "Link them, as the provider verified that email.",
+              "next": "merged",
+              "quality": "bad",
+              "feedback": "Verified by *that* provider, under its own rules. Your account just opened on its word."
+            },
+            {
+              "text": "Ask for the Nightsky login once, then link the two.",
+              "next": "link",
+              "quality": "good",
+              "feedback": "Prove both sides, then join them. One extra step, once."
+            },
+            {
+              "text": "Create a separate second account for him.",
+              "next": "dupes",
+              "quality": "ok",
+              "feedback": "Safe, but now Mo has two observation logs and one complaint."
+            }
+          ]
+        },
+        {
+          "id": "link",
+          "text": "Mo proves it and the accounts are linked. A year later he asks to remove the old password. What do you check first?",
+          "choices": [
+            {
+              "text": "That another working way to sign in remains.",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Otherwise \"remove password\" means \"lose account\"."
+            },
+            {
+              "text": "Nothing. The linked login is working today.",
+              "next": "locked",
+              "quality": "bad",
+              "feedback": "Today, yes. Then his provider closes his account."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "One Mo, two doors",
+          "text": "Both logins open the same account, and each was proven.",
+          "success": true
+        },
+        {
+          "id": "dupes",
+          "title": "Two Mos",
+          "text": "Nobody was harmed. Support has a new favourite ticket.",
+          "success": false
+        },
+        {
+          "id": "merged",
+          "title": "Whose Mo?",
+          "text": "If that token wasn't really Mo's, someone else now owns his history.",
+          "success": false
+        },
+        {
+          "id": "locked",
+          "title": "No Mos",
+          "text": "The last door is gone, and recovery is now a manual job.",
+          "success": false
+        }
+      ],
+      "explanation": "This is **account linking**. The safe rule: to connect a new login to an existing account, prove control of *both*. Silent merging is only as strong as the weakest provider you accept."
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "This code runs after a login token's signature, audience and expiry were checked. Tap the line that can open the wrong account.",
+      "language": "typescript",
+      "code": [
+        "async function signIn(claims: Claims) {",
+        "  const issuer = claims.iss;",
+        "  const subject = claims.sub;",
+        "  let user = await logins.find(issuer, subject);",
+        "  if (!user) {",
+        "    user = await users.findByEmail(claims.email);",
+        "  }",
+        "  if (!user) {",
+        "    user = await users.create({ name: claims.name });",
+        "  }",
+        "  await logins.save(issuer, subject, user.id);",
+        "  return startSession(user);",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The first lookup is right. The fallback quietly undoes it, by treating a matching address as proof. And line 11 then makes the mistake permanent. Send the person through a linking step instead."
+    },
+    {
+      "id": "domain",
+      "type": "choice",
+      "prompt": "A stargazing society wants \"everyone at our society's Google Workspace gets in\". The sign-in request already asks Google to show only accounts from that domain. Is that enough?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Yes, if our server builds the sign-in request",
+          "correct": false,
+          "feedback": "You'd know what you asked for. The question is who came back."
+        },
+        {
+          "id": "o3",
+          "text": "No, ask people to type in their society name",
+          "correct": false,
+          "feedback": "That's a claim by the visitor, with extra typing."
+        },
+        {
+          "id": "o1",
+          "text": "No, check the domain claim in the token too",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Yes, Google will refuse anybody from outside",
+          "correct": false,
+          "feedback": "The request setting tidies the account picker. Google says not to rely on it for access."
+        }
+      ],
+      "explanation": "The `hd` value in the *request* is a convenience that a client can change. The `hd` *claim* in the returned token is the statement you can check. Same letters, very different weight."
+    }
+  ],
+  "takeaway": "Key accounts on issuer plus subject, never on email. When a new login meets an existing account, make the person prove both."
+}

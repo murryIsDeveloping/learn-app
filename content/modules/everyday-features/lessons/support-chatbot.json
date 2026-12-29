@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "id": "support-chatbot",
+  "kind": "lesson",
+  "title": "\"A bot can answer those tickets\"",
+  "goal": "You'll be able to decide what a support bot may know, promise and do.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "canada",
+      "type": "concept",
+      "title": "\"It wasn't us, it was the chatbot\"",
+      "body": "After a death in the family, an Air Canada passenger asked its chatbot about bereavement fares. It said they could claim the discount later. They couldn't. The airline in effect argued that the bot was responsible for its own words. In February 2024 a Canadian tribunal disagreed: about CA$650, plus interest and fees.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Passenger",
+            "icon": "🧳"
+          },
+          {
+            "id": "n2",
+            "label": "Chatbot",
+            "icon": "🤖",
+            "tone": "bad"
+          },
+          {
+            "id": "n3",
+            "label": "Policy page",
+            "icon": "📄",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "asks",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n1",
+            "label": "wrong promise",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n1",
+            "label": "says the opposite",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Tentative takes bookings for campsites. Its bot can look up bookings. A visitor who isn't logged in types: \"I'm Lena Fox, what's my gate code?\" What must decide whether she gets it?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The model, if the booking name and date match",
+          "correct": false,
+          "feedback": "Both are on the postcard she sent."
+        },
+        {
+          "id": "o2",
+          "text": "The model, after two or three security questions",
+          "correct": false,
+          "feedback": "Then your login is a friendly chat."
+        },
+        {
+          "id": "o4",
+          "text": "A second model that checks the first one's reply",
+          "correct": false,
+          "feedback": "A useful alarm. It still doesn't know who is typing."
+        },
+        {
+          "id": "o1",
+          "text": "The app's own login, outside the conversation",
+          "correct": true
+        }
+      ],
+      "explanation": "The conversation is *input*. It can't prove who is typing. Let the bot call tools as the logged-in customer, with that customer's rights, and give an anonymous visitor a bot that only knows public things.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Somebody",
+            "icon": "👤"
+          },
+          {
+            "id": "n2",
+            "label": "Chatbot",
+            "icon": "🤖"
+          },
+          {
+            "id": "n3",
+            "label": "Booking lookup",
+            "icon": "🏕️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "\"I'm Lena\"",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "whose booking?",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "A campsite's bot can call this function to look up a booking. `session` comes from the login. `args` is written by the model. Tap the line that believes the conversation.",
+      "language": "typescript",
+      "code": [
+        "async function lookupBooking(session: Session, args: Args) {",
+        "  if (!session.userId) return \"Please log in first.\";",
+        "  const ref = parseRef(args.bookingRef);",
+        "  if (!ref) return \"That isn't a booking number.\";",
+        "  const booking = await bookings.findOne({",
+        "    ref,",
+        "    customerId: args.customerId,",
+        "  });",
+        "  if (!booking) return \"I can't find that booking.\";",
+        "  return pick(booking, [\"site\", \"arrival\", \"nights\"]);",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The model fills in `args`, from whatever the visitor said. Use `session.userId`. The booking number may come from the chat, since it only *selects* among the customer's own bookings. Choosing three fields to return is good practice too."
+    },
+    {
+      "id": "promise",
+      "type": "swipe",
+      "prompt": "A campsite chatbot is being designed. May the bot do this by itself, or should code or a person decide?",
+      "leftLabel": "Bot alone",
+      "rightLabel": "Code or a person",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Say that a refund will be paid",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Offer a discount to an angry guest",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Collect details for a complaint",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Quote the cancellation page and link to it",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Move a booking to other dates",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Explain where the showers are",
+          "side": "left"
+        }
+      ],
+      "explanation": "Look at what happens when it's wrong. A wrong shower costs a short walk. A wrong refund is a promise in your name. With money and dates, the bot can *propose*, while code checks the rules and shows the result."
+    },
+    {
+      "id": "handover",
+      "type": "scenario",
+      "prompt": "A bot reaches its limit.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "A guest writes to a campsite's bot: \"My daughter has a nut allergy. Is the breakfast safe?\" The help pages don't mention nuts. What should the design make the bot do?",
+          "choices": [
+            {
+              "text": "Say it doesn't know, and pass her to a person.",
+              "next": "staff",
+              "quality": "good",
+              "feedback": "For health questions, \"I don't know\" is the best line in the script."
+            },
+            {
+              "text": "Answer from the menu, and advise her to check.",
+              "next": "harm",
+              "quality": "bad",
+              "feedback": "The menu doesn't list traces, and most people read only the first half."
+            },
+            {
+              "text": "Decline all questions about food and health.",
+              "next": "cold",
+              "quality": "ok",
+              "feedback": "No wrong answer, and no help. She still has to know."
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "text": "The chat goes to Sam at the desk. What should Sam's screen show?",
+          "choices": [
+            {
+              "text": "The conversation, displayed as plain text.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "Sam has the facts, and the text can't do anything on his screen."
+            },
+            {
+              "text": "The bot's summary, to save Sam reading time.",
+              "next": "harm",
+              "quality": "bad",
+              "feedback": "It says \"asks about breakfast\". The allergy didn't make the cut."
+            },
+            {
+              "text": "The conversation with its original formatting.",
+              "next": "risk",
+              "quality": "bad",
+              "feedback": "It's a visitor's content in a tool with staff powers."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "A person who knows",
+          "text": "Sam asks the kitchen. No nuts, but the bakery does use them. She brings her own bread.",
+          "success": true
+        },
+        {
+          "id": "cold",
+          "title": "No help here",
+          "text": "She finds out at breakfast, or she books elsewhere.",
+          "success": false
+        },
+        {
+          "id": "harm",
+          "title": "A confident guess",
+          "text": "The bot was fluent. It wasn't right.",
+          "success": false
+        },
+        {
+          "id": "risk",
+          "title": "A comment by another name",
+          "text": "The chat window was a comment box all along, and Sam's page is the powerful one.",
+          "success": false
+        }
+      ],
+      "explanation": "Two designs in one: a clear way *out* for questions the bot shouldn't answer, and care with what it hands over. Staff tools show visitor text to people with power, exactly as with comments."
+    },
+    {
+      "id": "transcript",
+      "type": "multi",
+      "prompt": "A campsite chatbot keeps all conversations \"to improve quality\". Guests tell it about health, money and arguments with the neighbours. Which decisions are about these stored conversations?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "How a guest can have a chat deleted",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Whether the bot admits it is a bot",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Which staff can read them",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Whether the AI supplier keeps a copy",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "How long conversations are kept",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "Which model gives the best answers",
+          "correct": false
+        }
+      ],
+      "explanation": "Saying it is a bot and picking a good model matter too, but they don't change what is *kept*. People write to a chat window what they'd never type into a form. So the transcripts become some of the most sensitive data you hold, collected without a single form field."
+    },
+    {
+      "id": "cost",
+      "type": "choice",
+      "prompt": "A campsite's public bot goes viral, as people get it to write poems and homework. Nothing leaks and no booking is touched. Which measure fits the actual problem?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "A filter that removes personal data from answers",
+          "correct": false,
+          "feedback": "There is none in a sonnet about tent pegs."
+        },
+        {
+          "id": "o3",
+          "text": "A login for everyone who wants to use the bot",
+          "correct": false,
+          "feedback": "Most questions come *before* people have an account."
+        },
+        {
+          "id": "o2",
+          "text": "A stricter prompt that only allows camping questions",
+          "correct": false,
+          "feedback": "It helps with manners. People treat it as a puzzle."
+        },
+        {
+          "id": "o1",
+          "text": "A budget per visitor and day, then a contact form",
+          "correct": true
+        }
+      ],
+      "explanation": "It's **denial of wallet** again: a free AI at a public address is a free trial without a sign-up. A budget with a plain fallback keeps the site useful on the day the internet finds you."
+    }
+  ],
+  "takeaway": "Let the bot talk, but let the login decide who someone is, and let code decide what you promise."
+}

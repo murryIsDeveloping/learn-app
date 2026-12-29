@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "id": "soft-walls",
+  "kind": "lesson",
+  "title": "Soft Walls",
+  "goal": "You'll be able to say what a Kubernetes namespace separates, and what walks straight through.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "is-it-a-wall",
+      "type": "swipe",
+      "prompt": "A company runs all its teams in one Kubernetes cluster, each in its own **namespace**, with no other settings. Is this separated between namespaces?",
+      "leftLabel": "Separated",
+      "rightLabel": "Not separated",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Names: two teams can both have an app called `web`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Network: a pod can call another team's pods",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Rights: a Role can apply to one namespace only",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Kernel: pods from two teams share a machine",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Load: one team cannot use up all the processor time",
+          "side": "right"
+        }
+      ],
+      "explanation": "A namespace is a *label with rules attached*. By default, every pod may talk to every other pod, pods on one machine share its kernel, and nothing is limited until you set a quota. It becomes your problem when \"one team\" turns into \"several teams\", or into customers."
+    },
+    {
+      "id": "create-pods",
+      "type": "choice",
+      "prompt": "A deploy bot may create pods in the `shop` namespace. It has no permission to read Secrets. How could somebody who controls the bot read a Secret in `shop`?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Start a pod that mounts the Secret, and print it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Open a shell in a running pod that already has it",
+          "correct": false,
+          "feedback": "That needs a permission of its own, `pods/exec`. The bot can only create."
+        },
+        {
+          "id": "o3",
+          "text": "They cannot, because the rule for Secrets says no",
+          "correct": false,
+          "feedback": "The rule covers *asking for* a Secret. A pod receives it in another way."
+        },
+        {
+          "id": "o4",
+          "text": "Read it from the cluster's database, where it may be plain",
+          "correct": false,
+          "feedback": "Secrets there are often unencrypted, true. But the bot has an API account, not a way to that database."
+        }
+      ],
+      "explanation": "Whoever creates pods in a namespace can use its Secrets, and can run as any of its service accounts. The Kubernetes docs call boundaries *inside* a namespace weak. So put things that need different trust in different namespaces."
+    },
+    {
+      "id": "rbac-spot",
+      "type": "spot",
+      "prompt": "`preview-bot` must not be able to read Secrets, yet its role gives it a way. Tap the line with the verbs you would cut.",
+      "language": "yaml",
+      "code": [
+        "kind: Role",
+        "metadata: { name: preview-bot, namespace: shop }",
+        "rules:",
+        "  - apiGroups: [\"\"]",
+        "    resources: [\"configmaps\", \"services\"]",
+        "    verbs: [\"get\", \"list\"]",
+        "  - apiGroups: [\"apps\"]",
+        "    resources: [\"deployments\"]",
+        "    verbs: [\"get\", \"create\", \"patch\"]"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "Creating or changing a Deployment means choosing what its pods mount and which service account they use. Reading Deployments would be fine: the *verbs* make it powerful. Nothing here says \"secrets\", so a search for that word finds nothing."
+    },
+    {
+      "id": "policy-on-paper",
+      "type": "simulate",
+      "prompt": "The blog was hacked, and the attacker tries to reach the payroll database in the same cluster. Find the setup where a correct NetworkPolicy exists *and the attacker still gets through*.",
+      "intro": "NetworkPolicy objects are rules. A network plugin has to carry them out.",
+      "controls": [
+        {
+          "id": "policy",
+          "label": "NetworkPolicy",
+          "options": [
+            {
+              "id": "none",
+              "label": "None"
+            },
+            {
+              "id": "deny",
+              "label": "Deny all, allow only payroll's app"
+            }
+          ]
+        },
+        {
+          "id": "plugin",
+          "label": "Network plugin",
+          "options": [
+            {
+              "id": "ignores",
+              "label": "Does not support policies"
+            },
+            {
+              "id": "enforces",
+              "label": "Enforces policies"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "policy": "none",
+            "plugin": "ignores"
+          },
+          "output": "Connected to payroll-db:5432.\nThere was no rule to break.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Blog pod",
+                "icon": "📰",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "No rules",
+                "icon": "🕳️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Payroll DB",
+                "icon": "💶",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "connected",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "none",
+            "plugin": "enforces"
+          },
+          "output": "Connected to payroll-db:5432.\nThe plugin enforces every rule. There are none.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Blog pod",
+                "icon": "📰",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "No rules",
+                "icon": "🕳️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Payroll DB",
+                "icon": "💶",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "connected",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "deny",
+            "plugin": "ignores"
+          },
+          "output": "networkpolicy/default-deny created. No error. No warning.\n\nConnected to payroll-db:5432.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Blog pod",
+                "icon": "📰",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Rule, ignored",
+                "icon": "📄",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Payroll DB",
+                "icon": "💶",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "connected",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "policy": "deny",
+            "plugin": "enforces"
+          },
+          "output": "Connection timed out.\nThe attacker is stuck in the blog.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Blog pod",
+                "icon": "📰"
+              },
+              {
+                "id": "n2",
+                "label": "Rule",
+                "icon": "🧱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Payroll DB",
+                "icon": "💶",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "blocked",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The Kubernetes docs say it plainly: without a plugin that supports it, a NetworkPolicy has *no effect*. The proof is a test: start a pod where it should be blocked, try to connect, and expect a timeout. A rule that exists is not a rule that applies."
+    },
+    {
+      "id": "pod-security",
+      "type": "blank",
+      "prompt": "Kubernetes should *refuse* pods in this namespace that ask for risky powers, such as running as root. Complete the label. Choose the strictest standard.",
+      "template": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: shop\n  labels:\n    pod-security.kubernetes.io/{{1}}: {{2}}",
+      "answers": [
+        "enforce",
+        "restricted"
+      ],
+      "distractors": [
+        "warn",
+        "audit",
+        "privileged"
+      ],
+      "code": true,
+      "explanation": "This is **Pod Security Admission**. `warn` and `audit` only talk about a bad pod and let it run. They are useful for a week, to see what would break. Then move to `enforce`, or \"we have pod security\" means \"we have messages\"."
+    },
+    {
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Separate clusters",
+            "icon": "🏝️",
+            "detail": "Strangers, or contracts that demand it"
+          },
+          {
+            "label": "Separate machines",
+            "icon": "🖥️",
+            "detail": "An escape reaches one tenant only"
+          },
+          {
+            "label": "Sandboxed pods",
+            "icon": "🫧",
+            "detail": "No direct contact with the host's kernel"
+          },
+          {
+            "label": "Namespace + policies",
+            "icon": "🏷️",
+            "detail": "Teams that trust each other"
+          }
+        ]
+      },
+      "id": "how-thick",
+      "type": "concept",
+      "title": "How thick is your wall?",
+      "body": "Choose by who is on the other side. Colleagues who make mistakes need less than strangers who bring their own code.\n\nA **sandboxed runtime** gives each pod its own kernel layer. You pay in speed and compatibility."
+    },
+    {
+      "id": "customers-code",
+      "type": "choice",
+      "prompt": "Loomly lets customers upload small scripts that transform their own sales data. The scripts will run in the company's cluster. Which wall fits the risk?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Sandboxed pods, on machines kept for this",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "One namespace per customer, clearly named",
+          "correct": false,
+          "feedback": "Good housekeeping. They still share a kernel and a network."
+        },
+        {
+          "id": "o3",
+          "text": "A code review of each uploaded script",
+          "correct": false,
+          "feedback": "You would be reviewing all day, and attackers write tidy code."
+        },
+        {
+          "id": "o4",
+          "text": "A container that runs as a normal user",
+          "correct": false,
+          "feedback": "Do this as well. One kernel bug still reaches everybody."
+        }
+      ],
+      "explanation": "Running strangers' code is the point where a shared kernel becomes a real risk. The feature request sounds small: \"let them add a formula\". Ask early \"whose code will run here?\", because the answer changes the budget."
+    }
+  ],
+  "takeaway": "A plain namespace separates names and rights, not network or kernel. Match the wall to whoever is behind it, and prove it by trying to get through."
+}

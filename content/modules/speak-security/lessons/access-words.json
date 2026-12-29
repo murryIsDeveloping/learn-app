@@ -1,0 +1,545 @@
+{
+  "schemaVersion": 1,
+  "id": "access-words",
+  "kind": "lesson",
+  "title": "Access denied, but precisely",
+  "goal": "You'll be able to say exactly which access check failed, so the right thing gets fixed.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "cleaner-title",
+      "type": "choice",
+      "prompt": "At a caravan park, a cleaner's account calls the \"reset a guest's password\" action, resets the manager's, and signs in as the manager. The report says \"broken authentication\". Which check failed *first*?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Authorisation: a cleaner could use an action meant for support",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Authentication: the cleaner ended up signed in as the manager",
+          "correct": false,
+          "feedback": "True, and a result. The login checked a valid password."
+        },
+        {
+          "id": "c",
+          "text": "Authentication: the login page accepted a brand new password",
+          "correct": false,
+          "feedback": "It was the manager's real password by then."
+        },
+        {
+          "id": "d",
+          "text": "Neither: passwords are a matter of policy, not of access checks",
+          "correct": false
+        }
+      ],
+      "explanation": "Follow it back to the first thing that shouldn't have worked. Every login behaved. The reset action never asked whether a *cleaner* may use it. With the wrong word, the team adds MFA to the login and leaves the reset open to everybody.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "c",
+            "label": "Cleaner",
+            "icon": "🧹"
+          },
+          {
+            "id": "r",
+            "label": "Reset action",
+            "icon": "🔁"
+          },
+          {
+            "id": "p",
+            "label": "New password",
+            "icon": "🔑"
+          },
+          {
+            "id": "m",
+            "label": "Manager login",
+            "icon": "🗄️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "c",
+            "to": "r",
+            "animated": true
+          },
+          {
+            "from": "r",
+            "to": "p",
+            "animated": true
+          },
+          {
+            "from": "p",
+            "to": "m",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "three",
+      "type": "concept",
+      "title": "Not asked, or asked badly?",
+      "body": "**Missing authentication** (CWE-306): nobody asked who you are. **Missing authorisation** (CWE-862): nobody asked if you may. **Incorrect authorisation** (CWE-863): it was asked, and the check is wrong. Reviewers often stop when they *see* a check. That's how the third one survives.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "CWE-306",
+            "icon": "🪪",
+            "detail": "No identity check at all"
+          },
+          {
+            "label": "CWE-862",
+            "icon": "🚦",
+            "detail": "Known user, no permission check"
+          },
+          {
+            "label": "CWE-863",
+            "icon": "🧮",
+            "detail": "Permission check that can be fooled"
+          }
+        ]
+      }
+    },
+    {
+      "id": "extend",
+      "type": "spot",
+      "prompt": "A signed-in guest can extend a stranger's stay at a caravan park. There is a permission check, but it can be fooled. Tap the line.",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/bookings/:id/extend\",",
+        "  requireLogin,",
+        "  async (req, res) => {",
+        "    const b = await db.booking.find(req.params.id);",
+        "    if (!b) return res.sendStatus(404);",
+        "    if (req.body.guestId !== b.guestId) {",
+        "      return res.sendStatus(403);",
+        "    }",
+        "    const nights = parseNights(req.body.nights);",
+        "    await db.booking.extend(b.id, nights);",
+        "    res.sendStatus(204);",
+        "  });"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "It compares the owner with an ID *the caller typed in*. Send the owner's ID and it agrees with you. That's **incorrect authorisation** (CWE-863). Compare with the signed-in user from the session instead. Loading by `:id` is fine if the check after it is right."
+    },
+    {
+      "id": "api-names",
+      "type": "match",
+      "prompt": "API testers use these names. Match each to what happened at a caravan park.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "BOLA (object level)",
+          "right": "A guest opens another guest's booking"
+        },
+        {
+          "id": "p2",
+          "left": "BFLA (function level)",
+          "right": "A guest calls the staff-only refund action"
+        },
+        {
+          "id": "p3",
+          "left": "BOPLA (property level)",
+          "right": "A guest sets \"discount\" on their own booking"
+        },
+        {
+          "id": "p4",
+          "left": "Broken authentication",
+          "right": "A guest signs in with an expired link"
+        }
+      ],
+      "explanation": "Ask what was out of bounds: the *thing*, the *action* or the *field*. BOLA and BOPLA blur because both involve a record. With BOPLA the record is yours, but that field isn't. **IDOR** is the older name for the object one."
+    },
+    {
+      "id": "which-check",
+      "type": "swipe",
+      "prompt": "Which check failed: who you are, or what you may do?",
+      "leftLabel": "Authentication",
+      "rightLabel": "Authorisation",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "The reset code accepts any six digits",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A cleaner's account can issue refunds",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "The admin API answers with no login at all",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A read-only user can delete a booking",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "The signature on the login token is never checked",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "One park's API key lists another park's guests",
+          "side": "right"
+        }
+      ],
+      "explanation": "Quick test: would a perfect login have stopped it? If yes, it's authentication. If the attacker is happily signed in as themselves, look at authorisation. The unchecked token counts as authentication because anyone can claim to be anyone."
+    },
+    {
+      "id": "tag",
+      "type": "simulate",
+      "prompt": "Write up the finding so that the team fixes the cause.",
+      "intro": "A signed-in guest changes the booking number in the address and sees a stranger's passport scan. Choose a CWE tag and a recommendation.",
+      "controls": [
+        {
+          "id": "tag",
+          "label": "CWE tag",
+          "options": [
+            {
+              "id": "t200",
+              "label": "CWE-200 Exposure of information"
+            },
+            {
+              "id": "t639",
+              "label": "CWE-639 User-controlled key"
+            },
+            {
+              "id": "t284",
+              "label": "CWE-284 Improper access control"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "label": "Recommendation",
+          "options": [
+            {
+              "id": "mask",
+              "label": "Blur the passport scan"
+            },
+            {
+              "id": "owner",
+              "label": "Check the owner on every read"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "tag": "t639",
+            "fix": "owner"
+          },
+          "output": "The tag names the mistake: the ID in the request decides whose record you get.\nThe team fixes it, then finds two more routes with the same pattern.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Finding",
+                "icon": "📄",
+                "tone": "good"
+              },
+              {
+                "id": "t",
+                "label": "Team",
+                "icon": "👩‍💻"
+              },
+              {
+                "id": "r",
+                "label": "Cause fixed",
+                "icon": "✅",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "f",
+                "to": "t",
+                "label": "read by",
+                "animated": true
+              },
+              {
+                "from": "t",
+                "to": "r",
+                "label": "leads to",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tag": "t639",
+            "fix": "mask"
+          },
+          "output": "Right name, wrong fix. The scan is blurred.\nThe name, address and car plate are still there for anyone who counts upwards.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Finding",
+                "icon": "📄",
+                "tone": "good"
+              },
+              {
+                "id": "t",
+                "label": "Team",
+                "icon": "👩‍💻"
+              },
+              {
+                "id": "r",
+                "label": "Still open",
+                "icon": "🕳️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "f",
+                "to": "t",
+                "label": "read by",
+                "animated": true
+              },
+              {
+                "from": "t",
+                "to": "r",
+                "label": "leads to",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tag": "t200",
+            "fix": "mask"
+          },
+          "output": "CWE-200 describes the result: information got out.\nThe team hides one field and closes the ticket. The booking still opens for everyone.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Finding",
+                "icon": "📄",
+                "tone": "warn"
+              },
+              {
+                "id": "t",
+                "label": "Team",
+                "icon": "👩‍💻"
+              },
+              {
+                "id": "r",
+                "label": "Still open",
+                "icon": "🕳️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "f",
+                "to": "t",
+                "label": "read by",
+                "animated": true
+              },
+              {
+                "from": "t",
+                "to": "r",
+                "label": "leads to",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tag": "t200",
+            "fix": "owner"
+          },
+          "output": "This route gets fixed. But the tag only says that information got out, so nobody searches for the same mistake elsewhere.\nMITRE discourages this tag for mapping root causes.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Finding",
+                "icon": "📄",
+                "tone": "warn"
+              },
+              {
+                "id": "t",
+                "label": "Team",
+                "icon": "👩‍💻"
+              },
+              {
+                "id": "r",
+                "label": "One route fixed",
+                "icon": "🩹",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "f",
+                "to": "t",
+                "label": "read by",
+                "animated": true
+              },
+              {
+                "from": "t",
+                "to": "r",
+                "label": "leads to",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tag": "t284",
+            "fix": "owner"
+          },
+          "output": "Fixed here. In next year's statistics it sits in one giant \"access control\" bucket with 40 unrelated bugs.\nTrue, and too broad to learn from.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Finding",
+                "icon": "📄",
+                "tone": "warn"
+              },
+              {
+                "id": "t",
+                "label": "Team",
+                "icon": "👩‍💻"
+              },
+              {
+                "id": "r",
+                "label": "No lesson learnt",
+                "icon": "🪣",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "f",
+                "to": "t",
+                "label": "read by",
+                "animated": true
+              },
+              {
+                "from": "t",
+                "to": "r",
+                "label": "leads to",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tag": "t284",
+            "fix": "mask"
+          },
+          "output": "\"Something about access\" plus a blurry photo.\nEverybody nods. Nothing is fixed.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "f",
+                "label": "Finding",
+                "icon": "📄",
+                "tone": "bad"
+              },
+              {
+                "id": "t",
+                "label": "Team",
+                "icon": "👩‍💻"
+              },
+              {
+                "id": "r",
+                "label": "Still open",
+                "icon": "🕳️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "f",
+                "to": "t",
+                "label": "read by",
+                "animated": true
+              },
+              {
+                "from": "t",
+                "to": "r",
+                "label": "leads to",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "MITRE's advice: use the most specific weakness that fits, and name the **root cause**, not the result. CWE-200 is a result and CWE-284 is a whole family. CWE-639 says what to look for in the next file."
+    },
+    {
+      "id": "retag",
+      "type": "choice",
+      "prompt": "A guest can extend anyone's stay, because the code compares the owner with an ID from the request. The report says `A01:2025` (Broken Access Control) and `CWE-862` (missing authorisation). What should change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CWE-862 becomes CWE-863: the check exists, and it can be fooled",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "CWE-862 becomes CWE-306: the guest never proved who they are",
+          "correct": false,
+          "feedback": "They signed in as themselves."
+        },
+        {
+          "id": "c",
+          "text": "A01 becomes A07, authentication: the guest sent a false identity",
+          "correct": false,
+          "feedback": "They sent a false *owner ID*. Their login was honest."
+        },
+        {
+          "id": "d",
+          "text": "Nothing: both labels say that some access control went missing",
+          "correct": false,
+          "feedback": "\"Missing\" sends the reader looking for a gap that isn't there."
+        }
+      ],
+      "explanation": "\"Missing\" makes the developer open the file, see a check and close the ticket. **CWE-863** says: read the check. Its child CWE-639, user-controlled key, is more exact still. `A01:2025` stays: a category of the OWASP Top 10 that groups 40 CWEs, good for trends, too broad to fix from."
+    }
+  ],
+  "takeaway": "Take one access finding you know of. Say which check failed: who you are, whether you may, or a check that asked the wrong thing."
+}

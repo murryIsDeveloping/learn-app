@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "id": "keys-and-neighbours",
+  "kind": "lesson",
+  "title": "Lend the door, not the key",
+  "goal": "You'll be able to give apps the use of a secret, and of your servers, without the run of them.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "env-key",
+      "type": "choice",
+      "prompt": "**Gridline** lets energy advisers build apps on meter data. Apps call a paid forecast API. The platform puts the company's API key in each app's environment variables, encrypted at rest. Who can read the key?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Only the server admins, as with any other setting",
+          "correct": false,
+          "feedback": "They can. So can the code that the setting was made for."
+        },
+        {
+          "id": "a",
+          "text": "The code of every app that gets it, so every builder",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Only the platform team, because it is encrypted",
+          "correct": false,
+          "feedback": "It's decrypted before the app starts. Otherwise the app couldn't use it."
+        },
+        {
+          "id": "c",
+          "text": "Only the forecast company that issued it",
+          "correct": false,
+          "feedback": "They know it too. So does `console.log(process.env)`."
+        }
+      ],
+      "explanation": "Environment variables keep secrets out of your *repository*. They hide nothing from the code that runs with them. If that code belongs to a stranger, so does the key."
+    },
+    {
+      "id": "broker",
+      "type": "concept",
+      "title": "The key stays behind the counter",
+      "body": "Give apps a **credential broker**: they call it without a key, it checks who's asking, adds the key, and passes the request on. The app gets the *use* of the forecast API. It never sees the secret.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "App",
+            "icon": "🧩"
+          },
+          {
+            "id": "n2",
+            "label": "Broker",
+            "icon": "🛎️"
+          },
+          {
+            "id": "n3",
+            "label": "Forecast API",
+            "icon": "⛅"
+          },
+          {
+            "id": "n4",
+            "label": "Vault",
+            "icon": "🔐"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "no key",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n2",
+            "label": "key",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "with key",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "broker-bug",
+      "type": "spot",
+      "prompt": "This broker adds the company's secret key to requests from apps. Tap the line that lets an app walk off with the key.",
+      "language": "typescript",
+      "code": [
+        "app.post('/broker', appAuth, async (req, res) => {",
+        "  const { url, body } = req.body",
+        "  await quota.take(req.appId, 1)",
+        "  const key = await vault.get('forecast-key')",
+        "  const reply = await fetch(url, {",
+        "    method: 'POST',",
+        "    headers: { authorization: `Bearer ${key}` },",
+        "    body: JSON.stringify(body)",
+        "  })",
+        "  res.status(reply.status).send(await reply.text())",
+        "})"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "The app picks `url`, so it picks its own server, and the broker politely delivers the key there. A confused deputy, brand new. Fix the destination: the app may choose a *path* from a short list, never a host. Reading `url` is harmless until it's used, and the header is what a broker is for."
+    },
+    {
+      "id": "power-connection",
+      "type": "choice",
+      "prompt": "On Microsoft Power Apps, a builder's database login could be shared implicitly with an app's users. Until January 2024, what could those users do with it?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Nothing beyond the buttons in the original app",
+          "correct": false,
+          "feedback": "That's what builders assumed. It became true with the newer design."
+        },
+        {
+          "id": "d",
+          "text": "Only see the names of tables, but not the contents",
+          "correct": false,
+          "feedback": "The connection worked fully. That was its job."
+        },
+        {
+          "id": "a",
+          "text": "Build their own, different apps on that connection",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Read the database password in plain text",
+          "correct": false,
+          "feedback": "Microsoft says the password itself stayed hidden. It just didn't matter much."
+        }
+      ],
+      "explanation": "The secret was hidden, but its *use* was handed over whole. Newer apps talk to a proxy that is tied to one app and only passes on the actions this app uses. Older apps had to be republished and their old connections unshared. Hiding a key and limiting it are two jobs."
+    },
+    {
+      "id": "key-lab",
+      "type": "simulate",
+      "prompt": "One app turns hostile. Keep the damage as small as you can while the honest apps keep working.",
+      "intro": "The hostile app wants the key, and free forecasts for its friends.",
+      "controls": [
+        {
+          "id": "where",
+          "label": "The key lives in",
+          "options": [
+            {
+              "id": "env",
+              "label": "Each app's environment"
+            },
+            {
+              "id": "broker",
+              "label": "A broker with a fixed host"
+            }
+          ]
+        },
+        {
+          "id": "limit",
+          "label": "Use is limited",
+          "options": [
+            {
+              "id": "none",
+              "label": "Not at all"
+            },
+            {
+              "id": "app",
+              "label": "Per app"
+            },
+            {
+              "id": "total",
+              "label": "In total, for all apps"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "where": "env",
+            "limit": "none"
+          },
+          "output": "The key is on a forum by lunch.\nYour limits don't apply there: outsiders never pass through you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Your bill",
+                "icon": "🧾",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Honest apps",
+                "icon": "🧩",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "copied",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "grows",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "suffer",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "env",
+            "limit": "total"
+          },
+          "output": "The key is on a forum by lunch.\nYour limits don't apply there: outsiders never pass through you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Your bill",
+                "icon": "🧾",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Honest apps",
+                "icon": "🧩",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "copied",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "grows",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "suffer",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "env",
+            "limit": "app"
+          },
+          "output": "The key is on a forum by lunch.\nYour limits don't apply there: outsiders never pass through you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Your bill",
+                "icon": "🧾",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Honest apps",
+                "icon": "🧩",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "copied",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "grows",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "suffer",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "broker",
+            "limit": "none"
+          },
+          "output": "The key is safe. The app sends 4 million requests.\nThe invoice is not safe.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Key",
+                "icon": "🔑",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Your bill",
+                "icon": "🧾",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Honest apps",
+                "icon": "🧩",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never seen",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "grows",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "suffer",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "broker",
+            "limit": "total"
+          },
+          "output": "The key is safe. The hostile app uses up the shared quota by 09:15.\nEvery honest app is down.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Key",
+                "icon": "🔑",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Your bill",
+                "icon": "🧾",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Honest apps",
+                "icon": "🧩",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never seen",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "capped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "suffer",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "broker",
+            "limit": "app"
+          },
+          "output": "The key is safe. The hostile app hits its own limit.\nNobody else notices. You switch it off after coffee.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Key",
+                "icon": "🔑",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Your bill",
+                "icon": "🧾",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Honest apps",
+                "icon": "🧩",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never seen",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "capped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "unaffected",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A shared limit protects *you* and hands every builder a switch that turns off all the others. That is the **noisy neighbour** problem, on purpose. Limits need to be per app, and sometimes per viewer."
+    },
+    {
+      "id": "limits",
+      "type": "match",
+      "prompt": "A hostile or clumsy app shares servers with others. Match the thing it uses up to the limit that contains it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "An endless loop",
+          "right": "CPU time per run"
+        },
+        {
+          "id": "b",
+          "left": "A query over ten years of meter data",
+          "right": "Statement timeout"
+        },
+        {
+          "id": "c",
+          "left": "Hundreds of open database sessions",
+          "right": "Connection cap per app"
+        },
+        {
+          "id": "d",
+          "left": "Calls to a paid API",
+          "right": "Budget per app and day"
+        }
+      ],
+      "explanation": "The query and the sessions both hurt the database but need different limits: one session can run a terrible query, and a thousand polite sessions can still fill the room. Note that none of these is about secrecy. Availability is security too."
+    },
+    {
+      "id": "broker-words",
+      "type": "blank",
+      "prompt": "Describe a safe design for apps that need an outside API.",
+      "template": "The app calls a {{1}}, which picks the {{2}} itself, adds the secret, and counts the call against that {{3}}.",
+      "answers": [
+        "broker",
+        "host",
+        "app"
+      ],
+      "distractors": [
+        "environment",
+        "key holder"
+      ],
+      "code": false,
+      "explanation": "Three decisions: who holds the key, where it may be sent, and who pays for it. If the app gets to make any of the three, you've handed over more than a door."
+    }
+  ],
+  "takeaway": "Search a design for secrets given to code you didn't write. For each, ask: could a broker use it for them?"
+}

@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "id": "jobs-and-reminders",
+  "kind": "lesson",
+  "title": "\"Send a reminder the night before\"",
+  "goal": "You'll be able to keep scheduled work correct when time passes between asking and doing.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "cc",
+      "type": "concept",
+      "title": "One email, 105 people",
+      "body": "In February 2020 the charity HIV Scotland emailed 105 people. The addresses went in CC, where everyone can see them, instead of BCC. Many addresses identified a person by name. Being on that list could suggest something very private. The regulator fined the charity £10,000. All for one friendly bulk message.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "One message to a list",
+          "tone": "bad",
+          "lines": [
+            "To: ana, ben, cleo, dev...",
+            "One wrong field shows everybody"
+          ]
+        },
+        "right": {
+          "title": "One message each",
+          "tone": "good",
+          "lines": [
+            "To: ana",
+            "A mistake reaches one person"
+          ]
+        }
+      }
+    },
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Daytrip handles school trips. On Monday a parent asks for a Thursday reminder. The job stores her address and the finished text. On Wednesday the school removes her access by court order. What happens on Thursday?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The job fails on her changed permissions",
+          "correct": false,
+          "feedback": "It never looks at them. It has all it needs."
+        },
+        {
+          "id": "o1",
+          "text": "She gets the time and place of the trip",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The app blocks it, as her access is gone",
+          "correct": false,
+          "feedback": "Removed from the *app*. The job doesn't ask the app."
+        },
+        {
+          "id": "o4",
+          "text": "She gets a message without the details",
+          "correct": false,
+          "feedback": "The text was finished on Monday, details included."
+        }
+      ],
+      "explanation": "A scheduled job is a decision made earlier. It's **time-of-check to time-of-use**, stretched from milliseconds to days. Store *who and what*, then check the rights and build the message when it runs.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Monday",
+            "detail": "The reminder is saved",
+            "icon": "📝"
+          },
+          {
+            "label": "Wednesday",
+            "detail": "Her access is removed",
+            "icon": "⚖️"
+          },
+          {
+            "label": "Thursday",
+            "detail": "The job runs",
+            "icon": "⏰"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "A school-trip app sends reminders from a queue. Tap the line that relies on a permission check from days ago.",
+      "language": "typescript",
+      "code": [
+        "async function runReminder(job: ReminderJob) {",
+        "  const trip = await trips.find(job.tripId);",
+        "  if (!trip || trip.cancelled) return;",
+        "  const user = await users.find(job.userId);",
+        "  if (!user || user.closed) return;",
+        "  if (!job.wasAllowed) return;",
+        "  if (await sent.has(job.id)) return;",
+        "  await mail.send(user.email, tripMessage(trip));",
+        "  await sent.add(job.id);",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`wasAllowed` was true on Monday. Ask again now: may this user see this trip *today*? The trip and the user are read fresh, so those are fine. The \"sent\" check stops most repeats, though a crash between lines 8 and 9 still sends twice."
+    },
+    {
+      "id": "twice",
+      "type": "concept",
+      "title": "Queues say it twice",
+      "body": "Many queues promise **at-least-once** delivery. Amazon's SQS docs say a message may come again on rare occasions, and tell you to build for it. Two reminders are annoying. Two refunds are expensive. Give each job a key, so that a second run can see the first.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Queue",
+            "icon": "📬"
+          },
+          {
+            "id": "n2",
+            "label": "Worker A",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n3",
+            "label": "Worker B",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n4",
+            "label": "Parent's phone",
+            "icon": "📱"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "job 17",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "job 17 again",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "ping",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "ping",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Send each family one correct message about a school trip that was just cancelled.",
+      "intro": "The night job crashed halfway through 3,000 reminders and starts again. The trip was cancelled before the first one went out. Choose what each job does.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "The message is built",
+          "options": [
+            {
+              "id": "early",
+              "label": "When it is scheduled"
+            },
+            {
+              "id": "late",
+              "label": "When it is sent"
+            }
+          ]
+        },
+        {
+          "id": "repeat",
+          "label": "After a crash",
+          "options": [
+            {
+              "id": "all",
+              "label": "Start the list again"
+            },
+            {
+              "id": "key",
+              "label": "Skip those already sent"
+            },
+            {
+              "id": "hold",
+              "label": "Send nothing more until someone checks"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "early",
+            "repeat": "all"
+          },
+          "output": "\"See you at 8:00!\" Twice, to half the school,\nfor a trip that isn't happening.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Message",
+                "icon": "✉️",
+                "detail": "\"See you at 8:00\"",
+                "tone": "bad"
+              },
+              {
+                "label": "Copies per family",
+                "icon": "👨‍👩‍👧",
+                "detail": "1 or 2",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "early",
+            "repeat": "key"
+          },
+          "output": "Each family gets exactly one message.\nIt is wrong.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Message",
+                "icon": "✉️",
+                "detail": "\"See you at 8:00\"",
+                "tone": "bad"
+              },
+              {
+                "label": "Copies per family",
+                "icon": "👨‍👩‍👧",
+                "detail": "1",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "late",
+            "repeat": "all"
+          },
+          "output": "\"The trip is cancelled.\" \"The trip is cancelled.\"\nSome parents wonder what is being covered up.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Message",
+                "icon": "✉️",
+                "detail": "\"Trip cancelled\"",
+                "tone": "good"
+              },
+              {
+                "label": "Copies per family",
+                "icon": "👨‍👩‍👧",
+                "detail": "1 or 2",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "late",
+            "repeat": "key"
+          },
+          "output": "One correct message for each family.\nNobody writes to say thank you. That's how you know.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Message",
+                "icon": "✉️",
+                "detail": "\"Trip cancelled\"",
+                "tone": "good"
+              },
+              {
+                "label": "Copies per family",
+                "icon": "👨‍👩‍👧",
+                "detail": "1",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "early",
+            "repeat": "hold"
+          },
+          "output": "Half the school got \"See you at 8:00!\" and nothing since.\nThe person who checks starts work at 9:00.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Message",
+                "icon": "✉️",
+                "detail": "\"See you at 8:00\"",
+                "tone": "bad"
+              },
+              {
+                "label": "Copies per family",
+                "icon": "👨‍👩‍👧",
+                "detail": "0 or 1",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "late",
+            "repeat": "hold"
+          },
+          "output": "Half the school knows. The other half is at the gate at 8:00,\nwith packed lunches. The person who checks starts at 9:00.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Message",
+                "icon": "✉️",
+                "detail": "\"Trip cancelled\"",
+                "tone": "good"
+              },
+              {
+                "label": "Copies per family",
+                "icon": "👨‍👩‍👧",
+                "detail": "0 or 1",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Late building keeps the *content* right. A key per job keeps the *count* right. The cost of building late is work at the busiest moment, so spread the sending out."
+    },
+    {
+      "id": "lock",
+      "type": "swipe",
+      "prompt": "A school app sends this text to a phone, where it shows on the lock screen. Is it fine there, or does it say too much?",
+      "leftLabel": "Too much",
+      "rightLabel": "Fine",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "\"You have a new message from Daytrip\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"Reminder: open the app before tomorrow\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"Mia's bus leaves 8:00 from Mill Road\"",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "\"Your counsellor replied\"",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "\"Mia's asthma form is missing\"",
+          "side": "left"
+        }
+      ],
+      "explanation": "Assume a stranger, an ex or a colleague reads it. A child's place and time is the worst one here, and it looks like the most helpful. Say *that* something is waiting, and let the app say what. The price: some people ignore vague messages or have no app, so keep a call or letter for them."
+    },
+    {
+      "id": "power",
+      "type": "multi",
+      "prompt": "The job runner in a school app works with the rights of the whole system, because no user is logged in at night. What keeps that power from being misused?",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Failed jobs are retried at most three times",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Each school's jobs run at a separate time",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Each job states which user and school it is for",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Jobs check rights again when they run",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Different jobs get different database rights",
+          "correct": true
+        }
+      ],
+      "explanation": "With no user present, code tends to stop asking \"may they?\". It's the **confused deputy** risk on a night shift. Separate times don't separate rights. OWASP's multi-tenant guidance agrees: put the customer in the job, and check again when it runs."
+    }
+  ],
+  "takeaway": "A scheduled job acts on an old decision. Store who and what, then check rights and build the message when it runs."
+}

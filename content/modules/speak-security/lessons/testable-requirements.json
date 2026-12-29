@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "id": "testable-requirements",
+  "kind": "lesson",
+  "title": "\"Must be secure\" is a wish",
+  "goal": "You'll be able to write security requirements that somebody can pass or fail.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "wish",
+      "type": "swipe",
+      "prompt": "A tool-rental shop writes requirements for its new site. Could a tester say pass or fail?",
+      "leftLabel": "A wish",
+      "rightLabel": "A requirement",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Must follow the OWASP Top 10",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Opening another renter's contract returns 404",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Uses industry-standard encryption",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A reset link works once and dies after 15 minutes",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Passwords must be handled securely",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Six wrong PINs block the pickup locker for 10 minutes",
+          "side": "right"
+        }
+      ],
+      "explanation": "If two honest testers could reach different answers, it's a wish. \"Follow the Top 10\" sounds precise, but OWASP says the list is for **awareness**, and that several of its risks are hard to test directly."
+    },
+    {
+      "id": "asvs",
+      "type": "concept",
+      "title": "A list you can test against",
+      "body": "OWASP's **ASVS** (Application Security Verification Standard) is built for checking: 345 requirements in version 5.0.0, in three levels. Each level includes the ones below it. OWASP says most applications should aim for level 2.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Level 1",
+            "value": 70,
+            "tone": "good"
+          },
+          {
+            "label": "Level 2 adds",
+            "value": 183,
+            "tone": "info"
+          },
+          {
+            "label": "Level 3 adds",
+            "value": 92,
+            "tone": "neutral"
+          }
+        ],
+        "caption": "Requirements in ASVS 5.0.0"
+      }
+    },
+    {
+      "id": "version",
+      "type": "choice",
+      "prompt": "A supplier's contract for a tool-rental site says: \"The software meets ASVS 8.2.2.\" What's missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The version, because numbers move between editions",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The certificate, because OWASP has to approve it",
+          "correct": false,
+          "feedback": "OWASP certifies nobody, and says so."
+        },
+        {
+          "id": "c",
+          "text": "The score, because each requirement has a CVSS",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The category, because each maps to one Top 10 item",
+          "correct": false
+        }
+      ],
+      "explanation": "Write `v5.0.0-8.2.2`. In that edition it says access to data is limited to people with permission for *that* item: the BOLA rule. In another edition the same number could be something else, and you'd find out during a dispute."
+    },
+    {
+      "id": "criterion",
+      "type": "simulate",
+      "prompt": "Write an acceptance criterion that would catch one renter reading another's contract.",
+      "intro": "A tool-rental site stores contracts. They appear on a page, in a PDF, in an export and in the mobile API.",
+      "controls": [
+        {
+          "id": "w",
+          "label": "Who",
+          "options": [
+            {
+              "id": "r",
+              "label": "A renter from another account"
+            },
+            {
+              "id": "u",
+              "label": "Unauthorised users"
+            }
+          ]
+        },
+        {
+          "id": "p",
+          "label": "Where",
+          "options": [
+            {
+              "id": "p",
+              "label": "On the contract page"
+            },
+            {
+              "id": "e",
+              "label": "On every route that returns a contract"
+            }
+          ]
+        },
+        {
+          "id": "r",
+          "label": "What happens",
+          "options": [
+            {
+              "id": "h",
+              "label": "It is handled securely"
+            },
+            {
+              "id": "n",
+              "label": "They get 404, and it is logged"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "w": "r",
+            "p": "e",
+            "r": "n"
+          },
+          "output": "A tester logs in as renter B and asks for renter A's contract on all four routes.\nThe PDF route fails. You find out before launch.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "A renter from another account"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on every route that returns a contract"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "gets 404, and it is logged"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "Yes: 2 accounts, every route",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "w": "r",
+            "p": "p",
+            "r": "n"
+          },
+          "output": "The page passes. The PDF route was never checked.\nThe ticket says \"done\", and it's even true.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "A renter from another account"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on the contract page"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "gets 404, and it is logged"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "Yes, but only one route",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "w": "r",
+            "p": "e",
+            "r": "h"
+          },
+          "output": "The tester gets a 200 with an empty body. Is that \"securely\"?\nThe meeting about it takes an hour.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "A renter from another account"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on every route that returns a contract"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "are handled securely"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "No: too vague",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "w": "r",
+            "p": "p",
+            "r": "h"
+          },
+          "output": "One route, and no agreed answer.\nIt passes, because nobody can say that it failed.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "A renter from another account"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on the contract page"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "are handled securely"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "No: too vague",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "w": "u",
+            "p": "e",
+            "r": "n"
+          },
+          "output": "\"Unauthorised\" could mean logged out.\nThe tester logs out, gets 404 everywhere, and ticks the box. Renter B is still reading contracts.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "Unauthorised users"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on every route that returns a contract"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "gets 404, and it is logged"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "No: too vague",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "w": "u",
+            "p": "p",
+            "r": "n"
+          },
+          "output": "The tester logs out and opens the page: 404. Pass.\nRenter B wasn't invited to the test.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "Unauthorised users"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on the contract page"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "gets 404, and it is logged"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "No: too vague",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "w": "u",
+            "p": "e",
+            "r": "h"
+          },
+          "output": "It sounds complete. Nobody can fail it.\nThat's why everyone likes it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "Unauthorised users"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on every route that returns a contract"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "are handled securely"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "No: too vague",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "w": "u",
+            "p": "p",
+            "r": "h"
+          },
+          "output": "The classic. It fits any ticket, for any product, in any year.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who",
+                "icon": "🙋",
+                "detail": "Unauthorised users"
+              },
+              {
+                "label": "Where",
+                "icon": "📍",
+                "detail": "on the contract page"
+              },
+              {
+                "label": "Result",
+                "icon": "🎯",
+                "detail": "are handled securely"
+              },
+              {
+                "label": "Can a tester run it?",
+                "icon": "🧪",
+                "detail": "No: too vague",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Three habits: name the **attacker** (logged in, wrong account), name **every way in**, and name the **exact result**. \"Unauthorised users\" is the sneaky one, because everybody pictures somebody who's logged out."
+    },
+    {
+      "id": "ticket",
+      "type": "spot",
+      "prompt": "A tool-rental team wants to share contracts by link. One acceptance criterion can't be passed or failed. Tap it.",
+      "language": "text",
+      "code": [
+        "Story: share a rental contract by link",
+        "",
+        "AC1 Token has at least 128 bits, from a CSPRNG",
+        "AC2 Link stops working after 7 days",
+        "AC3 The owner can switch it off at once",
+        "AC4 Link pages have suitable protection",
+        "AC5 Page never shows phone number or address"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "Suitable according to whom? Say what you mean, for example: \"The link opens one contract, read-only.\" AC1 looks like jargon, but it's checkable. A **CSPRNG** is a random generator made for secrets, which attackers can't predict."
+    },
+    {
+      "id": "deposit",
+      "type": "multi",
+      "prompt": "A tool-rental site will refund deposits automatically. Which lines belong in the ticket as security requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The same rental can't be refunded twice, even by two requests at once",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The amount comes from the rental record, never from the request",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Refunds above 200 need approval from a second member of staff",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Somebody senior looks at the code before it's merged",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The security scanner shows no red alerts for the feature",
+          "correct": false
+        }
+      ],
+      "explanation": "The lines on double refunds, amounts and approval describe what the *product* does, and each blocks an abuse case: double refund, invented amount, dishonest insider. Reviews and scans are good *process*, but a refund bug can pass both. Put those in your definition of done."
+    },
+    {
+      "id": "level",
+      "type": "choice",
+      "prompt": "A small tool-rental shop stores scans of ID cards. Which target would you defend in front of the owner?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Level 2, leaving out what we don't have, with reasons",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Level 3 for everything, as a higher level is always better",
+          "correct": false,
+          "feedback": "Ninety-two more items. For what risk?"
+        },
+        {
+          "id": "c",
+          "text": "Level 1, because only banks need anything above that",
+          "correct": false,
+          "feedback": "ID scans are worth stealing from anyone."
+        },
+        {
+          "id": "d",
+          "text": "All 345, and the OWASP certificate to go on the website",
+          "correct": false,
+          "feedback": "There's no such certificate."
+        }
+      ],
+      "explanation": "ASVS expects you to choose a level by risk and to drop what doesn't apply, such as GraphQL rules when you have no GraphQL. Writing down *what you left out and why* is what makes the claim honest."
+    }
+  ],
+  "takeaway": "Take one ticket that says \"secure\", \"safe\" or \"properly\". Replace the word with who tries what, where, and what happens.",
+  "mission": {
+    "title": "Make one ticket testable",
+    "brief": "You get a ticket that a tester can fail, and a colleague who sees the difference in one minute.",
+    "minutes": 20,
+    "steps": [
+      "Find a ticket or feature description that touches data, money or access. A public open-source issue is fine too.",
+      "Underline every word that can't be tested, such as \"secure\" or \"authorised\".",
+      "Write three criteria: who tries what, on which routes, with what exact result.",
+      "Look for a matching requirement in ASVS 5.0.0 and add its number with the version.",
+      "Ask someone who builds or tests: could you fail this?"
+    ],
+    "done": "Three criteria that a colleague agrees they could pass or fail.",
+    "caution": "Keep work tickets in your team's own tools."
+  }
+}

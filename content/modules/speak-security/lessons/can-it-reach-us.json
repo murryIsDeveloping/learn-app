@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "can-it-reach-us",
+  "kind": "lesson",
+  "title": "The alert that isn't about you",
+  "goal": "You'll be able to say whether a library's flaw can be reached in an app, and prove it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "lodash",
+      "type": "choice",
+      "prompt": "A plant-swapping site never updated, and still gets this real alert from 2021. Which fact decides whether outsiders could use the flaw there?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether outsiders influence what goes into `template`",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Whether lodash was installed directly or by a package",
+          "correct": false,
+          "feedback": "Either way, the code is there."
+        },
+        {
+          "id": "c",
+          "text": "Whether the site's own code is written in TypeScript",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Whether the score is above the team's limit of seven",
+          "correct": false,
+          "feedback": "The score doesn't know your code."
+        }
+      ],
+      "explanation": "The flaw is in one function out of hundreds. If nothing calls it, or only your own fixed text goes in, outsiders have no way to it. That's **reachability**. (The panel is from 2021. A later flaw in the same function, CVE-2026-4800, is fixed in 4.18.1, so don't stop at 4.17.21.)",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "error",
+            "text": "High  7.2  CVE-2021-23337"
+          },
+          {
+            "kind": "output",
+            "text": "lodash, versions below 4.17.21"
+          },
+          {
+            "kind": "output",
+            "text": "Command injection via template"
+          },
+          {
+            "kind": "output",
+            "text": "Installed: 4.17.20"
+          },
+          {
+            "kind": "output",
+            "text": "Fixed in: 4.17.21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ladder",
+      "type": "concept",
+      "title": "\"Reachable\" is a ladder",
+      "body": "Each step is a stronger claim and needs better evidence. Tools can often answer the first three. The fourth usually needs somebody who knows where the data comes from. When a tool says \"reachable\", ask *which step* it checked.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Installed",
+            "icon": "📦",
+            "detail": "The package is in the lockfile"
+          },
+          {
+            "label": "Loaded",
+            "icon": "🔌",
+            "detail": "The app imports it"
+          },
+          {
+            "label": "Called",
+            "icon": "📞",
+            "detail": "The vulnerable function runs"
+          },
+          {
+            "label": "Controlled",
+            "icon": "🎮",
+            "detail": "An outsider's data gets into it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "type": "spot",
+      "prompt": "On a plant-swapping site, members can edit the layout of their own plant labels. The team uses lodash `template` twice. Tap the call that puts a member's text in control.",
+      "language": "typescript",
+      "code": [
+        "import { template } from \"lodash\";",
+        "import { config } from \"./config\";",
+        "",
+        "const receipt = template(config.receiptText);",
+        "",
+        "export async function label(plantId: string) {",
+        "  const plant = await db.plants.get(plantId);",
+        "  const layout = await db.layouts.get(plant.ownerId);",
+        "  const render = template(layout.text);",
+        "  return render({ name: plant.name });",
+        "}"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "`layout.text` was typed by a member, and a lodash template can contain JavaScript. **Upgrading won't save you**: running code in templates is a feature. The name is **template injection** (CWE-1336). Line 4 uses the team's own text. Line 10 passes data, not a template."
+    },
+    {
+      "id": "vex",
+      "type": "match",
+      "prompt": "A supplier can publish a **VEX** statement: \"our product is, or isn't, affected by this CVE\", with a reason. Match each reason to plain words.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Component not present",
+          "right": "We don't ship that library"
+        },
+        {
+          "id": "p2",
+          "left": "Vulnerable code not present",
+          "right": "We ship it, with that part left out"
+        },
+        {
+          "id": "p3",
+          "left": "Vulnerable code not in execute path",
+          "right": "It's there, but we never call it"
+        },
+        {
+          "id": "p4",
+          "left": "Vulnerable code cannot be controlled by adversary",
+          "right": "We call it, but only with our own data"
+        }
+      ],
+      "explanation": "It's the same ladder, read from the outside. \"We never call it\" and \"only with our own data\" break most easily: one new feature can start calling the function, or let a user's text in. CISA lists a fifth reason: built-in protections already block it. VEX stands for Vulnerability Exploitability eXchange."
+    },
+    {
+      "id": "good-reason",
+      "type": "swipe",
+      "prompt": "A developer wants to close a library alert as \"not affected\". Is this reason good enough?",
+      "leftLabel": "Not enough",
+      "rightLabel": "Good enough",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"It's only an internal tool\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"Nothing calls the function, and a CI rule keeps it so\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Nobody has attacked us through it so far\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"The built bundle doesn't contain that file\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"The test environment didn't crash\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"Only our own fixed text goes in. Here are the 2 calls\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "Good reasons are about the code, and somebody else can check them. \"Internal\" changes *who* could attack, so it's an argument about risk. It doesn't make the flaw unreachable."
+    },
+    {
+      "id": "decide",
+      "type": "scenario",
+      "prompt": "You look after alerts for a plant-swapping site. Decide what to do with two of them.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Alert 1: your trace shows that nothing calls the vulnerable function. The fix is one small version up.",
+          "choices": [
+            {
+              "text": "Take the update in the next normal release, with a note on why it can wait",
+              "next": "two",
+              "quality": "good",
+              "feedback": "Cheap to fix, so fix it. No drama needed."
+            },
+            {
+              "text": "Close it, since nothing calls the function",
+              "next": "silent",
+              "quality": "bad",
+              "feedback": "True today. In March somebody will call it, and they won't know."
+            },
+            {
+              "text": "Pull the update forward and ship it alone tonight, because the label says \"high\"",
+              "next": "tired",
+              "quality": "bad",
+              "feedback": "The label doesn't know what your trace just showed."
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "text": "Alert 2: members can reach this one, through the \"import my wish list\" button. There is no fixed version yet.",
+          "choices": [
+            {
+              "text": "Switch the import off today, and plan a replacement that doesn't need this library",
+              "next": "win",
+              "quality": "good",
+              "feedback": "No patch doesn't mean no options."
+            },
+            {
+              "text": "Accept the risk with a note, as there's nothing to install",
+              "next": "silent",
+              "quality": "bad",
+              "feedback": "A tidy note, and an open door. You can always remove the way in."
+            },
+            {
+              "text": "Block the attack text from the advisory",
+              "next": "silent",
+              "quality": "bad",
+              "feedback": "A filter for one known text. The next variation walks past it."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Two alerts, two answers",
+          "text": "One quiet update. One button missing for a week. Three members notice.",
+          "success": true
+        },
+        {
+          "id": "silent",
+          "title": "It looked handled",
+          "text": "Six months later the flaw is used. The ticket has a very reasonable comment in it.",
+          "success": false
+        },
+        {
+          "id": "tired",
+          "title": "The boy who cried high",
+          "text": "Next time you call at night, they let it ring.",
+          "success": false
+        }
+      ],
+      "explanation": "Reachability decides *urgency*, not whether to tidy up. If a flaw can't be reached, update at a normal pace. If it can and there's no fix, remove the path to it: switch off, block or replace."
+    },
+    {
+      "id": "record",
+      "type": "blank",
+      "prompt": "Write the record for a flaw that can't be reached today, so that the next person can trust it.",
+      "template": "The library is {{1}}, but the vulnerable function is never {{2}}. Look again if {{3}}.",
+      "answers": [
+        "installed",
+        "called",
+        "that changes"
+      ],
+      "distractors": [
+        "removed",
+        "attackers ask"
+      ],
+      "code": false,
+      "explanation": "A status without a reason can't be checked. A reason without \"look again if\" goes stale. It's a claim about today's code, so say what would make it false."
+    }
+  ],
+  "takeaway": "Before you argue about an alert's score, trace the function. Installed, loaded, called or controlled: how far does it get?"
+}

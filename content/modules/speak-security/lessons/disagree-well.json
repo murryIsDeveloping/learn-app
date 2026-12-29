@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "id": "disagree-well",
+  "kind": "lesson",
+  "title": "No, that's not a false positive",
+  "goal": "You'll be able to argue about a finding without losing the facts or the people.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "staff-only",
+      "type": "choice",
+      "prompt": "A brass band association's site leaks members' addresses to any logged-in helper. The developer says, \"False positive. Only helpers can see that page.\" What's the accurate reply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"It's real. You're saying that fewer people can use it\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"You're right. We only count what outsiders can do\"",
+          "correct": false,
+          "feedback": "Two hundred helpers just became invisible."
+        },
+        {
+          "id": "c",
+          "text": "\"It's critical, because personal data is involved\"",
+          "correct": false,
+          "feedback": "Louder isn't more precise."
+        },
+        {
+          "id": "d",
+          "text": "\"Then let's call it accepted and close the ticket\"",
+          "correct": false,
+          "feedback": "Accepted by whom?"
+        }
+      ],
+      "explanation": "A **false positive** means that the flaw doesn't exist. Here it exists and has a smaller audience, so the argument is about likelihood. Naming *what* you disagree about usually ends half the disagreement."
+    },
+    {
+      "id": "ladder",
+      "type": "concept",
+      "title": "Which floor are you arguing on?",
+      "body": "Most security arguments go in circles because the two sides stand on different floors. Start at the top and agree on each one before moving down. It feels slow. It's much faster than the second meeting.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Fact",
+            "icon": "🔬",
+            "detail": "Does it happen? Show me"
+          },
+          {
+            "label": "Reach",
+            "icon": "🚪",
+            "detail": "Who can do it?"
+          },
+          {
+            "label": "Harm",
+            "icon": "💥",
+            "detail": "What would they get?"
+          },
+          {
+            "label": "Priority",
+            "icon": "📅",
+            "detail": "When do we fix it?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "floor",
+      "type": "swipe",
+      "prompt": "Two people argue about a finding in a brass band's membership site. Is this argument about the facts, or about the plan?",
+      "leftLabel": "Is it true, how bad?",
+      "rightLabel": "When do we fix it?",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"You need a helper account to do it\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"We have a concert on Saturday\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"It didn't work when I tried it\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"The new version replaces that page in May\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"It shows addresses, not phone numbers\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"Our only developer is on holiday\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "Everything in the second pile is a fair reason to *wait* and no reason at all to *lower the severity*. When a deadline starts to change the score, the record stops being true."
+    },
+    {
+      "id": "rating",
+      "type": "scenario",
+      "prompt": "You own the code of a brass band association's site. A pentester rated one of your findings \"High\". You think that it's too high.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Finding: \"Any helper can export all members.\" Rated 8.7, with `PR:N` (no account needed). How do you open?",
+          "choices": [
+            {
+              "text": "\"It says `PR:N`, no account needed. The export needs a helper account.\"",
+              "next": "pr",
+              "quality": "good",
+              "feedback": "One metric, one checkable fact."
+            },
+            {
+              "text": "\"Our helpers are vetted volunteers, so the real risk is much lower than this.\"",
+              "next": "cold",
+              "quality": "bad",
+              "feedback": "Perhaps a fair point about *risk*. This is a severity score, so it changes nothing."
+            },
+            {
+              "text": "\"High seems out of proportion for a site of this size.\"",
+              "next": "cold",
+              "quality": "bad",
+              "feedback": "Polite, and there's nothing in it that they could check."
+            }
+          ]
+        },
+        {
+          "id": "pr",
+          "text": "\"Good catch. With `PR:L` it's 7.1. Still High.\" You had hoped for medium.",
+          "choices": [
+            {
+              "text": "\"Then it's 7.1. Here's our plan and the date.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "You corrected the facts, and you accept the result."
+            },
+            {
+              "text": "\"It's only names and addresses. Shouldn't confidentiality be low as well?\"",
+              "next": "cold",
+              "quality": "bad",
+              "feedback": "Every member's address, in one file. You're working backwards from \"medium\"."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Credibility, earned",
+          "text": "The report is corrected. Next time, they call you before they publish.",
+          "success": true
+        },
+        {
+          "id": "cold",
+          "title": "Noted in the report",
+          "text": "\"The client disputes the rating.\" No checkable reason is given, and everybody notices.",
+          "success": false
+        }
+      ],
+      "explanation": "Dispute the *inputs*, never the output. Name the metric, bring the fact, then live with what comes out. (The two vectors: no login and full read gives 8.7, the same with a normal account gives 7.1.)"
+    },
+    {
+      "id": "acceptance",
+      "type": "spot",
+      "prompt": "A brass band association accepts a risk. One line makes the record worthless. Tap it.",
+      "language": "text",
+      "code": [
+        "Risk: any helper can export all members",
+        "Decided by: chair of the board",
+        "Reason: the new site replaces this in May",
+        "Safeguard: each export emails the secretary",
+        "Valid until: further notice"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "\"Further notice\" means forever. The new site slips to October, the chair changes, and the hole is now a tradition. Accepting a risk is a loan: it needs an end date. \"Valid until 31 May\" would do."
+    },
+    {
+      "id": "phrases",
+      "type": "match",
+      "prompt": "Match each phrase from an argument about a security finding to what it really claims.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"It's a false positive\"",
+          "right": "The flaw doesn't exist"
+        },
+        {
+          "id": "p2",
+          "left": "\"It's a duplicate\"",
+          "right": "We already track this same flaw"
+        },
+        {
+          "id": "p3",
+          "left": "\"It's by design\"",
+          "right": "We meant it to work like this"
+        },
+        {
+          "id": "p4",
+          "left": "\"It's out of scope\"",
+          "right": "This test wasn't about that"
+        }
+      ],
+      "explanation": "\"By design\" and \"false positive\" are the usual mix-up. By design admits that the behaviour is real, so the next question is whether the *design* is safe. \"Out of scope\" says something about the *test*, not about the danger."
+    },
+    {
+      "id": "friday",
+      "type": "choice",
+      "prompt": "A lead wants to lower a finding from High to Medium, \"because the fix won't be ready for Friday's release\". The affected export can be switched off until then. What do you suggest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep High, and record the new date, the reason and a safeguard",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Make it Medium, and put a comment in the ticket with the real one",
+          "correct": false,
+          "feedback": "The dashboard doesn't read comments."
+        },
+        {
+          "id": "c",
+          "text": "Keep High, and stop the release until the finding has been fixed",
+          "correct": false,
+          "feedback": "With the export switched off, there's nothing left to stop it for."
+        },
+        {
+          "id": "d",
+          "text": "Make it Medium, since severity is an opinion in the end anyway",
+          "correct": false
+        }
+      ],
+      "explanation": "Severity describes the flaw, and Friday didn't change it. The *decision* is a different field: fix by when, safeguarded how, decided by whom. Then the lead gets their Friday, and the record stays true.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Thursday",
+            "detail": "You are here. Finding rated High",
+            "icon": "📍"
+          },
+          {
+            "label": "Friday",
+            "detail": "Planned release",
+            "icon": "🚀"
+          },
+          {
+            "label": "Next Wednesday",
+            "detail": "Earliest day for a fix",
+            "icon": "🔧"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Next time you disagree about a finding, ask: \"Are we arguing about the fact, the reach, the harm or the date?\""
+}

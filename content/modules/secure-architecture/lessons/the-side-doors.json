@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "id": "the-side-doors",
+  "kind": "lesson",
+  "title": "The Side Doors",
+  "goal": "You'll be able to trace a customer's data through caches, jobs, search and files, and find the leak.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "cache-key",
+      "type": "simulate",
+      "prompt": "Thimble runs software for 200 tailoring shops. Its dashboard was slow, so somebody cached it. Find how a junior sees wages *even though the shop is part of the cache key*.",
+      "intro": "The owner opens the dashboard first. Then a junior in the same shop opens it.",
+      "controls": [
+        {
+          "id": "key",
+          "label": "Cache key",
+          "options": [
+            {
+              "id": "month",
+              "label": "month"
+            },
+            {
+              "id": "shop",
+              "label": "shop + month"
+            },
+            {
+              "id": "role",
+              "label": "shop + role + month"
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "label": "The dashboard",
+          "options": [
+            {
+              "id": "same",
+              "label": "Is the same for all staff"
+            },
+            {
+              "id": "hides",
+              "label": "Hides wages from juniors"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "key": "month"
+          },
+          "output": "The first shop to open March decides what all 200 shops see.\nA bad leak, but the shop is not in this key. Keep looking.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Any shop",
+                "icon": "🧵",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Cache: March",
+                "icon": "🗃️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Every shop",
+                "icon": "🏬",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fills",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "served to",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "shop",
+            "content": "same"
+          },
+          "output": "One dashboard per shop, and everyone in it may see all of it.\nCorrect, and nicely shared.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Owner",
+                "icon": "🧵"
+              },
+              {
+                "id": "n2",
+                "label": "Cache: shop 7",
+                "icon": "🗃️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Junior",
+                "icon": "🪡"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fills",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "served to",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "shop",
+            "content": "hides"
+          },
+          "output": "The owner's version, wages included, was stored.\nThe junior got the owner's page.\n\nRight shop. Wrong person.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Owner",
+                "icon": "🧵"
+              },
+              {
+                "id": "n2",
+                "label": "Cache: shop 7",
+                "icon": "🗃️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Junior",
+                "icon": "🪡",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "with wages",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "served to",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "key": "role"
+          },
+          "output": "Owners and juniors have separate entries. Correct.\nYou pay with more entries and fewer cache hits.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Owner",
+                "icon": "🧵"
+              },
+              {
+                "id": "n2",
+                "label": "Two entries",
+                "icon": "🗃️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Junior",
+                "icon": "🪡"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fills owner",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "own version",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A cache key must include *everything the answer depends on*. For permissions, that means who is asking. A useful test: load the page as the owner, then as a junior, with the cache on. Most test setups switch the cache off."
+    },
+    {
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Request",
+            "icon": "🙋"
+          },
+          {
+            "id": "n2",
+            "label": "Queue",
+            "icon": "📬"
+          },
+          {
+            "id": "n3",
+            "label": "Worker",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n4",
+            "label": "File",
+            "icon": "📄"
+          },
+          {
+            "id": "n5",
+            "label": "Email",
+            "icon": "✉️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "who?",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "who?",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "who?",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "who?",
+            "animated": true
+          }
+        ]
+      },
+      "id": "context-travels",
+      "type": "concept",
+      "title": "The tenant gets lost on the way",
+      "body": "In a web request you know the customer. Then the work goes to a queue, a worker, a file, an email. At each hop somebody must carry that fact along.\n\nThis is **tenant context propagation**. It becomes your problem with your first background job."
+    },
+    {
+      "id": "powerful-worker",
+      "type": "spot",
+      "prompt": "A tailoring shop can ask for an export by sending a report ID. This worker does the job. Tap the line that lets a shop export *another* shop's report.",
+      "language": "typescript",
+      "code": [
+        "queue.process('export', async (job) => {",
+        "  const { shopId, reportId, email } = job.data",
+        "",
+        "  const report = await db.asSystem().findReport(reportId)",
+        "  const file = await render(report)",
+        "",
+        "  const key = `exports/${shopId}/${job.id}.pdf`",
+        "  await bucket.put(key, file)",
+        "  await mail(email, await signedUrl(key, '10m'))",
+        "})"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The worker has more power than the person who asked, and uses it on their word. That is a **confused deputy**. The careful file path does not help: it is another shop's report, filed neatly under yours. Load it as `shopId`, and expect \"not found\"."
+    },
+    {
+      "id": "carry-or-check",
+      "type": "swipe",
+      "prompt": "A user asks for a wage export. It waits in a queue for an hour. What can safely be written into the job, and what must be looked up when it runs?",
+      "leftLabel": "Write in the job",
+      "rightLabel": "Look up when it runs",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "The ID of the shop",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The ID of the person who asked",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "That person's job at the shop",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The ID of the report",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "That person's right to see wages",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Whether the shop's account is active",
+          "side": "right"
+        }
+      ],
+      "explanation": "IDs do not change, so carry them. Jobs, rights and account status do, so look again. The gap is known as **TOCTOU**: time of check to time of use. The price: some exports now fail an hour after the click, so tell the person why."
+    },
+    {
+      "id": "side-door-leaks",
+      "type": "match",
+      "prompt": "A product keeps its customers apart in the database. Match each side door to the leak it can cause.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Search suggestions",
+          "right": "Typing \"Al\" offers a rival's client name"
+        },
+        {
+          "id": "p2",
+          "left": "File paths",
+          "right": "A rule for `shops/acme` also matches `shops/acme-west`"
+        },
+        {
+          "id": "p3",
+          "left": "Idempotency keys",
+          "right": "Two shops send key `1001`, and one gets the other's receipt"
+        },
+        {
+          "id": "p4",
+          "left": "Error tracking tool",
+          "right": "Support staff can browse everyone's form data"
+        }
+      ],
+      "explanation": "File paths and idempotency keys share a cause: a name that is unique *inside* one customer is used as if it were unique everywhere. Put the customer in the key, and end path prefixes with a slash."
+    },
+    {
+      "id": "canary-tenants",
+      "type": "choice",
+      "prompt": "You want an automated test that notices data crossing between customers through *any* door, including ones nobody has thought of. Which one comes closest?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Two test customers with odd names, then search all output",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "One test customer, and a check that every page loads fine",
+          "correct": false,
+          "feedback": "With one customer there is nothing to cross over."
+        },
+        {
+          "id": "o3",
+          "text": "A unit test for each function that builds a cache key",
+          "correct": false,
+          "feedback": "Good to have. It covers the door you already know."
+        },
+        {
+          "id": "o4",
+          "text": "A scanner that reports pages with no login check",
+          "correct": false,
+          "feedback": "These pages do have a login. It is the wrong data behind it."
+        }
+      ],
+      "explanation": "Give customer A and B unmistakable markers, like `ZEBRA-A` and `WALRUS-B`. Use the product as A, and search pages, exports, emails, logs and search for `WALRUS`. You test the *result* and not one mechanism."
+    }
+  ],
+  "takeaway": "Put the customer in every cache key, path, job and index, and check rights again where the work happens. Then search one customer's output for another's name."
+}

@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "id": "free-trials",
+  "kind": "lesson",
+  "title": "\"14 days free, no card needed\"",
+  "goal": "You'll be able to limit what a free account can spend, send or keep.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Frameshop turns 3D models into film-quality video on rented graphics machines. A trial gives 14 days of everything, without a card. What makes this trial attractive to people who don't care about 3D?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "It hands out something that can be resold",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "It lets them read other customers' projects",
+          "correct": false,
+          "feedback": "That would be a flaw. This works as designed."
+        },
+        {
+          "id": "o4",
+          "text": "It has no card, so they can't be identified",
+          "correct": false,
+          "feedback": "That makes it *easier*. It isn't the prize."
+        },
+        {
+          "id": "o2",
+          "text": "It lasts long enough to copy the software",
+          "correct": false,
+          "feedback": "The software stays on your servers."
+        }
+      ],
+      "explanation": "Computing power, storage, outgoing email, texts, AI answers: all have a price elsewhere. A free account that hands them out is a shop with no till. The name for the resulting bill is **denial of wallet**: the service stays up, and your budget goes down."
+    },
+    {
+      "id": "gitlab",
+      "type": "concept",
+      "title": "Free minutes, somebody's money",
+      "body": "In May 2021 GitLab described a \"massive uptick\" in abuse of its free build minutes. People used them to mine cryptocurrency. It cost money and slowed the service for everyone else. From 17 May, new free users had to show a payment card to use the shared machines. The rule has been softened since.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Free accounts",
+            "icon": "👥"
+          },
+          {
+            "id": "n2",
+            "label": "Shared machines",
+            "icon": "⚙️",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Everyone's builds",
+            "icon": "🐢",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "mining",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "slower",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "worth",
+      "type": "swipe",
+      "prompt": "A trial account can use this feature. Does it hand out something a stranger could turn into money or harm, or is it just product?",
+      "leftLabel": "Just product",
+      "rightLabel": "Worth stealing",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "Hosting files at a public address",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Editing a project with sample data",
+          "side": "left"
+        },
+        {
+          "id": "c7",
+          "text": "Asking questions to an AI model",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Sending email from the app's domain",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Changing the colours of a report",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Running code on a build machine",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Watching the tutorial videos",
+          "side": "left"
+        }
+      ],
+      "explanation": "Email carries your good name. Public hosting carries it too, for whatever they put there. Limit *those* features during a trial and leave the rest generous. A trial that is limited everywhere sells nothing."
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Offer a trial that lets an honest user finish a film, and that can't bankrupt you on a bad night.",
+      "intro": "A render hour costs you £2. An honest trial user needs about 3 hours. A script can open 500 accounts in one night. Choose the rules.",
+      "controls": [
+        {
+          "id": "cap",
+          "label": "Each trial gets",
+          "options": [
+            {
+              "id": "none",
+              "label": "14 days, unlimited"
+            },
+            {
+              "id": "five",
+              "label": "5 render hours"
+            },
+            {
+              "id": "one",
+              "label": "1 render hour"
+            }
+          ]
+        },
+        {
+          "id": "total",
+          "label": "All trials together",
+          "options": [
+            {
+              "id": "open",
+              "label": "No shared limit"
+            },
+            {
+              "id": "stop",
+              "label": "£400 a day, then a queue"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cap": "none",
+            "total": "open"
+          },
+          "output": "500 accounts, 12 hours each, £2 an hour.\n£12,000 before breakfast.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Honest need",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Per account",
+                "value": 672,
+                "tone": "bad"
+              },
+              {
+                "label": "Worst night",
+                "value": 12000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cap": "none",
+            "total": "stop"
+          },
+          "output": "The bill stops at £400. By 00:30 the scripts have used it all,\nand honest trial users wait in a queue, every night.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Honest need",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Per account",
+                "value": 400,
+                "tone": "bad"
+              },
+              {
+                "label": "Worst night",
+                "value": 400,
+                "tone": "warn"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cap": "five",
+            "total": "open"
+          },
+          "output": "£10 per account is fine.\n£10 times 500 accounts is £5,000 a night.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Honest need",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Per account",
+                "value": 10,
+                "tone": "good"
+              },
+              {
+                "label": "Worst night",
+                "value": 5000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cap": "five",
+            "total": "stop"
+          },
+          "output": "On a normal day honest users finish their film. On a bad night\nthe loss stops at £400, and some of them wait until morning.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Honest need",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Per account",
+                "value": 10,
+                "tone": "good"
+              },
+              {
+                "label": "Worst night",
+                "value": 400,
+                "tone": "good"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cap": "one",
+            "total": "open"
+          },
+          "output": "Every film stops a third of the way in. Nobody buys.\nThe scripts still cost you £1,000 a night.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Honest need",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Per account",
+                "value": 2,
+                "tone": "bad"
+              },
+              {
+                "label": "Worst night",
+                "value": 1000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cap": "one",
+            "total": "stop"
+          },
+          "output": "The bill is safe. So is every customer's money:\nthe film stops a third of the way in, and nobody buys.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Honest need",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Per account",
+                "value": 2,
+                "tone": "bad"
+              },
+              {
+                "label": "Worst night",
+                "value": 400,
+                "tone": "good"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A limit per account protects against one greedy user. A limit on the *total* protects against many, because accounts are cheap. Even both together leave a queue on a bad night, so set an alert well below the limit. The unlimited account is £672: 14 days, 24 hours, £2."
+    },
+    {
+      "id": "reserve",
+      "type": "order",
+      "prompt": "A render service charges trial accounts for hours. It can only guess how long a job will take. Put the steps in an order that keeps the limit true.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Estimate how long the job will take"
+        },
+        {
+          "id": "i2",
+          "text": "Reserve those hours, if enough are left"
+        },
+        {
+          "id": "i3",
+          "text": "Start the job, with a hard stop at the reserved time"
+        },
+        {
+          "id": "i4",
+          "text": "Measure the hours that it really used"
+        },
+        {
+          "id": "i5",
+          "text": "Give back what was reserved but not used"
+        }
+      ],
+      "explanation": "Two slips are common. Counting only afterwards lets ten jobs start together, each seeing an empty meter, so check and reserve in one atomic step. And without the hard stop, a limit based on an *estimate* is only a suggestion."
+    },
+    {
+      "id": "end",
+      "type": "choice",
+      "prompt": "A trial ends on day 14. The team sets the plan to \"expired\" and shows a payment page. A week later, some expired accounts still produce videos every night. What was probably missed?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The payment page was cached by their browser",
+          "correct": false,
+          "feedback": "They'd be stuck *on* it, not around it."
+        },
+        {
+          "id": "o3",
+          "text": "Users who kept their browser tab open all week",
+          "correct": false,
+          "feedback": "The tab still calls a server that knows the date."
+        },
+        {
+          "id": "o2",
+          "text": "Videos that were ordered before the trial had ended",
+          "correct": false,
+          "feedback": "That explains one night, not a week of them."
+        },
+        {
+          "id": "o1",
+          "text": "Scheduled jobs and API keys never see that page",
+          "correct": true
+        }
+      ],
+      "explanation": "The page is one door. What someone is entitled to is an **entitlement**, and every route must check it: screens, API, scheduled jobs, webhooks. It's authorisation, with a price list."
+    },
+    {
+      "id": "friction",
+      "type": "match",
+      "prompt": "Every hurdle at sign-up stops some abuse and loses some customers. Match each hurdle to its hidden cost.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Asking for a payment card",
+          "right": "Loses the curious who aren't ready to buy"
+        },
+        {
+          "id": "p2",
+          "left": "Asking for a phone number",
+          "right": "You now store, and must protect, more personal data"
+        },
+        {
+          "id": "p3",
+          "left": "Checking accounts by hand",
+          "right": "People wait until somebody is awake"
+        },
+        {
+          "id": "p4",
+          "left": "Allowing only company emails",
+          "right": "Freelancers and students are sent away"
+        }
+      ],
+      "explanation": "There's no free hurdle. A better order: let everyone in with small limits, and ask for more proof when somebody wants more. That's **progressive trust**, and honest people hardly notice it."
+    }
+  ],
+  "takeaway": "List what a free account can spend, send or host. Limit it per account and in total, and stop the job, not just the button."
+}

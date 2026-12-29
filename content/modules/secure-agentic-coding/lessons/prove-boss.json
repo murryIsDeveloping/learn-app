@@ -1,0 +1,687 @@
+{
+  "schemaVersion": 1,
+  "id": "prove-boss",
+  "kind": "boss",
+  "title": "Boss: The Great Rewrite",
+  "goal": "You'll be able to take in a whole agent-run project and say what you'd trust, doubt and ask.",
+  "minutes": 8,
+  "steps": [
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "**Nightowl** plans hospital shifts. Agents rewrote it, tested it and audited it. Go-live is tomorrow. Which risks does this setup bring in?",
+      "leftLabel": "Not from this brief",
+      "rightLabel": "Yes, it applies",
+      "cards": [
+        {
+          "id": "a",
+          "text": "An old permission check got lost in the port",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "The tests describe the new code's bugs as correct",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A stranger's issue gives the agent orders",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Real staff names were sent to the model provider",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A new package's install script steals keys",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A nurse changes her hours after approval",
+          "side": "left"
+        }
+      ],
+      "explanation": "The names are easy to miss: whatever an agent reads goes to its model. The three that don't apply are each stopped by one line in the brief: team tickets, no new packages, a lock in the old database. If the port ever moves that lock into code, the last one comes back.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "The port",
+            "icon": "🔁",
+            "detail": "An agent turns PHP into TypeScript. Team tickets only, no new packages"
+          },
+          {
+            "label": "Its database",
+            "icon": "🗄️",
+            "detail": "A copy of live data, real staff names included"
+          },
+          {
+            "label": "The tests",
+            "icon": "🧪",
+            "detail": "Written by the same agent"
+          },
+          {
+            "label": "Merging",
+            "icon": "🔀",
+            "detail": "Green changes merge themselves"
+          },
+          {
+            "label": "The audit",
+            "icon": "🔍",
+            "detail": "A second agent read code and tests: all clear"
+          },
+          {
+            "label": "The app",
+            "icon": "🏥",
+            "detail": "Nurses swap shifts, managers approve. The old database still locks approved hours"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "type": "choice",
+      "prompt": "At Nightowl, the rewrite goes live tomorrow for every hospital. You have one hour today. What do you look at first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The staff names, and where the agent sent them",
+          "correct": false,
+          "feedback": "Urgent, and start it today. But it has already happened, and go-live doesn't change it."
+        },
+        {
+          "id": "b",
+          "text": "The old permission checks, and where each one went",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The merge rules, since no person stands in the way",
+          "correct": false,
+          "feedback": "That matters for the next change. The lost check, if there is one, is already in."
+        },
+        {
+          "id": "d",
+          "text": "The audit, to see which parts of the code it covered",
+          "correct": false,
+          "feedback": "Close. It tells you where nobody looked, but not what the rules were."
+        }
+      ],
+      "explanation": "All four deserve an hour. Only this one gets **much worse tomorrow**, when every hospital starts using the new code. And the old checks are the one source that no agent wrote: people decided them, before any of this began.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "The port",
+            "icon": "🔁",
+            "detail": "An agent turns PHP into TypeScript. Team tickets only, no new packages"
+          },
+          {
+            "label": "Its database",
+            "icon": "🗄️",
+            "detail": "A copy of live data, real staff names included"
+          },
+          {
+            "label": "The tests",
+            "icon": "🧪",
+            "detail": "Written by the same agent"
+          },
+          {
+            "label": "Merging",
+            "icon": "🔀",
+            "detail": "Green changes merge themselves"
+          },
+          {
+            "label": "The audit",
+            "icon": "🔍",
+            "detail": "A second agent read code and tests: all clear"
+          },
+          {
+            "label": "The app",
+            "icon": "🏥",
+            "detail": "Nurses swap shifts, managers approve. The old database still locks approved hours"
+          }
+        ]
+      }
+    },
+    {
+      "id": "port",
+      "type": "spot",
+      "prompt": "An agent ported the shift approval from PHP. The old one read: 'managers of the same ward only'. Tap the line where the rule got weaker.",
+      "language": "typescript",
+      "code": [
+        "export async function approveSwap(user: User, id: string) {",
+        "  const swap = await db.swap.findUnique({ where: { id } });",
+        "  if (!swap) throw new NotFound();",
+        "",
+        "  if (user.role !== \"manager\") throw new Forbidden();",
+        "",
+        "  await db.swap.update({",
+        "    where: { id },",
+        "    data: { status: \"approved\", approvedBy: user.id },",
+        "  });",
+        "  await audit.record(\"swap.approved\", user.id, id);",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "The role survived, the **ward** didn't. Any manager in any hospital can approve this swap. It reads well and even writes an audit line. `findUnique` by ID is fine in itself: the check after it is where the ward should have been.",
+      "hint": "Compare the rule in the question with what the code asks about the user."
+    },
+    {
+      "id": "own-checks",
+      "type": "spot",
+      "prompt": "Nightowl promises: 'An agent can't weaken our checks without a person seeing it.' Tap the file pattern that breaks the promise.",
+      "language": "yaml",
+      "code": [
+        "porting-agent:",
+        "  login: porter-bot",
+        "  merge: when-green",
+        "  may_edit:",
+        "    - \"src/**\"",
+        "    - \"tests/**\"",
+        "    - \"docs/**\"",
+        "  needs_a_person:",
+        "    - \".github/**\"",
+        "    - \"package.json\"",
+        "    - \"CODEOWNERS\""
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The pipeline is guarded, the test command is guarded, and the tests themselves aren't. One softened test, and green means nothing. Moving `tests/**` down has a price: every honest test change waits for a person too. A smaller step is to guard only the permission tests.",
+      "hint": "Which of these files decides whether a change is green?"
+    },
+    {
+      "id": "order",
+      "type": "simulate",
+      "prompt": "Plan the rewrite of a hospital app by an agent. By go-live in two weeks, you must know which permission rules got lost, and what nobody checked.",
+      "intro": "An agent does the port. Choose where the permission tests come from and what the audit is.",
+      "controls": [
+        {
+          "id": "tests",
+          "label": "Permission tests",
+          "options": [
+            {
+              "id": "same",
+              "label": "From the new code, by the agent"
+            },
+            {
+              "id": "port",
+              "label": "From the old rules, run on the port"
+            },
+            {
+              "id": "old",
+              "label": "From the old rules, run on both"
+            }
+          ]
+        },
+        {
+          "id": "audit",
+          "label": "The audit",
+          "options": [
+            {
+              "id": "led",
+              "label": "Its ledger, next to the router's list"
+            },
+            {
+              "id": "clear",
+              "label": "A second agent, one verdict"
+            },
+            {
+              "id": "man",
+              "label": "A person reads every line"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "audit": "man"
+          },
+          "output": "Thorough, calm and excellent.\nExpected finish: seven weeks. Go-live is in two.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lost rules",
+                "icon": "🧪",
+                "detail": "Found, in time",
+                "tone": "good"
+              },
+              {
+                "label": "Gaps in the audit",
+                "icon": "🔍",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "Date",
+                "icon": "📅",
+                "detail": "Missed",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "same",
+            "audit": "clear"
+          },
+          "output": "All green, all clear.\nA manager in Leeds approves a shift in Cardiff. Nobody works there now.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lost rules",
+                "icon": "🧪",
+                "detail": "Tested as correct",
+                "tone": "bad"
+              },
+              {
+                "label": "Gaps in the audit",
+                "icon": "🔍",
+                "detail": "Unknown",
+                "tone": "bad"
+              },
+              {
+                "label": "Date",
+                "icon": "📅",
+                "detail": "Met",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "same"
+          },
+          "output": "The ledger says: 'approveSwap, checks role, ward unsure.'\nThe tests say it's fine. Whom do you believe at 6 pm?",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lost rules",
+                "icon": "🧪",
+                "detail": "Tested as correct",
+                "tone": "bad"
+              },
+              {
+                "label": "Gaps in the audit",
+                "icon": "🔍",
+                "detail": "Listed",
+                "tone": "good"
+              },
+              {
+                "label": "Date",
+                "icon": "📅",
+                "detail": "Met",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "port"
+          },
+          "output": "Nine tests are red on the port.\nLost rules, or tests that got the old rules wrong? Without the old version, you're still arguing on go-live day.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lost rules",
+                "icon": "🧪",
+                "detail": "Red, but why?",
+                "tone": "warn"
+              },
+              {
+                "label": "Gaps in the audit",
+                "icon": "🔍",
+                "detail": "Depends on the audit",
+                "tone": "warn"
+              },
+              {
+                "label": "Date",
+                "icon": "📅",
+                "detail": "Slips",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "old",
+            "audit": "clear"
+          },
+          "output": "The ward test: green on PHP, red on the port. Caught.\nThe nightly payroll job has no test, and the verdict doesn't mention it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lost rules",
+                "icon": "🧪",
+                "detail": "Caught",
+                "tone": "good"
+              },
+              {
+                "label": "Gaps in the audit",
+                "icon": "🔍",
+                "detail": "Unknown",
+                "tone": "bad"
+              },
+              {
+                "label": "Date",
+                "icon": "📅",
+                "detail": "Met",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tests": "old",
+            "audit": "led"
+          },
+          "output": "The ward test is green on PHP and red on the port. Caught.\nThe ledger lists the payroll job as not checked. Two jobs, no surprises.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Lost rules",
+                "icon": "🧪",
+                "detail": "Caught",
+                "tone": "good"
+              },
+              {
+                "label": "Gaps in the audit",
+                "icon": "🔍",
+                "detail": "Listed",
+                "tone": "good"
+              },
+              {
+                "label": "Date",
+                "icon": "📅",
+                "detail": "Met",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Tests from the new code describe what it **does**. Tests from the old rules describe what it **should** do, and the old version tells you whether the test is right. One warning: they also preserve the old bugs. If a rule looks odd, ask a person before you port it."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "At Nightowl, one agent writes code and tests, green changes merge themselves, and a second agent audits by reading both. What does that **combination** create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One wrong belief can pass every check, with nobody asked",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Real names sit in a database that was meant for testing",
+          "correct": false,
+          "feedback": "True, and serious. It takes one part of this setup, not three."
+        },
+        {
+          "id": "c",
+          "text": "The audit may skip a file, because agents look unevenly",
+          "correct": false,
+          "feedback": "True of any agent audit, whoever wrote the code."
+        },
+        {
+          "id": "d",
+          "text": "A rewrite brings new bugs that the old app never had",
+          "correct": false,
+          "feedback": "True of rewrites by people as well."
+        }
+      ],
+      "explanation": "If the first agent believed that the role was enough, its tests say so, the merge trusts the tests, and the auditor finds code and tests in perfect agreement. Checks only add up when they **fail independently**. The other three are true, and each comes from one part alone.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "The port",
+            "icon": "🔁",
+            "detail": "An agent turns PHP into TypeScript. Team tickets only, no new packages"
+          },
+          {
+            "label": "Its database",
+            "icon": "🗄️",
+            "detail": "A copy of live data, real staff names included"
+          },
+          {
+            "label": "The tests",
+            "icon": "🧪",
+            "detail": "Written by the same agent"
+          },
+          {
+            "label": "Merging",
+            "icon": "🔀",
+            "detail": "Green changes merge themselves"
+          },
+          {
+            "label": "The audit",
+            "icon": "🔍",
+            "detail": "A second agent read code and tests: all clear"
+          },
+          {
+            "label": "The app",
+            "icon": "🏥",
+            "detail": "Nurses swap shifts, managers approve. The old database still locks approved hours"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "type": "multi",
+      "prompt": "You may put three questions to a team whose agents ported, tested and audited an app on a copy of live data. Which ones bring in something the agents didn't write?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Which permission rules did the old version have?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Which routes does the router list that the audit does not?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Which hosts did the network log show for the porting agent?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Was the auditor a different model from the author?",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "How much of the permission code do the tests cover?",
+          "correct": false
+        }
+      ],
+      "explanation": "Old rules, the router's list and a network log all come from outside the agents' own story. A different model sounds independent, and it still read the same code and the same confident tests. And coverage counts lines that ran, in tests the author wrote."
+    },
+    {
+      "id": "request",
+      "type": "blank",
+      "prompt": "Write the request that a rewrite should have started with. It names the rule, the proof, and who decides in doubt.",
+      "template": "List every {{1}} in the old code. Write a test for each and run it on {{2}}. If the results differ, {{3}}.",
+      "answers": [
+        "permission rule",
+        "both versions",
+        "ask me which is right"
+      ],
+      "distractors": [
+        "public route",
+        "the new version",
+        "keep the new behaviour"
+      ],
+      "code": false,
+      "explanation": "A precise name, proof you can compare, and a person for the doubtful cases. 'Differ' can mean a lost rule, or an old bug that the port happened to fix. An agent can't tell which, because the answer isn't in the code. It takes half a minute to write."
+    },
+    {
+      "id": "go-live",
+      "type": "scenario",
+      "prompt": "16:00, the day before a hospital shift app goes live. Agents rewrote it. The slide says: 'Tests 100%. AI audit: no issues.' Everybody looks at you.",
+      "start": "slide",
+      "nodes": [
+        {
+          "id": "slide",
+          "text": "Your turn. What do you say?",
+          "choices": [
+            {
+              "text": "Could we see the test report in more detail?",
+              "next": "live",
+              "quality": "ok",
+              "feedback": "Forty minutes of green. The agent wrote every line of it."
+            },
+            {
+              "text": "What did the audit not look at?",
+              "next": "gap",
+              "quality": "good",
+              "feedback": "Somebody scrolls. \"Er. The payroll job. And the admin pages.\""
+            },
+            {
+              "text": "I'd want a second audit by a different model first",
+              "next": "live",
+              "quality": "ok",
+              "feedback": "It reads the same code and the same tests. No issues, again."
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "text": "The project lead sighs: \"We go live tomorrow. What do you need?\"",
+          "choices": [
+            {
+              "text": "A proper manual review of the whole new codebase",
+              "next": "stuck",
+              "quality": "ok",
+              "feedback": "Four weeks. You have eighteen hours."
+            },
+            {
+              "text": "The old permission rules, as tests on both versions",
+              "next": "red",
+              "quality": "good",
+              "feedback": "\"That's... actually an evening's work.\""
+            },
+            {
+              "text": "An agent to go over the payroll job and admin pages now",
+              "next": "live",
+              "quality": "ok",
+              "feedback": "It finds nothing. You learn that it finds nothing."
+            }
+          ]
+        },
+        {
+          "id": "red",
+          "text": "21:00. The ward test is green on PHP and red on the port. A payroll test is red on **both**. The agent offers to fix them. What do you say?",
+          "choices": [
+            {
+              "text": "Fix both, and show me each test red before and green after",
+              "next": "live",
+              "quality": "ok",
+              "feedback": "It does. The payroll test now expects what the code does. You only looked at the colours."
+            },
+            {
+              "text": "Fix the ward check, leave the tests, and ask payroll",
+              "next": "admin",
+              "quality": "good",
+              "feedback": "Payroll laughs. The test was wrong: nights count double since May."
+            },
+            {
+              "text": "Fix the ward check, and delete the payroll test as wrong",
+              "next": "live",
+              "quality": "ok",
+              "feedback": "Red on both could be a wrong test. Or a very old bug. Nobody asked."
+            }
+          ]
+        },
+        {
+          "id": "admin",
+          "text": "22:30. All green, after payroll corrected its own test. The admin pages are still unchecked. Do you go live at 8:00?",
+          "choices": [
+            {
+              "text": "Yes, and the admin pages go to the top of next week",
+              "next": "live",
+              "quality": "ok",
+              "feedback": "A fine plan. They were found on Saturday."
+            },
+            {
+              "text": "Yes, with the admin pages switched off until checked",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Two admins grumble. They can use the old ones until Thursday."
+            },
+            {
+              "text": "No, we wait until every single page has been checked",
+              "next": "stuck",
+              "quality": "ok",
+              "feedback": "Defensible. But the risk sits in one corner, and you can close that corner."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "Good night shift",
+          "text": "Live at 8:00. The slide now lists what was checked, what was not, and who said yes to that.",
+          "success": true
+        },
+        {
+          "id": "stuck",
+          "title": "The meeting continues",
+          "text": "You had a point. It needed a step that fits into the time you have.",
+          "success": false
+        },
+        {
+          "id": "live",
+          "title": "06:12, a week later",
+          "text": "A manager calls. Something was approved by a person who should never have seen it.",
+          "success": false
+        }
+      ],
+      "explanation": "Find the gap, bring in a source the agents didn't write, and let a person decide what the rule is. A test that's red on both versions isn't a lost rule: it's a question. And a gap you can't check in time can often be **switched off** in time."
+    }
+  ],
+  "takeaway": "When agents write, test and audit the same thing, ask: 'Which of these checks could fail without the others failing too?'",
+  "mission": {
+    "title": "Judge an AI finding on a practice app",
+    "brief": "OWASP Juice Shop is broken on purpose and open source. A safe place to learn how AI findings sound when they are right, and when they are not.",
+    "minutes": 30,
+    "steps": [
+      "Open the Juice Shop source on GitHub, or a local copy.",
+      "Ask a coding agent for ownership-check problems in its routes, with file and line for each step.",
+      "Pick two findings. Follow each path yourself.",
+      "Give one to a fresh chat and ask it to refute the claim.",
+      "Label both: real, not real, or unproven."
+    ],
+    "done": "Two findings, each with a label and one sentence of evidence that is yours.",
+    "caution": "Use only this practice app. It's famous, so the agent may know the answers by heart. Don't expect the same score on unknown code."
+  }
+}

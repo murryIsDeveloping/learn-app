@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "id": "user-plugins",
+  "kind": "lesson",
+  "title": "\"Let users write plugins\"",
+  "goal": "You'll be able to recognise why a plugin is a stranger's code with your user's powers.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A diagram editor lets anyone publish plugins. A popular one, \"Align Icons\", runs as ordinary JavaScript inside the editor's page. What can it reach by default?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Everything the user can see and do",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Nothing until the user clicks Run",
+          "correct": false,
+          "feedback": "They will click Run. Then what?"
+        },
+        {
+          "id": "o3",
+          "text": "Only what its description lists",
+          "correct": false,
+          "feedback": "A description is marketing. Code reads what it can reach."
+        },
+        {
+          "id": "o2",
+          "text": "Only the icons on the open canvas",
+          "correct": false,
+          "feedback": "That's what it promises. Nothing enforces it."
+        }
+      ],
+      "explanation": "Code in the page has the page's powers: every diagram, every API call, the user's session. This is **ambient authority**: power that's simply in the air. A plugin breathes it in without asking.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Stranger",
+            "icon": "🧑‍💻"
+          },
+          {
+            "id": "n2",
+            "label": "Align Icons",
+            "icon": "🧩"
+          },
+          {
+            "id": "n3",
+            "label": "Editor page",
+            "icon": "📐"
+          },
+          {
+            "id": "n4",
+            "label": "All diagrams",
+            "icon": "🗂️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "publishes",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "runs inside",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "session",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "capability",
+      "type": "concept",
+      "title": "Give it a key, not the building",
+      "body": "The opposite is a **capability**: an object that is both the right and the means to do one thing. Hand the plugin `selection.move()` and nothing else, and \"read all diagrams\" isn't forbidden. For this plugin, it doesn't exist.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Ambient",
+          "tone": "bad",
+          "lines": [
+            "Plugin can call `fetch`",
+            "Plugin acts as the user",
+            "You list what is banned"
+          ]
+        },
+        "right": {
+          "title": "Capability",
+          "tone": "good",
+          "lines": [
+            "Plugin gets `selection`",
+            "It has nothing else to call",
+            "You list what is given"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vm",
+      "type": "spot",
+      "prompt": "A diagram service runs customers' plugins on its own server. Tap the line that runs a stranger's code behind a wall that isn't one.",
+      "language": "typescript",
+      "code": [
+        "import vm from \"node:vm\";",
+        "",
+        "export function runPlugin(source: string, shapes: Shape[]) {",
+        "  const input = structuredClone(shapes);",
+        "  const box = { shapes: input };",
+        "  vm.runInNewContext(source, box, { timeout: 200 });",
+        "  return validateShapes(box.shapes);",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "It looks like a clean room. Node's own documentation says `node:vm` **is not a security mechanism** and must not run untrusted code. Breaking out to the host is a **sandbox escape**. The timeout and the validation are sensible, but they are not walls."
+    },
+    {
+      "id": "walls",
+      "type": "match",
+      "prompt": "Match each place to run a plugin with what a team should know about it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Inside your own page",
+          "right": "No wall at all"
+        },
+        {
+          "id": "p2",
+          "left": "A sandboxed iframe",
+          "right": "A browser wall, talks by messages"
+        },
+        {
+          "id": "p3",
+          "left": "A WebAssembly interpreter",
+          "right": "Only sees functions you pass in"
+        },
+        {
+          "id": "p4",
+          "left": "A separate tiny virtual machine",
+          "right": "Strong wall, more to operate"
+        }
+      ],
+      "explanation": "People treat the iframe and the interpreter as the same box. An iframe is a web page, so it can still use the network unless you stop it. An interpreter starts with nothing. Figma tried several designs, and moved to an engine compiled to WebAssembly."
+    },
+    {
+      "id": "sold",
+      "type": "concept",
+      "title": "Approval is a moment. A plugin is a relationship.",
+      "body": "You review version 1. Users run version 9. In between, the author can be hacked, get bored, or sell to someone who wants the 80,000 users. The plugin didn't change its name. Only its intentions.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "January",
+            "detail": "You review it. Honest code.",
+            "icon": "🔍",
+            "tone": "good"
+          },
+          {
+            "label": "June",
+            "detail": "The author sells it",
+            "icon": "🤝"
+          },
+          {
+            "label": "July",
+            "detail": "Version 9 reaches everyone",
+            "icon": "⬆️",
+            "tone": "warn"
+          },
+          {
+            "label": "July",
+            "detail": "Diagrams start leaving",
+            "icon": "📤",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "update",
+      "type": "choice",
+      "prompt": "A plugin passed review and has 80,000 users. The author sells it, and an update quietly uploads their diagrams. Which design would have limited this the most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Plugins have no network access unless the user grants it",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Authors must prove their identity to publish",
+          "correct": false,
+          "feedback": "The new owner does so cheerfully. Useful for lawyers later."
+        },
+        {
+          "id": "o3",
+          "text": "Users can rate plugins and report bad ones",
+          "correct": false,
+          "feedback": "The upload is invisible. They'd keep giving it five stars."
+        },
+        {
+          "id": "o2",
+          "text": "Reviewers spend a full day on every new plugin's first version",
+          "correct": false,
+          "feedback": "The first version was honest. Version 9 wasn't."
+        }
+      ],
+      "explanation": "You approve a plugin once, but you run whatever it becomes. With no network by default, the new owner gets a very good icon aligner. The price: plugins that do need the network must name each address, and users have to judge the request."
+    },
+    {
+      "id": "note",
+      "type": "blank",
+      "prompt": "Finish the design note for a plugin system.",
+      "template": "Don't give plugins {{1}}, where they inherit everything the page can do. Pass each one a {{2}} for one job. Assume someone will attempt a {{3}}.",
+      "answers": [
+        "ambient authority",
+        "capability",
+        "sandbox escape"
+      ],
+      "distractors": [
+        "code review",
+        "rate limit"
+      ],
+      "code": false,
+      "explanation": "Remove the powers in the air, hand over one small key, and plan for the wall to crack. Plan for it by keeping secrets and other customers' data out of reach of the box."
+    }
+  ],
+  "takeaway": "When someone says \"users can add code\", ask two questions: \"what can it reach?\" and \"what happens when a trusted plugin changes hands?\"",
+  "mission": {
+    "title": "Read how Figma did it",
+    "brief": "One real team explains three designs, their trade-offs and why they later switched. A short, honest tour of sandboxing for app developers.",
+    "minutes": 20,
+    "steps": [
+      "Search for \"How to build a plugin system on the web Figma\" and open Figma's own post.",
+      "List each design they tried, with the reason it was accepted or dropped.",
+      "Find the note that explains why they switched later.",
+      "Decide which design you'd choose for a simple to-do app, and why."
+    ],
+    "done": "A list of three designs with one reason each, and your pick."
+  }
+}

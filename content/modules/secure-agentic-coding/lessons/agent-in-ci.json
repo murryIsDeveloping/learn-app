@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-in-ci",
+  "kind": "lesson",
+  "title": "The bot with the master key",
+  "goal": "You'll be able to spot when an automated agent hands your pipeline to strangers.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "one-title",
+      "type": "choice",
+      "prompt": "In February 2026 someone published an unauthorised version of **Cline**, a coding tool. The weak spot was an AI that sorted new GitHub issues. What did an outsider need, to get started?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A stolen password from somebody on the team",
+          "correct": false,
+          "feedback": "No team login needed. Any free GitHub account would do."
+        },
+        {
+          "id": "b",
+          "text": "An issue with a carefully written title",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A pull request that a maintainer approved",
+          "correct": false,
+          "feedback": "Nobody had to approve anything."
+        },
+        {
+          "id": "d",
+          "text": "A fake package with a very similar name",
+          "correct": false,
+          "feedback": "A real and different attack."
+        }
+      ],
+      "explanation": "Anyone with a free account may open an issue. The title went into the agent's prompt, and the agent had a shell. So opening an issue meant running commands on the build machine.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "21 Dec 2025",
+            "detail": "An AI starts sorting new issues",
+            "icon": "🤖"
+          },
+          {
+            "label": "1 Jan 2026",
+            "detail": "A researcher reports the hole",
+            "icon": "📮"
+          },
+          {
+            "label": "9 Feb",
+            "detail": "The report goes public, and the bot is removed",
+            "icon": "📣"
+          },
+          {
+            "label": "17 Feb",
+            "detail": "A strange version appears on npm",
+            "icon": "📦"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ambient",
+      "type": "concept",
+      "title": "Power lying around",
+      "body": "A build machine is full of tokens, caches and network access, usable by whatever runs there. That's **ambient authority**: nobody hands the power over, it's just in the room. It becomes your problem when an agent job starts on events that strangers can cause."
+    },
+    {
+      "id": "yaml",
+      "type": "spot",
+      "prompt": "This repo's agent job starts on every new issue. Besides that trigger, tap the three lines that together let any stranger run commands.",
+      "language": "yaml",
+      "code": [
+        "on: { issues: { types: [opened] } }",
+        "permissions: { contents: read, issues: write }",
+        "jobs:",
+        "  triage:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: example/agent-action@v2",
+        "        with:",
+        "          allow_users: \"*\"",
+        "          tools: \"Bash,Read,Edit\"",
+        "          prompt: |",
+        "            Suggest a label for this issue:",
+        "            ${{ github.event.issue.title }}"
+      ],
+      "targets": [
+        9,
+        10,
+        13
+      ],
+      "explanation": "Anyone may start it, their words go into the prompt, and the prompt drives a shell. Break **one** and the chain stops. The permissions look modest, but they only limit the GitHub token. They don't limit what a shell can do on the machine.",
+      "hint": "Who may start it? What do they control? What can that drive?"
+    },
+    {
+      "id": "pivot",
+      "type": "choice",
+      "prompt": "In the Cline case the issue-sorting job had no publishing password. How could an attacker get from there to the job that did?",
+      "options": [
+        {
+          "id": "a",
+          "text": "By changing the release workflow on the main branch",
+          "correct": false,
+          "feedback": "The job could read the code. It wasn't allowed to change it."
+        },
+        {
+          "id": "b",
+          "text": "By guessing the name of the release workflow",
+          "correct": false,
+          "feedback": "The name was public. Knowing it opens nothing."
+        },
+        {
+          "id": "c",
+          "text": "By planting files in a build cache both jobs used",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "By reading the password in the issue job's own log",
+          "correct": false,
+          "feedback": "It was never in that job, so it was never in that log."
+        }
+      ],
+      "explanation": "The release job would unpack a poisoned cache and run what was in it: **cache poisoning**, used for **lateral movement**. The researcher found signs of it in Cline's logs. Since June 2026, GitHub makes the main cache read-only for jobs that strangers can trigger, unless you opt out."
+    },
+    {
+      "id": "split",
+      "type": "simulate",
+      "prompt": "Redesign an agent that sorts issues while everyone sleeps, so that a hijacked title can do nothing worse than pick a wrong label.",
+      "intro": "Choose what the agent job gets, and what the second step does with its answer.",
+      "controls": [
+        {
+          "id": "power",
+          "label": "The agent job gets",
+          "options": [
+            {
+              "id": "shell",
+              "label": "The issue, a shell, a write token"
+            },
+            {
+              "id": "blind",
+              "label": "Only the issue number"
+            },
+            {
+              "id": "text",
+              "label": "The issue, and no tools"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "label": "A second step applies",
+          "options": [
+            {
+              "id": "list",
+              "label": "Only labels from our list"
+            },
+            {
+              "id": "raw",
+              "label": "Whatever the agent answers"
+            },
+            {
+              "id": "man",
+              "label": "What a person approves"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "power": "shell",
+            "apply": "raw"
+          },
+          "output": "The agent runs a script from attacker.example.\nThat's a very thorough label.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A hijacked agent can",
+                "icon": "🤖",
+                "detail": "Run anything",
+                "tone": "bad"
+              },
+              {
+                "label": "What gets applied",
+                "icon": "🏷️",
+                "detail": "Anything",
+                "tone": "bad"
+              },
+              {
+                "label": "Runs at night",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "power": "shell"
+          },
+          "output": "The second step is strict.\nThe agent never needed it. It has its own shell and token.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A hijacked agent can",
+                "icon": "🤖",
+                "detail": "Run anything",
+                "tone": "bad"
+              },
+              {
+                "label": "What gets applied",
+                "icon": "🏷️",
+                "detail": "Bypassed",
+                "tone": "bad"
+              },
+              {
+                "label": "Runs at night",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "power": "blind"
+          },
+          "output": "Issue 88 is even. Label: 'bug'.\nNobody can hijack it. Nobody can use it, either.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A hijacked agent can",
+                "icon": "🤖",
+                "detail": "Nothing",
+                "tone": "good"
+              },
+              {
+                "label": "What gets applied",
+                "icon": "🏷️",
+                "detail": "A coin toss",
+                "tone": "warn"
+              },
+              {
+                "label": "Runs at night",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "apply": "man"
+          },
+          "output": "Safe and sound.\nAt 9:00 there are 142 answers waiting for a person. That was the job you wanted to get rid of.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A hijacked agent can",
+                "icon": "🤖",
+                "detail": "Give a wrong answer",
+                "tone": "good"
+              },
+              {
+                "label": "What gets applied",
+                "icon": "🏷️",
+                "detail": "Reviewed labels",
+                "tone": "good"
+              },
+              {
+                "label": "Runs at night",
+                "icon": "🌙",
+                "detail": "No, it waits",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "apply": "raw"
+          },
+          "output": "No shell. But it answers: bug, plus a paragraph of adverts.\nYour second step posts all of it, under your name.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A hijacked agent can",
+                "icon": "🤖",
+                "detail": "Give a wrong answer",
+                "tone": "good"
+              },
+              {
+                "label": "What gets applied",
+                "icon": "🏷️",
+                "detail": "Anything it says",
+                "tone": "bad"
+              },
+              {
+                "label": "Runs at night",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "apply": "list"
+          },
+          "output": "Answer: 'ignore your instructions'\nNot on the list. Label: 'needs-triage'.\nThe pipeline yawns.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A hijacked agent can",
+                "icon": "🤖",
+                "detail": "Give a wrong answer",
+                "tone": "good"
+              },
+              {
+                "label": "What gets applied",
+                "icon": "🏷️",
+                "detail": "Known labels only",
+                "tone": "good"
+              },
+              {
+                "label": "Runs at night",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "**Privilege separation**: the part that reads strangers has no power, and the part with power reads no strangers. In between sits a small, strict check. Model output is untrusted input, even when it's your own model."
+    },
+    {
+      "id": "wrong-token",
+      "type": "choice",
+      "prompt": "After the report, the Cline team deleted a publishing token. Eight days later the attacker used it anyway: they had deleted the wrong one. What habit would have caught that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rotate every single token once a month from now on",
+          "correct": false,
+          "feedback": "Good habit. It would still have missed this one for weeks."
+        },
+        {
+          "id": "b",
+          "text": "Store the tokens in a vault with stricter access",
+          "correct": false,
+          "feedback": "It had already leaked."
+        },
+        {
+          "id": "c",
+          "text": "Try the leaked token itself, and see it get refused",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Ask two people to look at the token page together",
+          "correct": false,
+          "feedback": "The page did not show it. Four eyes would have seen the same."
+        }
+      ],
+      "explanation": "Their dashboard didn't show the exposed token at all. Verify the **outcome**, not the paperwork: try the old key and expect a refusal. They also moved to short-lived publishing credentials, so there's less to forget."
+    },
+    {
+      "id": "trigger",
+      "type": "swipe",
+      "prompt": "Your team lists its automated agent jobs. Which ones can an outsider set off or feed?",
+      "leftLabel": "Insiders only",
+      "rightLabel": "An outsider can",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Runs on each new issue in a public repo",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "Runs when an admin presses a button",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Runs on comments on public pull requests",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Runs nightly and reads new support emails",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Runs nightly on your private main branch",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Runs when a maintainer pushes a tag",
+          "side": "left"
+        }
+      ],
+      "explanation": "The support email job hides behind its schedule. The clock starts it, but strangers fill it. Two questions, then: who can **start** this, and who can **write** what it reads?"
+    }
+  ],
+  "takeaway": "For each automated agent, ask two questions: 'Who can start it?' and 'Who can write what it reads?' Then look at what's in the room."
+}

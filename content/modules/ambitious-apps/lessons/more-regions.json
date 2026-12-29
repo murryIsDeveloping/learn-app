@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "id": "more-regions",
+  "kind": "lesson",
+  "title": "\"Let's launch a second region\"",
+  "goal": "You'll be able to name what breaks when the truth lives in two places.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "A coworking app runs in Dublin. Now it opens a full copy in Sydney, and the two databases exchange changes a moment after each write. Which of these can now happen?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Members in Sydney can read other members' bookings",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "A banned member still gets in elsewhere",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A guest pass is used once in each region",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Two admins make conflicting changes",
+          "correct": true
+        }
+      ],
+      "explanation": "Between a write in Dublin and its arrival in Sydney, both are right, and they disagree. This gap is **replication lag**. It's usually short. An attacker can aim for it, and an outage can stretch it to hours.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Dublin",
+            "icon": "🇮🇪"
+          },
+          {
+            "id": "n2",
+            "label": "Sydney",
+            "icon": "🇦🇺"
+          },
+          {
+            "id": "n3",
+            "label": "Member",
+            "icon": "🧑‍💻"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "changes, a bit later",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n1",
+            "label": "changes, a bit later",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n1",
+            "label": "uses",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "uses",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "lww",
+      "type": "choice",
+      "prompt": "A guest has one pass left. He uses it in Dublin and Sydney within the same second. Each region sees \"1 left\", writes \"0 left\" and opens the door. The database keeps the last write. What does the record show?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "0 left, and no sign that anything went wrong",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "-1 left, which triggers an alarm that night",
+          "correct": false,
+          "feedback": "Both wrote zero. Nobody subtracted from the other."
+        },
+        {
+          "id": "o3",
+          "text": "1 left, because the two writes cancel out",
+          "correct": false,
+          "feedback": "The later one simply replaces the earlier one."
+        },
+        {
+          "id": "o4",
+          "text": "An error, because the two writes conflict",
+          "correct": false,
+          "feedback": "Some databases can. This one was told to keep the last."
+        }
+      ],
+      "explanation": "It's called **last writer wins**, and it's a common default. The conflict is resolved, silently, by forgetting one of them. Fine for a nickname. For anything you can spend, record each *use* as its own entry, and let one region own the count."
+    },
+    {
+      "id": "which",
+      "type": "swipe",
+      "prompt": "A product goes multi-region. Which facts can be slightly out of date, and which need one place that decides?",
+      "leftLabel": "A bit late is fine",
+      "rightLabel": "One place decides",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A member's profile picture",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "How many people liked a photo",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Who the administrators are",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "How many passes are left",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Whether a session has been revoked",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "The list of coffee flavours",
+          "side": "left"
+        }
+      ],
+      "explanation": "Money, rights and revocation are the usual three. \"One place decides\" costs time on each request, so nobody wants it everywhere. Have the argument early: some databases don't let you change this choice for an existing table."
+    },
+    {
+      "id": "outage",
+      "type": "choice",
+      "prompt": "The cable between two regions fails for 40 minutes. Sydney can't ask Dublin whether a session is revoked. What should Sydney do with a request to change who is an administrator?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Allow it, and check it properly afterwards",
+          "correct": false,
+          "feedback": "By then the new admin has made two more."
+        },
+        {
+          "id": "o4",
+          "text": "Refuse every request until the cable is fixed",
+          "correct": false,
+          "feedback": "Safe, and nobody can open a door. Too much."
+        },
+        {
+          "id": "o2",
+          "text": "Allow it, since the session was fine an hour ago",
+          "correct": false,
+          "feedback": "That's what the fired admin is hoping for."
+        },
+        {
+          "id": "o1",
+          "text": "Refuse it until Dublin can be asked",
+          "correct": true
+        }
+      ],
+      "explanation": "Decide per action: a timetable can go on with old answers, but changing rights should **fail closed**. If both regions start deciding alone, you have a **split brain**: two truths that nobody can merge fairly later. Write the list on a calm day, before somebody \"temporarily\" allows everything."
+    },
+    {
+      "id": "residency",
+      "type": "concept",
+      "title": "\"The data stays in Europe.\" All of it?",
+      "body": "**Data residency** is where data is stored. Promises tend to cover the main database. Backups, logs, analytics, the search index and an engineer's laptop in another country are easy to forget. In UK guidance, letting a separate company abroad *look* at it counts as a transfer.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Main database",
+            "icon": "🗄️",
+            "detail": "In the region",
+            "tone": "good"
+          },
+          {
+            "label": "Backups",
+            "icon": "💾",
+            "detail": "Where exactly?",
+            "tone": "warn"
+          },
+          {
+            "label": "Logs and errors",
+            "icon": "📜",
+            "detail": "Often one global tool",
+            "tone": "warn"
+          },
+          {
+            "label": "Support access",
+            "icon": "🎧",
+            "detail": "Whoever is awake",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "type": "match",
+      "prompt": "A sales team promises \"your data stays in your region\". Match each question to the hole it finds.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Where do error reports go?",
+          "right": "Personal data in a global log tool"
+        },
+        {
+          "id": "p2",
+          "left": "Who answers at 3 a.m.?",
+          "right": "Staff abroad reading records"
+        },
+        {
+          "id": "p3",
+          "left": "What crosses when a region fails?",
+          "right": "A failover that breaks the promise"
+        },
+        {
+          "id": "p4",
+          "left": "Who else keeps a copy for us?",
+          "right": "Suppliers with their own regions"
+        }
+      ],
+      "explanation": "Failover is the sneaky one. The disaster plan says \"switch to the other region\", and the contract says \"never\". Both were signed by the same company. Find out before the disaster picks one for you."
+    }
+  ],
+  "takeaway": "Write down which region decides each important fact, and what you will refuse to do when that region can't be reached."
+}

@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "id": "four-identities",
+  "kind": "lesson",
+  "title": "Four names on one request",
+  "goal": "You'll be able to say whose rights a request uses, and choose between viewer and owner.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "who-is-asking",
+      "type": "explore",
+      "title": "Who's asking?",
+      "body": "**Palletry** lets warehouse staff build apps on stock, shift and payroll data. Tap everyone involved in one request.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Viewer",
+          "icon": "👷",
+          "detail": "The person using the app right now. A forklift driver, say. Sometimes there isn't one: a job that runs at 3 am has no viewer."
+        },
+        {
+          "id": "b",
+          "label": "Builder",
+          "icon": "🧑‍🔧",
+          "detail": "Whoever wrote the app, and often its owner. May have far more access than the viewers. May also have left the company."
+        },
+        {
+          "id": "c",
+          "label": "App",
+          "icon": "🧩",
+          "detail": "The app itself, with its own identity and its own short list of what it may touch."
+        },
+        {
+          "id": "d",
+          "label": "Platform",
+          "icon": "🏭",
+          "detail": "Palletry. It runs the code and usually can reach everything, so its own rights must never be lent out by accident."
+        }
+      ]
+    },
+    {
+      "id": "ask-identity",
+      "type": "match",
+      "prompt": "A warehouse platform runs an app for someone. Match each identity to the question it answers.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Viewer",
+          "right": "Who will see the result?"
+        },
+        {
+          "id": "b",
+          "left": "Builder",
+          "right": "Who wrote this and answers for it?"
+        },
+        {
+          "id": "c",
+          "left": "App",
+          "right": "What was this program approved to do?"
+        },
+        {
+          "id": "d",
+          "left": "Platform",
+          "right": "Whose servers and master keys are these?"
+        }
+      ],
+      "explanation": "Viewer and builder get mixed up most, because during testing they're the same person. The builder opens the app, sees everything, and concludes that it works."
+    },
+    {
+      "id": "run-as",
+      "type": "concept",
+      "title": "Run as viewer, or run as owner",
+      "body": "Many platforms make builders choose. **Run as viewer**: the app reaches data with the rights of the person using it. **Run as owner**: everybody gets the owner's rights, through the app. Google Apps Script web apps offer exactly this choice.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Run as viewer",
+          "tone": "info",
+          "lines": [
+            "Each person sees their own",
+            "Needs an account per viewer",
+            "Log names the real person"
+          ]
+        },
+        "right": {
+          "title": "Run as owner",
+          "tone": "warn",
+          "lines": [
+            "Everyone borrows one identity",
+            "Works for people without access",
+            "Log names the owner"
+          ]
+        }
+      }
+    },
+    {
+      "id": "payroll-surprise",
+      "type": "choice",
+      "prompt": "At a warehouse, Maria from payroll builds a Shift Swap app that runs as owner. Its search box can query any table she can. What can a temp worker using the app reach?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Only the shift tables that the temp worker can open",
+          "correct": false,
+          "feedback": "That's run as viewer. Here the temp worker's rights are never consulted."
+        },
+        {
+          "id": "c",
+          "text": "Only what both Maria and the temp worker can open",
+          "correct": false,
+          "feedback": "That would be an intersection. A good idea, but it's not what run as owner does."
+        },
+        {
+          "id": "d",
+          "text": "Nothing, until Maria approves the temp worker by name",
+          "correct": false,
+          "feedback": "Sharing the app was the approval, whether she meant it or not."
+        },
+        {
+          "id": "a",
+          "text": "Whatever Maria can reach through that search box",
+          "correct": true
+        }
+      ],
+      "explanation": "Run as owner turns \"can use the app\" into \"has the owner's access, wherever the app lets you steer it\". OWASP's Citizen Development Top 10 lists this as **Account Impersonation**."
+    },
+    {
+      "id": "pick-mode",
+      "type": "swipe",
+      "prompt": "Which mode suits this app better?",
+      "leftLabel": "As viewer",
+      "rightLabel": "As owner, narrowly",
+      "cards": [
+        {
+          "id": "e",
+          "text": "Anyone files a safety report into a box only two people can read",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Everyone looks up their own overtime",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Managers browse the files of their own team",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A search page over all documents",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Everyone sees how many docks are free, from a table they can't open",
+          "side": "right"
+        }
+      ],
+      "explanation": "Owner's rights aren't evil. They're right when you *want* to release something narrow and fixed, like one number or one write-only box. They're wrong when the user can steer what is fetched."
+    },
+    {
+      "id": "act-for",
+      "type": "concept",
+      "title": "Two ways to act for someone",
+      "body": "**Impersonation**: the app's request looks exactly like the viewer's. **Delegation**: it carries both names, \"the app, acting for Dana\". RFC 8693 puts the second name in a token claim called `act`.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "{",
+          "  \"sub\": \"dana\",",
+          "  \"aud\": \"stock-api\",",
+          "  \"scope\": \"stock:read\",",
+          "  \"act\": { \"sub\": \"app:dock-planner\" }",
+          "}"
+        ],
+        "caption": "The Dock Planner app, acting for Dana"
+      }
+    },
+    {
+      "id": "token-names",
+      "type": "blank",
+      "prompt": "The app `dock-planner` calls the stock API for Dana, using a delegation token. Fill in the claims.",
+      "template": "\"{{1}}\": \"dana\",\n\"{{2}}\": { \"sub\": \"app:dock-planner\" }",
+      "answers": [
+        "sub",
+        "act"
+      ],
+      "distractors": [
+        "aud",
+        "iss"
+      ],
+      "code": true,
+      "explanation": "`sub` is who the request is about. `act` is who is really making it. `aud` is where the token may be used and `iss` is who issued it. With both names, the API can limit the app without limiting Dana."
+    },
+    {
+      "id": "log-value",
+      "type": "multi",
+      "prompt": "An audit log says \"maria\" 4,000 times a day, because her app runs as owner. What does the investigator lose?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The time of each request",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Which table each request touched",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "Which person caused each request",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Whether Maria or her app did it",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A way to spot one user's odd behaviour",
+          "correct": true
+        }
+      ],
+      "explanation": "Times and tables are still there. The *who* is gone, for every user, and for Maria herself: she can't prove she wasn't the one browsing payroll."
+    }
+  ],
+  "takeaway": "For any app that reaches data, finish this sentence before launch: \"This runs as ___, so anyone using it can reach ___.\""
+}

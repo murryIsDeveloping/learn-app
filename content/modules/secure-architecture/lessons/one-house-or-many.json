@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "id": "one-house-or-many",
+  "kind": "lesson",
+  "title": "One Big House, or Many Small?",
+  "goal": "You'll be able to pick a tenancy model and say which mistakes it forgives and which it doesn't.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "even-separate",
+      "type": "simulate",
+      "prompt": "VetLab shows blood test results to 300 animal clinics. Each clinic is a **tenant**: a customer whose data must stay apart. Find a bug that leaks data *even when every clinic has its own database*.",
+      "intro": "Pick how data is separated, then pick the bug.",
+      "controls": [
+        {
+          "id": "model",
+          "label": "Storage",
+          "options": [
+            {
+              "id": "pool",
+              "label": "Shared tables"
+            },
+            {
+              "id": "silo",
+              "label": "One database per clinic"
+            },
+            {
+              "id": "bridge",
+              "label": "One schema per clinic"
+            }
+          ]
+        },
+        {
+          "id": "bug",
+          "label": "The bug",
+          "options": [
+            {
+              "id": "where",
+              "label": "A query forgets the clinic filter"
+            },
+            {
+              "id": "header",
+              "label": "The clinic comes from a request header"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "model": "pool",
+            "bug": "where"
+          },
+          "output": "300 clinics' results on one page.\nOne forgotten line, everybody's data.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Clinic A",
+                "icon": "🐕"
+              },
+              {
+                "id": "n2",
+                "label": "Query",
+                "icon": "🔎",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "All 300 clinics",
+                "icon": "🗄️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no filter",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "model": "bridge",
+            "bug": "where"
+          },
+          "output": "The connection points at clinic A's schema.\nNo filter needed. Only A's results.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Clinic A",
+                "icon": "🐕"
+              },
+              {
+                "id": "n2",
+                "label": "Query",
+                "icon": "🔎"
+              },
+              {
+                "id": "n3",
+                "label": "A's schema",
+                "icon": "🗄️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no filter",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "model": "silo",
+            "bug": "where"
+          },
+          "output": "The connection points at clinic A's database.\nThe forgotten filter does nothing.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Clinic A",
+                "icon": "🐕"
+              },
+              {
+                "id": "n2",
+                "label": "Query",
+                "icon": "🔎"
+              },
+              {
+                "id": "n3",
+                "label": "A's database",
+                "icon": "🗄️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no filter",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "model": "pool",
+            "bug": "header"
+          },
+          "output": "X-Clinic: B. The filter works perfectly, for the wrong clinic.\nBut try it with separate databases.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Clinic A",
+                "icon": "🐕",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "\"I am B\"",
+                "icon": "🪪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "B's rows",
+                "icon": "🗄️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "header",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "trusted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "model": "bridge",
+            "bug": "header"
+          },
+          "output": "X-Clinic: B. The app opens B's schema.\nBut try it with separate databases.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Clinic A",
+                "icon": "🐕",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "\"I am B\"",
+                "icon": "🪪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "B's schema",
+                "icon": "🗄️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "header",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "trusted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "model": "silo",
+            "bug": "header"
+          },
+          "output": "X-Clinic: B. The app politely connects to B's own private database.\n\nThick walls. Open front door.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Clinic A",
+                "icon": "🐕",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "\"I am B\"",
+                "icon": "🪪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "B's database",
+                "icon": "🗄️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "header",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "trusted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Separate storage forgives a forgotten filter. Nothing forgives picking the wrong tenant. The decision \"who is this request for?\" is the **tenant context**, and it must come from the verified session."
+    },
+    {
+      "id": "three-models",
+      "type": "explore",
+      "title": "Silo, pool and bridge",
+      "body": "You choose one the day you sign a second customer, often without noticing. These are the names to use.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Silo",
+          "icon": "🏠",
+          "detail": "Each tenant has its own database or even its own account. Small **blast radius**: one mistake, one customer. You run, patch and migrate it hundreds of times."
+        },
+        {
+          "id": "h2",
+          "label": "Pool",
+          "icon": "🏢",
+          "detail": "Everybody shares tables, with a tenant column. Cheap and quick to change. One bad query can reach everyone."
+        },
+        {
+          "id": "h3",
+          "label": "Bridge",
+          "icon": "🌉",
+          "detail": "A mix. Some parts are shared and some are separate, such as one schema per tenant, or silos for a few big customers only."
+        }
+      ]
+    },
+    {
+      "id": "push-which-way",
+      "type": "swipe",
+      "prompt": "You are choosing storage for a product with many business customers. Which way does each fact push you?",
+      "leftLabel": "Share (pool)",
+      "rightLabel": "Separate (silo)",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Ten thousand free trial accounts",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A bank demands its own encryption key",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "One contract says \"data stays in Canada\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A two-person team ships migrations daily",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "One customer's imports slow down all the others",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A report compares averages across customers",
+          "side": "left"
+        }
+      ],
+      "explanation": "The slow-down has a name, **noisy neighbour**. Many products end up with a pool for most customers and silos for the few whose contracts pay for them. Decide early whether a tenant *can* be moved out, because that is hard to add later."
+    },
+    {
+      "id": "trust-the-header",
+      "type": "spot",
+      "prompt": "VetLab's staff can switch clinics from a menu, so the front end sends the chosen clinic in a header. Reading it is fine. Tap the line that *believes* it.",
+      "language": "typescript",
+      "code": [
+        "export function tenantContext(req, res, next) {",
+        "  const session = readSession(req)",
+        "  if (!session) return res.sendStatus(401)",
+        "",
+        "  const asked = req.get('x-clinic-id')",
+        "  const clinicId = asked ?? session.clinicId",
+        "",
+        "  log.info({ user: session.userId, clinicId })",
+        "  runForClinic(clinicId, next)",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`??` lets the header win over the session, unchecked. A switch is a request, so check that this user belongs to the clinic asked for. To find these, trace every place where a tenant ID is read from a header, path or body."
+    },
+    {
+      "id": "make-it-hard",
+      "type": "choice",
+      "prompt": "VetLab stays with shared tables. Developers keep adding queries. Which design makes a forgotten clinic filter *hard to write*, rather than easier to notice?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A data layer that will not run without a clinic",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A review checklist with \"clinic filter?\" at the top",
+          "correct": false,
+          "feedback": "It helps on good days. People review tired."
+        },
+        {
+          "id": "o3",
+          "text": "Random UUIDs in place of numbered records",
+          "correct": false,
+          "feedback": "A list query without a filter needs no guessing."
+        },
+        {
+          "id": "o4",
+          "text": "A nightly scan that looks for unfiltered queries",
+          "correct": false,
+          "feedback": "Useful, but by then it has been live for a day."
+        }
+      ],
+      "explanation": "This is **making invalid states unrepresentable**: the unsafe version does not compile or does not run. Then you can test one place, the data layer, instead of hundreds of queries. The next lesson puts the same idea into the database."
+    },
+    {
+      "id": "tuesday-please",
+      "type": "choice",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Tuesday",
+            "detail": "Backup of the whole database",
+            "icon": "💾"
+          },
+          {
+            "label": "Wednesday",
+            "detail": "One clinic deletes its results. The other 299 keep adding new ones",
+            "icon": "🐾"
+          },
+          {
+            "label": "Friday",
+            "detail": "That clinic asks for Tuesday back",
+            "icon": "📞"
+          }
+        ]
+      },
+      "prompt": "A VetLab customer deletes all their own results by mistake and asks for last Tuesday back. All customers share the same tables. What makes this painful?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Restoring their rows without rewinding others",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Finding a backup, as pools cannot be backed up",
+          "correct": false,
+          "feedback": "They can. The backup simply holds everyone."
+        },
+        {
+          "id": "o3",
+          "text": "Decrypting it, as each clinic holds its own key",
+          "correct": false,
+          "feedback": "In a plain pool they usually share a key."
+        },
+        {
+          "id": "o4",
+          "text": "Convincing the database to run two versions",
+          "correct": false,
+          "feedback": "You can restore to a second server. It is what comes next that hurts."
+        }
+      ],
+      "explanation": "You restore *everything* to a side database, then copy one clinic's rows back by hand. Every table needs that tenant column, or you cannot tell whose row it is. Ask \"how do we restore one customer?\" before choosing a model."
+    }
+  ],
+  "takeaway": "Take the customer from the verified session, never from the request. And before you settle on shared tables, practise restoring just one customer."
+}

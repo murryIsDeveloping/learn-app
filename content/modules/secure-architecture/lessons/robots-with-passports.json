@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "id": "robots-with-passports",
+  "kind": "lesson",
+  "title": "Robots With Passports",
+  "goal": "You'll be able to read the trust rule between a build system and a cloud, and say who else fits it.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "who-fits",
+      "type": "simulate",
+      "prompt": "Gantry tracks parcels. Its GitHub release job swaps a signed identity for a cloud role, with no stored key. The rule names the right repository. Find a run that is *not* a release and still gets the production role.",
+      "intro": "The cloud compares the job's identity, its \"sub\" claim, with the trust rule. This repository dates from 2024, so the claim holds names only.",
+      "controls": [
+        {
+          "id": "rule",
+          "label": "The rule allows",
+          "options": [
+            {
+              "id": "org",
+              "label": "repo:gantry/*"
+            },
+            {
+              "id": "repo",
+              "label": "repo:gantry/api:*"
+            },
+            {
+              "id": "env",
+              "label": "repo:gantry/api:environment:production"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "label": "The run",
+          "options": [
+            {
+              "id": "toy",
+              "label": "Hackathon repo gantry/dino-game"
+            },
+            {
+              "id": "branch",
+              "label": "Any branch pushed to gantry/api"
+            },
+            {
+              "id": "release",
+              "label": "Approved release of gantry/api"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "rule": "org",
+            "run": "toy"
+          },
+          "output": "gantry/dino-game asks for the production role. Granted.\nScary, but this rule names no single repository. Keep looking.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "dino-game",
+                "icon": "🦖",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fits gantry/*",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "role",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "org",
+            "run": "branch"
+          },
+          "output": "Granted. This rule lets in every repository in the company.\nTry a rule that names gantry/api.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Any branch",
+                "icon": "🌿",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fits gantry/*",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "role",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "repo",
+            "run": "toy"
+          },
+          "output": "Wrong repository. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "dino-game",
+                "icon": "🦖"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "repo",
+            "run": "branch"
+          },
+          "output": "Right repository: yes. Reviewed: no. Merged: no.\nThe star after the colon means \"any branch, any workflow\".\n\nGranted.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Any branch",
+                "icon": "🌿",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fits api:*",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "role",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "rule": "env",
+            "run": "release"
+          },
+          "output": "The job runs in the \"production\" environment, which needs an approval.\nGranted, as intended.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Release",
+                "icon": "🏷️"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "exact match",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "role",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "env"
+          },
+          "output": "This job did not name the \"production\" environment. Refused.\n\nAnyone who can push may add that name. Then only the approval rule stands in the way.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Other run",
+                "icon": "🌿"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "run": "release"
+          },
+          "output": "Granted, and it should be. You are looking for a run that should not be.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Release",
+                "icon": "🏷️"
+              },
+              {
+                "id": "n2",
+                "label": "Trust rule",
+                "icon": "📜",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fits",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "role",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Swapping a job's identity for short-lived cloud access is **workload identity federation**. There is no key to steal, so the *trust rule* becomes the lock. Anybody who can push a branch can write a workflow, so `:*` means \"anybody who can push\"."
+    },
+    {
+      "id": "trust-policy",
+      "type": "spot",
+      "prompt": "This Terraform lets GitHub Actions take a role in AWS. It is meant for the `gantry/api` repository only. Tap the line that lets in more than that.",
+      "language": "hcl",
+      "code": [
+        "statement {",
+        "  actions = [\"sts:AssumeRoleWithWebIdentity\"]",
+        "  principals {",
+        "    type        = \"Federated\"",
+        "    identifiers = [var.github_provider_arn]",
+        "  }",
+        "  condition {",
+        "    test     = \"StringLike\"",
+        "    variable = \"token.actions.githubusercontent.com:sub\"",
+        "    values   = [\"repo:gantry/api*\"]",
+        "  }",
+        "}"
+      ],
+      "targets": [
+        10
+      ],
+      "explanation": "The star also matches `gantry/api-sandbox`, and every branch of each match. Name one repository *and* one environment, with `StringEquals`, so that a star means nothing. A full rule also pins `aud` to `sts.amazonaws.com`. `StringLike` itself is harmless with an exact value."
+    },
+    {
+      "id": "three-clouds",
+      "type": "match",
+      "prompt": "The same idea has a different name in each place. Where does the trust rule live?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "AWS",
+          "right": "The trust policy on a role"
+        },
+        {
+          "id": "p2",
+          "left": "Google Cloud",
+          "right": "An attribute condition on a pool's provider"
+        },
+        {
+          "id": "p3",
+          "left": "Azure",
+          "right": "A federated identity credential"
+        },
+        {
+          "id": "p4",
+          "left": "Kubernetes",
+          "right": "A service account linked to a cloud role"
+        }
+      ],
+      "explanation": "Different screens, one question: \"whose signed identity does this accept, and how exactly is it named?\" Google's own advice is to always set an attribute condition for GitHub, because *every* GitHub user's jobs carry tokens from that same issuer."
+    },
+    {
+      "id": "name-reuse",
+      "type": "choice",
+      "prompt": "An old cloud role still trusts `repo:gantry-labs/api:ref:refs/heads/main`. Gantry gave up the name `gantry-labs` in 2025. Back then the `sub` claim, which this rule checks, held only names. What was the risk?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A stranger takes the old name and fits the rule",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Gantry's own releases get the old role by mistake",
+          "correct": false,
+          "feedback": "Their identity carries the new name."
+        },
+        {
+          "id": "o3",
+          "text": "GitHub stops signing identities after a rename",
+          "correct": false,
+          "feedback": "It signs them, with the new name."
+        },
+        {
+          "id": "o4",
+          "text": "The role runs out, and the next release breaks",
+          "correct": false,
+          "feedback": "Roles do not expire. That is the trouble."
+        }
+      ],
+      "explanation": "Names can be reused, IDs cannot. This is **namespace reuse**. On github.com, repositories created, renamed or transferred since 15 July 2026 use the form with IDs. Others must opt in. A rule must match the exact form, so copy it from a real run, or your own releases are refused.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "sub, older form",
+          "tone": "warn",
+          "lines": [
+            "`repo:gantry/api:`",
+            "`ref:refs/heads/main`"
+          ]
+        },
+        "right": {
+          "title": "sub, with IDs",
+          "tone": "good",
+          "lines": [
+            "`repo:gantry@4821/api@7733:`",
+            "`ref:refs/heads/main`"
+          ]
+        }
+      }
+    },
+    {
+      "id": "still-in-the-job",
+      "type": "choice",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Third-party action",
+            "icon": "🧩"
+          },
+          {
+            "id": "n2",
+            "label": "Release job",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n3",
+            "label": "Production role",
+            "icon": "🏭"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "runs inside",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "receives",
+            "animated": true
+          }
+        ]
+      },
+      "prompt": "Gantry removed every stored cloud key and uses federation with an exact rule. The role cannot manage users or keys. A third-party action *inside the release job* turns malicious. What can it do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Use the production role until its access expires",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Nothing, since there is no stored key to steal",
+          "correct": false,
+          "feedback": "It does not need one. It is inside the job that gets the role."
+        },
+        {
+          "id": "o3",
+          "text": "Keep a cloud key that works for years to come",
+          "correct": false,
+          "feedback": "The access is short-lived. This is what you gained."
+        },
+        {
+          "id": "o4",
+          "text": "Take over other repositories in the organisation",
+          "correct": false,
+          "feedback": "Not through this role."
+        }
+      ],
+      "explanation": "Here federation shortens a theft from years to an hour or so. It does not check what runs *in* the job. So keep the job that holds the role small: build and test in one job, and deploy in another that runs almost nothing."
+    },
+    {
+      "id": "two-jobs",
+      "type": "blank",
+      "prompt": "A GitHub Actions job needs permission to ask for its signed identity. Give it that, and nothing extra. The cloud trusts only jobs in the `production` environment.",
+      "template": "deploy:\n  needs: build\n  runs-on: ubuntu-latest\n  environment: {{1}}\n  permissions:\n    {{2}}: write\n    contents: {{3}}",
+      "answers": [
+        "production",
+        "id-token",
+        "read"
+      ],
+      "distractors": [
+        "write-all",
+        "secrets",
+        "packages"
+      ],
+      "code": true,
+      "explanation": "`id-token: write` only lets the job *request* an identity token. The environment is where you attach an approval rule. Its price: releases wait for a person. In private repositories, GitHub offers required reviewers only with an Enterprise plan (December 2026)."
+    }
+  ],
+  "takeaway": "\"No stored keys\" moves the lock into the trust rule. Read it as an attacker would: who can start a run that fits, and what else runs inside that job?"
+}

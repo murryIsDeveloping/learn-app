@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "id": "find-without-reading",
+  "kind": "lesson",
+  "title": "Find It Without Reading It",
+  "goal": "You'll be able to encrypt a field and still search it, knowing what the search gives away.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "count-the-noise",
+      "type": "choice",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "9fA2...",
+            "value": 612
+          },
+          {
+            "label": "c07E...",
+            "value": 141
+          },
+          {
+            "label": "41bb...",
+            "value": 23
+          },
+          {
+            "label": "e5D0...",
+            "value": 4
+          }
+        ],
+        "unit": "rows",
+        "caption": "What the thief sees in the `case_type` column"
+      },
+      "prompt": "Lantern gives legal advice. It encrypts each client's case type so that equal values look equal, which keeps search working. A thief copies the table but has no key. What do they learn?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Which clients share a type, and which is common",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Nothing at all, since the values are encrypted",
+          "correct": false,
+          "feedback": "Look at the picture. Something is showing."
+        },
+        {
+          "id": "o3",
+          "text": "The key, by comparing enough equal values",
+          "correct": false,
+          "feedback": "No. AES does not give up its key like that."
+        },
+        {
+          "id": "o4",
+          "text": "The exact case type for each of the clients",
+          "correct": false,
+          "feedback": "Not directly. They get patterns, then guess."
+        }
+      ],
+      "explanation": "Same input, same output: this is **deterministic encryption**. If debt advice is known to be the most common, the biggest bar is probably debt. Guessing from counts is called **frequency analysis**. A column with few possible values gives away the most."
+    },
+    {
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Randomised",
+          "tone": "good",
+          "lines": [
+            "`Oak St` becomes `x81f...`",
+            "`Oak St` becomes `p3Kd...`"
+          ]
+        },
+        "right": {
+          "title": "Deterministic",
+          "tone": "warn",
+          "lines": [
+            "`Oak St` becomes `7bC0...`",
+            "`Oak St` becomes `7bC0...`"
+          ]
+        }
+      },
+      "id": "three-flavours",
+      "type": "concept",
+      "title": "Three ways to store a searchable secret",
+      "body": "**Randomised**: equal values look different. Safest. No search.\n\n**Deterministic**: equal values look equal. Search works, and so does counting.\n\n**Blind index**: store the value randomised, plus a keyed hash of it (HMAC) in its own column. Search on the hash."
+    },
+    {
+      "id": "pick-a-method",
+      "type": "simulate",
+      "prompt": "Lantern wants to find a client by one field. Find a field and a method where search works and a stolen table shows *no pattern*.",
+      "intro": "National ID: different for everyone. Case type: six possible values.",
+      "controls": [
+        {
+          "id": "field",
+          "label": "Search by",
+          "options": [
+            {
+              "id": "type",
+              "label": "Case type"
+            },
+            {
+              "id": "nid",
+              "label": "National ID"
+            }
+          ]
+        },
+        {
+          "id": "method",
+          "label": "Stored as",
+          "options": [
+            {
+              "id": "det",
+              "label": "Deterministic"
+            },
+            {
+              "id": "blind",
+              "label": "Randomised + blind index"
+            },
+            {
+              "id": "rand",
+              "label": "Randomised only"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "field": "type",
+            "method": "rand"
+          },
+          "output": "Search: impossible without decrypting every row.\nPattern for a thief: none.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Search",
+              "tone": "bad",
+              "lines": [
+                "Does not work"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "good",
+              "lines": [
+                "No pattern"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "type",
+            "method": "det"
+          },
+          "output": "Search: works.\nPattern: six groups, easy to count.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Search",
+              "tone": "good",
+              "lines": [
+                "Works"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "bad",
+              "lines": [
+                "Six groups to count"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "type",
+            "method": "blind"
+          },
+          "output": "Search: works.\nPattern: the hash column has the same six groups. A blind index does not hide repeats.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Search",
+              "tone": "good",
+              "lines": [
+                "Works"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "bad",
+              "lines": [
+                "Six groups to count"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "nid",
+            "method": "rand"
+          },
+          "output": "Search: impossible without decrypting every row.\nPattern for a thief: none.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Search",
+              "tone": "bad",
+              "lines": [
+                "Does not work"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "good",
+              "lines": [
+                "No pattern"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "nid"
+          },
+          "output": "Search: works, for an exact match.\nPattern: every value appears once, so there is nothing to count.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Search",
+              "tone": "good",
+              "lines": [
+                "Works, exact match"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "good",
+              "lines": [
+                "Every value once"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The *field* matters more than the method. Unique values have no pattern to leak. For a field with few values, cut the groups up, search on something else, or decide that the leak is acceptable and write that down."
+    },
+    {
+      "id": "plain-hash",
+      "type": "spot",
+      "prompt": "Lantern stores clients like this and says a thief with a copy of the table \"only gets hashes\". A national ID here is nine digits. Tap the line that gives the IDs away.",
+      "language": "typescript",
+      "code": [
+        "async function addClient(client: NewClient) {",
+        "  const id = normaliseId(client.nationalId)",
+        "  const key = await tenantKey(client.officeId)",
+        "",
+        "  await db.clients.insert({",
+        "    officeId: client.officeId,",
+        "    nationalId: seal(id, key),",
+        "    idIndex: sha256(id),",
+        "    phone: seal(client.phone, key),",
+        "  })",
+        "}"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "Nine digits means a billion options. A laptop can hash them all and look yours up. A blind index needs a **keyed** hash: `hmac(indexKey, id)`, with its own key, kept away from the database. `seal` here is ordinary randomised encryption, and it is fine."
+    },
+    {
+      "id": "hide-it-how",
+      "type": "match",
+      "prompt": "Match each way of hiding data to where it fits.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Tokenisation",
+          "right": "A shop keeps a stand-in, a vault keeps the card number"
+        },
+        {
+          "id": "p2",
+          "left": "Blind index",
+          "right": "Finding one exact value without decrypting"
+        },
+        {
+          "id": "p3",
+          "left": "Masking",
+          "right": "Showing support staff `****4417`"
+        },
+        {
+          "id": "p4",
+          "left": "Randomised encryption",
+          "right": "A note that nobody ever needs to search"
+        }
+      ],
+      "explanation": "Masking is often mistaken for protection of stored data. It only changes what is *shown*: the full number is still in the table. **Tokenisation** moves the real value to another system, so there is nothing useful left to steal here."
+    },
+    {
+      "id": "what-breaks",
+      "type": "multi",
+      "prompt": "Lantern plans to encrypt several columns inside the app, each value randomised. Which of today's features will stop working in plain SQL?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Sorting the client list by surname",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Finding a phone number by its last four digits",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Adding up all the amounts owed",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Showing a client their own record",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Listing clients born before 1960",
+          "correct": true
+        }
+      ],
+      "explanation": "The database can no longer sort, cut, compare or add what it cannot read. Showing one record is fine: the app decrypts it. Find this out *before* promising field encryption, because each broken feature becomes a decision about how much to leak."
+    }
+  ],
+  "takeaway": "Every field you search, sort or add up gives something away. Unique values give away the least. Decide field by field, and write down who agreed to it."
+}

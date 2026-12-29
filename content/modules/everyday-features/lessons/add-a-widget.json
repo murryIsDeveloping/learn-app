@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "id": "add-a-widget",
+  "kind": "lesson",
+  "title": "\"It's one line of script\"",
+  "goal": "You'll be able to weigh what a chat or analytics snippet can see, now and later.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Earshot offers online hearing tests. Marketing adds an analytics script and a chat bubble. Neither is hacked. What do the two suppliers probably learn about a visitor to `/results?loss=severe`?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Nothing, unless the visitor opens the chat",
+          "correct": false,
+          "feedback": "The script loads and reports before anyone clicks."
+        },
+        {
+          "id": "o4",
+          "text": "Only the country and language of the visitor",
+          "correct": false,
+          "feedback": "Those as well."
+        },
+        {
+          "id": "o2",
+          "text": "Only that somebody visited the website",
+          "correct": false,
+          "feedback": "They get the page address too. Look at it."
+        },
+        {
+          "id": "o1",
+          "text": "That this browser has a severe hearing loss",
+          "correct": true
+        }
+      ],
+      "explanation": "Analytics tools commonly record the page address and an identifier for the browser. Here the *address* is a medical result. Nobody broke in. The app told them.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Visitor",
+            "icon": "🧏"
+          },
+          {
+            "id": "n2",
+            "label": "Results page",
+            "icon": "📄"
+          },
+          {
+            "id": "n3",
+            "label": "Analytics",
+            "icon": "📈"
+          },
+          {
+            "id": "n4",
+            "label": "Chat bubble",
+            "icon": "💬"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "opens",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "loads",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "loads",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ftc",
+      "type": "concept",
+      "title": "A bill for sharing",
+      "body": "In March 2023 the FTC, a US regulator, announced action against BetterHelp, an online therapy service. It said they had shared email addresses and health questionnaire answers with Facebook, Snapchat and others for ads, after promising privacy. The settlement: $7.8 million, and a ban on sharing health data for ads.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Someone seeking help",
+            "icon": "🫂"
+          },
+          {
+            "id": "n2",
+            "label": "Questionnaire",
+            "icon": "📝"
+          },
+          {
+            "id": "n3",
+            "label": "Advertising companies",
+            "icon": "📣",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "answers",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shared",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "powers",
+      "type": "explore",
+      "title": "What a script tag can do",
+      "body": "A script in your page runs as *your page*. Tap each power.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "See",
+          "icon": "👀",
+          "detail": "Everything on the screen, and what people type. Some tools record it all as **session replay**."
+        },
+        {
+          "id": "h2",
+          "label": "Act",
+          "icon": "🎭",
+          "detail": "Click, submit and call your API as the visitor. The browser can't tell it from your own code."
+        },
+        {
+          "id": "h3",
+          "label": "Change",
+          "icon": "🔄",
+          "detail": "The supplier can update it tonight. You'll get the new version without a release, a review or a mention."
+        },
+        {
+          "id": "h4",
+          "label": "Invite friends",
+          "icon": "👯",
+          "detail": "Scripts can load more scripts. You chose one supplier and may be running six."
+        }
+      ]
+    },
+    {
+      "id": "contain",
+      "type": "swipe",
+      "prompt": "A hearing-test site wants to keep a chat bubble. Does this measure limit what the supplier's script can reach, or not really?",
+      "leftLabel": "Limits it",
+      "rightLabel": "Not really",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Sending events from your server, with chosen fields",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A contract with strict privacy terms",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Running it in a sandboxed frame on another origin",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Hosting a copy of the script on your own server",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Leaving it off the results pages",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Loading it last, once the page is ready",
+          "side": "right"
+        }
+      ],
+      "explanation": "Your own copy stops surprise updates, but it has the same powers as before. The contract decides who pays and who must tell whom. It just doesn't stop anything on a Tuesday night. Isolation, distance and chosen fields shrink what there is to take."
+    },
+    {
+      "id": "sri",
+      "type": "choice",
+      "prompt": "A developer pins the chat script with **Subresource Integrity**: the browser runs it only if it matches a known fingerprint. The supplier updates its script every week. What happens?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The new version runs, with a warning in the console",
+          "correct": false,
+          "feedback": "A mismatch isn't a warning. The browser refuses to load it."
+        },
+        {
+          "id": "o4",
+          "text": "The supplier can no longer see what visitors are typing",
+          "correct": false,
+          "feedback": "Same script, same powers. You only know *which* script."
+        },
+        {
+          "id": "o3",
+          "text": "The browser keeps running last week's cached version",
+          "correct": false,
+          "feedback": "It can't be relied on for that. On a mismatch, nothing runs."
+        },
+        {
+          "id": "o1",
+          "text": "The chat stops at the next update, until you act",
+          "correct": true
+        }
+      ],
+      "explanation": "Control in exchange for upkeep. It suits versioned files that don't change, and the supplier must allow it (CORS headers). And it checks this one file, not what the file loads next. For a constantly changing widget, use a sandboxed frame or ask for a versioned release."
+    },
+    {
+      "id": "tag",
+      "type": "scenario",
+      "prompt": "Marketing asks for a shortcut.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "\"Could we get a **tag manager**? Then we can add tools ourselves and stop bothering you.\" What does that change?",
+          "choices": [
+            {
+              "text": "Marketing gains the power to publish code.",
+              "next": "terms",
+              "quality": "good",
+              "feedback": "With no review and no release. It is a deployment system with a friendlier colour."
+            },
+            {
+              "text": "Little. The tool only offers tags from its gallery.",
+              "next": "loose",
+              "quality": "bad",
+              "feedback": "A gallery tag is still JavaScript in your page, and most tools also allow custom code."
+            }
+          ]
+        },
+        {
+          "id": "terms",
+          "text": "They really do need to move quickly. What do you agree on?",
+          "choices": [
+            {
+              "text": "Two-person publishing, and none on sensitive pages.",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Fast on the blog, impossible on the results page."
+            },
+            {
+              "text": "Every tag needs a ticket and two weeks.",
+              "next": "around",
+              "quality": "ok",
+              "feedback": "Safe on paper. Then somebody pastes a script into the page builder."
+            },
+            {
+              "text": "An approved list of well-known suppliers.",
+              "next": "loose",
+              "quality": "bad",
+              "feedback": "The list names suppliers. It can't see what their script does tonight, or on which page."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "Fast where it's harmless",
+          "text": "Tags run on public pages. The health pages load no outside scripts at all.",
+          "success": true
+        },
+        {
+          "id": "around",
+          "title": "The unofficial route",
+          "text": "Your process is excellent. Nobody uses it.",
+          "success": false
+        },
+        {
+          "id": "loose",
+          "title": "Nineteen tags",
+          "text": "Nobody remembers adding eleven of them.",
+          "success": false
+        }
+      ],
+      "explanation": "OWASP's advice is to treat tag changes as application code: limit who can publish, and review them. The strongest move is simpler. Decide which *pages* never get outside scripts."
+    },
+    {
+      "id": "ask",
+      "type": "multi",
+      "prompt": "A hearing-test site adds a chat widget: in a sandboxed frame on another origin, on public pages only, with nothing passed in. Which questions are still open?",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Can an update rewrite the text on our page?",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "How do we switch it off within minutes?",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Can it read a visitor's test result?",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Can it use our API as the logged-in visitor?",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "What does it collect if nobody touches it?",
+          "correct": true
+        }
+      ],
+      "explanation": "The frame can't read or change your page, and the results page never loads it. The supplier still sees a network address and can still set an identifier. And the off switch is the question people skip: on the supplier's bad day you want a setting, not an emergency release."
+    }
+  ],
+  "takeaway": "A third-party script has your page's powers. Decide which pages never load one, before someone adds the first."
+}

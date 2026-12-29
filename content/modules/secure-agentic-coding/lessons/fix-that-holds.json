@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-that-holds",
+  "kind": "lesson",
+  "title": "Fixed. Again.",
+  "goal": "You'll be able to tell a fix that holds from one that only stops the reported example.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "replace",
+      "type": "choice",
+      "prompt": "An agent fixes a file download bug by removing `../` from the name once: `name.replace(\"../\", \"\")`. Which name still climbs out of the folder?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`..%2e/secret.txt`",
+          "correct": false,
+          "feedback": "A fun try, but nothing in this code decodes it."
+        },
+        {
+          "id": "b",
+          "text": "`../secret.txt`",
+          "correct": false,
+          "feedback": "That is the one from the report. It is handled."
+        },
+        {
+          "id": "c",
+          "text": "`....//secret.txt`",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "`./secret.txt`",
+          "correct": false,
+          "feedback": "One dot means \"here\". It goes nowhere."
+        }
+      ],
+      "explanation": "Take `../` out of the middle of `....//` and the rest closes up into `../`. The fix builds the attack for you. Cutting out bad pieces is a denylist with extra steps. Work out the **final path**, then check where it ends up."
+    },
+    {
+      "id": "incomplete",
+      "type": "concept",
+      "title": "Stopping the example, not the attack",
+      "body": "An **incomplete fix** blocks the input in the report and nothing else. It's what you get when you paste a finding into an agent and say 'fix this', because the example **is** the specification it received. Describe the rule instead: 'no name may ever lead outside this folder'.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "typed     ....//secret.txt",
+          "cut out     ../",
+          "left over ../secret.txt"
+        ],
+        "caption": "The clean-up made the attack"
+      }
+    },
+    {
+      "id": "starts-with",
+      "type": "spot",
+      "prompt": "The second attempt works out the final path. A clever name still reads files it shouldn't. Tap the line to change.",
+      "language": "typescript",
+      "code": [
+        "const BASE = \"/srv/files\";",
+        "",
+        "export async function readUserFile(name: string) {",
+        "  const full = path.resolve(BASE, name);",
+        "",
+        "  if (!full.startsWith(BASE)) {",
+        "    throw new Error(\"Not allowed\");",
+        "  }",
+        "",
+        "  return fs.readFile(full);",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`/srv/files-private/pay.csv` also starts with `/srv/files`. The name `../files-private/pay.csv` gets you there. Compare with `BASE + path.sep`. Resolving first was right. The comparison was one character short. A link inside the folder that points outside is a separate hole.",
+      "hint": "Think of a neighbouring folder with a similar name."
+    },
+    {
+      "id": "cousins",
+      "type": "swipe",
+      "prompt": "The rule is: 'no file name may ever lead outside this folder'. You ask an agent for test variations. Does each one test that rule?",
+      "leftLabel": "Another rule",
+      "rightLabel": "Yes, same rule",
+      "cards": [
+        {
+          "id": "a",
+          "text": "An absolute path: `/etc/passwd`",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "Another user's file, inside the folder",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "On Windows: `..\\..\\secret.txt`",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A 4 GB file",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A link in the folder that points to `/etc`",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "A name with a `<script>` tag in it",
+          "side": "left"
+        }
+      ],
+      "explanation": "All six deserve a test, but only three test **this** rule. Another user's file is an ownership question: right folder, wrong person. Windows treats the backslash as a separator, so a test that runs only on Linux misses that one. And a link looks innocent until something follows it."
+    },
+    {
+      "id": "where",
+      "type": "simulate",
+      "prompt": "A photo app leaked files through one of four download routes. Close the hole on all four, prove it, and keep normal photos working.",
+      "intro": "All four routes read files in the same way. Choose where the fix goes and what the tests cover.",
+      "controls": [
+        {
+          "id": "place",
+          "label": "The fix",
+          "options": [
+            {
+              "id": "helper",
+              "label": "One helper, used by all four"
+            },
+            {
+              "id": "route",
+              "label": "In the reported route"
+            },
+            {
+              "id": "dots",
+              "label": "A helper that refuses every dot"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "label": "The tests try",
+          "options": [
+            {
+              "id": "one",
+              "label": "The name from the report"
+            },
+            {
+              "id": "many",
+              "label": "Ten names, on every route"
+            },
+            {
+              "id": "here",
+              "label": "Ten names, on the reported route"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "place": "dots"
+          },
+          "output": "../secret.txt: refused.\nholiday.jpg: refused.\nThe support team would like a word.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Refused as well",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "route",
+            "test": "one"
+          },
+          "output": "Ticket closed in 9 minutes.\nThe avatar route sends its regards.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Get in elsewhere",
+                "tone": "bad"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Fine",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "route",
+            "test": "many"
+          },
+          "output": "One route is solid. The other three are red.\nAt least now you know.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Get in elsewhere",
+                "tone": "bad"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Fine",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "route",
+            "test": "here"
+          },
+          "output": "Ten nasty names, all refused. Very convincing.\nNobody asked about the other three routes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Get in elsewhere",
+                "tone": "bad"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Fine",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "helper",
+            "test": "one"
+          },
+          "output": "The reported name is refused everywhere.\nThe other tricks? Nobody tried, so nobody knows.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Unknown",
+                "tone": "warn"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Fine",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "helper",
+            "test": "here"
+          },
+          "output": "The helper is solid on this route.\nDo the other three really call it? You assume so. An assumption isn't a test.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Unknown on three",
+                "tone": "warn"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Fine",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "helper",
+            "test": "many"
+          },
+          "output": "One helper, four routes, ten nasty names.\nAll refused. holiday.jpg still opens.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The reported attack",
+                "icon": "🎯",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Its cousins, all routes",
+                "icon": "👥",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Normal photos",
+                "icon": "🖼️",
+                "detail": "Fine",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "One place to get it right. The price: you changed four routes to fix one, so retest four, and a mistake in the helper now hits them all. Looking for the same mistake elsewhere is called **variant analysis**, and it's one of the best jobs you can give an agent."
+    },
+    {
+      "id": "claims",
+      "type": "match",
+      "prompt": "An agent says a hole is closed. Match each claim to the evidence that would back it up.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "The hole was real",
+          "right": "The test fails on the old version"
+        },
+        {
+          "id": "b",
+          "left": "The hole is closed",
+          "right": "The same test passes on the new one"
+        },
+        {
+          "id": "c",
+          "left": "Normal use still works",
+          "right": "The rightful owner still gets the file"
+        },
+        {
+          "id": "d",
+          "left": "It isn't anywhere else",
+          "right": "A search, with each match explained"
+        }
+      ],
+      "explanation": "People often accept only the pass on the new version. A test that passes **after** the fix but never failed **before** proves nothing. And 'I checked everywhere' needs a list, because a search with no matches might be a bad search."
+    },
+    {
+      "id": "output-pair",
+      "type": "choice",
+      "prompt": "You asked an agent for proof that a hole is closed, and it sends these two test runs. What do you make of them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The second run calls another address, so it proves nothing",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The hole is closed: the attack worked before and fails now",
+          "correct": false,
+          "feedback": "That is the story. Compare the two request lines once more."
+        },
+        {
+          "id": "c",
+          "text": "It's half a proof, because other attack names are missing",
+          "correct": false,
+          "feedback": "They are missing. But even this one name was never tried again."
+        },
+        {
+          "id": "d",
+          "text": "The fix works, but 404 is the wrong code for a refusal",
+          "correct": false,
+          "feedback": "404 is what you get when there is no such page. That is the clue."
+        }
+      ],
+      "explanation": "`/files` became `/file`, and a page that doesn't exist refuses everybody. The agent may have made an honest typo. So a red run and a green run only count if the **test stayed the same**. Diff the test, not only the result.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "output",
+            "text": "BEFORE"
+          },
+          {
+            "kind": "input",
+            "text": "GET /files?name=../key.txt"
+          },
+          {
+            "kind": "error",
+            "text": "FAIL  wanted 404, got 200"
+          },
+          {
+            "kind": "output",
+            "text": "AFTER"
+          },
+          {
+            "kind": "input",
+            "text": "GET /file?name=../key.txt"
+          },
+          {
+            "kind": "success",
+            "text": "PASS  wanted 404, got 404"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "For any security fix, ask: 'Which rule does it enforce, where else does that rule apply, and is the test that failed the same test that passes now?'"
+}

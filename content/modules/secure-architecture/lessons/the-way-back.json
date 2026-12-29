@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "id": "the-way-back",
+  "kind": "lesson",
+  "title": "The Way Back",
+  "goal": "You'll be able to spot redirect rules that hand logins to strangers, and know when a mix-up is possible.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "wild-star",
+      "type": "swipe",
+      "prompt": "Saltline sells ferry tickets. Its login provider will send login codes to any address matching `https://*.saltline.example/*`, plus the other rules on these cards. Which destinations could hand a code to a stranger?",
+      "leftLabel": "Could leak",
+      "rightLabel": "Fine",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A DNS name that points at a deleted hosting account",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A page that forwards to any address in its URL",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A subdomain where customers write their own HTML",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A preview build of anybody's branch",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "One exact address: `https://id.saltline.example/callback`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A loopback address on the user's machine, for a desktop app",
+          "side": "right"
+        }
+      ],
+      "explanation": "A star trusts everything you will *ever* host there. Claiming a forgotten DNS name is **subdomain takeover**. A page that forwards anywhere is an **open redirect**. Loopback with a changing port is the one exception the standard makes to exact matching."
+    },
+    {
+      "id": "match-rules",
+      "type": "simulate",
+      "prompt": "You operate a test login server for Saltline. Find a rule that sends a login code to a stranger's site.",
+      "intro": "The stranger sends Ines a login link with their own return address in it.",
+      "controls": [
+        {
+          "id": "rule",
+          "label": "Server allows",
+          "options": [
+            {
+              "id": "exact",
+              "label": "One exact string"
+            },
+            {
+              "id": "wild",
+              "label": "Any *.saltline.example host"
+            },
+            {
+              "id": "prefix",
+              "label": "Starts with https://saltline.example"
+            }
+          ]
+        },
+        {
+          "id": "uri",
+          "label": "Return address",
+          "options": [
+            {
+              "id": "evil",
+              "label": "saltline.example.evil.test"
+            },
+            {
+              "id": "old",
+              "label": "old-promo.saltline.example (site deleted, DNS kept)"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "rule": "prefix",
+            "uri": "evil"
+          },
+          "output": "https://saltline.example.evil.test/cb\nStarts with https://saltline.example? Yes. Sent!\n\nThe real domain is evil.test.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login server",
+                "icon": "🏛️",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "evil.test",
+                "icon": "🏴‍☠️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "rule": "prefix",
+            "uri": "old"
+          },
+          "output": "https://old-promo... does not start with https://saltline.example.\nRefused, more by luck than design.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login server",
+                "icon": "🏛️"
+              },
+              {
+                "id": "n2",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "wild",
+            "uri": "evil"
+          },
+          "output": "The host ends in evil.test. No match. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login server",
+                "icon": "🏛️"
+              },
+              {
+                "id": "n2",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "wild",
+            "uri": "old"
+          },
+          "output": "A real subdomain. Sent!\n\nThe 2022 promo was deleted, its DNS record was not. A stranger claimed the hosting name.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login server",
+                "icon": "🏛️",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Stranger's page",
+                "icon": "🏴‍☠️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "rule": "exact"
+          },
+          "output": "Not the registered string. Refused.\nNothing to interpret, nothing to get wrong.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login server",
+                "icon": "🏛️",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "RFC 9700 says providers **must** compare the whole string. Prefix rules fail on lookalike hosts. Correct wildcards still trust every subdomain you forget about."
+    },
+    {
+      "id": "previews",
+      "type": "scenario",
+      "prompt": "Every pull request at Saltline gets a preview site such as `pr-812.preview.saltline.example`. The team wants login to work there. Find a design you could defend.",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "text": "A developer opens the production login settings. \"I'll just register `https://*.preview.saltline.example/*`. Two minutes.\"",
+          "choices": [
+            {
+              "text": "Do it, with previews behind the staff VPN",
+              "next": "leak",
+              "quality": "bad",
+              "feedback": "The VPN keeps customers out. Colleagues' production codes still go to any pushed branch, or to a forgotten DNS name."
+            },
+            {
+              "text": "Give previews a login client of their own, apart from production",
+              "next": "own",
+              "quality": "good",
+              "feedback": "A separate client keeps production's rule exact."
+            },
+            {
+              "text": "Turn login off in previews and mock it",
+              "next": "mock",
+              "quality": "ok",
+              "feedback": "Safe, and real login bugs now show up in production first."
+            }
+          ]
+        },
+        {
+          "id": "own",
+          "text": "Good. Which accounts can sign in through the preview client?",
+          "choices": [
+            {
+              "text": "Production accounts, but limited to staff",
+              "next": "leak",
+              "quality": "bad",
+              "feedback": "Staff accounts are the powerful ones. Any pushed branch can now collect them."
+            },
+            {
+              "text": "Test accounts in a separate directory",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "A leaked preview login is now worth nothing."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Boring in the best way",
+          "text": "Production has one exact address. Previews can be as wild as they like, with nothing real behind them.",
+          "success": true
+        },
+        {
+          "id": "mock",
+          "title": "Safe, slightly blind",
+          "text": "No leak. Someone will ask for real login in previews again next month, so plan the separate client.",
+          "success": true
+        },
+        {
+          "id": "leak",
+          "title": "Codes to go",
+          "text": "Any branch, or any forgotten preview host, can now receive a real person's login code.",
+          "success": false
+        }
+      ],
+      "explanation": "The feature that brings this risk is \"previews with login\". You want to separate *who can log in*, not just the address. When exact matching hurts, add another client. Do not loosen the rule."
+    },
+    {
+      "id": "two-providers",
+      "type": "choice",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Ines",
+            "icon": "🧳"
+          },
+          {
+            "id": "n2",
+            "label": "Harbour Agency",
+            "icon": "🏴"
+          },
+          {
+            "id": "n3",
+            "label": "Honest provider",
+            "icon": "🏛️"
+          },
+          {
+            "id": "n4",
+            "label": "Saltline",
+            "icon": "⛴️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "picks",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "bounces her on",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "code",
+            "animated": true
+          }
+        ]
+      },
+      "prompt": "Saltline lets travel agencies plug in their own login provider. Ines picks Harbour Agency. It is crooked, and bounces her on to an honest provider. Saltline still remembers \"Harbour\". Where does it send the code?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "To Harbour Agency, to swap it for tokens",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "To the honest provider, which issued the code",
+          "correct": false,
+          "feedback": "It should. But a plain code does not say who issued it."
+        },
+        {
+          "id": "o3",
+          "text": "Nowhere, since the state value will not match",
+          "correct": false,
+          "feedback": "It does match. It is the same login and the same browser."
+        },
+        {
+          "id": "o4",
+          "text": "Back to Ines, with an error about the provider",
+          "correct": false,
+          "feedback": "Nothing has gone wrong yet, as far as Saltline can tell."
+        }
+      ],
+      "explanation": "This is a **mix-up attack**: the app is confused about which provider answered. It is impossible with one provider, and needs a defence from the day you add a second one, because even an honest provider can be broken into."
+    },
+    {
+      "id": "mix-up-fix",
+      "type": "blank",
+      "prompt": "Complete the usual defence against a mix-up attack.",
+      "template": "A mix-up needs at least {{1}} providers. The defence: compare the {{2}} named in the response with the one saved when the login {{3}}.",
+      "answers": [
+        "two",
+        "issuer",
+        "began"
+      ],
+      "distractors": [
+        "one",
+        "audience",
+        "expired"
+      ],
+      "code": false,
+      "explanation": "The response parameter is called `iss` (RFC 9207). Your app remembers which issuer it sent the user to and refuses any other. It works only if the provider sends it. If not, the fallback is a separate return address for each provider."
+    },
+    {
+      "id": "which-features",
+      "type": "multi",
+      "prompt": "A roadmap lists these items. Which ones should make you think about login redirects?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Marketing adds a `/go?to=` link forwarder",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Partners can bring their own login provider",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Staff sessions last a week, not a day",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Logged-in users can change their email",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "The API gets a second, faster server",
+          "correct": false
+        }
+      ],
+      "explanation": "A forwarder on a trusted host turns a safe address into an unsafe one. A second provider makes mix-up possible. The email change matters for *matching accounts*, and the session length for *stolen laptops*. Neither decides where a login code is sent."
+    }
+  ],
+  "takeaway": "Register exact addresses only. Each star, forwarder or forgotten hostname is a place where a login can land with a stranger. Need more addresses? Register more clients."
+}

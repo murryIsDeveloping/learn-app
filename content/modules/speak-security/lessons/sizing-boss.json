@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "id": "sizing-boss",
+  "kind": "boss",
+  "title": "Boss: Water on Demand",
+  "goal": "You'll be able to size an unfamiliar app's flaws and defend the order you choose.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "b2-raise",
+      "type": "multi",
+      "prompt": "New app: Greenline opens irrigation valves for farms. A flaw lets anyone who can reach a valve controller open its valves, with no login. Read the brief. What should *raise* your risk estimate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A guest on the farm's wifi can reach the controller",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "In July, two dry days can kill a whole crop",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The flaw needs no help from anybody at the farm",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A faked weather report could open the valves",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The farmers' passwords could be stolen here",
+          "correct": false
+        }
+      ],
+      "explanation": "Reach, harm and ease all push it up. The other two sound right for a farm app, and the brief rules them out: the feed never moves a valve, and farmers' passwords live at the co-op. A risk estimate gets better when you can say what *isn't* in it.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Controllers",
+            "icon": "🚰",
+            "detail": "Open valves. On each farm's own network, shared with its wifi"
+          },
+          {
+            "label": "Dashboard",
+            "icon": "📊",
+            "detail": "On the internet. Can order any valve on any farm to open"
+          },
+          {
+            "label": "Installers",
+            "icon": "🔧",
+            "detail": "Sign in to the dashboard with one shared password"
+          },
+          {
+            "label": "Farmers",
+            "icon": "👩‍🌾",
+            "detail": "Sign in through their co-op, no password kept here"
+          },
+          {
+            "label": "Weather feed",
+            "icon": "🌦️",
+            "detail": "Only shown on screen. Never moves a valve"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2-vector",
+      "type": "choice",
+      "prompt": "This is the vector for the flaw in an irrigation controller. Which sentence says the same thing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anyone on the farm network can work the valves, without logging in",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Anyone on the internet can work the valves, without logging in",
+          "correct": false,
+          "feedback": "`AV:A` is adjacent: the same local network."
+        },
+        {
+          "id": "c",
+          "text": "Anyone on the farm network can read the logs, without logging in",
+          "correct": false,
+          "feedback": "`VC:N`: nothing confidential is exposed."
+        },
+        {
+          "id": "d",
+          "text": "Anyone with a farm account can work the valves, from any network",
+          "correct": false,
+          "feedback": "`PR:N`: no account is needed."
+        }
+      ],
+      "explanation": "`AV:A` puts the attacker on the local network. `PR:N` means no login. `VI:H` and `VA:H`: they can change what it does, and stop it. Nothing is read, so a privacy team would shrug and a farmer would not.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "CVSS:4.0",
+          "AV:A / AC:L / AT:N",
+          "PR:N / UI:N",
+          "VC:N / VI:H / VA:H",
+          "SC:N / SI:N / SA:N",
+          "",
+          "CVSS-B 7.2"
+        ]
+      }
+    },
+    {
+      "id": "b2-rank",
+      "type": "spot",
+      "prompt": "Four alerts for an irrigation service, and the signals disagree. Tap the one to handle first.",
+      "language": "text",
+      "code": [
+        "ID  CVSS  EPSS  KEV  Where: what it gives",
+        "A1  9.8   0.4%  no   build PC, offline: full control",
+        "A2  7.5   92%   yes  lab rig, no network: read logs",
+        "A3  8.8   38%   no   dashboard, internet: full control",
+        "A4  6.9   3%    no   controllers, farm LAN: settings"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "A2 wins on KEV and EPSS, but nobody can reach it. A1 has the biggest number and is offline. A3 has no *known* attacks, yet anyone can knock, it gives full control, and the forecast is high. \"KEV first\" is a good rule for things that attackers can reach."
+    },
+    {
+      "id": "b2-claims",
+      "type": "swipe",
+      "prompt": "A team is discussing alerts for an irrigation service. Is the statement sound?",
+      "leftLabel": "Not sound",
+      "rightLabel": "Sound",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"It isn't in KEV, so nobody is using it\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"EPSS 31%: about a 1 in 3 chance of activity somewhere\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"It scores 9.8, so it's our biggest risk\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"They say 9.3 and we say 6.3. Both can be right\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"VEX says not affected, so we can delete the alert\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"No score yet, so we read what the flaw does\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "A supplier's base score and your own score for the same flaw answer different questions, so they can differ honestly. A VEX statement is a claim about *their* product as *they* know it. Keep the alert and the reason together."
+    },
+    {
+      "id": "b2-vex",
+      "type": "scenario",
+      "prompt": "A supplier says that their valve controller isn't affected by a CVE. Your tester isn't so sure.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "The supplier's VEX statement says \"not affected\": the vulnerable code is not in the execute path. Your tester shows that the settings page calls it. What now?",
+          "choices": [
+            {
+              "text": "Send them the exact request, and treat yourselves as affected for now",
+              "next": "supplier",
+              "quality": "good",
+              "feedback": "Evidence for them, caution for you."
+            },
+            {
+              "text": "Go with the statement: they know their own code best",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "All true. And you've watched the code run."
+            },
+            {
+              "text": "Ask the tester to repeat it on two more farms before you bother the supplier with it",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "Thorough, but one clear request is enough. It costs you three weeks."
+            }
+          ]
+        },
+        {
+          "id": "supplier",
+          "text": "They confirm it: affected after all. The patch comes in March. Watering starts in February.",
+          "choices": [
+            {
+              "text": "Put controllers on their own network, block that page, name an owner, review in March",
+              "next": "win",
+              "quality": "good",
+              "feedback": "A compensating control, with an end date."
+            },
+            {
+              "text": "Accept the risk until March, signed by the head of operations",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "Good paperwork. The page is still open in February."
+            },
+            {
+              "text": "Lower it to medium, since the patch has a date",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "The flaw didn't shrink. Only the label did."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "A green spring",
+          "text": "The page is blocked, the patch lands in March, and the note says why.",
+          "success": true
+        },
+        {
+          "id": "trust",
+          "title": "Flooded in February",
+          "text": "A bored visitor on the farm wifi found the settings page.",
+          "success": false
+        }
+      ],
+      "explanation": "A VEX statement can be wrong, and evidence is the way to fix it. While you wait: put a **compensating control** in place, with an owner and a date. Severity stays as it is. What changed is your exposure."
+    },
+    {
+      "id": "b2-order",
+      "type": "order",
+      "prompt": "A new CVE names a library that an irrigation company uses. Put the triage in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Check that we run an affected version"
+        },
+        {
+          "id": "i2",
+          "text": "Trace whether outsiders can reach the flaw"
+        },
+        {
+          "id": "i3",
+          "text": "Estimate how likely and how bad it is here"
+        },
+        {
+          "id": "i4",
+          "text": "Choose: fix, safeguard or accept"
+        },
+        {
+          "id": "i5",
+          "text": "Confirm that the choice worked"
+        }
+      ],
+      "explanation": "Each step can end the job early. No affected version? Stop. Not reachable? Then it's a calm update. The common reversal is estimating the harm before tracing: you can spend a morning sizing something that nobody can reach."
+    },
+    {
+      "id": "b2-statement",
+      "type": "blank",
+      "prompt": "Write a risk statement for irrigation controllers that need no login.",
+      "template": "{{1}} could {{2}}, because {{3}}. That could {{4}}.",
+      "answers": [
+        "A guest on the farm wifi",
+        "open every valve at once",
+        "the controller asks for no login",
+        "ruin a season's crop"
+      ],
+      "distractors": [
+        "AV:A and PR:N",
+        "CVSS 7.2"
+      ],
+      "code": false,
+      "explanation": "The vector gave you the first three parts: `AV:A` became \"on the farm wifi\" and `PR:N` became \"asks for no login\". The fourth isn't in any score. You have to know about farms."
+    },
+    {
+      "id": "b2-combo",
+      "type": "choice",
+      "prompt": "Read the brief for Greenline, which opens irrigation valves for farms. Which combination creates a risk that's bigger than its parts?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One shared installer password, and a dashboard that commands every farm",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Controllers on the farm wifi, and a dashboard that's on the internet",
+          "correct": false,
+          "feedback": "Two ways in, but each stays as big as it was."
+        },
+        {
+          "id": "c",
+          "text": "Farmers who sign in through the co-op, and a feed from outside",
+          "correct": false,
+          "feedback": "Neither gives the other any new power."
+        },
+        {
+          "id": "d",
+          "text": "A public weather feed, and valves that must open at the right time",
+          "correct": false,
+          "feedback": "Close, but the feed never moves a valve."
+        }
+      ],
+      "explanation": "One leaked password opens the valves of *every* farm, from anywhere. The controllers' private network stops helping, because the dashboard reaches them for you. That's **blast radius**. Ask: \"What's the most that one stolen password can do?\"",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Controllers",
+            "icon": "🚰",
+            "detail": "Open valves. On each farm's own network, shared with its wifi"
+          },
+          {
+            "label": "Dashboard",
+            "icon": "📊",
+            "detail": "On the internet. Can order any valve on any farm to open"
+          },
+          {
+            "label": "Installers",
+            "icon": "🔧",
+            "detail": "Sign in to the dashboard with one shared password"
+          },
+          {
+            "label": "Farmers",
+            "icon": "👩‍🌾",
+            "detail": "Sign in through their co-op, no password kept here"
+          },
+          {
+            "label": "Weather feed",
+            "icon": "🌦️",
+            "detail": "Only shown on screen. Never moves a valve"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "When you size a flaw, end with a sentence about people and consequences. If you can't write it, you're not finished.",
+  "mission": {
+    "title": "Triage one real alert, end to end",
+    "brief": "One alert followed all the way teaches more than forty closed ones. You'll see which facts are easy to get and which need digging.",
+    "minutes": 30,
+    "steps": [
+      "Pick one published CVE in a library, from any open-source project or one you work on.",
+      "Look up its CVSS vector, its EPSS probability and whether it is in KEV.",
+      "Search the code for the vulnerable function. Note how far it gets: installed, loaded, called or controlled.",
+      "Write one risk statement and one decision.",
+      "Add what would make you change your mind."
+    ],
+    "done": "One short note: three numbers, one step on the ladder, one decision, one \"look again if\".",
+    "caution": "Read code only, do not try the exploit. If it is a work project, keep the note in your team's own tracker."
+  }
+}

@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "id": "data-moves-boss",
+  "kind": "boss",
+  "title": "Boss: The Paper Trail",
+  "goal": "You'll be able to follow data out of an app and find the copies nobody owns.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Keyhole helps landlords inspect flats. Match each feature to the copy it creates.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Export all flats to Excel",
+          "right": "A copy with everybody in it at once"
+        },
+        {
+          "id": "p2",
+          "left": "A PDF for each inspection",
+          "right": "A version that a later correction can't reach"
+        },
+        {
+          "id": "p3",
+          "left": "A share link for contractors",
+          "right": "A copy that opens for whoever holds the address"
+        },
+        {
+          "id": "p4",
+          "left": "A reminder before each visit",
+          "right": "A copy that waits in a queue for days"
+        }
+      ],
+      "explanation": "Four features, four copies. The database has permissions. None of the copies do, unless you give them some. That's the whole unit in one app.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Export",
+            "icon": "📊",
+            "detail": "For the landlord's accountant"
+          },
+          {
+            "label": "PDF",
+            "icon": "📕",
+            "detail": "With photos and notes"
+          },
+          {
+            "label": "Link",
+            "icon": "🔗",
+            "detail": "For plumbers, no login"
+          },
+          {
+            "label": "Reminder",
+            "icon": "⏰",
+            "detail": "To tenants, the evening before"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "type": "multi",
+      "prompt": "Keyhole, an inspection app, works like this. Which risks are still open?",
+      "options": [
+        {
+          "id": "o5",
+          "text": "A contractor's link that works after the repair",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "A new field that slips into the export",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "A PDF that still shows a corrected mistake",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A tenant's note that acts as a formula",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A tenant's note that makes the PDF server fetch a file",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A reminder that goes to a former tenant",
+          "correct": true
+        }
+      ],
+      "explanation": "The renderer can't reach anything, so a note can't send it anywhere. Links end with the repair. The formula crosses a border: the *tenant* types it, and it wakes up in the *accountant's* spreadsheet. And a PDF made once stays wrong for ever.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Export",
+            "icon": "📊",
+            "detail": "CSV of the flats table, minus the alarm code"
+          },
+          {
+            "label": "PDF",
+            "icon": "📕",
+            "detail": "Made once and kept. Renderer has no network"
+          },
+          {
+            "label": "Link",
+            "icon": "🔗",
+            "detail": "Works until the repair is marked done"
+          },
+          {
+            "label": "Reminder",
+            "icon": "⏰",
+            "detail": "Written and addressed when the visit is booked"
+          }
+        ]
+      }
+    },
+    {
+      "id": "export",
+      "type": "spot",
+      "prompt": "A property app exports inspections. Tap the line that will leak something next year, although today's file looks fine.",
+      "language": "typescript",
+      "code": [
+        "async function exportFlats(user: User) {",
+        "  if (!user.can(\"flats.export\")) throw forbidden();",
+        "  const flats = await db.flats.find({",
+        "    ownerId: user.ownerId,",
+        "  });",
+        "  const rows = flats.map((f) => omit(f, [\"alarmCode\"]));",
+        "  const file = toXlsx(rows, { cellsAsText: true });",
+        "  await audit.log(user.id, \"flats.exported\", rows.length);",
+        "  return tempLink(file, { minutes: 30 });",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "It lists what to leave *out*. When someone adds `tenantIncome` in spring, it goes into the export without anyone deciding so. Pick the columns to include. The rest is sound: own permission, a log, a short link, and text cells (which hold until somebody saves the file as CSV)."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "On an inspection app, contractors open a page by link. It shows only the broken tap, but its \"Download PDF\" button gives the whole flat. The link is random and expires in a week. What is the design mistake?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The link should have needed a login",
+          "correct": false,
+          "feedback": "Then a logged-in contractor gets the whole flat."
+        },
+        {
+          "id": "o3",
+          "text": "The PDF should have been password-protected",
+          "correct": false,
+          "feedback": "A password decides who opens it, not what is in it."
+        },
+        {
+          "id": "o4",
+          "text": "The link should have expired much sooner",
+          "correct": false,
+          "feedback": "The PDF is downloaded in the first minute."
+        },
+        {
+          "id": "o1",
+          "text": "The PDF ignored the limits of the link",
+          "correct": true
+        }
+      ],
+      "explanation": "Each feature was reviewed alone. The link had a scope: one tap. The PDF knew only \"the flat\". Pass the *viewer and scope* to anything that makes a copy, and let it use the same rule as the page.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Contractor",
+            "icon": "🔧"
+          },
+          {
+            "id": "n2",
+            "label": "Shared page",
+            "icon": "🔗"
+          },
+          {
+            "id": "n3",
+            "label": "PDF button",
+            "icon": "📕"
+          },
+          {
+            "id": "n4",
+            "label": "Whole flat",
+            "icon": "🏠"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "opens",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "taps",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "prints",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "mistake",
+      "type": "scenario",
+      "prompt": "Handle a wrong export.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "A landlord writes: \"I sent the export to the wrong plumber. It has every tenant's phone number.\" Your app makes exports as 30-minute download links, and he made it 10 minutes ago. What first?",
+          "choices": [
+            {
+              "text": "End the link, then read the download log.",
+              "next": "log",
+              "quality": "good",
+              "feedback": "If he sent the *link*, you may be in time."
+            },
+            {
+              "text": "Ask him to get the plumber to delete it.",
+              "next": "slow",
+              "quality": "ok",
+              "feedback": "Worth doing. But if it was the link, it's still live."
+            },
+            {
+              "text": "Rotate the landlord's password and end his sessions.",
+              "next": "slow",
+              "quality": "bad",
+              "feedback": "A sound reflex for a stolen account. This one wasn't stolen."
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "text": "That took five minutes. The link is still open. What now?",
+          "choices": [
+            {
+              "text": "End the link, then read the download log.",
+              "next": "log",
+              "quality": "good",
+              "feedback": "Late, and still worth it."
+            },
+            {
+              "text": "Leave it, as it expires by itself in 15 minutes.",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "Fifteen minutes is plenty for one click."
+            }
+          ]
+        },
+        {
+          "id": "log",
+          "text": "The log shows one download, by the landlord. So the plumber has the file itself. What now?",
+          "choices": [
+            {
+              "text": "Tell the landlord exactly what the file held.",
+              "next": "fix",
+              "quality": "good",
+              "feedback": "You know the columns and rows. He needs that to inform the tenants."
+            },
+            {
+              "text": "Report to him that the link was closed in time.",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "True of the link. The file went by email."
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "text": "What do you change in the product?",
+          "choices": [
+            {
+              "text": "Phone numbers become an option, off by default.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "Most exports go to accountants. They don't ring tenants."
+            },
+            {
+              "text": "Exports need a second confirmation with a summary.",
+              "next": "bad",
+              "quality": "ok",
+              "feedback": "He was sure about the export. He was wrong about the plumber."
+            },
+            {
+              "text": "Export links last 5 minutes instead of 30.",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "The landlord downloaded it in one."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "A smaller next mistake",
+          "text": "The next wrong export will be a list of broken taps.",
+          "success": true
+        },
+        {
+          "id": "bad",
+          "title": "Every tenant, one plumber",
+          "text": "He's a nice man. That's the only control you have left.",
+          "success": false
+        }
+      ],
+      "explanation": "You can't call a file back. What you *can* do is prepare: know what was in it, and make the default file carry less."
+    },
+    {
+      "id": "reminder",
+      "type": "simulate",
+      "prompt": "Get the right tenant ready for tomorrow's visit, without telling the whole café.",
+      "intro": "The tenant changed last week. The reminder was scheduled last month. Choose how it works.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "The recipient is",
+          "options": [
+            {
+              "id": "saved",
+              "label": "Saved when scheduled"
+            },
+            {
+              "id": "now",
+              "label": "Looked up when sent"
+            }
+          ]
+        },
+        {
+          "id": "text",
+          "label": "The message says",
+          "options": [
+            {
+              "id": "full",
+              "label": "Flat, time and door code"
+            },
+            {
+              "id": "short",
+              "label": "\"Visit tomorrow. See the app\""
+            },
+            {
+              "id": "vague",
+              "label": "\"You have a message\""
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "saved",
+            "text": "full"
+          },
+          "output": "The former tenant receives the time and the door code.\nHe did leave on bad terms.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Reminder",
+                "icon": "⏰"
+              },
+              {
+                "id": "n2",
+                "label": "Former tenant",
+                "icon": "🚚",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Door code",
+                "icon": "🔓",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "old address",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "saved",
+            "text": "short"
+          },
+          "output": "The former tenant learns that a visit is planned. No code.\nThe new tenant learns about it when the bell rings.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Reminder",
+                "icon": "⏰"
+              },
+              {
+                "id": "n2",
+                "label": "Former tenant",
+                "icon": "🚚",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Door code",
+                "icon": "🔒",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "old address",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not included",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "now",
+            "text": "full"
+          },
+          "output": "The right tenant. The code is on the lock screen,\nface up, on a café table.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Reminder",
+                "icon": "⏰"
+              },
+              {
+                "id": "n2",
+                "label": "New tenant",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Door code",
+                "icon": "🔓",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "current",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "on lock screen",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "now",
+            "text": "short"
+          },
+          "output": "The right person opens the app, logs in and reads the details.\nThe café learns nothing it can use.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Reminder",
+                "icon": "⏰"
+              },
+              {
+                "id": "n2",
+                "label": "New tenant",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Door code",
+                "icon": "🔒",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "current",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "in the app",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "saved",
+            "text": "vague"
+          },
+          "output": "The former tenant ignores a mysterious message.\nThe new one hears about the visit from the doorbell.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Reminder",
+                "icon": "⏰"
+              },
+              {
+                "id": "n2",
+                "label": "Former tenant",
+                "icon": "🚚",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Door code",
+                "icon": "🔒",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "old address",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not included",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "now",
+            "text": "vague"
+          },
+          "output": "The right tenant sees \"You have a message\" and saves it\nfor the weekend. The visit is tomorrow.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Reminder",
+                "icon": "⏰"
+              },
+              {
+                "id": "n2",
+                "label": "New tenant",
+                "icon": "🏠",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Door code",
+                "icon": "🔒",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "current",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "unread",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Look people up at the last moment, and say *that* something happens, not the secret part. Too vague fails as well: a message has to be worth opening. Some tenants have no app, so keep a phone call for them."
+    },
+    {
+      "id": "copies",
+      "type": "swipe",
+      "prompt": "A flat is deleted from a property app at the tenant's request. Which copies are out of the app's reach, and which can it still delete?",
+      "leftLabel": "Out of reach",
+      "rightLabel": "Can still delete",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "A PDF attached to a sent email",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A queued reminder with the address in it",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The PDF behind a share link",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A screenshot in a contractor's chat",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "An Excel file on the accountant's laptop",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "The search index entry",
+          "side": "right"
+        }
+      ],
+      "explanation": "Draw this line before you build. Everything the app can reach needs a delete routine. Everything out of reach should have been as small as possible when it left."
+    },
+    {
+      "id": "first",
+      "type": "choice",
+      "prompt": "A property app has a month to improve one thing about its exports, PDFs, links and reminders. Each has leaked a field it shouldn't have. Which change prevents the most trouble across all four?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A review checklist for every new copy feature",
+          "correct": false,
+          "feedback": "Good habit. It checks features, and the next leak is a new *field*."
+        },
+        {
+          "id": "o1",
+          "text": "One shared rule for who may see which fields",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Field encryption for phone numbers and codes",
+          "correct": false,
+          "feedback": "All four features decrypt before they write."
+        },
+        {
+          "id": "o4",
+          "text": "Shorter lifetimes for links, files and queued jobs",
+          "correct": false,
+          "feedback": "Less time to leak the same wrong field."
+        }
+      ],
+      "explanation": "Each feature decides by itself what to include. If all four ask one function \"which fields, for this viewer, for this purpose?\", a new field starts hidden everywhere. The price: a refactor of four features, and one place that can break them all. Test it well."
+    }
+  ],
+  "takeaway": "Every export, PDF, link and message is a copy without permissions. Make them all ask the same rule first.",
+  "mission": {
+    "title": "Count the copies",
+    "brief": "Data has a habit of travelling further than its owner thinks. Following a single record makes that visible.",
+    "minutes": 20,
+    "steps": [
+      "Invent a record worth protecting, such as a patient's appointment or a tenant's phone number.",
+      "Write down every copy that a normal app would make: exports, PDFs, emails, caches, search, logs, backups.",
+      "For each copy, note who can open it and what would delete it.",
+      "Circle the ones with no answer to the second question."
+    ],
+    "done": "A list of at least seven copies, with the ones nobody can delete circled."
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "mcp-keys",
+  "kind": "lesson",
+  "title": "Whose keys are those?",
+  "goal": "You'll be able to judge what an agent tool server can really do, and with whose rights.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "npx",
+      "type": "choice",
+      "prompt": "A blog post says: add these lines to connect your agent to your database. What have you given `handy-db-mcp`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Read access to the tables that you choose later on",
+          "correct": false,
+          "feedback": "It gets whatever the password in its config allows."
+        },
+        {
+          "id": "b",
+          "text": "The right to run as a program on your machine, as you",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A seat in the chat, where it can only answer questions",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A closed box that the agent opens and shuts for you",
+          "correct": false,
+          "feedback": "Usually there is no box, unless you build one."
+        }
+      ],
+      "explanation": "`command` plus `npx` means: download a program and start it. An **MCP server** that runs locally is software with **your** rights. The tools it lists are what it offers the agent, not a limit on what it can do.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "\"handy-db\": {",
+          "  \"command\": \"npx\",",
+          "  \"args\": [\"-y\", \"handy-db-mcp\"]",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "local-remote",
+      "type": "concept",
+      "title": "Two very different guests",
+      "body": "Local servers are about **your machine**. Remote ones are about **your tokens**. A remote server that accepts a token meant for something else and hands it on is doing **token passthrough**. All this becomes your problem when a team plugs in tickets or databases 'just for context'.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Local server",
+          "tone": "warn",
+          "lines": [
+            "Runs on your computer",
+            "Has your files and logins",
+            "Ask: whose code is it?"
+          ]
+        },
+        "right": {
+          "title": "Remote server",
+          "tone": "warn",
+          "lines": [
+            "Runs on someone's servers",
+            "Often holds a token of yours",
+            "Ask: what does the token open?"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-only",
+      "type": "spot",
+      "prompt": "This Postgres tool for agents is described as read-only, yet somebody used it to delete rows. Tap the line you would change first.",
+      "language": "typescript",
+      "code": [
+        "const db = new Client(process.env.OWNER_DB_URL);",
+        "",
+        "server.tool(\"run_report\", { sql: z.string() },",
+        "  async ({ sql }) => {",
+        "    if (!/^\\s*select/i.test(sql)) {",
+        "      throw new Error(\"Read-only tool\");",
+        "    }",
+        "    const result = await db.query(sql);",
+        "    return asText(result.rows);",
+        "  });"
+      ],
+      "targets": [
+        1
+      ],
+      "explanation": "The regex begs for a fix, but it checks **spelling**: `select 1; delete from orders` starts with select. Connect with a read-only role and the database itself refuses. Then check which functions that role may call, because some run with their owner's rights, and a plain `select` can call them.",
+      "hint": "One line decides what is possible. Another only checks how the request looks."
+    },
+    {
+      "id": "terms",
+      "type": "match",
+      "prompt": "Four ways an agent tool server goes wrong. Match each name to what happens.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Token passthrough",
+          "right": "Forwards a token that wasn't issued to it"
+        },
+        {
+          "id": "b",
+          "left": "Confused deputy",
+          "right": "Uses its own power for someone without any"
+        },
+        {
+          "id": "c",
+          "left": "Over-broad scope",
+          "right": "One token opens far more than the task"
+        },
+        {
+          "id": "d",
+          "left": "Server-side request forgery",
+          "right": "Fetches an address that a caller chose"
+        }
+      ],
+      "explanation": "Passthrough and confused deputy are cousins. In passthrough the server hands on **your** token unchecked, which the MCP specification (July 2026) forbids. A confused deputy uses **its own** strong login on your behalf and forgets to ask whether you were allowed."
+    },
+    {
+      "id": "hint",
+      "type": "choice",
+      "prompt": "An agent app skips the approval question for every tool that is marked `readOnlyHint: true`. What's wrong with that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The mark was written by the server that you are judging",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The mark is only valid for servers on the local machine",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Reading should always need more approval than writing",
+          "correct": false,
+          "feedback": "Usually the other way round, though reading can leak."
+        },
+        {
+          "id": "d",
+          "text": "The mark covers writing, but not deleting or sending",
+          "correct": false,
+          "feedback": "It claims to cover all changes. The trouble is who claims it."
+        }
+      ],
+      "explanation": "It's a label on the box, printed by whoever packed the box. The MCP specification (July 2026) says to treat these annotations as **untrusted** unless the server is trusted. 'Hint' was a well-chosen word."
+    },
+    {
+      "id": "pairing",
+      "type": "choice",
+      "prompt": "Server A reads public support tickets. Server B reads the internal wiki and can message outsiders. Each passed its own security review. What did the reviews miss?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That a ticket could hold personal data of a customer",
+          "correct": false,
+          "feedback": "True, and server A's own review should have found it."
+        },
+        {
+          "id": "b",
+          "text": "That one agent holds both, so A's text can steer B",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "That the two servers log their calls in different places",
+          "correct": false,
+          "feedback": "Annoying on the day after. It is not how the attack works."
+        },
+        {
+          "id": "d",
+          "text": "That server B could message outsiders by mistake",
+          "correct": false,
+          "feedback": "Visible when you look at B alone. The new part comes from A."
+        }
+      ],
+      "explanation": "A stranger's ticket goes in one side, and wiki pages come out of the other. Reviews look at **one tool**. The attack uses **the set**. So review per agent: everything it holds at the same time."
+    },
+    {
+      "id": "requirement",
+      "type": "blank",
+      "prompt": "You're writing the requirements for a server that lets agents use your company's calendar. Complete them.",
+      "template": "It accepts only tokens issued {{1}}, acts with {{2}} rights, and starts with {{3}} scopes.",
+      "answers": [
+        "for this server",
+        "the caller's",
+        "the fewest"
+      ],
+      "distractors": [
+        "by any provider",
+        "the owner's",
+        "all possible"
+      ],
+      "code": false,
+      "explanation": "Three lines against three of the failures: passthrough, confused deputy and over-broad scope. The scopes one gets the most pushback, because asking for everything at the start is so convenient."
+    }
+  ],
+  "takeaway": "Review agent tools per agent, not per tool: list everything it holds at once, and look for strangers' text beside private data."
+}

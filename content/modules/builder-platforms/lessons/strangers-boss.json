@@ -1,0 +1,591 @@
+{
+  "schemaVersion": 1,
+  "id": "strangers-boss",
+  "kind": "boss",
+  "title": "Boss: The Workshop Ghost",
+  "goal": "You'll be able to judge where a platform for strangers' code is really exposed.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "**Benchbot** lets robotics labs share apps. Which of these are real weaknesses in the design shown?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An app's page can act on the lab's session",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "All apps share one kernel",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Any app can read the parts supplier's key",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "An app's page can read out the login cookie",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "One lab's app can log in to another lab's database",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "An app can smuggle data out in name lookups",
+          "correct": true
+        }
+      ],
+      "explanation": "The page runs on the main address, the containers share a kernel, every app gets the key, and open DNS carries data out. The cookie is `HttpOnly`: a page can *use* it, not read it. And each database only accepts its own lab's login.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "App page",
+            "icon": "🖼️",
+            "detail": "Shown in a frame, from benchbot.example/apps/… The login cookie is HttpOnly"
+          },
+          {
+            "label": "Storage",
+            "icon": "🗄️",
+            "detail": "One database per lab, with a login only that lab's apps get"
+          },
+          {
+            "label": "App code",
+            "icon": "⚙️",
+            "detail": "Python or JavaScript, in plain containers on shared servers"
+          },
+          {
+            "label": "Supplier key",
+            "icon": "🔑",
+            "detail": "An environment variable, to order parts"
+          },
+          {
+            "label": "Network",
+            "icon": "🌐",
+            "detail": "HTTPS only to parts.example. DNS open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "escape-chain",
+      "type": "order",
+      "prompt": "A hostile robotics app wants to turn a kernel bug into other labs' data. Put its path in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Get installed by one lab as a useful app"
+        },
+        {
+          "id": "b",
+          "text": "Use a bug in the shared kernel from inside its container"
+        },
+        {
+          "id": "c",
+          "text": "Become administrator of the host server"
+        },
+        {
+          "id": "d",
+          "text": "Read the memory and files of other labs' containers"
+        }
+      ],
+      "explanation": "Each step needs the one before. The kernel bug is only reachable once its code runs, and other containers only once it owns the host. A microVM or gVisor puts a second barrier at step two. A review tries to stop step one, and will sometimes fail."
+    },
+    {
+      "id": "box-solves",
+      "type": "swipe",
+      "prompt": "A robotics platform moves apps from plain containers to microVMs. Is this risk now much smaller?",
+      "leftLabel": "Much smaller",
+      "rightLabel": "Unchanged",
+      "cards": [
+        {
+          "id": "c",
+          "text": "Data hidden in DNS lookups",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "An app's page acting on the lab's session",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The supplier key being copied",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "A kernel bug exposing other labs",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "An app reading files left on the host",
+          "side": "left"
+        }
+      ],
+      "explanation": "A thicker wall helps against code that breaks out. Three of these risks use doors that are open on purpose. That is the usual result when a team spends the whole budget on the sandbox."
+    },
+    {
+      "id": "robot-arm",
+      "type": "choice",
+      "prompt": "Apps on a robotics platform can move a lab's robot arm. The platform's controller service accepts commands from apps and moves any arm it is told to. What's the first fix?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Run the controller in its own microVM",
+          "correct": false,
+          "feedback": "It would still move any arm for anyone. It isn't escaping, it's obeying."
+        },
+        {
+          "id": "a",
+          "text": "Check that this app may move this lab's arm",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Encrypt the commands between app and controller",
+          "correct": false,
+          "feedback": "The hostile app would send beautifully encrypted commands."
+        },
+        {
+          "id": "c",
+          "text": "Limit each app to ten commands a minute",
+          "correct": false,
+          "feedback": "Ten bad moves a minute is plenty."
+        }
+      ],
+      "explanation": "The controller has authority over every arm and uses it for whoever asks: a confused deputy with a heavy hand. App identity *and* lab must both match. The speed limit is a decent second layer."
+    },
+    {
+      "id": "bench-lab",
+      "type": "simulate",
+      "prompt": "Two weeks until launch, and time for two changes. Pick the pair that protects other labs and their sessions.",
+      "intro": "The current design: plain containers, app pages on the main address. Apps come from anyone.",
+      "controls": [
+        {
+          "id": "code",
+          "label": "App code",
+          "options": [
+            {
+              "id": "stay",
+              "label": "Stay with plain containers"
+            },
+            {
+              "id": "vm",
+              "label": "Move to microVMs"
+            },
+            {
+              "id": "scan",
+              "label": "Scan images for known bugs"
+            }
+          ]
+        },
+        {
+          "id": "page",
+          "label": "App pages",
+          "options": [
+            {
+              "id": "stay",
+              "label": "Stay on the main address"
+            },
+            {
+              "id": "csp",
+              "label": "Add a script policy to the main site"
+            },
+            {
+              "id": "own",
+              "label": "Move to a separate, listed domain"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "code": "stay",
+            "page": "stay"
+          },
+          "output": "Kernel bug: other labs exposed.\nApp page: acts as the logged-in lab.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "One bug away",
+                "tone": "bad"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Usable by any app",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "stay",
+            "page": "csp"
+          },
+          "output": "Kernel bug: other labs exposed.\nApp page: same address, so it's still inside. The policy has to allow its script, or the app won't run.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "One bug away",
+                "tone": "bad"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Usable by any app",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "stay",
+            "page": "own"
+          },
+          "output": "Kernel bug: other labs exposed.\nApp page: a stranger to the main site.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "One bug away",
+                "tone": "bad"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Out of reach",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "vm",
+            "page": "stay"
+          },
+          "output": "Kernel bug: stays inside the guest.\nApp page: acts as the logged-in lab.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "Behind a second kernel",
+                "tone": "good"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Usable by any app",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "vm",
+            "page": "csp"
+          },
+          "output": "Kernel bug: stays inside the guest.\nApp page: same address, so it's still inside. The policy has to allow its script, or the app won't run.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "Behind a second kernel",
+                "tone": "good"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Usable by any app",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "vm",
+            "page": "own"
+          },
+          "output": "Kernel bug: stays inside the guest.\nApp page: a stranger to the main site.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "Behind a second kernel",
+                "tone": "good"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Out of reach",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "code": "scan",
+            "page": "stay"
+          },
+          "output": "Kernel bug: scanning found old packages. The attacker brought their own code.\nApp page: acts as the logged-in lab.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "One bug away",
+                "tone": "bad"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Usable by any app",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "scan",
+            "page": "csp"
+          },
+          "output": "Kernel bug: scanning found old packages. The attacker brought their own code.\nApp page: same address, so it's still inside. The policy has to allow its script, or the app won't run.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "One bug away",
+                "tone": "bad"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Usable by any app",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "scan",
+            "page": "own"
+          },
+          "output": "Kernel bug: scanning found old packages. The attacker brought their own code.\nApp page: a stranger to the main site.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Other labs' data",
+                "icon": "🔬",
+                "detail": "One bug away",
+                "tone": "bad"
+              },
+              {
+                "label": "Lab sessions",
+                "icon": "🎫",
+                "detail": "Out of reach",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Scanning and script policies are good habits, and neither moves the wall. Both assume the code inside is roughly on your side. Here it may not be. DNS and the key are still waiting: write them down as known risks, with dates."
+    },
+    {
+      "id": "arm-combo",
+      "type": "choice",
+      "prompt": "One lab's hostile app wants to move *every* lab's robot arm. The facts below were each filed as \"low risk\". Which pair gets it there?",
+      "options": [
+        {
+          "id": "b",
+          "text": "The controller's rule, and the shared supplier key",
+          "correct": false,
+          "feedback": "The key orders parts. The controller wants the server's role, and an app has no role of its own."
+        },
+        {
+          "id": "a",
+          "text": "The controller's rule, and the reachable metadata address",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The metadata address, and open DNS",
+          "correct": false,
+          "feedback": "That gets the role *out* to the attacker. But the controller only listens inside."
+        },
+        {
+          "id": "d",
+          "text": "Open DNS, and the shared supplier key",
+          "correct": false,
+          "feedback": "A stolen key and a big bill. No arm moves."
+        }
+      ],
+      "explanation": "The app asks the metadata address for the server's role, then shows it to a controller that obeys anyone with that role. Each fact had a comforting answer: \"it's internal\", \"it needs our role\". Together they're a remote control. Block the address, and have the controller check app *and* lab.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Controller",
+            "icon": "🦾",
+            "detail": "Listens inside only. Obeys any caller that holds the server's role"
+          },
+          {
+            "label": "Metadata address",
+            "icon": "☁️",
+            "detail": "Gives the server's role to any program that asks. Apps can reach it"
+          },
+          {
+            "label": "Name lookups",
+            "icon": "📡",
+            "detail": "Apps may ask any DNS server"
+          },
+          {
+            "label": "Supplier key",
+            "icon": "🔑",
+            "detail": "One key, given to every app, to order parts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bench-config",
+      "type": "spot",
+      "prompt": "A robotics platform uses this rule file for apps from strangers. Tap the line that leaves an exit for data, even though web traffic is locked down.",
+      "language": "yaml",
+      "code": [
+        "app: gripper-helper",
+        "isolation: microvm",
+        "limits:",
+        "  cpu_seconds: 30",
+        "  memory_mb: 512",
+        "network:",
+        "  default: deny",
+        "  allow_https:",
+        "    - parts.example",
+        "  dns: public",
+        "secrets: none"
+      ],
+      "targets": [
+        10
+      ],
+      "explanation": "`dns: public` lets the app ask any name server about any name, and the name can carry data. The allowed host deserves a question as well (can anyone open an account at the supplier?), but it's needed for the job. Resolve names in the proxy instead."
+    },
+    {
+      "id": "fix-match",
+      "type": "match",
+      "prompt": "Match each weakness on a platform for strangers' code to the fix that addresses its cause.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A page can use the main site's cookie",
+          "right": "Serve it from another domain"
+        },
+        {
+          "id": "b",
+          "left": "An app sees a shared API key",
+          "right": "Put a broker in front"
+        },
+        {
+          "id": "c",
+          "left": "One app slows everyone down",
+          "right": "Set limits per app"
+        },
+        {
+          "id": "d",
+          "left": "A host bug reaches all customers",
+          "right": "Give each its own kernel"
+        }
+      ],
+      "explanation": "Each fix targets what is *shared*: an origin, a key, a budget, a kernel. That's a good way to review any platform. List what strangers share, and decide each one on purpose."
+    },
+    {
+      "id": "last-addition",
+      "type": "choice",
+      "prompt": "A robotics platform has microVMs, a separate domain, a proxy, a key broker and limits. An app reads one lab's designs, as allowed, then shows them to a student without access. Which addition would have caught it?",
+      "options": [
+        {
+          "id": "b",
+          "text": "A network rule that also covers traffic between servers",
+          "correct": false,
+          "feedback": "Good against sideways movement. This was one app, showing a page to its own user."
+        },
+        {
+          "id": "a",
+          "text": "A check of each reader against what a record was made from",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A microVM for each user as well as for each app",
+          "correct": false,
+          "feedback": "The student gets a private machine, and the same page."
+        },
+        {
+          "id": "d",
+          "text": "A login prompt inside the app, before designs are shown",
+          "correct": false,
+          "feedback": "The student can log in. Being *known* isn't the same as being *cleared*."
+        }
+      ],
+      "explanation": "Five controls that contain **code**, and a leak made of **data**. A perfectly contained app can still leak between its own users. If you take one thing from this unit to your next design review, take that."
+    }
+  ],
+  "takeaway": "List what strangers' code shares: kernel, origin, network, keys, budget. Decide each one deliberately, or it was decided for you.",
+  "mission": {
+    "title": "Read one sandbox like a sceptic",
+    "brief": "Good sandbox docs say what they don't protect against. Finding that part is a skill you can use on any vendor.",
+    "minutes": 20,
+    "steps": [
+      "Open the security page of one: gVisor, Firecracker, Cloudflare Workers or WebAssembly.",
+      "Find what both sides of the wall still share.",
+      "Find two things it says it does **not** protect against.",
+      "For each, name what else would have to cover it."
+    ],
+    "done": "Two \"not protected\" items, each with the control that has to cover it."
+  }
+}

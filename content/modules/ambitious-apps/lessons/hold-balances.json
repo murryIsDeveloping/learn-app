@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "id": "hold-balances",
+  "kind": "lesson",
+  "title": "\"Let customers keep a balance\"",
+  "goal": "You'll be able to explain why stored money needs a ledger, not a number in a column.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A café chain adds an in-app wallet, stored as `users.balance`. On Monday a customer says £20 is missing. The column says 4.50. What can support prove from it?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "That the customer spent the £20",
+          "correct": false,
+          "feedback": "Maybe. Or a bug did. The number can't say."
+        },
+        {
+          "id": "o1",
+          "text": "Only that it says 4.50 right now",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "That a bug removed the £20",
+          "correct": false,
+          "feedback": "A bug and a latte look exactly the same here."
+        },
+        {
+          "id": "o4",
+          "text": "When the balance last changed, and why",
+          "correct": false,
+          "feedback": "Another column might say when. Nothing here says why."
+        }
+      ],
+      "explanation": "A balance is a conclusion. Overwrite it and the reasoning is gone. Money needs the opposite: keep every movement, and work the balance out from them.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Card top-up",
+            "icon": "💳"
+          },
+          {
+            "id": "n2",
+            "label": "users.balance",
+            "icon": "🔢"
+          },
+          {
+            "id": "n3",
+            "label": "Till",
+            "icon": "☕"
+          },
+          {
+            "id": "n4",
+            "label": "Refund desk",
+            "icon": "🧾"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "+20",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "-3.50",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n2",
+            "label": "+3.50",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "double",
+      "type": "concept",
+      "title": "Money never appears. It moves.",
+      "body": "**Double-entry**: every movement is written twice, out of one account and into another. Each transaction adds up to **zero**. If it doesn't, something invented or destroyed money, and you know at once.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "T-101  top-up",
+          "  card processor     -20.00",
+          "  Maya's wallet      +20.00",
+          "                      -----",
+          "                        0.00"
+        ],
+        "caption": "Two lines, one movement"
+      }
+    },
+    {
+      "id": "unbalanced",
+      "type": "spot",
+      "prompt": "Every transaction in this café wallet ledger should add up to zero. Tap the line that breaks one.",
+      "language": "text",
+      "code": [
+        "T-201 top-up",
+        "  processor          -20.00",
+        "  wallet:maya        +20.00",
+        "T-202 two flat whites",
+        "  wallet:maya         -7.00",
+        "  sales:leeds         +7.00",
+        "T-203 refund, one coffee at 3.50",
+        "  sales:leeds         -3.50",
+        "  wallet:maya         +5.30",
+        "T-204 staff treat",
+        "  marketing           -3.50",
+        "  wallet:sam          +3.50"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "T-203 takes 3.50 from sales and gives 5.30. Two swapped digits, and 1.80 appeared from nowhere. T-204 looks odd but balances: marketing really did pay. A plain `balance` column would have swallowed the typo."
+    },
+    {
+      "id": "twice",
+      "type": "choice",
+      "prompt": "A customer tops up a café wallet by £20 on a train. The reply gets lost, so the app sends the same request again, and she gets £40. Both transactions add up to zero. What would have prevented it?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A stricter zero check on every transaction",
+          "correct": false,
+          "feedback": "Both top-ups balance perfectly. That's the trap."
+        },
+        {
+          "id": "o2",
+          "text": "A unique ID that both tries share",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A limit of one top-up a minute for each customer",
+          "correct": false,
+          "feedback": "The retry may come after 61 seconds. And a real second top-up is refused."
+        },
+        {
+          "id": "o4",
+          "text": "A lock on her wallet while it is updated",
+          "correct": false,
+          "feedback": "It makes the two tries take turns. Both still count."
+        }
+      ],
+      "explanation": "That ID is an **idempotency key**. The app makes it once and sends it with every try. The server sees a key it has already handled, and just repeats what it said before. Networks lose replies all the time, so every request that moves money needs one.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Phone",
+            "icon": "📱"
+          },
+          {
+            "id": "n2",
+            "label": "Wallet API",
+            "icon": "☕"
+          },
+          {
+            "id": "n3",
+            "label": "Ledger",
+            "icon": "📒"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "£20, sent twice",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "+20, +20",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-it",
+      "type": "choice",
+      "prompt": "A café wallet ledger holds a wrong refund: 5.30 instead of 3.50. It was posted last week. How should the team correct it?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Edit the old entry so that it says 3.50",
+          "correct": false,
+          "feedback": "Now last week's reports don't match last week's data."
+        },
+        {
+          "id": "o4",
+          "text": "Adjust the wallet total and leave a comment",
+          "correct": false,
+          "feedback": "Then the total and the entries disagree."
+        },
+        {
+          "id": "o3",
+          "text": "Delete the refund and post it again today",
+          "correct": false,
+          "feedback": "The evidence of the mistake goes with it."
+        },
+        {
+          "id": "o1",
+          "text": "Add new entries that reverse the mistake",
+          "correct": true
+        }
+      ],
+      "explanation": "Ledgers are **append-only**. You fix a mistake with a **reversing entry**, so history shows the error and the correction. Editing the past feels tidier, and it is also exactly what a thief on the inside would do."
+    },
+    {
+      "id": "recon",
+      "type": "concept",
+      "title": "Your books versus the bank",
+      "body": "Your ledger can be perfectly balanced and still wrong. **Reconciliation** compares it with someone else's record, such as the bank's, line by line, often every day. A difference is a **break**, and someone must own it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "April 2024",
+            "detail": "Synapse, a US firm between fintech apps and banks, files for bankruptcy",
+            "icon": "🏦"
+          },
+          {
+            "label": "June 2024",
+            "detail": "Its trustee's first reports show about $85 million less at the banks than customers were owed",
+            "icon": "🕳️",
+            "tone": "bad"
+          },
+          {
+            "label": "Then",
+            "detail": "The records don't agree, and untangling them drags on for well over a year",
+            "icon": "🧶",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "terms",
+      "type": "match",
+      "prompt": "A team is designing a wallet. Match each term to the job it does.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Double entry",
+          "right": "Catches money appearing from nowhere"
+        },
+        {
+          "id": "p2",
+          "left": "Append-only",
+          "right": "Keeps mistakes visible"
+        },
+        {
+          "id": "p3",
+          "left": "Reconciliation",
+          "right": "Catches books that differ from the bank"
+        },
+        {
+          "id": "p4",
+          "left": "Idempotency key",
+          "right": "Stops one top-up counting twice"
+        }
+      ],
+      "explanation": "Double entry and reconciliation get mixed up. Double entry checks your books against themselves. Reconciliation checks them against the outside world. A top-up you never recorded passes the first and fails the second."
+    },
+    {
+      "id": "licence",
+      "type": "choice",
+      "prompt": "A café's app wallet is popular. Now the founder wants customers to spend it at other shops too, and send it to friends. What should the team check before writing code?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Whether balances should be encrypted when stored",
+          "correct": false,
+          "feedback": "Sensible, and no help with a regulator."
+        },
+        {
+          "id": "o1",
+          "text": "Whether this makes them a regulated money business",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Whether friends should confirm each transfer they get",
+          "correct": false,
+          "feedback": "Good UX question. It won't stop the launch."
+        },
+        {
+          "id": "o2",
+          "text": "Whether the ledger table will need splitting up soon",
+          "correct": false,
+          "feedback": "A nice problem to have, later."
+        }
+      ],
+      "explanation": "Holding or moving other people's money is often licensed: e-money or payment services in the UK, money transmission in the US. The line depends on country and detail, so ask a specialist early. This is general information, not legal advice."
+    }
+  ],
+  "takeaway": "If a feature stores value, ask for three things by name: a double-entry ledger, append-only history and regular reconciliation."
+}

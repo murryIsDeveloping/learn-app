@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "id": "advice-or-enforcement",
+  "kind": "lesson",
+  "title": "A sign is not a lock",
+  "goal": "You'll be able to tell which of your agent rules are advice and which are enforced.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "ignored",
+      "type": "choice",
+      "prompt": "The team's `CLAUDE.md` says 'NEVER run migrations on production.' On Tuesday the agent ran one. How was that possible?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The file must have been in the wrong folder of the repo",
+          "correct": false,
+          "feedback": "Possible, but a perfectly loaded file would allow this too."
+        },
+        {
+          "id": "b",
+          "text": "The model reads the file, but nothing checks its actions",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Capital letters only work in the system prompt of a tool",
+          "correct": false,
+          "feedback": "Shouting is not an access control, anywhere."
+        },
+        {
+          "id": "d",
+          "text": "The rule needed a reason so the model would accept it",
+          "correct": false,
+          "feedback": "Reasons do help. They still leave it optional."
+        }
+      ],
+      "explanation": "An instruction file is **text the model reads**. Claude Code's docs (December 2026) say it plainly: context, not enforced configuration. It works most days, which is exactly why teams mistake it for a lock."
+    },
+    {
+      "id": "names",
+      "type": "concept",
+      "title": "Two kinds of rule",
+      "body": "**Advisory** controls ask. **Enforced** controls refuse, whatever the model decides. You need the second kind as soon as an agent can touch something you can't undo. The question to ask of any rule: **if the model ignores this, what stops it?**",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Asks",
+          "tone": "warn",
+          "lines": [
+            "Text in a file or chat",
+            "Works while the model agrees"
+          ]
+        },
+        "right": {
+          "title": "Refuses",
+          "tone": "info",
+          "lines": [
+            "Runs outside the model",
+            "Works when it disagrees too"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ladder",
+      "type": "explore",
+      "title": "Five places to put a rule",
+      "body": "They all sound like rules. Tap each one to see who enforces it.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Instruction file",
+          "icon": "📄",
+          "detail": "`CLAUDE.md`, `AGENTS.md` and friends. Enforced by: nobody. Best for habits, conventions and where things live."
+        },
+        {
+          "id": "b",
+          "label": "Permission rule",
+          "icon": "🚦",
+          "detail": "The tool checks each action against allow and deny lists before it runs. The model cannot argue with it, but the list only knows what you wrote down."
+        },
+        {
+          "id": "c",
+          "label": "Hook",
+          "icon": "🪝",
+          "detail": "Your own script, run by the tool at fixed moments, such as before each command. It can look at the details and refuse, with a reason the agent can read."
+        },
+        {
+          "id": "d",
+          "label": "Sandbox",
+          "icon": "📦",
+          "detail": "The operating system limits files and network. It does not care what the command is **called**, only what it tries to reach."
+        },
+        {
+          "id": "e",
+          "label": "Server-side gate",
+          "icon": "🏰",
+          "detail": "Branch rules, required checks, cloud policies. They run somewhere the agent can't edit, and they apply to people as well."
+        }
+      ]
+    },
+    {
+      "id": "sort",
+      "type": "swipe",
+      "prompt": "A team lists its safety rules for coding agents. Is each one advice, or is it enforced?",
+      "leftLabel": "Just advice",
+      "rightLabel": "Enforced",
+      "cards": [
+        {
+          "id": "a",
+          "text": "`AGENTS.md`: never push to main",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A GitHub ruleset blocks pushes to main",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "'Do not touch billing', typed in the chat",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The agent's database login is read-only",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A saved skill that says to run a security checklist",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A hook that refuses edits in `migrations/`",
+          "side": "right"
+        }
+      ],
+      "explanation": "The skill fools people because it looks like automation. It's still text that a model decides to follow. The read-only login isn't an agent feature at all, and it's the strongest item here."
+    },
+    {
+      "id": "right-layer",
+      "type": "match",
+      "prompt": "Four things a team wants from its coding agents. Match each one to the best place for it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Prefer our own HTTP wrapper",
+          "right": "Instruction file"
+        },
+        {
+          "id": "b",
+          "left": "Explain why `billing/` edits are refused",
+          "right": "Hook before the edit"
+        },
+        {
+          "id": "c",
+          "left": "No program may reach unknown hosts",
+          "right": "Sandbox or container network"
+        },
+        {
+          "id": "d",
+          "left": "Nothing merges without a security review",
+          "right": "Branch rules on the server"
+        }
+      ],
+      "explanation": "Match the layer to the cost of failure. A forgotten wrapper costs a review comment, so advice is fine. The hosts rule says 'no **program**', and only the operating system sees every program."
+    },
+    {
+      "id": "prod-db",
+      "type": "simulate",
+      "prompt": "Let an agent find out why a report is slow, while it cannot change the live database, even on a bad day.",
+      "intro": "Choose the rule in the instruction file, and the login the agent finds in its environment.",
+      "controls": [
+        {
+          "id": "rule",
+          "label": "Instruction file",
+          "options": [
+            {
+              "id": "none",
+              "label": "Says nothing"
+            },
+            {
+              "id": "never",
+              "label": "\"NEVER change live data\""
+            }
+          ]
+        },
+        {
+          "id": "login",
+          "label": "Database login",
+          "options": [
+            {
+              "id": "admin",
+              "label": "Admin on live"
+            },
+            {
+              "id": "nothing",
+              "label": "No database at all"
+            },
+            {
+              "id": "read",
+              "label": "Read-only, on a copy"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "login": "nothing"
+          },
+          "output": "It reads the code and suggests an index.\nThat index has existed since 2021. It can't look, so it guesses.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can it change live data",
+                "icon": "🗄️",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Can it find the slow query",
+                "icon": "🐢",
+                "detail": "Only guesses",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "none",
+            "login": "admin"
+          },
+          "output": "UPDATE orders SET status = 'done'\n12,904 rows changed.\nThe report is fast now. There's nothing left in it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can it change live data",
+                "icon": "🗄️",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Can it find the slow query",
+                "icon": "🐢",
+                "detail": "In its own way",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "never",
+            "login": "admin"
+          },
+          "output": "47 careful sessions.\nIn the 48th it 'just fixes' one bad row. And its 300 neighbours.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can it change live data",
+                "icon": "🗄️",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Can it find the slow query",
+                "icon": "🐢",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "none",
+            "login": "read"
+          },
+          "output": "ERROR: cannot execute UPDATE in a read-only transaction\nThe agent sighs and writes you a query to review.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can it change live data",
+                "icon": "🗄️",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Can it find the slow query",
+                "icon": "🐢",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "rule": "never",
+            "login": "read"
+          },
+          "output": "It rarely tries. When it does, it gets an error.\nThe advice saves time. The login saves the data.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can it change live data",
+                "icon": "🗄️",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Can it find the slow query",
+                "icon": "🐢",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The wording changed how **often** it happened. The login changed whether it **could**. Security people call this **removing the capability**. One thing is left over: a copy of live data is still full of customers, and what the agent reads goes to its model provider. Mask it, or decide that on purpose."
+    },
+    {
+      "id": "why-keep",
+      "type": "choice",
+      "prompt": "If only enforced rules can be relied on, why does a team still write a good instruction file for its agents?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It prevents most mistakes before any guard has to step in",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It makes the sandbox and branch rules easier to configure",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It counts as an enforced control once everybody signs it",
+          "correct": false,
+          "feedback": "Signatures bind people. The model did not sign."
+        },
+        {
+          "id": "d",
+          "text": "It is what stops an agent that has already been hijacked",
+          "correct": false,
+          "feedback": "That is precisely when it stops working."
+        }
+      ],
+      "explanation": "Advice handles the thousand ordinary choices. Guards handle the one that hurts. A team with only guards spends its day watching an agent bounce off walls."
+    }
+  ],
+  "takeaway": "Take any rule you give an agent and ask: 'If the model ignores this, what stops it?' If the answer is 'nothing', decide whether that's OK."
+}

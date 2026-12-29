@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "id": "three-random-strings",
+  "kind": "lesson",
+  "title": "Three Random Strings",
+  "goal": "You'll be able to say what state, nonce and PKCE each stop, and which attack slips past which.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "planted-link",
+      "type": "choice",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Marlowe",
+            "icon": "🦈"
+          },
+          {
+            "id": "n2",
+            "label": "Ines's browser",
+            "icon": "🏄"
+          },
+          {
+            "id": "n3",
+            "label": "Low Tide",
+            "icon": "🌊"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "link with a code",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "her session",
+            "animated": true
+          }
+        ]
+      },
+      "prompt": "Low Tide, a surf school app, lets you connect a calendar. Marlowe stops halfway through connecting *his own*, and sends Ines the final link. She is signed in and taps it. Low Tide checks nothing. What happens?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Her Low Tide account is linked to his calendar",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "His Low Tide account is linked to her calendar",
+          "correct": false,
+          "feedback": "That is the reverse attack. It needs *her* code, and this one is his."
+        },
+        {
+          "id": "o3",
+          "text": "The provider asks her to approve the link first",
+          "correct": false,
+          "feedback": "Approval already happened, in his browser."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing, because the code is tied to his browser",
+          "correct": false,
+          "feedback": "Only if the app ties it. Nothing here does."
+        }
+      ],
+      "explanation": "The link carries his code, and it lands in her session. From now on her surf lessons sync into *his* calendar. This is **CSRF on the callback**. It arrives with every \"Connect your account\" feature."
+    },
+    {
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Ines's code",
+            "icon": "🎫",
+            "tone": "warn"
+          },
+          {
+            "id": "n2",
+            "label": "Marlowe's session",
+            "icon": "🦈",
+            "tone": "bad"
+          },
+          {
+            "id": "n3",
+            "label": "Your server",
+            "icon": "🌊"
+          },
+          {
+            "id": "n4",
+            "label": "Her calendar",
+            "icon": "📅",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "pasted in",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "\"finish my login\"",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "secret + code",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      },
+      "id": "the-other-way",
+      "type": "concept",
+      "title": "Now run it backwards",
+      "body": "Marlowe gets hold of *Ines's* code, from a log or a leaky page. He pastes it into *his own* half-finished login.\n\nYour server swaps it for him, using your client secret. He now has her calendar. This is **authorization code injection**."
+    },
+    {
+      "id": "the-strings",
+      "type": "explore",
+      "title": "Three strings, three checkpoints",
+      "body": "All three are random and made fresh for each login. What differs is who checks them, and when.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "state",
+          "icon": "🎟️",
+          "detail": "Your app puts it in the session and in the outgoing link. It comes back in the redirect. **Your app** compares them. It ties the *redirect* to a browser."
+        },
+        {
+          "id": "h2",
+          "label": "nonce",
+          "icon": "🧾",
+          "detail": "Goes out in the link and comes back *inside the ID token*. **Your app** compares it. It ties the *ID token* to a browser. OpenID Connect only."
+        },
+        {
+          "id": "h3",
+          "label": "PKCE verifier",
+          "icon": "🗝️",
+          "detail": "Your app keeps `code_verifier` and sends only its hash. When the code is swapped, **the provider** checks that they match. It ties the *code* to a browser."
+        }
+      ]
+    },
+    {
+      "id": "state-is-not-enough",
+      "type": "simulate",
+      "prompt": "Low Tide is a server app with a client secret. Find the case where `state` is checked perfectly and Marlowe still gets in.",
+      "intro": "Choose the protection and the attack.",
+      "controls": [
+        {
+          "id": "guard",
+          "label": "Low Tide uses",
+          "options": [
+            {
+              "id": "state",
+              "label": "state, no PKCE"
+            },
+            {
+              "id": "pkce",
+              "label": "PKCE, no state"
+            },
+            {
+              "id": "ignored",
+              "label": "No state, and PKCE the provider ignores"
+            }
+          ]
+        },
+        {
+          "id": "attack",
+          "label": "Marlowe",
+          "options": [
+            {
+              "id": "plant",
+              "label": "Plants his link on Ines"
+            },
+            {
+              "id": "inject",
+              "label": "Pastes her code in his login"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "guard": "state",
+            "attack": "plant"
+          },
+          "output": "Ines's session has a different state. 400.\nThis is the job state was made for.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "His code",
+                "icon": "🎫"
+              },
+              {
+                "id": "n2",
+                "label": "Ines's session",
+                "icon": "🏄"
+              },
+              {
+                "id": "n3",
+                "label": "Stopped",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "wrong state",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "state",
+            "attack": "inject"
+          },
+          "output": "The state is his own. It matches his own session.\nThe code is hers. Nobody compared the two.\n\nHer calendar is now his.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Her code",
+                "icon": "🎫",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Marlowe's session",
+                "icon": "🦈",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Her calendar",
+                "icon": "📅",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "his own state",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "swapped",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "guard": "pkce",
+            "attack": "plant"
+          },
+          "output": "Ines's session sends her verifier. His code was made with his hash.\nThe provider refuses the swap.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "His code",
+                "icon": "🎫"
+              },
+              {
+                "id": "n2",
+                "label": "Ines's session",
+                "icon": "🏄"
+              },
+              {
+                "id": "n3",
+                "label": "Stopped",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "her verifier",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "pkce",
+            "attack": "inject"
+          },
+          "output": "His session sends his verifier. Her code was made with her hash.\nThe provider refuses the swap.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Her code",
+                "icon": "🎫",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Marlowe's session",
+                "icon": "🦈"
+              },
+              {
+                "id": "n3",
+                "label": "Stopped",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "his verifier",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "ignored",
+            "attack": "plant"
+          },
+          "output": "The provider never looks at the verifier.\nHer account is linked to his calendar. True, but this setup has no state at all.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "His code",
+                "icon": "🎫"
+              },
+              {
+                "id": "n2",
+                "label": "Ines's session",
+                "icon": "🏄",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Linked",
+                "icon": "🔗",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "verifier ignored",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "swapped",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "ignored",
+            "attack": "inject"
+          },
+          "output": "The provider never looks at the verifier. He gets in.\nTrue, but this setup has no state at all.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Her code",
+                "icon": "🎫",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Marlowe's session",
+                "icon": "🦈",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Her calendar",
+                "icon": "📅",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "verifier ignored",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "swapped",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Marlowe uses his own valid `state`, so it matches. PKCE stops both attacks, but only if the provider enforces it. The OAuth security guide (RFC 9700) requires PKCE for public clients and recommends it for servers too."
+    },
+    {
+      "id": "who-checks",
+      "type": "match",
+      "prompt": "A login uses OpenID Connect with PKCE. Who checks each value, and when?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "`state`",
+          "right": "Your app, when the browser returns"
+        },
+        {
+          "id": "p2",
+          "left": "`nonce`",
+          "right": "Your app, inside the ID token"
+        },
+        {
+          "id": "p3",
+          "left": "`code_verifier`",
+          "right": "The provider, when the code is swapped"
+        },
+        {
+          "id": "p4",
+          "left": "`redirect_uri`",
+          "right": "The provider, before it shows a login page"
+        }
+      ],
+      "explanation": "`state` and `nonce` get mixed up most. `state` is in the redirect URL, so you can check it before swapping the code. `nonce` is sealed inside the ID token, so you see it only afterwards."
+    },
+    {
+      "id": "constant-state",
+      "type": "spot",
+      "prompt": "Low Tide connects calendars with this code. One line makes a later check pass for everybody. Tap it.",
+      "language": "typescript",
+      "code": [
+        "app.get('/connect', (req, res) => {",
+        "  const state = sha256url(APP_SECRET)",
+        "  const verifier = randomString(43)",
+        "  Object.assign(req.session, { state, verifier })",
+        "  res.redirect(authUrl(state, sha256url(verifier)))",
+        "})",
+        "app.get('/callback', async (req, res) => {",
+        "  const { code, state } = req.query",
+        "  if (state !== req.session.state) return deny(res)",
+        "  const tokens = await swap(code, req.session.verifier)",
+        "  await saveCalendar(req.session.userId, tokens)",
+        "  res.redirect('/settings')",
+        "})"
+      ],
+      "targets": [
+        2
+      ],
+      "explanation": "It looks random, but a hash of a fixed secret is the *same for every login*. Marlowe reads it from his own. PKCE still protects this app, if the provider enforces it. A test that proves the fix: start a login in browser A, finish it in browser B, and expect a refusal."
+    },
+    {
+      "id": "we-have-a-secret",
+      "type": "choice",
+      "prompt": "A vendor connects your users' accounts and says: \"Our server has a client secret, so we skipped PKCE.\" What does the secret *not* prove?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Which browser started this login",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Which application is swapping the code",
+          "correct": false,
+          "feedback": "That is exactly what it proves."
+        },
+        {
+          "id": "o3",
+          "text": "That the code came from the provider",
+          "correct": false,
+          "feedback": "The provider only accepts codes it issued."
+        },
+        {
+          "id": "o4",
+          "text": "That the code has not been used before",
+          "correct": false,
+          "feedback": "The provider tracks that on its own side."
+        }
+      ],
+      "explanation": "The secret proves *your server* is asking. In code injection your server really is asking, on the wrong person's behalf. Something has to tie the code to the browser that began: PKCE, or a checked `nonce`. PKCE is cheap: one more value to keep per login, and a provider that enforces it."
+    }
+  ],
+  "takeaway": "Tie every callback to the browser that started it: `state` for the return trip, PKCE for the code. A client secret ties it only to your server."
+}

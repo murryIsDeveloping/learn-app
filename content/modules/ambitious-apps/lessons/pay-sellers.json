@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "id": "pay-sellers",
+  "kind": "lesson",
+  "title": "\"Let's pay our sellers\"",
+  "goal": "You'll be able to spot how marketplace money can leave before the trouble arrives.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "A furniture marketplace takes card payments from buyers and pays sellers the same evening. Which of these could leave the marketplace out of pocket?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "An honest seller goes bust before delivering",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A seller buys from himself with stolen cards",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A seller sets a price nobody will pay",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "A seller is paid and never ships the table",
+          "correct": true
+        }
+      ],
+      "explanation": "In all three, the seller has the money when the buyers' banks ask for it back. Only two involve a crook. Going bust is **credit risk**, and it costs you exactly the same.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Buyer",
+            "icon": "🛋️"
+          },
+          {
+            "id": "n2",
+            "label": "Marketplace",
+            "icon": "🏪"
+          },
+          {
+            "id": "n3",
+            "label": "Seller",
+            "icon": "🪚"
+          },
+          {
+            "id": "n4",
+            "label": "Seller's bank",
+            "icon": "🏦"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "pays by card",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "order",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "payout tonight",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "chargeback",
+      "type": "concept",
+      "title": "The payment that un-happens",
+      "body": "A cardholder can dispute a payment through their bank. That's a **chargeback**. The usual window is around **120 days**, and for goods it often starts at the expected delivery date. Your payout left on day zero.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Day 0",
+            "detail": "Buyer pays, seller gets the payout",
+            "icon": "💸"
+          },
+          {
+            "label": "Day 14",
+            "detail": "Seller closes the account",
+            "icon": "👋",
+            "tone": "warn"
+          },
+          {
+            "label": "Day 45",
+            "detail": "Chargebacks start to arrive",
+            "icon": "📬",
+            "tone": "bad"
+          },
+          {
+            "label": "Day 46",
+            "detail": "You look for someone to bill. It's you.",
+            "icon": "🪞",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "payout-lab",
+      "type": "simulate",
+      "prompt": "A fake seller runs £10,000 of stolen cards through his own furniture shop. Keep the marketplace's loss under £5,000.",
+      "intro": "Bank warnings arrive on day 10, and you freeze the account that day. A **reserve** is a slice of each payout that you hold back for a while.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "Pay out",
+          "options": [
+            {
+              "id": "now",
+              "label": "Same evening"
+            },
+            {
+              "id": "later",
+              "label": "After 14 days"
+            }
+          ]
+        },
+        {
+          "id": "reserve",
+          "label": "New sellers",
+          "options": [
+            {
+              "id": "hold",
+              "label": "Hold back 40%"
+            },
+            {
+              "id": "none",
+              "label": "Paid in full"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "now",
+            "reserve": "none"
+          },
+          "output": "Lost: 10,000\nHe had all of it before anyone complained.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Lost",
+                "value": 10000,
+                "tone": "bad"
+              },
+              {
+                "label": "Limit",
+                "value": 5000
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "now",
+            "reserve": "hold"
+          },
+          "output": "Lost: 6,000\nThe reserve helped. The speed still hurt.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Lost",
+                "value": 6000,
+                "tone": "bad"
+              },
+              {
+                "label": "Limit",
+                "value": 5000
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "later",
+            "reserve": "none"
+          },
+          "output": "Lost: 0\nEvery payout was still pending on day 10.\nBut if the warnings had come on day 15, you'd have lost it all.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Lost",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Limit",
+                "value": 5000
+              }
+            ],
+            "unit": "£"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "later",
+            "reserve": "hold"
+          },
+          "output": "Lost: 0\nAnd 40% is still in hand if warnings come late.\nHonest new sellers will grumble.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Lost",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Limit",
+                "value": 5000
+              }
+            ],
+            "unit": "£"
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Time is the control. Fraud needs your payout to be faster than the complaint. Delay and reserves annoy good sellers, so vary them by trust: strict when new, faster with a clean history."
+    },
+    {
+      "id": "names",
+      "type": "match",
+      "prompt": "Match each marketplace trick to what is really happening.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Payment method cashing",
+          "right": "Seller and buyer are one thief with stolen cards"
+        },
+        {
+          "id": "p2",
+          "left": "Bust-out",
+          "right": "Builds a good record, then vanishes"
+        },
+        {
+          "id": "p3",
+          "left": "Payout redirect",
+          "right": "Someone else edits the bank details"
+        },
+        {
+          "id": "p4",
+          "left": "Money laundering",
+          "right": "Fake sales make dirty money look earned"
+        }
+      ],
+      "explanation": "Cashing and laundering look alike: both use sham sales. In cashing the cards are stolen, so chargebacks give it away. In laundering nobody was robbed at the till, so nobody complains. Quiet, pointless sales deserve a look."
+    },
+    {
+      "id": "kyc",
+      "type": "choice",
+      "prompt": "A furniture marketplace opens to sellers in three new countries tomorrow. What is \"know your customer\" (KYC) checking for here?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "That the buyer can afford the table they ordered",
+          "correct": false,
+          "feedback": "That's the card issuer's decision."
+        },
+        {
+          "id": "o1",
+          "text": "That the person being paid is real, and may be paid",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "That the seller's account has a strong login",
+          "correct": false,
+          "feedback": "That protects the account. It doesn't say who owns it."
+        },
+        {
+          "id": "o2",
+          "text": "That the seller's furniture matches its photos",
+          "correct": false,
+          "feedback": "That's listing quality. Someone else's headache."
+        }
+      ],
+      "explanation": "KYC, or KYB for a business, confirms who gets the money and screens them against sanctions lists. Payment providers can do much of it for you. Ask who is responsible, because \"we thought you did it\" is a poor defence."
+    },
+    {
+      "id": "payout-code",
+      "type": "spot",
+      "prompt": "This payout job runs every evening. Tap the line that lets a thief who got into a seller's account an hour ago be paid tonight.",
+      "language": "typescript",
+      "code": [
+        "for (const s of await sellersDue(today)) {",
+        "  if (s.status !== \"active\") continue;",
+        "  const owed = await ledger.balance(s.id);",
+        "  if (owed < MIN_PAYOUT) continue;",
+        "  const held = await reserves.for(s.id);",
+        "  const bank = await bankDetails.latest(s.id);",
+        "  await payouts.send({",
+        "    to: bank.accountId,",
+        "    amount: owed - held,",
+        "    key: `${s.id}:${today}`,",
+        "  });",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`latest` trusts whatever was typed last, even an hour ago. Check when it changed: hold payouts for a few days after a new bank account, and tell the seller through their old contact details. The `key` line is fine: it stops a double payout."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A marketplace founder says: \"Our payment provider handles the risk.\" Which question tests that best?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Does the provider hold a PCI certificate?",
+          "correct": false,
+          "feedback": "It should. That says nothing about who pays for fraud."
+        },
+        {
+          "id": "o3",
+          "text": "Does the provider offer fraud scoring?",
+          "correct": false,
+          "feedback": "A score is advice. You want to know who loses money."
+        },
+        {
+          "id": "o1",
+          "text": "Whose balance goes negative after a chargeback?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "How many countries can the provider pay out to?",
+          "correct": false,
+          "feedback": "Good for growth. Silent on liability."
+        }
+      ],
+      "explanation": "It's in the contract and often in one setting. On many marketplace set-ups the platform is liable for its sellers' losses. That should be a decision someone made, not a surprise in month four."
+    }
+  ],
+  "takeaway": "Money you have paid out should still be recoverable when the complaint arrives. If it isn't, pay later or hold some back.",
+  "mission": {
+    "title": "Find out who pays",
+    "brief": "Marketplace liability is often one setting and one paragraph. Seeing how a real provider explains it makes the idea stick.",
+    "minutes": 15,
+    "steps": [
+      "Search for \"Stripe Connect risk management\" and open the official page.",
+      "Find the table that compares who is responsible for negative balances.",
+      "Pick an imaginary marketplace and decide which side you'd choose.",
+      "Write the one question you would ask its founder."
+    ],
+    "done": "You can say in one sentence who loses money when a seller vanishes, under each option."
+  }
+}

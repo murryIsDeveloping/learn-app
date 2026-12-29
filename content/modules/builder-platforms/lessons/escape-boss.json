@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 1,
+  "id": "escape-boss",
+  "kind": "boss",
+  "title": "Boss: The Paper Trail",
+  "goal": "You'll be able to trace where confidential data ends up in an app you've never seen.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "radar-code",
+      "type": "spot",
+      "prompt": "A law firm app shows matter summaries. Reads are checked per user. Tap the line that lets one lawyer receive what was fetched for another.",
+      "language": "typescript",
+      "code": [
+        "async function summary(user: User, client: string) {",
+        "  const key = `summary:${client}`",
+        "  const hit = await cache.get(key)",
+        "  if (hit) return hit",
+        "",
+        "  const rows = await docket.matters(client, { as: user })",
+        "  const text = summarise(rows)",
+        "  await cache.set(key, text, { ttl: 3600 })",
+        "  return text",
+        "}"
+      ],
+      "targets": [
+        2
+      ],
+      "explanation": "The key names the client, not the reader. The first visitor's view is served to everybody for an hour. The `cache.set` line only obeys the key. Add `user.id`, or better a hash of the rights used, to the key. Then ask how long an hour-old yes is acceptable."
+    },
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "**Docket** lets law firm staff build apps on client matters. Some matters are walled off: only named lawyers may know them. Which parts of this app can carry walled data past the wall?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The weekly email",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The fee averages",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The assistant's memory",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The client search",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The timesheets",
+          "correct": false
+        }
+      ],
+      "explanation": "An email is a copy with a new audience. Averages can be subtracted. Memory is shared storage in a friendly voice. The search asks the source for each person and keeps nothing, and timesheets are stored per viewer.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Matter Radar",
+            "icon": "📡",
+            "detail": "Summarises all open matters. Reads as the lawyer who clicks Refresh"
+          },
+          {
+            "label": "Weekly email",
+            "icon": "✉️",
+            "detail": "Sends that summary to the whole department"
+          },
+          {
+            "label": "Fees page",
+            "icon": "📊",
+            "detail": "Average fee per client and month, free filters"
+          },
+          {
+            "label": "Assistant",
+            "icon": "🤖",
+            "detail": "'Remembers useful facts' for all users"
+          },
+          {
+            "label": "Client search",
+            "icon": "🔎",
+            "detail": "Asks Docket live, as the person searching. Keeps nothing"
+          },
+          {
+            "label": "Timesheets",
+            "icon": "⏱️",
+            "detail": "Hours per matter. Each lawyer can read back only their own"
+          }
+        ]
+      }
+    },
+    {
+      "id": "who-refresh",
+      "type": "choice",
+      "prompt": "An app at a law firm reads matters as whoever clicks Refresh, then emails the summary to the whole department. The team says it is safe because it \"runs as the viewer\". What did they miss?",
+      "options": [
+        {
+          "id": "c",
+          "text": "The app should run as the head of the department",
+          "correct": false,
+          "feedback": "She may see the most of all. The email would only get more interesting."
+        },
+        {
+          "id": "d",
+          "text": "The lawyer never agreed to have her rights used",
+          "correct": false,
+          "feedback": "She clicked Refresh and got what she may see. The other 80 people are the problem."
+        },
+        {
+          "id": "a",
+          "text": "The rights of one reader decide what many receive",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The email server has no viewer to run as",
+          "correct": false,
+          "feedback": "True, and beside the point. The summary was already written with one lawyer's access."
+        }
+      ],
+      "explanation": "The viewer of the *read* and the audience of the *write* are different people. Whenever they differ, the reader's rights prove nothing about the audience."
+    },
+    {
+      "id": "radar-lab",
+      "type": "simulate",
+      "prompt": "Everyone's email must lead to all they may see and nothing more, also after somebody leaves the team.",
+      "intro": "Matter 7 is walled: only Lena may know it exists. She refreshes the app on Friday, and the email goes to 80 people. Next week Lena changes teams.",
+      "controls": [
+        {
+          "id": "build",
+          "label": "The summary is built",
+          "options": [
+            {
+              "id": "once",
+              "label": "Once, as the refresher"
+            },
+            {
+              "id": "each",
+              "label": "For each recipient"
+            },
+            {
+              "id": "low",
+              "label": "Once, only from matters without a wall"
+            }
+          ]
+        },
+        {
+          "id": "body",
+          "label": "The email contains",
+          "options": [
+            {
+              "id": "full",
+              "label": "The summary"
+            },
+            {
+              "id": "link",
+              "label": "A link to the app"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "build": "once",
+            "body": "full"
+          },
+          "output": "80 inboxes: 'Matter 7: hostile takeover of...'",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Matter 7",
+                "icon": "🧱"
+              },
+              {
+                "id": "n2",
+                "label": "Summary",
+                "icon": "📝",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Lena",
+                "icon": "👩‍⚖️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Other 79",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "included",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "sees 7",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "learn of 7",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "once",
+            "body": "link"
+          },
+          "output": "80 links to one saved summary. Matter 7 is in it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Matter 7",
+                "icon": "🧱"
+              },
+              {
+                "id": "n2",
+                "label": "Summary",
+                "icon": "📝",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Lena",
+                "icon": "👩‍⚖️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Other 79",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "included",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "sees 7",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "learn of 7",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "each",
+            "body": "full"
+          },
+          "output": "80 summaries, each cut to its reader. Correct on Friday.\nNext week Lena has left the team. Matter 7 is still in her inbox, for good.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Matter 7",
+                "icon": "🧱"
+              },
+              {
+                "id": "n2",
+                "label": "Summary",
+                "icon": "📝",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Lena",
+                "icon": "👩‍⚖️",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Other 79",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "only for Lena",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "keeps 7",
+                "animated": true,
+                "tone": "bad"
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "without 7",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "each",
+            "body": "link"
+          },
+          "output": "Each link builds a summary for whoever opens it, with their rights right now.\nLena sees matter 7 on Friday. After she moves, she doesn't.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Matter 7",
+                "icon": "🧱"
+              },
+              {
+                "id": "n2",
+                "label": "Summary",
+                "icon": "📝",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Lena",
+                "icon": "👩‍⚖️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Other 79",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "only for Lena",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "sees 7",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "without 7",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "build": "low",
+            "body": "full"
+          },
+          "output": "One summary, no walled matters. Safe for everybody.\nLena may see matter 7, and her email never mentions it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Matter 7",
+                "icon": "🧱"
+              },
+              {
+                "id": "n2",
+                "label": "Summary",
+                "icon": "📝",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Lena",
+                "icon": "👩‍⚖️",
+                "tone": "warn"
+              },
+              {
+                "id": "n4",
+                "label": "Other 79",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never used",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "without 7",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "without 7",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "low",
+            "body": "link"
+          },
+          "output": "One summary, no walled matters. Safe, and one click away.\nLena may see matter 7, and won't find it here.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Matter 7",
+                "icon": "🧱"
+              },
+              {
+                "id": "n2",
+                "label": "Summary",
+                "icon": "📝",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Lena",
+                "icon": "👩‍⚖️",
+                "tone": "warn"
+              },
+              {
+                "id": "n4",
+                "label": "Other 79",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "never used",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "without 7",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "without 7",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The email copies; the link *asks*. A summary built when it is opened, with the opener's rights, is right today and next week. If you can live without walled matters in the email, leaving them out is cheaper and also safe. What never works is one person's view, sent to many."
+    },
+    {
+      "id": "fee-average",
+      "type": "choice",
+      "prompt": "A fees page shows average fees per client with free filters. A minimum group of 5 matters is enforced. How can someone still learn the fee of one walled matter?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare one group of six with the same group minus one",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Ask for the same average several times in a row",
+          "correct": false,
+          "feedback": "Same question, same answer. Nothing to subtract."
+        },
+        {
+          "id": "c",
+          "text": "Pick a client with fewer than five matters",
+          "correct": false,
+          "feedback": "The minimum blocks that one. It's the attack the team thought of."
+        },
+        {
+          "id": "d",
+          "text": "Sort the averages and read the highest one",
+          "correct": false,
+          "feedback": "It is an average of five or more. No single fee is on the page."
+        }
+      ],
+      "explanation": "Six and five both pass. Subtract the totals and one matter is left. Fixed reports, or leaving walled matters out of the numbers entirely, would stop it. Leaving them out is simpler, and slightly wrong. Say so on the page."
+    },
+    {
+      "id": "label-fill",
+      "type": "blank",
+      "prompt": "A summary is made from a matter for \"Lena only\" and one for \"the whole team\". Describe what a flow control system does.",
+      "template": "The summary gets the {{1}} of both labels, so only {{2}} may read it. Letting the team read it takes a signed {{3}}.",
+      "answers": [
+        "join",
+        "Lena",
+        "declassification"
+      ],
+      "distractors": [
+        "union",
+        "the team",
+        "delegation"
+      ],
+      "code": false,
+      "explanation": "The join is the strictest mix. A union would let the team in. Lena alone can read it until somebody with authority over the walled matter signs a lower label. Delegation is about acting for someone, not about lowering labels."
+    },
+    {
+      "id": "fixes",
+      "type": "swipe",
+      "prompt": "Matter 7's name has leaked into an app's shared memory at a law firm. Does this step deal with the leak that already happened, or only with future ones?",
+      "leftLabel": "Past leak",
+      "rightLabel": "Future ones",
+      "cards": [
+        {
+          "id": "d",
+          "text": "Give each user a separate memory",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Stop the app from reading walled matters",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Delete the facts made from matter 7",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "List who opened the assistant since Friday",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Tell the lawyer who is responsible for the wall",
+          "side": "left"
+        }
+      ],
+      "explanation": "Design fixes feel productive, so teams start there. The copies are still out. Find them, remove them, find out who saw them, and tell the person who has duties to the client."
+    },
+    {
+      "id": "worst-combo",
+      "type": "choice",
+      "prompt": "A law firm app combines several features. Which pair creates a risk that neither has alone?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reading as the user, and memory shared by all",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Reading as the user, and a live client search",
+          "correct": false,
+          "feedback": "Both check the person who is looking. That's how it should be."
+        },
+        {
+          "id": "c",
+          "text": "Free filters, and timesheets stored per viewer",
+          "correct": false,
+          "feedback": "Free filters are risky with or without the timesheets."
+        },
+        {
+          "id": "d",
+          "text": "A weekly email, and a live client search",
+          "correct": false,
+          "feedback": "The email is risky by itself. The search keeps nothing it could add."
+        }
+      ],
+      "explanation": "Reading as the user is the *safe* choice, and shared memory is fine for public facts. Combined, the most trusted user fills the memory for the least trusted one. That's the shape to look for in any app: high-privilege read, low-privilege reader."
+    }
+  ],
+  "takeaway": "For each output of an app, name its audience first. Then check that everyone in it may see every input.",
+  "mission": {
+    "title": "Follow one fact around",
+    "brief": "Tracing a single fact teaches more than a diagram, and it makes a great question for a colleague.",
+    "minutes": 20,
+    "steps": [
+      "Pick an everyday product you use, such as a shared calendar or a group chat.",
+      "Choose one harmless fact you typed into it. List every place it may have been copied: notifications, search, exports, emails.",
+      "For each place, write who can see it there.",
+      "Mark the places that would survive if you deleted the original.",
+      "Ask a colleague which place they would have missed."
+    ],
+    "done": "A list of at least five places, each with its audience, and one the two of you disagreed on.",
+    "caution": "Use your own data only, and do not test other people's accounts."
+  }
+}

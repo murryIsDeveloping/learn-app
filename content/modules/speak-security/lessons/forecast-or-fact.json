@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "id": "forecast-or-fact",
+  "kind": "lesson",
+  "title": "A forecast and a fact",
+  "goal": "You'll be able to use EPSS and KEV together without mixing them up.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "both-right",
+      "type": "choice",
+      "prompt": "On 29 December 2026 the Android flaw `CVE-2025-48633` was in the KEV catalogue. EPSS gave it 0.3%. How can both be right?",
+      "options": [
+        {
+          "id": "a",
+          "text": "KEV records past attacks, EPSS forecasts new ones",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "KEV counts the victims, EPSS counts the attackers",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "KEV measures the damage, EPSS measures the effort",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "KEV is always newer, and EPSS is updated yearly",
+          "correct": false,
+          "feedback": "EPSS scores are recalculated every day."
+        }
+      ],
+      "explanation": "**KEV** is CISA's list of flaws with evidence of real attacks. **EPSS** is a model's estimate of activity in the *next 30 days*. EPSS's own FAQ says that when a flaw is in KEV, go by KEV, even if the EPSS score is low.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "lookup CVE-2025-48633"
+          },
+          {
+            "kind": "output",
+            "text": "KEV: listed, added 2025-12-02"
+          },
+          {
+            "kind": "output",
+            "text": "EPSS: 0.0026"
+          }
+        ]
+      }
+    },
+    {
+      "id": "small-print",
+      "type": "concept",
+      "title": "The small print",
+      "body": "KEV needs three things: a CVE ID, reliable evidence of attacks (failed attempts count) and a clear action to take. EPSS covers every scored CVE, but asks if *anyone, anywhere* will see attacks. Neither knows whether you even use the software.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "All in KEV",
+            "value": 1874
+          },
+          {
+            "label": "EPSS under 10%",
+            "value": 450,
+            "tone": "warn"
+          },
+          {
+            "label": "EPSS under 1%",
+            "value": 52,
+            "tone": "bad"
+          }
+        ],
+        "caption": "KEV entries and their EPSS, 29 December 2026"
+      }
+    },
+    {
+      "id": "percentile",
+      "type": "choice",
+      "prompt": "In late 2026, an alert about a bakery's till software says: \"EPSS 0.036, 90th percentile.\" Which sentence belongs in your report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "About a 4% chance of attack activity within 30 days",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "About a 90% chance of attack activity within 30 days",
+          "correct": false,
+          "feedback": "That is its rank, not its chance."
+        },
+        {
+          "id": "c",
+          "text": "About a 4% chance that our bakery will be attacked",
+          "correct": false,
+          "feedback": "EPSS looks at the whole world, not at you."
+        },
+        {
+          "id": "d",
+          "text": "About 90% of attackers already know how to use it",
+          "correct": false
+        }
+      ],
+      "explanation": "The **probability** is 0.036. The **percentile** says it ranks above 90% of all scored CVEs, which is easy because most score close to zero. \"90th percentile\" sounds terrifying on a slide. Quote the probability first."
+    },
+    {
+      "id": "not-in-kev",
+      "type": "multi",
+      "prompt": "A flaw in your bakery's till software isn't in KEV. Which of these could be the reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nobody has shown reliable evidence of attacks",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It has never been given a CVE ID",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "There is no clear fix or action for it yet",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Its CVSS score is below the limit for KEV",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "CISA tested it, and it can't be exploited",
+          "correct": false
+        }
+      ],
+      "explanation": "KEV has no severity limit, and CISA says that being *exploitable* isn't what gets a flaw listed. So \"not in KEV\" means \"no entry\". It never means \"safe\", and code that you only use in-house normally can't appear there at all."
+    },
+    {
+      "id": "who-says",
+      "type": "swipe",
+      "prompt": "Which source can tell you this?",
+      "leftLabel": "KEV",
+      "rightLabel": "EPSS",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Attackers have really used this one",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Activity in the coming month looks likely",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "There is a clear action to take",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "How this flaw ranks against all scored CVEs",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Quiet so far, but one to watch",
+          "side": "right"
+        }
+      ],
+      "explanation": "KEV looks back and needs evidence. EPSS looks forward and always has a guess ready. \"Quiet so far, but one to watch\" is where EPSS earns its keep: no known attacks yet, and a rising number."
+    },
+    {
+      "id": "policy",
+      "type": "spot",
+      "prompt": "A bakery chain writes rules for handling alerts. One rule misuses EPSS. Tap it.",
+      "language": "text",
+      "code": [
+        "1 In KEV: handle first, whatever the EPSS",
+        "2 Not in KEV: let EPSS help decide the order",
+        "3 EPSS under 1%: close it, there is no risk",
+        "4 No CVE, our own code: judge it by hand",
+        "5 Look at open alerts again every week"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "A low chance *somewhere in the world, this month* isn't \"no risk\" for you. On 29 December 2026, 52 flaws in KEV scored below 1%. Use EPSS to order the queue, not to empty it."
+    },
+    {
+      "id": "three-tills",
+      "type": "choice",
+      "prompt": "A bakery chain can patch one thing today. Which one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 7.5: attacks are known, and it faces the internet",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The 9.8: critical always comes before high",
+          "correct": false,
+          "feedback": "It is switched off. Nobody can reach it."
+        },
+        {
+          "id": "c",
+          "text": "The 8.1: it has the highest EPSS of the three",
+          "correct": false,
+          "feedback": "A forecast, on a machine outsiders can't reach."
+        },
+        {
+          "id": "d",
+          "text": "Whichever is quickest, so the list gets shorter",
+          "correct": false
+        }
+      ],
+      "explanation": "Known attacks plus an open door beats a bigger number behind a wall. The 8.1 is next. The switched-off till can wait until somebody wants to switch it on, and that's worth writing down.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "CVSS  EPSS  KEV  Where",
+          "9.8   0.2%  no   old till, switched off",
+          "7.5   6%    yes  online order page",
+          "8.1   12%   no   office printer, no outside access"
+        ]
+      }
+    }
+  ],
+  "takeaway": "When someone quotes an EPSS percentile, ask for the probability. When someone says \"not in KEV\", ask what else we know."
+}

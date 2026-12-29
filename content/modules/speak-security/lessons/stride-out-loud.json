@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "id": "stride-out-loud",
+  "kind": "lesson",
+  "title": "Say the threat, not the label",
+  "goal": "You'll be able to write threats that a team can discuss, test and fix.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "hammer",
+      "type": "choice",
+      "prompt": "An auction winner says, \"I never placed that bid.\" It came in by phone, and nothing shows who's right. Whatever really happened, which STRIDE threat describes the *auction house's* problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Repudiation",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Spoofing",
+          "correct": false,
+          "feedback": "Perhaps somebody did pretend. The problem is that you can't tell."
+        },
+        {
+          "id": "c",
+          "text": "Tampering",
+          "correct": false,
+          "feedback": "Nobody has changed any data."
+        },
+        {
+          "id": "d",
+          "text": "Elevation of privilege",
+          "correct": false,
+          "feedback": "A clerk may enter bids. That power was meant."
+        }
+      ],
+      "explanation": "**Repudiation** is the one people skip: someone denies an action and nobody can prove otherwise. Any feature with money, consent or approval brings it in. The answer is evidence: who, what, when, in a log that bidders and staff can't edit.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Spoofing",
+            "icon": "🎭",
+            "detail": "Posing as someone else"
+          },
+          {
+            "label": "Tampering",
+            "icon": "✏️",
+            "detail": "Changing data"
+          },
+          {
+            "label": "Repudiation",
+            "icon": "🙅",
+            "detail": "Denying an action, with no proof either way"
+          },
+          {
+            "label": "Information disclosure",
+            "icon": "👀",
+            "detail": "Showing it to the wrong people"
+          },
+          {
+            "label": "Denial of service",
+            "icon": "🚧",
+            "detail": "Making it unusable"
+          },
+          {
+            "label": "Elevation of privilege",
+            "icon": "🪜",
+            "detail": "Gaining power you shouldn't have"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sentence",
+      "type": "concept",
+      "title": "A label is not a threat",
+      "body": "STRIDE helps you *find* threats. To discuss one, say it in full: **who**, with **what access**, can **do what**, so that **what goes wrong**. Then people can disagree with a part of it, and that's when a threat model starts working.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Label",
+          "tone": "warn",
+          "lines": [
+            "\"Tampering\"",
+            "Everyone nods",
+            "Nothing to test"
+          ]
+        },
+        "right": {
+          "title": "Threat",
+          "tone": "good",
+          "lines": [
+            "A logged-in bidder can",
+            "edit a rival's bid,",
+            "so a lot sells too low"
+          ]
+        }
+      }
+    },
+    {
+      "id": "properties",
+      "type": "match",
+      "prompt": "Each STRIDE letter breaks a promise. Match the event at an auction to the promise it breaks.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A bidder uses a rival's session",
+          "right": "Authenticity"
+        },
+        {
+          "id": "p2",
+          "left": "A bid is lowered after the hammer",
+          "right": "Integrity"
+        },
+        {
+          "id": "p3",
+          "left": "A clerk's bid leaves no record of who called",
+          "right": "Non-repudiation"
+        },
+        {
+          "id": "p4",
+          "left": "The secret reserve price leaks",
+          "right": "Confidentiality"
+        },
+        {
+          "id": "p5",
+          "left": "The site is flooded in the last ten seconds",
+          "right": "Availability"
+        }
+      ],
+      "explanation": "Rival's session: spoofing. Lowered bid: tampering. No record: repudiation. Leaked price: information disclosure. Flood: denial of service. The missing sixth is elevation of privilege, which breaks *authorisation*. Authenticity and non-repudiation blur: one is \"is it really them?\", the other \"could we prove it later?\""
+    },
+    {
+      "id": "mismatch",
+      "type": "spot",
+      "prompt": "An auction house lists threats and planned answers. One answer doesn't touch its threat. Tap it.",
+      "language": "text",
+      "code": [
+        "1 Bid changed after hammer: lock the lot on close",
+        "2 Bidder denies a bid: encrypt the bid table",
+        "3 Reserve price leaks: drop it from the bidder API",
+        "4 Bots flood the last minute: limit per account",
+        "5 Stolen session bids: ask for a PIN on big bids"
+      ],
+      "targets": [
+        2
+      ],
+      "explanation": "Encryption keeps bids *secret*. To answer \"I never did that\", you need *evidence*: who, when, how confirmed, in a log nobody can edit. Line 4 isn't perfect, since bots can have many accounts, but it does work on the threat it names."
+    },
+    {
+      "id": "build",
+      "type": "blank",
+      "prompt": "Write a full threat for an auction site, in the order who, access, action, harm.",
+      "template": "A {{1}} with {{2}} can {{3}}, so that {{4}}.",
+      "answers": [
+        "losing bidder",
+        "a normal account",
+        "cancel the winning bid",
+        "they buy the lot cheaply"
+      ],
+      "distractors": [
+        "STRIDE category T",
+        "high severity"
+      ],
+      "code": false,
+      "explanation": "Every part is useful. \"A normal account\" tells testers which login to use. \"Cancel the winning bid\" is the test. \"Buy the lot cheaply\" tells the business why it matters. The label can go in brackets at the end."
+    },
+    {
+      "id": "s-or-e",
+      "type": "swipe",
+      "prompt": "Spoofing or elevation of privilege? Sort these events from an auction house.",
+      "leftLabel": "Pretends to be someone",
+      "rightLabel": "Gains powers they shouldn't have",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Bids through another person's open session",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A bidder opens the auctioneer's controls",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A fake clerk tablet joins the network",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A clerk makes themselves a manager",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A caller uses a known bidder's number",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A bidder's request runs as an admin job",
+          "side": "right"
+        }
+      ],
+      "explanation": "Spoofing lies about *who*. Elevation keeps the same person and adds *power*. Devices and services can be spoofed too, not only people. If you're stuck between them, write the sentence and move on: the fix matters more than the letter."
+    },
+    {
+      "id": "redo",
+      "type": "choice",
+      "prompt": "An auction site already has a threat model. Which planned change needs it looked at again?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Partner sites may place bids for their own members",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Lot descriptions will be shown in three more languages",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Bids move to a faster database with the same rules",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Clerks get a new screen for what they do already",
+          "correct": false
+        }
+      ],
+      "explanation": "Now another company's system says *who* is bidding, and you believe it. That's a new trust boundary, with a possible **confused deputy** and a new repudiation story. New party, new data or new power: those are the triggers to look for."
+    }
+  ],
+  "takeaway": "In your next design discussion, turn one worry into a full sentence: who, with what access, can do what, so that what goes wrong?",
+  "mission": {
+    "title": "Five threats for an app that isn't there",
+    "brief": "Threat modelling is easiest to learn on something invented: no politics, no deadline, and nobody's feelings get hurt.",
+    "minutes": 25,
+    "steps": [
+      "Invent an app where people pay, share or approve something. A school-trip organiser works well.",
+      "Sketch it: people, systems, stored data, and arrows for what moves between them.",
+      "Mark every arrow where you start trusting somebody new.",
+      "Write five threats as full sentences. Make at least one of them repudiation.",
+      "Circle the one you would fix first, and write why."
+    ],
+    "done": "One photo of a sketch with five sentences next to it, and one circle."
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "id": "origins-for-strangers",
+  "kind": "lesson",
+  "title": "A home of their own",
+  "goal": "You'll be able to host strangers' web pages without lending them your login.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "same-path",
+      "type": "choice",
+      "prompt": "**Pocketcade** hosts games written by its players at `pocketcade.example/play/42`. Players log in on the same address. What can game 42 do to a visitor who is logged in?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Act as the visitor on Pocketcade",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Only draw inside its own part of the page",
+          "correct": false,
+          "feedback": "Paths divide pages for people. Browsers only look at scheme, host and port."
+        },
+        {
+          "id": "c",
+          "text": "Only read cookies that are not `HttpOnly`",
+          "correct": false,
+          "feedback": "It can do more. Requests from this address carry them anyway."
+        },
+        {
+          "id": "d",
+          "text": "Nothing, because the visitor chose to open it",
+          "correct": false,
+          "feedback": "Opening a game isn't agreeing to hand over an account."
+        }
+      ],
+      "explanation": "Same scheme, host and port means same **origin**. The game's script can call your API with the visitor's cookie and read the answers. `HttpOnly` protects the cookie's text, not its power."
+    },
+    {
+      "id": "site",
+      "type": "concept",
+      "title": "Moving next door is not enough",
+      "body": "Try `games.pocketcade.example`. New origin, better. But still the same **site**: a page there can set a cookie for all of `pocketcade.example`. Planting cookies on a neighbour is called **cookie tossing**. GitHub moved user pages to `github.io` in 2013, partly because of this.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Same origin",
+          "tone": "warn",
+          "lines": [
+            "Scheme, host and port match",
+            "Scripts share everything"
+          ]
+        },
+        "right": {
+          "title": "Same site",
+          "tone": "info",
+          "lines": [
+            "Registered domain matches",
+            "Cookies can cross subdomains"
+          ]
+        }
+      }
+    },
+    {
+      "id": "psl",
+      "type": "concept",
+      "title": "The list that says \"strangers live here\"",
+      "body": "How does a browser know that `ana.github.io` and `ben.github.io` are strangers? From the **Public Suffix List**. If a domain is on it, no page may set a cookie for the whole domain. Hosting many builders under one domain? It belongs on that list.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "ana.apps…",
+            "icon": "🧩"
+          },
+          {
+            "id": "n2",
+            "label": "apps domain",
+            "icon": "🌐"
+          },
+          {
+            "id": "n3",
+            "label": "ben.apps…",
+            "icon": "🧩"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "cookie for all?",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "would reach",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "origin-lab",
+      "type": "simulate",
+      "prompt": "Host games so that they can't touch the main site *or* each other.",
+      "intro": "Players log in on the main site. A hostile game would love their session, or another game's saved data.",
+      "controls": [
+        {
+          "id": "domain",
+          "label": "Games live on",
+          "options": [
+            {
+              "id": "main",
+              "label": "The main site's domain"
+            },
+            {
+              "id": "other",
+              "label": "A separate domain"
+            }
+          ]
+        },
+        {
+          "id": "each",
+          "label": "Each game gets",
+          "options": [
+            {
+              "id": "path",
+              "label": "A path"
+            },
+            {
+              "id": "psl",
+              "label": "Its own subdomain, domain on the list"
+            },
+            {
+              "id": "sub",
+              "label": "Its own subdomain"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "domain": "main",
+            "each": "path"
+          },
+          "output": "Main site: wide open\nOther games: open\nOne origin for everybody. The game is the site.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Main site",
+                "icon": "🏠",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Bad game",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Other game",
+                "icon": "🎮",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "wide open",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "open",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "domain": "main",
+            "each": "sub"
+          },
+          "output": "Main site: cookies cross\nOther games: cookies cross\nSeparate origins, one site. Cookies still travel.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Main site",
+                "icon": "🏠",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Bad game",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Other game",
+                "icon": "🎮",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "cookies cross",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "cookies cross",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "domain": "main",
+            "each": "psl"
+          },
+          "output": "You listed your own main domain as a place where strangers live.\nBrowsers no longer share a cookie across pocketcade.example. Login on its other subdomains is gone.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Main site",
+                "icon": "🏠",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Bad game",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Other game",
+                "icon": "🎮",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "login broken",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "closed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "domain": "other",
+            "each": "path"
+          },
+          "output": "Main site: safe\nOther games: open\nThe session is safe. The games share one origin and can read each other's saves.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Main site",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Bad game",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Other game",
+                "icon": "🎮",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "safe",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "open",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "domain": "other",
+            "each": "sub"
+          },
+          "output": "Main site: safe\nOther games: cookies cross\nBetter. But one game can still plant a cookie that all others receive.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Main site",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Bad game",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Other game",
+                "icon": "🎮",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "safe",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "cookies cross",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "domain": "other",
+            "each": "psl"
+          },
+          "output": "Main site: safe\nOther games: closed\nEvery game is a stranger to everyone. Exactly right.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Main site",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Bad game",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Other game",
+                "icon": "🎮",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n1",
+                "label": "safe",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "closed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two separations: strangers from you, and strangers from each other. Start early. The list ships inside browsers and other software, so an entry can take months to reach everyone, and removing one is just as slow."
+    },
+    {
+      "id": "iframe",
+      "type": "spot",
+      "prompt": "A platform shows builders' apps inside its own page. The app files are served from the platform's own address. Tap the line that cancels the protection.",
+      "language": "html",
+      "code": [
+        "<iframe",
+        "  title=\"Ana's game\"",
+        "  src=\"/apps/42/index.html\"",
+        "  sandbox=\"allow-scripts allow-same-origin\"",
+        "  referrerpolicy=\"no-referrer\"",
+        "  loading=\"lazy\">",
+        "</iframe>"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`allow-scripts` alone gives the frame an origin that matches nothing. Adding `allow-same-origin` gives it *yours* back, and its script can then remove the sandbox. MDN strongly discourages the pair for same-origin content. The `src` is worth moving too: opened in its own tab, there's no frame and no sandbox."
+    },
+    {
+      "id": "post-message",
+      "type": "choice",
+      "prompt": "A sandboxed game asks the platform to save a score with `postMessage`. Its frame has no real origin, so `event.origin` is the text \"null\". How should the platform know who is asking?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare `event.source` with the frame it created",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Accept the message when the origin is `\"null\"`",
+          "correct": false,
+          "feedback": "Every sandboxed frame says that, including one an attacker embeds."
+        },
+        {
+          "id": "c",
+          "text": "Trust the game ID sent inside the message",
+          "correct": false,
+          "feedback": "That's a name tag the game wrote for itself."
+        },
+        {
+          "id": "d",
+          "text": "Accept all messages, since saving is harmless",
+          "correct": false,
+          "feedback": "Today it saves a score. Next month it spends coins."
+        }
+      ],
+      "explanation": "The platform knows which frame it opened for game 42, so it can compare. The message only says *what*; the frame says *who*. Then treat it like any request: may game 42 do this, for this player?"
+    },
+    {
+      "id": "own-domain",
+      "type": "multi",
+      "prompt": "What does putting builders' apps on a separate domain **not** solve?",
+      "options": [
+        {
+          "id": "c",
+          "text": "An app sending what it reads to another server",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Scripts reading the platform's API answers with its login cookie",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Scripts reading the platform's pages",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "An app showing data its viewer shouldn't see",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A fake login form inside an app",
+          "correct": true
+        }
+      ],
+      "explanation": "The separate domain stops scripts *reading* with the platform's session. Keep `SameSite` cookies and CSRF checks for requests that *do* things. The app still has whatever you gave it, and people still type passwords into convincing boxes. Show clearly, outside the frame, that this is a user-built app."
+    }
+  ],
+  "takeaway": "If strangers can publish HTML on your platform, put it on a domain you'd be happy to lose.",
+  "mission": {
+    "title": "Break your own sandbox",
+    "brief": "Ten lines of HTML on your own machine make the sandbox rules stick for good.",
+    "minutes": 20,
+    "steps": [
+      "In an empty folder, make `app.html` with a script that writes `self.origin` on the page, then tries to write `document.cookie`.",
+      "Make `host.html` with an iframe to it and `sandbox=\"allow-scripts\"`. Serve the folder with any local web server.",
+      "Open `host.html`. Note the origin the app prints (`null`), and the error it throws for the cookie.",
+      "Add `allow-same-origin` and reload. Note what changed.",
+      "Open `app.html` directly in a tab. Where did the sandbox go?"
+    ],
+    "done": "Three results side by side: sandboxed, sandboxed with `allow-same-origin`, and opened directly.",
+    "caution": "Local files only. No need to try it on a real site."
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "id": "work-offline",
+  "kind": "lesson",
+  "title": "\"Make it work offline\"",
+  "goal": "You'll be able to predict what goes stale, or comes back wrong, when an app works without a connection.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "A lift-inspection app syncs each building's records to the inspector's tablet, so it works in basements. An inspector leaves the company, with his tablet in a drawer, offline. What is now true?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The server can block what he reads tonight",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "He can still read the buildings on it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A remote wipe won't reach it yet",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "It will try to upload when it reconnects",
+          "correct": true
+        }
+      ],
+      "explanation": "Offline means the tablet answers its own questions. The server can refuse the next sync, but it can't reach into a drawer. You've handed out a photocopy, and photocopies don't check permissions.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n2",
+            "label": "Tablet",
+            "icon": "📱"
+          },
+          {
+            "id": "n3",
+            "label": "Inspector",
+            "icon": "🦺"
+          },
+          {
+            "id": "n4",
+            "label": "Records",
+            "icon": "🏢"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "synced Monday",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "stored copy",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "opens, no signal",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "lease",
+      "type": "concept",
+      "title": "Lend it, don't give it",
+      "body": "You can't recall a copy, but you can make it run out. A **lease** is permission with an end time. The app keeps the data encrypted and stops opening it after, say, 3 days without contact. A determined owner may beat it. A drawer won't.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Monday",
+            "detail": "Synced, with a 3-day lease",
+            "icon": "📥",
+            "tone": "good"
+          },
+          {
+            "label": "Tuesday",
+            "detail": "He leaves the company",
+            "icon": "👋"
+          },
+          {
+            "label": "Thursday",
+            "detail": "Lease ends. The app stops opening the records.",
+            "icon": "⏳",
+            "tone": "good"
+          },
+          {
+            "label": "Next month",
+            "detail": "Someone finds the tablet",
+            "icon": "🗄️"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync-lab",
+      "type": "simulate",
+      "prompt": "Let honest inspectors work underground, but don't simply accept the work of someone who was suspended.",
+      "intro": "Rui was suspended on Tuesday at 09:00. His offline tablet uploads an inspection on Friday. He signed it on Wednesday.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "At upload, check",
+          "options": [
+            {
+              "id": "now",
+              "label": "What the server says about him"
+            },
+            {
+              "id": "then",
+              "label": "What the tablet says he could do"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "label": "Trust the time from",
+          "options": [
+            {
+              "id": "tablet",
+              "label": "The tablet's clock"
+            },
+            {
+              "id": "server",
+              "label": "The server, with the tablet's as a note"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "then",
+            "when": "tablet"
+          },
+          "output": "Accepted: signed \"Monday 16:00\".\nHe had set the clock back.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Rui's tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Lift 4: safe",
+                "icon": "🛗",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"Monday\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "accepted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "then",
+            "when": "server"
+          },
+          "output": "Accepted. The tablet still thinks he's an inspector.\nIt hasn't heard any news since Monday.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Rui's tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Lift 4: safe",
+                "icon": "🛗",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"I may do this\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "accepted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "now",
+            "when": "tablet"
+          },
+          "output": "Suspended since Tuesday, signed \"Monday\"?\nLooks fine, so it was accepted. The clock lied.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Rui's tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Lift 4: safe",
+                "icon": "🛗",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"Monday\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "accepted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "now",
+            "when": "server"
+          },
+          "output": "Held for review: arrived after his suspension,\nand the claimed time can't be proved.\nA colleague re-checks the lift.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Rui's tablet",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Sync",
+                "icon": "🔄",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Review pile",
+                "icon": "🗂️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"Monday\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Treat a late upload as a **claim**, not a fact. The device's clock, user and permissions are all just things it says. Honest late work exists too, so send doubtful cases to a person instead of dropping them."
+    },
+    {
+      "id": "zombie",
+      "type": "choice",
+      "prompt": "A clinic deletes a patient's notes on the server on Monday. On Friday a tablet that was offline all week reconnects, and the notes are back. What most likely happened?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "A colleague typed the same notes in again",
+          "correct": false,
+          "feedback": "With the same spelling mistakes?"
+        },
+        {
+          "id": "o1",
+          "text": "The tablet uploaded its old copy as if it were new",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The database restored itself from a backup",
+          "correct": false,
+          "feedback": "Not by itself, and not on the tablet's schedule."
+        },
+        {
+          "id": "o3",
+          "text": "The server's delete request had failed on Monday",
+          "correct": false,
+          "feedback": "They were gone until the tablet spoke up."
+        }
+      ],
+      "explanation": "The server had *nothing*, the tablet had *something*, and the sync believed the tablet. The fix is a **tombstone**: a small marker that says \"deleted, stay deleted\". It matters doubly when someone has asked for their data to be erased.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Monday",
+            "detail": "Notes deleted on the server",
+            "icon": "🗑️"
+          },
+          {
+            "label": "Mon to Fri",
+            "detail": "A tablet sits offline with a copy",
+            "icon": "📱"
+          },
+          {
+            "label": "Friday",
+            "detail": "The tablet reconnects",
+            "icon": "🔄"
+          }
+        ]
+      }
+    },
+    {
+      "id": "merge",
+      "type": "spot",
+      "prompt": "This server function merges offline edits from tablets. Tap the line that lets a tablet win every conflict by lying.",
+      "language": "typescript",
+      "code": [
+        "export async function mergeEdit(user: User, edit: Edit) {",
+        "  const current = await records.get(edit.recordId);",
+        "  if (!current || current.deletedAt) return \"gone\";",
+        "  if (!(await mayEdit(user, current))) return \"denied\";",
+        "  if (edit.madeAt <= current.updatedAt) return \"stale\";",
+        "  await history.keep(current);",
+        "  await records.save({",
+        "    ...current,",
+        "    ...pickAllowed(edit.fields),",
+        "    updatedAt: new Date(),",
+        "  });",
+        "  return \"saved\";",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "**Last writer wins**, and the writer says when \"last\" was. A tablet set to next year beats everybody, even by accident. Compare version numbers from the server instead. Permission, deletion and history are all handled properly here."
+    },
+    {
+      "id": "words",
+      "type": "blank",
+      "prompt": "Finish the offline design note.",
+      "template": "Local data has a {{1}}, so it runs out. A delete leaves a {{2}}, so it stays deleted. The server treats each upload as a {{3}} and checks it again.",
+      "answers": [
+        "lease",
+        "tombstone",
+        "claim"
+      ],
+      "distractors": [
+        "backup",
+        "timestamp"
+      ],
+      "code": false,
+      "explanation": "Each word answers one kind of staleness: old permission, old data and old promises. A timestamp helps with none of them alone, because the device writes its own."
+    }
+  ],
+  "takeaway": "Treat whatever an offline device tells you as a claim. Check it against what the server knows now, and send the doubtful ones to a person."
+}

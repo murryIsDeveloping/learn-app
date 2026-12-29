@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "id": "search-and-filters",
+  "kind": "lesson",
+  "title": "\"Just add search and filters\"",
+  "goal": "You'll be able to find what a search feature reveals without ever showing it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Hatch is a hiring app. Team leads can search candidates, but the salary a candidate asked for is hidden from them. The search box also accepts \"salary over 60,000\". What can a team lead learn?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Nothing, because the column is hidden",
+          "correct": false,
+          "feedback": "The *column* is hidden. The answer isn't."
+        },
+        {
+          "id": "o3",
+          "text": "Only how many candidates there are",
+          "correct": false,
+          "feedback": "A count per question adds up fast."
+        },
+        {
+          "id": "o4",
+          "text": "Only the highest salary anyone asked for",
+          "correct": false,
+          "feedback": "Why stop at the highest?"
+        },
+        {
+          "id": "o1",
+          "text": "Roughly what each candidate asked for",
+          "correct": true
+        }
+      ],
+      "explanation": "Whether a person *appears* is an answer. Ask twice with different numbers and you have a range. It's called **inference**, and the search box is an **oracle**. The team lead then walks into the offer meeting knowing Ola's number, offers just that, and Ola never learns why.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "On screen",
+          "tone": "neutral",
+          "lines": [
+            "Name: Ola Berg",
+            "Role: Designer",
+            "Salary: hidden"
+          ]
+        },
+        "right": {
+          "title": "In the filter",
+          "tone": "neutral",
+          "lines": [
+            "Salary over 60,000?",
+            "1 result: Ola Berg"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rule",
+      "type": "concept",
+      "title": "If they can't see it, they can't ask about it",
+      "body": "The rule is short: a field that a person can't **view** is also one they can't **filter, sort or group** by. Sorting counts, because an ordered list leaks the order. The price: somebody has to maintain the list of allowed fields for each role, and new fields must start as \"no\".",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Display",
+            "icon": "👁️",
+            "detail": "Hides the salary"
+          },
+          {
+            "label": "Filter",
+            "icon": "🔎",
+            "detail": "Same rule needed"
+          },
+          {
+            "label": "Sort",
+            "icon": "↕️",
+            "detail": "Same rule needed"
+          },
+          {
+            "label": "Count and chart",
+            "icon": "📊",
+            "detail": "Same rule needed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "A hiring app lets the browser send filters. Tap the line that lets a user ask about hidden fields.",
+      "language": "typescript",
+      "code": [
+        "async function search(req: Request, user: User) {",
+        "  const page = clamp(req.query.page, 1, 100);",
+        "  const where: Filter[] = [];",
+        "  for (const [field, value] of params(req.query.f)) {",
+        "    where.push({ field, equals: value });",
+        "  }",
+        "  const rows = await candidates.find({",
+        "    where,",
+        "    teamId: user.teamId,",
+        "    limit: 25,",
+        "    offset: (page - 1) * 25,",
+        "  });",
+        "  return rows.map((row) => visibleFields(row, user));",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Any field name is accepted. The last line hides fields from the *output*, which is why this passes a quick review. Check each field against a list of what this user may filter by. The team limit is right, and it is the server's own value."
+    },
+    {
+      "id": "leaks",
+      "type": "swipe",
+      "prompt": "A colleague can't open a confidential file called \"Project Heron\". Does this search feature give away that it exists?",
+      "leftLabel": "Safe",
+      "rightLabel": "Gives it away",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "A sidebar counts all matching files",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A popular-searches list for the whole company",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"1 result hidden: ask for access\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Autocomplete suggests \"Project Heron\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "The same empty page for \"none\" and \"not allowed\"",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Results filtered by the reader's access",
+          "side": "left"
+        }
+      ],
+      "explanation": "Each side feature has its own query, and each needs the access rule. The same empty page has a price: honest people get stuck. Tell everyone who to ask, without naming a file. \"Ask for access\" can be right too. Just choose it on purpose: with some titles, the title *is* the secret."
+    },
+    {
+      "id": "index",
+      "type": "concept",
+      "title": "The copy beside your database",
+      "body": "Fast search usually runs on a separate **index**, a copy of your data. Copies have two habits: they arrive late, and they forget the rules. Elastic's own docs warn that filtered aliases aren't a secure way to restrict documents, and that totals for the whole index can still be available to restricted users.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Database",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n2",
+            "label": "Search index",
+            "icon": "🔎",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Results",
+            "icon": "📋"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "copied, a bit late",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "which rules?",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift",
+      "type": "choice",
+      "prompt": "A hiring app deletes candidates on request. Three weeks later a recruiter finds one of them through search, and clicking gives \"not found\". What is the best lasting fix?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Delete from the index too, then compare the two daily",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Hide search results that lead to a missing page",
+          "correct": false,
+          "feedback": "The name and summary are still in the index, and in the results feed."
+        },
+        {
+          "id": "o3",
+          "text": "Retry index deletes that fail, up to five times",
+          "correct": false,
+          "feedback": "Better. The one that fails six times stays, silently."
+        },
+        {
+          "id": "o4",
+          "text": "Rebuild the whole index from the database every quarter",
+          "correct": false,
+          "feedback": "That's up to three months of ghosts."
+        }
+      ],
+      "explanation": "It's called **index drift**. Updates get lost, so sending the delete isn't enough. A regular comparison catches what the queue dropped. Add search, caches and backups to your list of places where \"deleted\" has to happen."
+    },
+    {
+      "id": "cost",
+      "type": "match",
+      "prompt": "Search is also a way to make your database sweat. Match each limit to what it prevents.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A maximum page size",
+          "right": "One request returns everything"
+        },
+        {
+          "id": "p2",
+          "left": "A query time limit",
+          "right": "One odd search blocks the others"
+        },
+        {
+          "id": "p3",
+          "left": "A list of sortable fields",
+          "right": "A sort with no index behind it"
+        },
+        {
+          "id": "p4",
+          "left": "A per-user rate limit",
+          "right": "Somebody copies the data slowly"
+        }
+      ],
+      "explanation": "Page size and rate limit look alike. A page limit caps one request. A rate limit caps patience: 25 rows at a time still adds up to everybody. Copying a whole dataset through normal pages is called **scraping**."
+    }
+  ],
+  "takeaway": "If a user can't see a field, they can't filter, sort, count or autocomplete by it. Check all four.",
+  "mission": {
+    "title": "Interview a search box",
+    "brief": "Search features answer more questions than their designers planned. You can see it in tools you already use.",
+    "minutes": 15,
+    "steps": [
+      "Open an app that you use normally and that has filters, such as a shop or a job site.",
+      "List every way it answers a question: results, counts, sorting, suggestions, \"no access\" messages.",
+      "For each, write what somebody could learn without opening a single item.",
+      "Pick one and write how you would design it for a company with secrets."
+    ],
+    "done": "A short list of answers the search gives away, with one redesigned.",
+    "caution": "Just use it as a normal visitor. Don't try to reach data that isn't meant for you."
+  }
+}

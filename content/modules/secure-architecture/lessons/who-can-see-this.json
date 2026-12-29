@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "id": "who-can-see-this",
+  "kind": "lesson",
+  "title": "Who Can See This?",
+  "goal": "You'll be able to choose a permission model that survives sharing, and spot stale permission checks.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "role-soup",
+      "type": "choice",
+      "prompt": "A theatre app has three roles: admin, editor, viewer. Now Ines edits *one* show and views another, and a guest may read one script until Friday. The team sticks to roles. What happens?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A new role for almost every show and person",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Editors slowly lose access to their own shows",
+          "correct": false,
+          "feedback": "It goes the other way. People collect access."
+        },
+        {
+          "id": "o3",
+          "text": "Role checks get too slow to run on each page",
+          "correct": false,
+          "feedback": "Checking a role is cheap. Naming them is the problem."
+        },
+        {
+          "id": "o4",
+          "text": "Guests can no longer be given any access at all",
+          "correct": false,
+          "feedback": "They can: by inventing `show-12-script-guest`."
+        }
+      ],
+      "explanation": "This is **role explosion**. Roles answer \"what kind of person are you?\". Sharing asks \"what are you *to this thing*?\". The moment a product adds a Share button, plain roles are the wrong shape."
+    },
+    {
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Ines",
+            "icon": "🧑‍🎨"
+          },
+          {
+            "id": "n2",
+            "label": "Hamlet",
+            "icon": "💀"
+          },
+          {
+            "id": "n3",
+            "label": "Script",
+            "icon": "📜"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "edits",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "contains",
+            "animated": true
+          }
+        ]
+      },
+      "id": "three-models",
+      "type": "explore",
+      "title": "Three ways to say who may",
+      "body": "You will meet these in design docs, usually as abbreviations.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "RBAC",
+          "icon": "🎭",
+          "detail": "**Role-based.** Your role decides. Simple to explain and to audit. Weak at \"only this one\"."
+        },
+        {
+          "id": "h2",
+          "label": "ABAC",
+          "icon": "📋",
+          "detail": "**Attribute-based.** Facts decide: department, time, place, status. Flexible. Hard to answer \"who can see this?\" by looking."
+        },
+        {
+          "id": "h3",
+          "label": "ReBAC",
+          "icon": "🕸️",
+          "detail": "**Relationship-based.** Links decide: Ines *edits* Hamlet, and the script *belongs to* Hamlet. Made for sharing and folders. Google's Zanzibar paper made it famous."
+        }
+      ]
+    },
+    {
+      "id": "rule-to-model",
+      "type": "match",
+      "prompt": "Which approach fits each rule in a theatre app most naturally?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Stage managers can edit every schedule",
+          "right": "Role-based (RBAC)"
+        },
+        {
+          "id": "p2",
+          "left": "Only in rehearsal hours, from the theatre's network",
+          "right": "Attribute-based (ABAC)"
+        },
+        {
+          "id": "p3",
+          "left": "Whoever can open a folder can open its scripts",
+          "right": "Relationship-based (ReBAC)"
+        },
+        {
+          "id": "p4",
+          "left": "Nobody approves their own expenses",
+          "right": "Separation of duties"
+        }
+      ],
+      "explanation": "The folder rule tempts people to use roles, but it depends on *which* folder. **Separation of duties** is not a model. It is a rule you can add to any of them: two different people for one sensitive action."
+    },
+    {
+      "id": "new-enemy",
+      "type": "simulate",
+      "prompt": "Ines removes Marlowe from the \"Hamlet\" folder, and *then* adds a page about redundancies. She did it in the right order. Find how Marlowe reads the page anyway.",
+      "intro": "Choose what Ines did, and how fresh the permission answers are.",
+      "controls": [
+        {
+          "id": "order",
+          "label": "Ines",
+          "options": [
+            {
+              "id": "wrong",
+              "label": "Adds the page, then removes him"
+            },
+            {
+              "id": "right",
+              "label": "Removes him, then adds the page"
+            }
+          ]
+        },
+        {
+          "id": "fresh",
+          "label": "Permission answers",
+          "options": [
+            {
+              "id": "cache",
+              "label": "May be 30 seconds old"
+            },
+            {
+              "id": "sync",
+              "label": "At least as new as the page"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "order": "right",
+            "fresh": "cache"
+          },
+          "output": "Page: brand new. Permission answer: 20 seconds old.\n\"Marlowe? Yes, he is in the folder.\"\n\nHe reads it.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "10:00:00",
+                "detail": "Marlowe is removed",
+                "icon": "✂️"
+              },
+              {
+                "label": "10:00:05",
+                "detail": "The page is added",
+                "icon": "📄"
+              },
+              {
+                "label": "10:00:20",
+                "detail": "Marlowe looks. An old \"yes\" is used",
+                "icon": "🥷",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "order": "right",
+            "fresh": "sync"
+          },
+          "output": "The answer must be at least as new as the page.\nBy then he had been removed. Refused.\n\nThe price: some checks now wait for a fresh answer.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "10:00:00",
+                "detail": "Marlowe is removed",
+                "icon": "✂️"
+              },
+              {
+                "label": "10:00:05",
+                "detail": "The page is added",
+                "icon": "📄"
+              },
+              {
+                "label": "10:00:20",
+                "detail": "Marlowe looks. A fresh \"no\"",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "order": "wrong",
+            "fresh": "cache"
+          },
+          "output": "He was still in the folder when the page appeared.\nThat leak is Ines's order, not the cache. Try the right order.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "10:00:00",
+                "detail": "The page is added",
+                "icon": "📄"
+              },
+              {
+                "label": "10:00:03",
+                "detail": "Marlowe looks. He is a member",
+                "icon": "🥷",
+                "tone": "bad"
+              },
+              {
+                "label": "10:00:05",
+                "detail": "Marlowe is removed",
+                "icon": "✂️"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "order": "wrong",
+            "fresh": "sync"
+          },
+          "output": "He was still in the folder when the page appeared.\nPerfectly fresh answers cannot fix the wrong order.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "10:00:00",
+                "detail": "The page is added",
+                "icon": "📄"
+              },
+              {
+                "label": "10:00:03",
+                "detail": "Marlowe looks. He is a member",
+                "icon": "🥷",
+                "tone": "bad"
+              },
+              {
+                "label": "10:00:05",
+                "detail": "Marlowe is removed",
+                "icon": "✂️"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The Zanzibar paper calls this the **new enemy problem**: an old permission used on new content. You accept it whenever you cache decisions or put roles in a long-lived token. Ask \"how old may a yes be?\""
+    },
+    {
+      "id": "the-count",
+      "type": "spot",
+      "prompt": "A guest may open only two scripts at Understudy, a theatre app. This search endpoint filters the list properly. Tap the line that still tells the guest about scripts they cannot open.",
+      "language": "typescript",
+      "code": [
+        "router.get('/scripts', async (req, res) => {",
+        "  const found = await scripts.search(req.query.q)",
+        "  const visible = await onlyVisible(req.user, found)",
+        "",
+        "  res.json({",
+        "    items: visible.slice(0, 20),",
+        "    total: found.length,",
+        "  })",
+        "})"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "Search \"redundancies\": zero items, total 3. The guest now knows there are three. This is an **oracle**: something that answers questions it should not. Count after filtering. Check suggestions, facets and error messages for the same leak."
+    },
+    {
+      "id": "central-brain",
+      "type": "choice",
+      "prompt": "A company moves all permission rules from its 12 services into one central service. Each service asks it \"may Ines do this?\" Which new risk is the team accepting?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "If it is down, everyone must refuse or guess",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Rules get harder to find than they were before",
+          "correct": false,
+          "feedback": "The opposite. That is the main reason to do it."
+        },
+        {
+          "id": "o3",
+          "text": "Services no longer need to check anything",
+          "correct": false,
+          "feedback": "They must still ask, and obey the answer."
+        },
+        {
+          "id": "o4",
+          "text": "Each service must learn the rules by itself",
+          "correct": false,
+          "feedback": "That is what they are moving away from."
+        }
+      ],
+      "explanation": "In the jargon, the brain is the **policy decision point** and each service is an **enforcement point**. A brain can only help services that ask. Agree now that \"no answer\" means no, and which few pages may be an exception."
+    }
+  ],
+  "takeaway": "Sharing is about relationships, not roles. A cached \"yes\" outlives the person's access, so decide on purpose how old a \"yes\" may be."
+}

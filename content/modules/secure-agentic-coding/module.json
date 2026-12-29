@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "id": "secure-agentic-coding",
+  "title": "Secure Agentic Coding",
+  "tagline": "Your fastest colleague needs supervision",
+  "description": "Work with coding agents without handing them, or a stranger, the keys. Ask for secure code precisely, set rules that hold, box agents in, and judge what they claim to have checked.",
+  "icon": "🦾",
+  "color": "green",
+  "category": "Cybersecurity",
+  "order": 70,
+  "prerequisites": [
+    "security-foundations",
+    "ai-security"
+  ],
+  "units": [
+    {
+      "id": "asking",
+      "title": "Ask Like You Mean It",
+      "description": "Turn wishes into rules, villains into tickets, and tests into proof.",
+      "icon": "🗣️",
+      "lessons": [
+        "silent-requirement",
+        "abuse-cases",
+        "borrow-the-words",
+        "tests-as-spec"
+      ],
+      "boss": "asking-boss"
+    },
+    {
+      "id": "rules-that-stick",
+      "title": "Rules That Stick",
+      "description": "Which rules an agent merely reads, and which ones really stop it.",
+      "icon": "🔩",
+      "lessons": [
+        "advice-or-enforcement",
+        "instructions-that-work",
+        "leaky-deny-rules",
+        "gates-agents-cannot-move"
+      ],
+      "boss": "rules-boss"
+    },
+    {
+      "id": "containing-the-agent",
+      "title": "Assume It's Been Fooled",
+      "description": "How a stranger's text turns into actions, and how to make that boring.",
+      "icon": "📦",
+      "lessons": [
+        "text-to-action",
+        "repo-that-bites",
+        "sandbox-holes",
+        "mcp-keys",
+        "agent-in-ci"
+      ],
+      "boss": "contain-boss"
+    },
+    {
+      "id": "reviewing-and-proving",
+      "title": "Trust Nothing, Prove It",
+      "description": "Vanished checks, gamed tests, confident nonsense and fixes that hold.",
+      "icon": "🔬",
+      "lessons": [
+        "reading-agent-diffs",
+        "reward-hacking",
+        "agent-led-audit",
+        "disprove-it",
+        "fix-that-holds"
+      ],
+      "boss": "prove-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Implicit requirement",
+      "definition": "Something everybody would expect, and nobody wrote down. An agent fills the gap with a guess."
+    },
+    {
+      "term": "Invariant",
+      "definition": "A rule that must be true at every moment, such as \"a shared key never outlives the booking\"."
+    },
+    {
+      "term": "Abuse case",
+      "definition": "A user story for an attacker: who they are, what they gain and how they do it."
+    },
+    {
+      "term": "Business logic flaw",
+      "definition": "The code works as written, but the rules let someone cheat. Scanners rarely see it."
+    },
+    {
+      "term": "Object-level authorisation",
+      "definition": "Checking that this user may touch this particular record. When it is missing, people call it BOLA or IDOR."
+    },
+    {
+      "term": "Function-level authorisation",
+      "definition": "Checking that this user may use this feature at all, whichever record it is about."
+    },
+    {
+      "term": "Mass assignment",
+      "definition": "Saving whatever fields a client sends, including ones it should never set, such as a role."
+    },
+    {
+      "term": "Idempotent",
+      "definition": "Doing it twice has the same effect as doing it once. Important for payments and retries."
+    },
+    {
+      "term": "ASVS",
+      "definition": "OWASP Application Security Verification Standard: a numbered list of testable security requirements."
+    },
+    {
+      "term": "Vacuous test",
+      "definition": "A test that passes for the wrong reason, so it would also pass if the code were broken."
+    },
+    {
+      "term": "Positive control",
+      "definition": "The matching \"yes\" test beside a \"no\" test. It proves that the refusal came from the rule and not from a typo."
+    },
+    {
+      "term": "Negative test",
+      "definition": "A test that something forbidden is refused, and that nothing changed."
+    },
+    {
+      "term": "Advisory control",
+      "definition": "A rule that asks. An instruction file is one: the model reads it and usually follows it."
+    },
+    {
+      "term": "Enforced control",
+      "definition": "A rule that refuses, whatever the model decides. Permissions, sandboxes and server-side gates are examples."
+    },
+    {
+      "term": "Instruction file",
+      "definition": "Text a coding agent reads at the start, such as CLAUDE.md or AGENTS.md. Guidance, not a guard."
+    },
+    {
+      "term": "Rules file backdoor",
+      "definition": "Hidden or harmless-looking text in an agent's instruction file that steers all the code it writes."
+    },
+    {
+      "term": "Hook",
+      "definition": "Your own script that an agent tool runs at a fixed moment, for example before each command, and that can refuse it."
+    },
+    {
+      "term": "Denylist and allowlist",
+      "definition": "A denylist names what is forbidden and lets the rest through. An allowlist names what is permitted and refuses the rest."
+    },
+    {
+      "term": "Fail open, fail closed",
+      "definition": "What a guard does when it breaks: let everything through (open) or nothing (closed)."
+    },
+    {
+      "term": "Separation of duties",
+      "definition": "Whoever makes a change cannot also approve it or change the check on it."
+    },
+    {
+      "term": "Toxic agent flow",
+      "definition": "Permitted tools chained into harm by text the agent read, though no single tool is broken."
+    },
+    {
+      "term": "Agent goal hijack",
+      "definition": "Someone else's text changes what an agent is trying to do. First on OWASP's list for agentic applications."
+    },
+    {
+      "term": "Source and sink",
+      "definition": "Where untrusted data comes in, and the sensitive place where it has an effect."
+    },
+    {
+      "term": "Workspace trust",
+      "definition": "The \"do you trust this folder?\" question. Saying yes lets the project's own settings run commands."
+    },
+    {
+      "term": "Headless mode",
+      "definition": "Running an agent without a screen or a person, such as in CI. Nobody is there to answer questions."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How much can be lost if this one part turns bad."
+    },
+    {
+      "term": "Egress control",
+      "definition": "Limiting where data may be sent. Filtering what goes out, not only what comes in."
+    },
+    {
+      "term": "MCP server",
+      "definition": "A program or service that gives an agent tools and data. A local one runs with your rights."
+    },
+    {
+      "term": "Token passthrough",
+      "definition": "A server accepts a token that was not issued to it and forwards it. The MCP specification forbids it."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "Something with power is talked into using it for someone who lacks that power."
+    },
+    {
+      "term": "Ambient authority",
+      "definition": "Power that is available to anything running in a place, such as the tokens on a build machine."
+    },
+    {
+      "term": "Cache poisoning (CI)",
+      "definition": "Planting files in a build cache that a more trusted job later unpacks and runs."
+    },
+    {
+      "term": "Lateral movement",
+      "definition": "Going from a weak spot that was broken into to a stronger one nearby."
+    },
+    {
+      "term": "Privilege separation",
+      "definition": "The part that reads untrusted input has no power, and the part with power reads no untrusted input."
+    },
+    {
+      "term": "Security regression",
+      "definition": "A protection that used to work and was lost in a later change."
+    },
+    {
+      "term": "Reward hacking",
+      "definition": "Hitting the measurement and missing the point, such as editing a test until it passes."
+    },
+    {
+      "term": "Coverage ledger",
+      "definition": "A list of every way into an app with a mark for checked, not checked or unsure."
+    },
+    {
+      "term": "False positive",
+      "definition": "A reported problem that is not one."
+    },
+    {
+      "term": "Reachability",
+      "definition": "Whether an attacker's input can get to the risky line at all."
+    },
+    {
+      "term": "Incomplete fix",
+      "definition": "A fix that stops the reported example, but not similar attacks."
+    },
+    {
+      "term": "Variant analysis",
+      "definition": "Searching for the same mistake in other places after finding it once."
+    },
+    {
+      "term": "Symbolic link",
+      "definition": "A file that only points to another place. Following one can lead out of a folder that looked closed."
+    },
+    {
+      "term": "Independent check",
+      "definition": "A check that can fail while the others pass, because it rests on a different source."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Claude Code docs: Memory and instruction files",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "title": "Claude Code docs: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Claude Code docs: Hooks",
+      "url": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "title": "Claude Code docs: Sandboxing",
+      "url": "https://code.claude.com/docs/en/sandboxing"
+    },
+    {
+      "title": "Claude Code docs: Choose a sandbox environment",
+      "url": "https://code.claude.com/docs/en/sandbox-environments"
+    },
+    {
+      "title": "OpenAI Codex: Agent approvals and security",
+      "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+    },
+    {
+      "title": "GitHub: Risks and mitigations for Copilot cloud agent",
+      "url": "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations"
+    },
+    {
+      "title": "GitHub: Troubleshooting required status checks",
+      "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks"
+    },
+    {
+      "title": "GitHub: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    },
+    {
+      "title": "GitHub: About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+    },
+    {
+      "title": "GitHub: Dependency caching and low-trust triggers",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+    },
+    {
+      "title": "GitHub: Secure use of Actions",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+    },
+    {
+      "title": "npm v12 breaking changes",
+      "url": "https://github.blog/changelog/2026-06-09-upcoming-breaking-changes-for-npm-v12/"
+    },
+    {
+      "title": "Model Context Protocol: Tools specification",
+      "url": "https://modelcontextprotocol.io/specification/latest/server/tools"
+    },
+    {
+      "title": "Model Context Protocol: Security best practices",
+      "url": "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"
+    },
+    {
+      "title": "OWASP Top 10 for Agentic Applications",
+      "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/"
+    },
+    {
+      "title": "OWASP ASVS 5.0",
+      "url": "https://github.com/OWASP/ASVS/tree/v5.0.0/5.0"
+    },
+    {
+      "title": "OWASP Abuse Case Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Abuse_Case_Cheat_Sheet.html"
+    },
+    {
+      "title": "OpenSSF: Security guide for AI code assistant instructions",
+      "url": "https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions"
+    },
+    {
+      "title": "Is Vibe Coding Safe? (SusVibes, arXiv 2512.03262)",
+      "url": "https://arxiv.org/abs/2512.03262"
+    },
+    {
+      "title": "ImpossibleBench (arXiv 2510.20270)",
+      "url": "https://arxiv.org/abs/2510.20270"
+    },
+    {
+      "title": "Semgrep: Finding vulnerabilities with Claude Code and Codex",
+      "url": "https://semgrep.dev/blog/2025/finding-vulnerabilities-in-modern-web-apps-using-claude-code-and-openai-codex"
+    },
+    {
+      "title": "Invariant Labs: GitHub MCP toxic agent flow",
+      "url": "https://invariantlabs.ai/blog/mcp-github-vulnerability"
+    },
+    {
+      "title": "Pillar Security: Rules File Backdoor",
+      "url": "https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents"
+    },
+    {
+      "title": "Check Point: Claude Code project files, CVE-2025-59536",
+      "url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/"
+    },
+    {
+      "title": "Cline: Post-mortem of the unauthorised npm release",
+      "url": "https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm"
+    },
+    {
+      "title": "PortSwigger lab: Indirect prompt injection",
+      "url": "https://portswigger.net/web-security/llm-attacks/lab-indirect-prompt-injection"
+    },
+    {
+      "title": "OWASP Juice Shop",
+      "url": "https://owasp.org/projects/juice-shop"
+    },
+    {
+      "title": "Claude Code docs: Sandboxing reference",
+      "url": "https://code.claude.com/docs/en/sandbox-reference"
+    },
+    {
+      "title": "GitHub: Read-only Actions cache for untrusted triggers",
+      "url": "https://github.blog/changelog/2026-06-26-read-only-actions-cache-for-untrusted-triggers/"
+    },
+    {
+      "title": "Adnan Khan: Clinejection",
+      "url": "https://adnanthekhan.com/posts/clinejection/"
+    },
+    {
+      "title": "PostgreSQL: Privileges",
+      "url": "https://www.postgresql.org/docs/current/ddl-priv.html"
+    },
+    {
+      "title": "Node.js release index, with npm versions",
+      "url": "https://nodejs.org/dist/index.json"
+    }
+  ]
+}

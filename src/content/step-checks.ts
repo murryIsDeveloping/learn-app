@@ -329,6 +329,15 @@ export function reachableOutcomes(step: SimulateShape): Set<number> {
   )
 }
 
+/** What someone gets who does not read: the first, or the last, written option of every control. */
+export function positionWins(step: SimulateShape): { first: boolean; last: boolean; chance: number } {
+  const wins = (settings: Record<string, string>) => step.outcomes[matchOutcome(step.outcomes, settings)]?.success === true
+  const pick = (index: number) =>
+    Object.fromEntries(step.controls.map((control) => [control.id, control.options.at(index)?.id ?? '']))
+  const all = settingCombinations(step.controls)
+  return { first: wins(pick(0)), last: wins(pick(-1)), chance: all.filter(wins).length / all.length }
+}
+
 export function checkSimulate(step: SimulateShape): Problem[] {
   const problems: Problem[] = []
   const controls = new Map(step.controls.map((control) => [control.id, control]))

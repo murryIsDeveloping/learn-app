@@ -1,0 +1,491 @@
+{
+  "schemaVersion": 1,
+  "id": "works-on-first-try",
+  "kind": "lesson",
+  "title": "It works! Ship it?",
+  "goal": "You'll be able to find the check an AI-built app forgot, and the test that would have caught it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "hidden-button",
+      "type": "spot",
+      "prompt": "On **Goodturn**, charities describe an app and AI builds it. The request was: \"Only coordinators can remove volunteers.\" Tap the line that removes someone without checking that.",
+      "language": "tsx",
+      "code": [
+        "function RemoveButton({ user, id }) {",
+        "  if (user.role !== 'coordinator') return null",
+        "  return <Button onClick={() => remove(id)} />",
+        "}",
+        "",
+        "server.delete('/volunteers/:id', async (req) => {",
+        "  await requireLogin(req)",
+        "  await db.volunteers.delete(req.params.id)",
+        "  return { ok: true }",
+        "})"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "The button is hidden from ordinary volunteers, so every click-through looks perfect. The server only checks that *somebody* is logged in. `requireLogin` looks like the check. It answers \"who are you?\", never \"may you?\"."
+    },
+    {
+      "id": "demo-gap",
+      "type": "concept",
+      "title": "Why the demo lies",
+      "body": "A missing feature is visible: the builder sees it and asks for it. A missing **refusal** is invisible, because honest people never try the forbidden thing. So the builder, who tests as the owner, sees an app that works.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "What the builder tries",
+          "tone": "good",
+          "lines": [
+            "Remove a volunteer: works",
+            "See the list: works",
+            "Looks finished"
+          ]
+        },
+        "right": {
+          "title": "What nobody tries",
+          "tone": "warn",
+          "lines": [
+            "Remove as a volunteer",
+            "Call it with another ID",
+            "Silence"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cve",
+      "type": "choice",
+      "prompt": "CVE-2025-48757: until 15 April 2025, an AI app builder's sites had too weak row-level security, so strangers could read and write tables. The supplier disputes it. On what grounds, as recorded in the entry?",
+      "options": [
+        {
+          "id": "c",
+          "text": "The database company had caused the problem",
+          "correct": false,
+          "feedback": "The entry doesn't point there."
+        },
+        {
+          "id": "d",
+          "text": "The open tables only held test data and samples",
+          "correct": false,
+          "feedback": "The entry says nothing of the kind."
+        },
+        {
+          "id": "a",
+          "text": "Each customer is responsible for their app's data",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The sites were hacked through stolen passwords",
+          "correct": false,
+          "feedback": "The entry says *unauthenticated* attackers. No password was needed."
+        }
+      ],
+      "explanation": "Keep that disagreement in mind. When a platform generates the code, picks the database and hides both, how much can the person who typed \"make me a volunteer app\" really be responsible for? Unit 6 comes back to this."
+    },
+    {
+      "id": "fail-visible",
+      "type": "simulate",
+      "prompt": "Find the setup where neither slip exposes anyone: not today's, and not next week's.",
+      "intro": "The AI forgot the access rule for the volunteers table. When told \"it's broken\", it writes \"let everyone in\". Next week, after launch, it adds a donations table and forgets the rule again.",
+      "controls": [
+        {
+          "id": "start",
+          "label": "New tables start",
+          "options": [
+            {
+              "id": "open",
+              "label": "Open to all users"
+            },
+            {
+              "id": "closed",
+              "label": "Closed until a rule exists"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "label": "Before launch, the builder",
+          "options": [
+            {
+              "id": "click",
+              "label": "Clicks through it as the owner"
+            },
+            {
+              "id": "two",
+              "label": "Runs the platform's two-user test"
+            },
+            {
+              "id": "ask",
+              "label": "Asks the AI \"is this secure?\""
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "start": "open",
+            "test": "click"
+          },
+          "output": "Everything works. Launch!\nToday: 400 home addresses are open. Next week: the donations too.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Missing rule",
+                "icon": "🕳️"
+              },
+              {
+                "id": "n2",
+                "label": "Today",
+                "icon": "🗓️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Next week",
+                "icon": "📆",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "open to all",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "open to all",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "open",
+            "test": "ask"
+          },
+          "output": "\"Yes, access is restricted to coordinators.\" It read its own button code.\nToday: open. Next week: open.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Missing rule",
+                "icon": "🕳️"
+              },
+              {
+                "id": "n2",
+                "label": "Today",
+                "icon": "🗓️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Next week",
+                "icon": "📆",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "open to all",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "open to all",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "open",
+            "test": "two"
+          },
+          "output": "Test: a plain volunteer read every address. FAILED, then fixed.\nNext week: the donations table starts open. The test ran last week.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Missing rule",
+                "icon": "🕳️"
+              },
+              {
+                "id": "n2",
+                "label": "Today",
+                "icon": "🗓️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Next week",
+                "icon": "📆",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "caught by the test",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "open to all",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "closed",
+            "test": "click"
+          },
+          "output": "The list is empty. \"It's broken!\" The AI writes \"let everyone in\". Works!\nToday: open. Next week: closed until somebody complains.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Missing rule",
+                "icon": "🕳️"
+              },
+              {
+                "id": "n2",
+                "label": "Today",
+                "icon": "🗓️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Next week",
+                "icon": "📆",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"let everyone in\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "starts closed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "closed",
+            "test": "ask"
+          },
+          "output": "The list is empty. \"It's broken!\" The AI writes \"let everyone in\", and calls it secure.\nToday: open. Next week: closed until somebody complains.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Missing rule",
+                "icon": "🕳️"
+              },
+              {
+                "id": "n2",
+                "label": "Today",
+                "icon": "🗓️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Next week",
+                "icon": "📆",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"let everyone in\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "starts closed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "closed",
+            "test": "two"
+          },
+          "output": "The list is empty. The AI writes \"let everyone in\". The test says no, so it tries again, properly.\nNext week: the donations start closed. Nobody sees a thing.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Missing rule",
+                "icon": "🕳️"
+              },
+              {
+                "id": "n2",
+                "label": "Today",
+                "icon": "🗓️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Next week",
+                "icon": "📆",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fixed, then tested",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "starts closed",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "**Failing closed** turns an invisible hole into a visible bug, for every table, also those that come later. But a visible bug may get fixed with \"let everyone in\", and only a test that expects a *no* catches that. One works while you're away. The other checks the repair."
+    },
+    {
+      "id": "same-flaw",
+      "type": "concept",
+      "title": "One mistake, five hundred apps",
+      "body": "A human makes a mistake once. A generator makes it in every app it builds that week, and an attacker who finds one knows where the rest are. OWASP's Citizen Development Top 10 puts **Blind Trust** first: accepting generated code or templates without checking.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "One developer, one slip",
+            "value": 1
+          },
+          {
+            "label": "One generator, same slip",
+            "value": 500,
+            "tone": "bad"
+          }
+        ],
+        "unit": "apps",
+        "caption": "Invented numbers, real pattern"
+      }
+    },
+    {
+      "id": "refusal-tests",
+      "type": "multi",
+      "prompt": "A platform wants to test every generated charity app automatically before it goes live. Which tests catch a missing access check?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Nobody is logged in, and every address is tried",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The owner uses every button once",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "A second user requests a record of the first",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A plain volunteer calls each coordinator action directly",
+          "correct": true
+        }
+      ],
+      "explanation": "Good tests here expect a *no*. The platform knows its users, routes and tables, so it can generate these tests without understanding the app. What it can't guess is a rule nobody declared."
+    },
+    {
+      "id": "ask-better",
+      "type": "choice",
+      "prompt": "A colleague builds an app with AI and wants to ask it for more than \"make it secure\". Which request gets the most useful result?",
+      "options": [
+        {
+          "id": "c",
+          "text": "\"Add a login, and hide what each person is not allowed to use\"",
+          "correct": false,
+          "feedback": "Sounds like security. Hiding the button is how we got here."
+        },
+        {
+          "id": "d",
+          "text": "\"Explain in detail why the app you just made for me is secure\"",
+          "correct": false,
+          "feedback": "You'll get a convincing essay, and the same code."
+        },
+        {
+          "id": "a",
+          "text": "\"List who may do what, then test each refusal on the server\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"Check your code against the OWASP Top 10 and fix it all\"",
+          "correct": false,
+          "feedback": "Better than nothing. But only you know that volunteers may not remove people, and this doesn't tell it."
+        }
+      ],
+      "explanation": "It turns a wish into a table and the table into tests. You can read a table. If \"volunteer, delete, allowed\" is in it, you spot the misunderstanding before the code exists."
+    }
+  ],
+  "takeaway": "Try the forbidden thing. Log in as the least important user and call the most important action directly."
+}

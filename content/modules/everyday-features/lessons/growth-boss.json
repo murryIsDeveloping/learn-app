@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "id": "growth-boss",
+  "kind": "boss",
+  "title": "Final Boss: The Feature Hydra",
+  "goal": "You'll be able to review a whole app of small features, and find what they create together.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Parley is an app for language schools. Match each feature to the decision that shapes its risk.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Free trial with AI conversation practice",
+          "right": "What can a stranger spend?"
+        },
+        {
+          "id": "p2",
+          "left": "\"Give a month, get a month\"",
+          "right": "What does the cheapest cheat cost?"
+        },
+        {
+          "id": "p3",
+          "left": "A bot that answers parents",
+          "right": "Who is asking, and who promises?"
+        },
+        {
+          "id": "p4",
+          "left": "AI notes after each lesson",
+          "right": "Who reads this, and what was it made from?"
+        }
+      ],
+      "explanation": "Trials and referrals look like the same money problem. A trial leaks what it *costs you to run*. A referral leaks what you *give as a reward*. Together they are worse: each fake friend brings another free trial.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Trial",
+            "icon": "🎟️",
+            "detail": "14 days, AI practice included"
+          },
+          {
+            "label": "Referral",
+            "icon": "🎁",
+            "detail": "A free month for bringing a friend"
+          },
+          {
+            "label": "Parent bot",
+            "icon": "🤖",
+            "detail": "Answers about lessons and bills"
+          },
+          {
+            "label": "Lesson notes",
+            "icon": "📝",
+            "detail": "Written by AI, shared with parents"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "type": "multi",
+      "prompt": "Parley is an app for language schools, built as shown. Which risks are still open?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Trial accounts that run up the AI bill",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A parent reading a private teacher remark",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A stranger asking the bot about a child",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Fake friends that earn free months",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "A parent getting the bot to issue a refund",
+          "correct": false
+        }
+      ],
+      "explanation": "A fake friend would have to pay for three months to earn one, so that reward isn't worth faking. The bot can't change anything, and knows no child without a login. It could still *promise* a refund, so mind its words. The trial and the notes have no such limit.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Trial",
+            "icon": "🎟️",
+            "detail": "14 days with everything a paying school has"
+          },
+          {
+            "label": "Referral",
+            "icon": "🎁",
+            "detail": "One free month, after the friend has paid for three"
+          },
+          {
+            "label": "Parent bot",
+            "icon": "🤖",
+            "detail": "Login needed for child data. Read-only"
+          },
+          {
+            "label": "Lesson notes",
+            "icon": "📝",
+            "detail": "AI gets the lesson file. Parents get the notes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "A language app pays a free month per referred sign-up. Every new account gets 14 days of unlimited AI practice, which costs real money. The team can change one thing today. Which removes the most cost tonight?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Require a confirmed email address for every new account",
+          "correct": false,
+          "feedback": "Inboxes are free too. It slows them by seconds."
+        },
+        {
+          "id": "o1",
+          "text": "Cap AI practice per trial, and for all trials together",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Limit each person to at most five referral rewards",
+          "correct": false,
+          "feedback": "They'll be five friends, then a new person."
+        },
+        {
+          "id": "o4",
+          "text": "Pay the referral after the friend's first bill",
+          "correct": false,
+          "feedback": "The right long-term rule. But the trials still burn money tonight."
+        }
+      ],
+      "explanation": "A free month that nobody uses costs little. AI minutes cost cash every hour, and each fake friend opens a fresh trial. So stop the running bill first: per account for the greedy, in total for the many. Then move the reward to the first payment.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Referral",
+            "icon": "🎁",
+            "detail": "A free month per sign-up"
+          },
+          {
+            "label": "Trial",
+            "icon": "🎟️",
+            "detail": "14 days, no card"
+          },
+          {
+            "label": "AI practice",
+            "icon": "🗣️",
+            "detail": "Unlimited, paid per minute"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "type": "spot",
+      "prompt": "A language app writes AI notes after a lesson and shares them with parents. Tap the line that mixes private remarks into the text for parents.",
+      "language": "typescript",
+      "code": [
+        "async function lessonNotes(lesson: Lesson) {",
+        "  const plan = await plans.forLesson(lesson.id);",
+        "  const work = await homework.forLesson(lesson.id);",
+        "  const remarks = await staffRoom.about(lesson.pupilId);",
+        "  const text = await model.summarise({",
+        "    sources: [plan, work, remarks],",
+        "    tone: \"friendly\",",
+        "  });",
+        "  await notes.save(lesson.id, text);",
+        "  await parents.notify(lesson.pupilId, \"New notes\");",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "Line 4 only loads the staff remarks. Line 6 is where they become part of a text that parents read. \"Friendly\" makes it worse: the remark now sounds kind and is still there. Build shared text only from sources that all its readers may see. The notification rightly says nothing."
+    },
+    {
+      "id": "launch",
+      "type": "scenario",
+      "prompt": "Launch week at a language school app. You are the reviewer.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Launch is on Friday. The CEO wants the parent bot to change lesson times \"because everyone asks for it\". The bot currently only reads. What do you propose?",
+          "choices": [
+            {
+              "text": "Let the bot propose, and the parent confirm on a button.",
+              "next": "who",
+              "quality": "good",
+              "feedback": "The click happens in the app, as the logged-in parent."
+            },
+            {
+              "text": "Ship it, with instructions to double-check with the parent.",
+              "next": "wrong",
+              "quality": "bad",
+              "feedback": "The model then decides what counts as a \"yes\"."
+            },
+            {
+              "text": "Hold the feature until after a full security review.",
+              "next": "work",
+              "quality": "ok",
+              "feedback": "Defensible. Parents will phone the school instead for a month."
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Divorced parents share a child's account settings. One wants to move the lessons. What must the confirm step check?",
+          "choices": [
+            {
+              "text": "That this parent may change this child's lessons.",
+              "next": "bill",
+              "quality": "good",
+              "feedback": "A role on a membership. You saw it in the first unit."
+            },
+            {
+              "text": "That the request came from a logged-in parent.",
+              "next": "wrong",
+              "quality": "bad",
+              "feedback": "Both are logged in. Only one may decide."
+            },
+            {
+              "text": "That the other parent has been notified as well.",
+              "next": "bill",
+              "quality": "ok",
+              "feedback": "Kind, and worth adding. It isn't the permission check."
+            }
+          ]
+        },
+        {
+          "id": "bill",
+          "text": "Thursday evening: the AI bill is five times the forecast. 90% comes from trial accounts made today. What now?",
+          "choices": [
+            {
+              "text": "Cap trial AI use now, and look at the accounts tomorrow.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "It limits the loss tonight without judging anyone."
+            },
+            {
+              "text": "Close the accounts that were made today.",
+              "next": "wrong",
+              "quality": "bad",
+              "feedback": "One in ten is a real school, deciding whether to buy."
+            },
+            {
+              "text": "Switch to a cheaper model for everyone.",
+              "next": "wrong",
+              "quality": "ok",
+              "feedback": "A smaller bill per question, with no limit on questions. Paying schools notice."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "A quiet Friday",
+          "text": "The bot helps, the bill is flat, and nobody moved a lesson they shouldn't have.",
+          "success": true
+        },
+        {
+          "id": "work",
+          "title": "Later, then",
+          "text": "Safe, and slower. The CEO asks for a date.",
+          "success": false
+        },
+        {
+          "id": "wrong",
+          "title": "A loud Friday",
+          "text": "It worked in the demo. The demo had one parent and one account.",
+          "success": false
+        }
+      ],
+      "explanation": "Each good answer moved a decision out of the conversation and into code: a confirm button, a permission check, a budget. That's the pattern for AI features in ordinary apps."
+    },
+    {
+      "id": "chain",
+      "type": "choice",
+      "prompt": "A language app puts the lesson address in its notes. Notes can be shared by link, and staff-wide AI search indexes them. One pupil must stay hidden from a relative. Which single change protects her most?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Ask people to log in before opening a link",
+          "correct": false,
+          "feedback": "It closes one door. The search is still open to all staff."
+        },
+        {
+          "id": "o2",
+          "text": "Make the share links expire after one day",
+          "correct": false,
+          "feedback": "Long enough. And the search still has it."
+        },
+        {
+          "id": "o1",
+          "text": "Leave the address out of notes altogether",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Limit the AI search to the pupil's own teachers",
+          "correct": false,
+          "feedback": "Good. The link still carries the address outside."
+        }
+      ],
+      "explanation": "Three features leak the same fact. Closing one leaves two. Removing the fact from the source closes all three, and every one that gets built next year. Ask \"does it need to be here at all?\" before asking \"who can see it?\".",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Lesson notes",
+            "icon": "📝",
+            "detail": "Include the lesson address"
+          },
+          {
+            "label": "Share link",
+            "icon": "🔗",
+            "detail": "Opens the notes without a login"
+          },
+          {
+            "label": "AI search",
+            "icon": "🔎",
+            "detail": "Covers all notes, for all staff"
+          }
+        ]
+      }
+    },
+    {
+      "id": "price",
+      "type": "swipe",
+      "prompt": "A language app wants fewer fake trials. Does this rule mostly cost the cheats, or mostly cost honest visitors?",
+      "leftLabel": "Costs the cheats",
+      "rightLabel": "Costs honest visitors",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "A puzzle on every page load",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "More AI minutes after a real lesson took place",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A daily AI limit far above normal use",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Accounts are activated by hand on weekdays",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Phone number needed just to look around",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "The free month arrives after three paid ones",
+          "side": "left"
+        }
+      ],
+      "explanation": "Good limits sit where honest people never go. If you can't say how often a rule will hit a normal user, measure first: many abuse controls are really sign-up controls."
+    },
+    {
+      "id": "asks",
+      "type": "match",
+      "prompt": "A language app's team wants one standard question per feature, asked before building. Match each feature to the question that would have caught its worst problem.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "AI notes for parents",
+          "right": "Can every reader open every source?"
+        },
+        {
+          "id": "p2",
+          "left": "Referral month",
+          "right": "What is the cheapest way to earn this?"
+        },
+        {
+          "id": "p3",
+          "left": "Calendar connection",
+          "right": "What if our stored tokens leak?"
+        },
+        {
+          "id": "p4",
+          "left": "Import of pupils from CSV",
+          "right": "Do the form's rules apply here too?"
+        }
+      ],
+      "explanation": "Four units, four questions. Nobody can hold every attack in their head. A short list of good questions, asked early, finds more than a long list of bugs, asked late."
+    },
+    {
+      "id": "final",
+      "type": "choice",
+      "prompt": "It's Monday. A colleague says: \"It's just a small feature: parents can forward a lesson invite to a friend, who gets a free lesson.\" You get one question before the ticket is started. Which one opens up the most?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Is the free lesson applied on the server side?",
+          "correct": false,
+          "feedback": "It should be. The server will happily give away hundreds."
+        },
+        {
+          "id": "o4",
+          "text": "Will the friend see the inviting parent's name?",
+          "correct": false,
+          "feedback": "A fair privacy point, and a small part of the answer."
+        },
+        {
+          "id": "o2",
+          "text": "How many random characters are in the invite code?",
+          "correct": false,
+          "feedback": "Enough, presumably. It will be forwarded, not guessed."
+        },
+        {
+          "id": "o1",
+          "text": "What does the link give, and to whoever holds it?",
+          "correct": true
+        }
+      ],
+      "explanation": "One question, many branches: is it bound to a person, can it be used twice, what does a fake friend cost, does the page behind it show the child's name? \"Small feature\" usually means \"we haven't asked yet\"."
+    }
+  ],
+  "takeaway": "Before a small feature starts, ask: what does it give, to whom, for how long, and what does it touch that we already have?",
+  "mission": {
+    "title": "Your own four questions",
+    "brief": "A checklist you wrote yourself gets used. This one fits on a sticky note.",
+    "minutes": 15,
+    "steps": [
+      "Look back at the takeaways in this module and pick the ones that surprised you.",
+      "Write four questions, in your own words, that you could ask about almost any new feature.",
+      "Try them on a made-up ticket such as \"let users import contacts\".",
+      "Bring one of them to the next planning meeting."
+    ],
+    "done": "Four questions on one note, tried out on one imaginary ticket."
+  }
+}

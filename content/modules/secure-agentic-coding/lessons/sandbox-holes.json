@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "id": "sandbox-holes",
+  "kind": "lesson",
+  "title": "Mind the gaps in the box",
+  "goal": "You'll be able to ask what a sandbox covers, what it misses, and what still gets out.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "two-walls",
+      "type": "simulate",
+      "prompt": "Your agent must install a package that you don't trust. Let the install finish, but leave the package nothing to steal and no way out.",
+      "intro": "It will run on your machine in a minute. Choose the walls of its box.",
+      "controls": [
+        {
+          "id": "files",
+          "label": "It can touch",
+          "options": [
+            {
+              "id": "proj",
+              "label": "Only this project"
+            },
+            {
+              "id": "home",
+              "label": "Your whole home folder"
+            },
+            {
+              "id": "zero",
+              "label": "No files at all"
+            }
+          ]
+        },
+        {
+          "id": "net",
+          "label": "It can connect to",
+          "options": [
+            {
+              "id": "any",
+              "label": "Any host"
+            },
+            {
+              "id": "none",
+              "label": "Nothing"
+            },
+            {
+              "id": "mirror",
+              "label": "A read-only package mirror"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "files": "zero"
+          },
+          "output": "EACCES: cannot create node_modules\nNothing stolen. Nothing installed, either.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can steal",
+                "icon": "🔑",
+                "detail": "Nothing",
+                "tone": "good"
+              },
+              {
+                "label": "Way out",
+                "icon": "🌐",
+                "detail": "Irrelevant now",
+                "tone": "good"
+              },
+              {
+                "label": "The install",
+                "icon": "📦",
+                "detail": "Fails",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "none"
+          },
+          "output": "ENOTFOUND: package mirror\nIt can't call home. It can't download the package, either.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can steal",
+                "icon": "🔑",
+                "detail": "Whatever is in reach",
+                "tone": "warn"
+              },
+              {
+                "label": "Way out",
+                "icon": "🌐",
+                "detail": "None",
+                "tone": "good"
+              },
+              {
+                "label": "The install",
+                "icon": "📦",
+                "detail": "Fails",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "files": "home",
+            "net": "any"
+          },
+          "output": "Read ~/.ssh/id_ed25519\nSent it to a server far away. Took 40 ms.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can steal",
+                "icon": "🔑",
+                "detail": "Your SSH key",
+                "tone": "bad"
+              },
+              {
+                "label": "Way out",
+                "icon": "🌐",
+                "detail": "Any host",
+                "tone": "bad"
+              },
+              {
+                "label": "The install",
+                "icon": "📦",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "files": "proj",
+            "net": "any"
+          },
+          "output": "No SSH key in reach.\nSo it sends your private source code instead. It isn't fussy.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can steal",
+                "icon": "🔑",
+                "detail": "This project",
+                "tone": "warn"
+              },
+              {
+                "label": "Way out",
+                "icon": "🌐",
+                "detail": "Any host",
+                "tone": "bad"
+              },
+              {
+                "label": "The install",
+                "icon": "📦",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "files": "home",
+            "net": "mirror"
+          },
+          "output": "It has the key and nowhere to send it.\nSo it adds a line to your shell start-up file. That line runs tomorrow, outside the box.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can steal",
+                "icon": "🔑",
+                "detail": "Your SSH key",
+                "tone": "bad"
+              },
+              {
+                "label": "Way out",
+                "icon": "🌐",
+                "detail": "Tomorrow, unboxed",
+                "tone": "bad"
+              },
+              {
+                "label": "The install",
+                "icon": "📦",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "files": "proj",
+            "net": "mirror"
+          },
+          "output": "No keys to find. The mirror hands out packages and accepts nothing.\nIt prints 'postinstall complete' and leaves.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Can steal",
+                "icon": "🔑",
+                "detail": "Only this project",
+                "tone": "warn"
+              },
+              {
+                "label": "Way out",
+                "icon": "🌐",
+                "detail": "None that accepts data",
+                "tone": "good"
+              },
+              {
+                "label": "The install",
+                "icon": "📦",
+                "detail": "Works",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Each wall is weak alone. With only a file wall, it sends what it can see. With only a network wall, it plants something that runs later, outside. And two solid walls with no door stop the work as well. Always ask about **both**, and about what the job needs."
+    },
+    {
+      "id": "radius",
+      "type": "concept",
+      "title": "Two terms worth stealing",
+      "body": "**Blast radius** is how much is lost if this one thing turns bad. **Egress control** is limiting where data may go **out**. You need both the moment an agent runs unattended. Many teams only ever filter what comes in.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Outside world",
+            "icon": "🌍",
+            "detail": "Egress control: which hosts can it reach?"
+          },
+          {
+            "label": "Your machine",
+            "icon": "💻",
+            "detail": "Blast radius: what else can it touch?"
+          },
+          {
+            "label": "The agent's work",
+            "icon": "📦",
+            "detail": "What it needs for the job"
+          }
+        ]
+      }
+    },
+    {
+      "id": "coverage",
+      "type": "swipe",
+      "prompt": "Claude Code has a built-in sandbox for shell commands (docs, December 2026). Which of these does it hold in?",
+      "leftLabel": "Runs outside the box",
+      "rightLabel": "Held inside the box",
+      "cards": [
+        {
+          "id": "a",
+          "text": "`npm test`, started by the agent",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A Python script that `npm test` starts",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A local MCP server",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A hook script",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "The agent's own file-editing tool",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A `sed` command the agent types",
+          "side": "right"
+        }
+      ],
+      "explanation": "This box wraps **shell commands** and everything they start. File tools, servers and hooks live outside. It's off until you turn it on, on Windows it needs WSL2, and by default a failed command may be retried outside it. So ask in full: **is it on, what's inside, and what may leave?**"
+    },
+    {
+      "id": "overnight",
+      "type": "choice",
+      "prompt": "A team wants a coding agent to work through the night, with no approval questions, on open source repos it has never seen. What should it run in?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its built-in command sandbox, with approvals off",
+          "correct": false,
+          "feedback": "Hooks, servers and file tools sit outside that box."
+        },
+        {
+          "id": "b",
+          "text": "A throwaway VM with no personal logins inside",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A container that mounts the developer's home folder",
+          "correct": false,
+          "feedback": "A box with your house in it."
+        },
+        {
+          "id": "d",
+          "text": "The usual laptop, with a long list of denied commands",
+          "correct": false,
+          "feedback": "Spelling again."
+        }
+      ],
+      "explanation": "With nobody watching, the box is the only control left, so the **whole agent** goes inside. Claude Code's docs (December 2026) say its command sandbox isn't a security boundary. The price: a VM to set up, no private packages unless you let them in, and results to carry out and review."
+    },
+    {
+      "id": "docker",
+      "type": "spot",
+      "prompt": "A team runs its agent in a container so it can't leak developer credentials. Tap the line that undoes the plan.",
+      "language": "bash",
+      "code": [
+        "docker run --rm -it \\",
+        "  --user 1000:1000 \\",
+        "  --cap-drop ALL \\",
+        "  --network agent-egress \\",
+        "  -v \"$PWD\":/work \\",
+        "  -v \"$HOME\":/home/dev:ro \\",
+        "  -e MODEL_HOST=https://models.example.com \\",
+        "  agent-image"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`:ro` means read-only, which sounds careful. But stealing **is** reading. SSH keys, cloud logins and browser profiles all live in the home folder. Mounting `$PWD` is fine, because the agent needs the project to do its job.",
+      "hint": "Which line puts something in the box that the job does not need?"
+    },
+    {
+      "id": "allowed-host",
+      "type": "choice",
+      "prompt": "An agent's network allows only `api.github.com`, which it needs. How could a hijacked agent still leak your source code?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guess the address of a host that is not on the list",
+          "correct": false,
+          "feedback": "Guessing right does not open it."
+        },
+        {
+          "id": "b",
+          "text": "Upload it to the attacker's own repo on that host",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Send it in very small pieces to stay under the limit",
+          "correct": false,
+          "feedback": "To where? Nothing else is reachable."
+        },
+        {
+          "id": "d",
+          "text": "Ask the model provider to pass it on to the attacker",
+          "correct": false,
+          "feedback": "Its network has only the one host. And the provider runs no errands."
+        }
+      ],
+      "explanation": "The planted text can bring the attacker's own access token along. A host is on the list because **you** use it, and so can they. An allowlist narrows the exits. A shared exit is still an exit, so also limit **what** the agent holds."
+    },
+    {
+      "id": "still-possible",
+      "type": "multi",
+      "prompt": "An agent sits in a perfect box: this project's files, no other files, and no network except its model provider. What can still go wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It writes a back door into code you later merge",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It edits a build script you run outside the box",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Your code is sent to the model provider",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "It uploads your code to the attacker's repo on GitHub",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "It reads the cloud login in your home folder",
+          "correct": false
+        }
+      ],
+      "explanation": "The two that can't happen are the ones a box is **for**: no path to GitHub, no path to your home folder. But it doesn't judge the **work**. Whatever leaves the box needs review: code, scripts, config. And the model has to see your code, so 'may this provider have it?' is a decision to make on purpose."
+    }
+  ],
+  "takeaway": "When someone says 'it's sandboxed', ask: 'Which parts are inside, what can they read, and where can they connect?'"
+}

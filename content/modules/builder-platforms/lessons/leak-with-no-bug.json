@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "id": "leak-with-no-bug",
+  "kind": "lesson",
+  "title": "Every check said yes",
+  "goal": "You'll be able to spot a leak that no single permission check can catch.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "homeroom",
+      "type": "concept",
+      "title": "Meet an app with no bugs",
+      "body": "**Homeroom** lets school staff build small apps on pupil records. Vera, a counsellor, opens one called Lunch Notes. It reads a note she's allowed to read and saves a summary in **its own table**. Later Tom, a lunch volunteer, opens the same app.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Pupil note",
+            "icon": "📒"
+          },
+          {
+            "id": "n2",
+            "label": "Lunch Notes",
+            "icon": "🧩"
+          },
+          {
+            "id": "n3",
+            "label": "App's table",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n4",
+            "label": "Tom",
+            "icon": "🧑‍🍳"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "as Vera",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "summary",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "opens app",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "audit-log",
+      "type": "spot",
+      "prompt": "Tom, a volunteer, may not read counselling notes. Every check below was correct. Tap the line after which the note's own access rule can no longer protect its contents.",
+      "language": "log",
+      "code": [
+        "09:01 vera opens lunch-notes      ALLOW is member",
+        "09:01 app reads note 88 as vera   ALLOW counsellor",
+        "09:01 app writes row 12, own db   ALLOW app owns it",
+        "14:20 tom opens lunch-notes       ALLOW is member",
+        "14:20 app reads row 12, own db    ALLOW app owns it"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "The write made a copy, and the copy has a new rule: \"members of the app\". The last line is where Tom benefits, but by then note 88's rule is out of the picture. Nobody asks it anything."
+    },
+    {
+      "id": "two-questions",
+      "type": "concept",
+      "title": "Two different questions",
+      "body": "**Access control** asks: may this person open this thing? **Information flow control** asks: where may the contents go next? Homeroom answered the first question five times and never asked the second. Every check passes, the contents land in the wrong place: we call that a **broken information flow**.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Access control",
+          "tone": "info",
+          "lines": [
+            "Checks each read",
+            "Guards the container",
+            "Done once you are in"
+          ]
+        },
+        "right": {
+          "title": "Information flow control",
+          "tone": "neutral",
+          "lines": [
+            "Follows the contents",
+            "Guards every place they land",
+            "Never quite done"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-question",
+      "type": "swipe",
+      "prompt": "Is this an access question or a flow question?",
+      "leftLabel": "Access",
+      "rightLabel": "Flow",
+      "cards": [
+        {
+          "id": "a",
+          "text": "May Vera open note 88?",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Is Tom a member of this app?",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Does this token allow reading grades?",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "May text from note 88 end up in a shared table?",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "May a CSV built from grades leave the school?",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Where did note 88's contents end up?",
+          "side": "right"
+        }
+      ],
+      "explanation": "Access questions name a person and an object. Flow questions name contents and a destination. The token card is the technical-looking one, and it's still access: one key, one kind of record. The CSV has no permission check at all, which is rather the point."
+    },
+    {
+      "id": "two-dials",
+      "type": "simulate",
+      "prompt": "Set up Lunch Notes so Tom can't see what's in the counselling note.",
+      "intro": "Vera has used the app this morning. Now Tom opens it. You control whose rights the app reads with, and how it stores what it reads.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "The app reads as",
+          "options": [
+            {
+              "id": "viewer",
+              "label": "Whoever is using it"
+            },
+            {
+              "id": "builder",
+              "label": "Its builder, who sees all"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "label": "The app's table",
+          "options": [
+            {
+              "id": "shared",
+              "label": "Shared by all users"
+            },
+            {
+              "id": "own",
+              "label": "Separate for each user"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "builder",
+            "store": "shared"
+          },
+          "output": "Tom sees: 'Pupil 88, family trouble, eats alone.'\nThe app could read everything, and it shared everything.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Pupil note",
+                "icon": "📒"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Shared table",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Tom",
+                "icon": "🧑‍🍳",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as builder",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "mixed",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "reads note",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "builder",
+            "store": "own"
+          },
+          "output": "Tom's table is empty, so the app fetches the note for him, using its builder's rights.\nTom sees: 'Pupil 88, family trouble, eats alone.'",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Pupil note",
+                "icon": "📒"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Own tables",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom",
+                "icon": "🧑‍🍳",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as builder",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "kept apart",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "reads note",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "viewer",
+            "store": "shared"
+          },
+          "output": "Tom sees: 'Pupil 88, family trouble, eats alone.'\nThe app read the note as Vera, properly. Then it put a copy where Tom looks.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Pupil note",
+                "icon": "📒"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Shared table",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Tom",
+                "icon": "🧑‍🍳",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as user",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "mixed",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "reads note",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "viewer",
+            "store": "own"
+          },
+          "output": "Tom sees: nothing about pupil 88.\nThe source refused him, and Vera's copy is out of reach.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Pupil note",
+                "icon": "📒"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Own tables",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Tom",
+                "icon": "🧑‍🍳",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "as user",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "kept apart",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "nothing",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two dials, and you need both. Reading as the user stops Tom fetching the note himself. Separate storage stops him finding Vera's copy. Most teams fix the first and feel finished."
+    },
+    {
+      "id": "useless-fix",
+      "type": "choice",
+      "prompt": "After the Lunch Notes leak, a colleague suggests: \"Check the reader's role every time someone opens a counselling note.\" Why would that not have stopped Tom?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tom never opened the note, only the app's row",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Tom would have got the role from being an app member",
+          "correct": false,
+          "feedback": "Membership of an app gives no role on pupil records."
+        },
+        {
+          "id": "c",
+          "text": "Roles are cached, so the check would use old data",
+          "correct": false,
+          "feedback": "Even a perfectly fresh check on the note is never reached."
+        },
+        {
+          "id": "d",
+          "text": "The app could have skipped the check in its code",
+          "correct": false,
+          "feedback": "The platform makes that check, and it worked. It just wasn't asked."
+        }
+      ],
+      "explanation": "You can guard the note perfectly and still lose what it says. This is why \"we check permissions on every request\" is true, comforting, and not an answer."
+    },
+    {
+      "id": "same-shape",
+      "type": "multi",
+      "prompt": "Which of these have the same hidden risk: data read with one person's access, then kept where others can read it?",
+      "options": [
+        {
+          "id": "b",
+          "text": "A dashboard caches the first viewer's results for everyone",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "An assistant saves 'useful facts' from a manager's files to shared memory",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A page shows each user their own payslip and stores nothing",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A form lets users edit their own profile picture",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "An app posts a daily summary of private tickets to a team channel",
+          "correct": true
+        },
+        {
+          "id": "f",
+          "text": "One search index, built from everyone's private files, for all users",
+          "correct": true
+        }
+      ],
+      "explanation": "Table, channel, cache, index, AI memory: the container changes, the shape doesn't. Look for a read with someone's access followed by a write to somewhere shared."
+    }
+  ],
+  "takeaway": "When you review an app, ask two questions about each read: who may open this, and who can see wherever it gets saved?"
+}

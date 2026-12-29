@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "reading-agent-diffs",
+  "kind": "lesson",
+  "title": "Read the red lines first",
+  "goal": "You'll be able to catch the security checks that vanish while an agent tidies up.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "moved",
+      "type": "spot",
+      "prompt": "An agent's pull request says: 'Move invites to a service. No change in behaviour.' Tap the removed line that decided who was allowed.",
+      "language": "diff",
+      "code": [
+        " router.post(\"/teams/:id/invite\", async (req, res) => {",
+        "-  const team = await teams.find(req.params.id);",
+        "-  if (!team.admins.includes(req.user.id)) {",
+        "-    return res.sendStatus(403);",
+        "-  }",
+        "-  await invites.send(team, req.body.email);",
+        "+  const result = await inviteService.send(",
+        "+    req.params.id, req.body.email);",
+        "+  return res.json(result);",
+        " });"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "Only admins could invite. Look at what the new call gets: a team and an email address. It never receives `req.user`, so the service **can't** know who's asking. The green lines look lovely. The story is in the red ones.",
+      "hint": "One removed line asks a question about the user."
+    },
+    {
+      "id": "regression",
+      "type": "concept",
+      "title": "Tidy code, missing lock",
+      "body": "A **security regression** is a protection that used to work and doesn't any more. It comes with refactors, migrations and rewrites, which is just the work people love to hand to agents. A missing check breaks no feature, so no user complains. Well, one user is delighted.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Before the clean-up",
+          "tone": "neutral",
+          "lines": [
+            "Admin invites: works",
+            "Outsider invites: refused"
+          ]
+        },
+        "right": {
+          "title": "After the clean-up",
+          "tone": "warn",
+          "lines": [
+            "Admin invites: works",
+            "Outsider invites: works too"
+          ]
+        }
+      }
+    },
+    {
+      "id": "red-lines",
+      "type": "swipe",
+      "prompt": "You review an agent's refactor and only read the deleted lines. Would you stop and ask about each one?",
+      "leftLabel": "Fine, keep going",
+      "rightLabel": "Stop and ask",
+      "cards": [
+        {
+          "id": "a",
+          "text": "`if (doc.orgId !== user.orgId) throw`",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "`console.log('got here')`",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "`await audit.record('export', user.id)`",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "`// TODO: rename this`",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "`httpOnly: true,`",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "`import _ from 'lodash'`",
+          "side": "left"
+        }
+      ],
+      "explanation": "The audit line is the quiet one. Nothing breaks without it, until the day you ask who exported everything and the log says nobody. Checks, limits, flags and logs: when one of those goes, ask where it went."
+    },
+    {
+      "id": "quiet",
+      "type": "match",
+      "prompt": "Four tiny edits from an agent's clean-up. Match each edit to what was lost.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "`where: {id, orgId}` to `where: {id}`",
+          "right": "Customers are kept apart"
+        },
+        {
+          "id": "b",
+          "left": "`=== 'active'` to `!== 'banned'`",
+          "right": "Unknown states are refused"
+        },
+        {
+          "id": "c",
+          "left": "`timingSafeEqual(a, b)` to `a === b`",
+          "right": "Comparing takes equal time"
+        },
+        {
+          "id": "d",
+          "left": "`catch { deny() }` to `catch { log() }`",
+          "right": "Errors mean no"
+        }
+      ],
+      "explanation": "The `banned` one looks equal and isn't. A new state such as 'suspended' was refused before and is let in now: an allowlist became a denylist. And `timingSafeEqual` looks like clutter until you know that timing can leak a secret."
+    },
+    {
+      "id": "middleware",
+      "type": "choice",
+      "prompt": "You ask where an ownership check went. The agent says: 'It's handled in the middleware now.' What's the quickest way to be sure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ask the agent for the file and line of that middleware",
+          "correct": false,
+          "feedback": "Good first move. It proves the check exists, not that this route uses it."
+        },
+        {
+          "id": "b",
+          "text": "Read the middleware to see that the check is right",
+          "correct": false,
+          "feedback": "Halfway. A perfect check that is never called protects nothing."
+        },
+        {
+          "id": "c",
+          "text": "See that this route uses it, and test a wrong user",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "See that the full test suite still passes",
+          "correct": false,
+          "feedback": "If nobody ever tested a wrong user here, it passes either way."
+        }
+      ],
+      "explanation": "A check has to **exist** and be **on the path**. Middleware gets registered in one place and forgotten in another, often because of the order. The wrong-user test covers both at once and doesn't care how it's built."
+    },
+    {
+      "id": "only-red",
+      "type": "blank",
+      "prompt": "You want to see just the lines that a branch deleted, compared with main. Complete the command.",
+      "template": "git diff {{1}} | grep '{{2}}'",
+      "answers": [
+        "main...HEAD",
+        "^-"
+      ],
+      "distractors": [
+        "HEAD...HEAD",
+        "^+"
+      ],
+      "code": true,
+      "explanation": "Three dots compare your branch with the point where it left main. `^-` keeps lines that start with a minus. It also shows the file names after `---`, which is handy. Read those first, while your eyes are fresh."
+    },
+    {
+      "id": "too-big",
+      "type": "choice",
+      "prompt": "An agent opens a pull request with 1,900 changed lines: 'Restructure folders and add team roles.' What's the best reply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Review the riskiest files closely and skim the rest",
+          "correct": false,
+          "feedback": "Often what happens. The lost check tends to sit in the skimmed part."
+        },
+        {
+          "id": "b",
+          "text": "Split it: moves with no edits first, then the new roles",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Ask the agent for a summary, and review the summary",
+          "correct": false,
+          "feedback": "The summary says what it meant to do. You're looking for the rest."
+        },
+        {
+          "id": "d",
+          "text": "Ask a second agent to approve the parts you cannot read",
+          "correct": false,
+          "feedback": "A useful extra pair of eyes. Not a replacement for a readable change."
+        }
+      ],
+      "explanation": "Moved code hides edits. When a change only moves things, a reviewer can check that nothing else changed. Then the roles arrive as a small diff that deserves real attention. Splitting costs an agent a minute.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "git diff --shortstat main...HEAD"
+          },
+          {
+            "kind": "output",
+            "text": "87 files changed, 1012 insertions(+), 888 deletions(-)"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "On any refactor, read the deleted lines first. For every check, limit, flag or log that goes, ask where it went.",
+  "mission": {
+    "title": "Ten minutes of red",
+    "brief": "Reading only deletions feels odd, and finds things. Try it on any project you may read, such as one you maintain or an open source one.",
+    "minutes": 15,
+    "steps": [
+      "Pick a merged pull request that calls itself a refactor or clean-up.",
+      "Look at the deleted lines only.",
+      "Mark each removed check, limit, cookie flag or log line.",
+      "For each one, find where it lives now."
+    ],
+    "done": "Every removed protection has a new address, or you have a question to ask about it.",
+    "caution": "If something is really missing, report it privately to the owner: your team's tracker, or the project's security policy."
+  }
+}

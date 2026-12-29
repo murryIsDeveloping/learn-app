@@ -1,0 +1,506 @@
+{
+  "schemaVersion": 1,
+  "id": "happen-boss",
+  "kind": "boss",
+  "title": "Boss: Power to the Neighbours",
+  "goal": "You'll be able to take a new app from first worry to a decision, in the right words.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "b4-near-miss",
+      "type": "multi",
+      "prompt": "New app: Sunshare lets neighbours sell solar power. Read the brief closely. Which risks does this design bring?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Usage data shows partners when a home stands empty",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A former installer can still correct readings",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "One partner reads another partner's customers",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A home-made fake meter sends invented readings",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A buyer learns the home address of a seller",
+          "correct": false
+        }
+      ],
+      "explanation": "Usage reveals habits, installers have power that should *end*, and partners need keeping apart. A fake meter can't sign, and buyers only see a nickname. But look at who can change a reading *after* it was signed: that's where the money is.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Neighbours",
+            "icon": "☀️",
+            "detail": "Trade solar power under a nickname. No addresses shown"
+          },
+          {
+            "label": "Smart meters",
+            "icon": "📟",
+            "detail": "Sign their own readings, every 15 minutes"
+          },
+          {
+            "label": "Installers",
+            "icon": "🧰",
+            "detail": "Set up meters. Can correct a stored reading"
+          },
+          {
+            "label": "Partner energy firms",
+            "icon": "🔌",
+            "detail": "An API gives them data. Should be their own customers only"
+          },
+          {
+            "label": "Payouts",
+            "icon": "💶",
+            "detail": "Every Friday, from the stored readings"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b4-names",
+      "type": "match",
+      "prompt": "Sunshare lets neighbours sell solar power. Match each worry to the term you'd use in the review.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "An installer raises a reading, to earn more",
+          "right": "Tampering"
+        },
+        {
+          "id": "p2",
+          "left": "A partner changes an ID and gets another's customers",
+          "right": "BOLA"
+        },
+        {
+          "id": "p3",
+          "left": "A seller claims that they never changed their bank details",
+          "right": "Repudiation"
+        },
+        {
+          "id": "p4",
+          "left": "One installer login opens every meter in town",
+          "right": "Blast radius"
+        }
+      ],
+      "explanation": "Tampering, BOLA and repudiation name *what goes wrong*. **Blast radius** is different: it says *how far* it spreads, so it can make any of the others worse. When someone names a threat, ask for the blast radius next."
+    },
+    {
+      "id": "b4-worst",
+      "type": "choice",
+      "prompt": "For an app where neighbours sell solar power, which *combination* deserves the most attention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Readings decide payouts, and installers can edit readings",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Payouts go out on Fridays, and meters report each 15 minutes",
+          "correct": false,
+          "feedback": "Two timings. Where's the attacker?"
+        },
+        {
+          "id": "c",
+          "text": "Partners use an API, and neighbours use a mobile app",
+          "correct": false,
+          "feedback": "Two doors, but no new power by itself."
+        },
+        {
+          "id": "d",
+          "text": "Installers visit homes, and neighbours know each other",
+          "correct": false
+        }
+      ],
+      "explanation": "One role can create money and nobody else has to look. The term is missing **separation of duties**: the person who can change the reading shouldn't be the only check on the payout. Neither feature is a flaw alone."
+    },
+    {
+      "id": "b4-requirements",
+      "type": "spot",
+      "prompt": "Requirements for payouts in a solar trading app. An installer invents a reading, and nobody approves it. Which rule is *meant* to keep the amount honest, but still passes? Tap it.",
+      "language": "text",
+      "code": [
+        "R1 New bank details delay payouts by 72 hours",
+        "R2 A payout runs once, even if requested twice",
+        "R3 The payout must match the stored reading",
+        "R4 An installer's edit needs a second approval",
+        "R5 Every edit logs who, when, old and new value"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "The payout matches the stored reading, and the stored reading is the invented one. The sum is right and the input is wrong. Better: \"The payout must match the reading that the meter signed, or an approved correction.\" R3 sounds like the strictest rule, and a cheat would vote for it."
+    },
+    {
+      "id": "b4-size",
+      "type": "simulate",
+      "prompt": "A partner of the solar app can read other partners' customers. Find the entry that's right for the risk register.",
+      "intro": "Facts: a partner account is needed. Names, addresses and usage data can be read. Nothing can be changed. You tested it on staging with two test partners.",
+      "controls": [
+        {
+          "id": "v",
+          "label": "Vector",
+          "options": [
+            {
+              "id": "n",
+              "label": "PR:N, full read (8.7)"
+            },
+            {
+              "id": "l",
+              "label": "PR:L, full read (7.1)"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "label": "Claim",
+          "options": [
+            {
+              "id": "b",
+              "label": "\"Any partner could read all customers\""
+            },
+            {
+              "id": "a",
+              "label": "\"All customers have been exposed\""
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "v": "l",
+            "c": "b"
+          },
+          "output": "7.1 High. \"Any partner could read all customers. Confirmed on staging. Production not checked yet, logs requested.\"\nEvery word holds, and it still gets fixed this week.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vector",
+              "tone": "good",
+              "lines": [
+                "Partner account needed",
+                "Matches the facts"
+              ]
+            },
+            "right": {
+              "title": "Claim",
+              "tone": "good",
+              "lines": [
+                "Says \"could\"",
+                "Matches the evidence"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "v": "n",
+            "c": "b"
+          },
+          "output": "Fair claim, wrong letter. The partner's engineer points out that you need an account.\nThe meeting is now about your scoring.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vector",
+              "tone": "bad",
+              "lines": [
+                "Says no account needed",
+                "Wrong"
+              ]
+            },
+            "right": {
+              "title": "Claim",
+              "tone": "good",
+              "lines": [
+                "Says \"could\"",
+                "Matches the evidence"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "v": "l",
+            "c": "a"
+          },
+          "output": "Right score. But \"have been exposed\" says that a breach happened.\nLegal starts the clock. You have two test accounts and no evidence.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vector",
+              "tone": "good",
+              "lines": [
+                "Partner account needed",
+                "Matches the facts"
+              ]
+            },
+            "right": {
+              "title": "Claim",
+              "tone": "bad",
+              "lines": [
+                "Says it happened",
+                "You don't know that"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "v": "n",
+            "c": "a"
+          },
+          "output": "Too high, and too certain.\nBoth get corrected in public, and the real flaw looks doubtful as well.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vector",
+              "tone": "bad",
+              "lines": [
+                "Says no account needed",
+                "Wrong"
+              ]
+            },
+            "right": {
+              "title": "Claim",
+              "tone": "bad",
+              "lines": [
+                "Says it happened",
+                "You don't know that"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "\"Could\" and \"did\" are different words with different consequences. The logs decide which one is true, so asking for them is part of the finding. And `PR:L` is right even if partner accounts are hard to get: it means *an ordinary account*."
+    },
+    {
+      "id": "b4-supplier",
+      "type": "swipe",
+      "prompt": "The meter supplier for a solar trading app answers your questions. Does this answer help you decide?",
+      "leftLabel": "Doesn't help",
+      "rightLabel": "Helps",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"Each meter has its own key and signs its readings\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"Our meters use military-grade technology\"",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "\"SOC 2 Type 2, period January to June, two exceptions\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "\"We've never had any security problems\"",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"If one key leaks, one meter is affected\"",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "\"We're fully NIST compliant\"",
+          "side": "left"
+        }
+      ],
+      "explanation": "The good answers name a mechanism, a scope or a blast radius, and one even admits exceptions. \"Never had problems\" may mean \"never looked\". And NIST compliant with *which* document?"
+    },
+    {
+      "id": "b4-launch",
+      "type": "scenario",
+      "prompt": "Sunshare lets neighbours sell solar power. It launches in ten days. A tester shows that former installers can still log in and change readings.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "The product lead says, \"False positive. They're all nice people.\" You:",
+          "choices": [
+            {
+              "text": "\"Our tester did it. Not a false positive. Let's talk about who, how bad and when.\"",
+              "next": "floors",
+              "quality": "good",
+              "feedback": "Fact first. Then the floors below it."
+            },
+            {
+              "text": "\"Fair. Let's rate it low and fix it after launch.\"",
+              "next": "quiet",
+              "quality": "bad",
+              "feedback": "Nice people lose laptops and reuse passwords. The login still works."
+            },
+            {
+              "text": "\"Then we stop the launch until every installer account has been reviewed one by one.\"",
+              "next": "heat",
+              "quality": "bad",
+              "feedback": "Careful, and slow. The list of people who left is one query away."
+            }
+          ]
+        },
+        {
+          "id": "floors",
+          "text": "\"Okay, it's real. But second approvals for installers take three weeks.\" The director joins and asks what you need.",
+          "choices": [
+            {
+              "text": "\"Ex-installers lose access today. Then two options: launch without corrections, or wait three weeks.\"",
+              "next": "report",
+              "quality": "good",
+              "feedback": "Stop the bleeding first. Then a decision, with a price on each side."
+            },
+            {
+              "text": "\"Three more weeks. Then we launch with second approvals, properly tested.\"",
+              "next": "heat",
+              "quality": "bad",
+              "feedback": "Good engineering, and the old logins stay open for three weeks."
+            },
+            {
+              "text": "\"Nothing for now. It goes in the risk register, with an owner and a date.\"",
+              "next": "quiet",
+              "quality": "bad",
+              "feedback": "Perfect form. The door is open, and now it's documented."
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Access is removed that afternoon, and she picks the launch. In the evening a former installer writes: \"My login worked until today. Did you know?\"",
+          "choices": [
+            {
+              "text": "\"Yes, and thank you. May we credit you?\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Honest, quick and kind."
+            },
+            {
+              "text": "\"Thank you. For legal reasons we can't comment on the security of our systems.\"",
+              "next": "quiet",
+              "quality": "bad",
+              "feedback": "The one person who told you won't do so again."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Launched on time",
+          "text": "Corrections come back after three weeks, with a second approval. The installer joins as a tester.",
+          "success": true
+        },
+        {
+          "id": "heat",
+          "title": "Three careful weeks",
+          "text": "The new process is excellent. The old logins worked the whole time, and somebody noticed.",
+          "success": false
+        },
+        {
+          "id": "quiet",
+          "title": "Friday's payouts",
+          "text": "Somebody with an old login gave themselves a very sunny January.",
+          "success": false
+        }
+      ],
+      "explanation": "Cut off the access that shouldn't exist, *today*. That needs no meeting. Then agree on the facts, offer priced options for the rest, and treat the person who reports it as an ally. Fixing the root cause and stopping the harm are two jobs with two speeds."
+    },
+    {
+      "id": "b4-question",
+      "type": "choice",
+      "prompt": "Next year, another team builds something like this: neighbours, meters, installers, partners, payouts. You can leave them one question. Which one finds most of these problems?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Who can change what ends up as money, and who would notice?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Have all of the libraries been scanned for known CVEs?",
+          "correct": false,
+          "feedback": "Do it. It finds none of the problems you just met."
+        },
+        {
+          "id": "c",
+          "text": "Does each feature comply with the current OWASP Top 10?",
+          "correct": false,
+          "feedback": "An awareness list. Nobody can answer that with proof."
+        },
+        {
+          "id": "d",
+          "text": "Is all of the data encrypted at rest and also in transit?",
+          "correct": false,
+          "feedback": "It wouldn't stop an installer who logs in."
+        }
+      ],
+      "explanation": "\"Who can change\" finds installers, fake readings and new bank details. \"Who would notice\" asks for logs, second approvals and alarms. Swap *money* for \"health data\" or \"access\" and it works for the next app too.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Neighbours",
+            "icon": "☀️",
+            "detail": "Trade solar power under a nickname. No addresses shown"
+          },
+          {
+            "label": "Smart meters",
+            "icon": "📟",
+            "detail": "Sign their own readings, every 15 minutes"
+          },
+          {
+            "label": "Installers",
+            "icon": "🧰",
+            "detail": "Set up meters. Can correct a stored reading"
+          },
+          {
+            "label": "Partner energy firms",
+            "icon": "🔌",
+            "detail": "An API gives them data. Should be their own customers only"
+          },
+          {
+            "label": "Payouts",
+            "icon": "💶",
+            "detail": "Every Friday, from the stored readings"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "For anything new, ask in this order: who can do what, how far does it spread, who would notice, and who decides?",
+  "mission": {
+    "title": "Brief a director about a real incident",
+    "brief": "Turning a long write-up into half a page is the skill that gets security work funded. Someone else's incident is a safe place to practise.",
+    "minutes": 30,
+    "steps": [
+      "Find a public incident report that a company wrote about itself.",
+      "Mark which statements are observed, which are inferred and what they say they don't know.",
+      "Name the cause with the most exact term you can find, and the blast radius.",
+      "Write half a page for a director: consequence, confidence, two options.",
+      "Read it aloud. Cut every word you wouldn't say in a lift."
+    ],
+    "done": "Half a page that you can read aloud in two minutes.",
+    "caution": "Use public reports only. Leave out the names of people involved."
+  }
+}

@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 1,
+  "id": "company-login",
+  "kind": "lesson",
+  "title": "\"Big customers want their own login\"",
+  "goal": "You'll be able to find the access that single sign-on leaves behind when people go.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "An expenses app adds single sign-on (SSO) for a large customer. On Friday Priya is fired and her company account is disabled. On Saturday the app on her phone still shows everyone's expenses. Why?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Her company account wasn't really disabled",
+          "correct": false,
+          "feedback": "It was. Your app just never heard."
+        },
+        {
+          "id": "o1",
+          "text": "Her session in the app was never ended",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "SSO needs a day or two to take effect",
+          "correct": false,
+          "feedback": "It works at once, at the *next* login."
+        },
+        {
+          "id": "o3",
+          "text": "Her phone kept a copy of her password",
+          "correct": false,
+          "feedback": "With SSO your app never had a password."
+        }
+      ],
+      "explanation": "SSO controls the front door. Priya was already inside. Unless someone tells the app, her session lives until it expires. This is the **deprovisioning gap**, and leavers with a grudge are one reason big customers ask about it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Priya",
+            "icon": "📱"
+          },
+          {
+            "id": "n2",
+            "label": "Company login",
+            "icon": "🏢"
+          },
+          {
+            "id": "n3",
+            "label": "Expenses app",
+            "icon": "🧾"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "login, last Monday",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "opens the app",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "scim",
+      "type": "concept",
+      "title": "Someone has to pass on the news",
+      "body": "**SCIM** is a standard way for a company's directory to tell your app: create Priya, move Priya, switch Priya off. SSO answers \"is this her?\" SCIM answers \"should she have an account at all?\" Ending her sessions and tokens is still your job.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "HR system",
+            "icon": "📋"
+          },
+          {
+            "id": "n2",
+            "label": "Directory",
+            "icon": "🏢"
+          },
+          {
+            "id": "n3",
+            "label": "Your app",
+            "icon": "🧾"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "Priya left",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "active: false",
+            "tone": "info",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "leftovers",
+      "type": "multi",
+      "prompt": "An expenses app is told by a company's directory: \"Priya: inactive\". She can no longer log in. What else must the app deal with, so that she is really gone?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Sessions on her phone and laptop",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Expense reports that she filed last year",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "API keys that she created",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Share links that open without a login",
+          "correct": true
+        }
+      ],
+      "explanation": "Her reports belong to the company, so deleting them would cause a new problem. Everything that *acts* as her must stop. API keys are the classic survivor: made once, forgotten, tied to nobody's login."
+    },
+    {
+      "id": "scim-code",
+      "type": "spot",
+      "prompt": "This handler runs when a company's directory switches off an employee. Tap the line that leaves the ex-employee a way in.",
+      "language": "typescript",
+      "code": [
+        "scim.patch(\"/Users/:id\", async (req, res) => {",
+        "  const org = req.scimOrg;",
+        "  const user = await users.inOrg(org.id, req.params.id);",
+        "  if (!user) return res.sendStatus(404);",
+        "  if (readActive(req.body) === false) {",
+        "    await users.deactivate(user.id);",
+        "    await sessions.deleteAll(user.id);",
+        "    await apiKeys.reassign(user.id, org.adminId);",
+        "    await audit.log(org.id, \"user.off\", user.id);",
+        "  }",
+        "  res.json(toScim(user));",
+        "});"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "The keys get a new owner on paper, but the secret strings in Priya's notes still work. Worse, they may now act as an admin. Revoke them, and tell the admin which integrations will stop. The line above it is right: sessions must go."
+    },
+    {
+      "id": "gone-lab",
+      "type": "simulate",
+      "prompt": "Make a fired employee lose all access to an expenses app within the hour.",
+      "intro": "His company fires him at 14:00. He has an open session, good for 30 days, and an API key he once made for a spreadsheet.",
+      "controls": [
+        {
+          "id": "signal",
+          "label": "The app hears about it",
+          "options": [
+            {
+              "id": "login",
+              "label": "At his next login"
+            },
+            {
+              "id": "list",
+              "label": "From a nightly staff list"
+            },
+            {
+              "id": "scim",
+              "label": "From the directory, by SCIM"
+            }
+          ]
+        },
+        {
+          "id": "action",
+          "label": "Then it",
+          "options": [
+            {
+              "id": "all",
+              "label": "Also ends sessions and keys"
+            },
+            {
+              "id": "flag",
+              "label": "Blocks new logins"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "signal": "login",
+            "action": "flag"
+          },
+          "output": "He never logs in again. Why would he?\nHis session is good for 30 days.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fired employee",
+                "icon": "🧑‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Session",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "API key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Expenses",
+                "icon": "🧾"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "signal": "login",
+            "action": "all"
+          },
+          "output": "A thorough clean-up, waiting for a login\nthat never comes.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fired employee",
+                "icon": "🧑‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Session",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "API key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Expenses",
+                "icon": "🧾"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "signal": "list",
+            "action": "flag"
+          },
+          "output": "02:00: new logins blocked.\nHe wasn't planning to log in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fired employee",
+                "icon": "🧑‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Session",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "API key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Expenses",
+                "icon": "🧾"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "signal": "list",
+            "action": "all"
+          },
+          "output": "02:00: everything ended. Twelve hours late.\nHe exported the expenses at 14:20.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fired employee",
+                "icon": "🧑‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Session",
+                "icon": "📱",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "API key",
+                "icon": "🔑",
+                "tone": "warn"
+              },
+              {
+                "id": "n4",
+                "label": "Expenses",
+                "icon": "🧾"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "works",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "works",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "signal": "scim",
+            "action": "flag"
+          },
+          "output": "14:30: marked inactive, in this story's next sync.\nThe session and the key never log in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fired employee",
+                "icon": "🧑‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Session",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "API key",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Expenses",
+                "icon": "🧾"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "works",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "signal": "scim",
+            "action": "all"
+          },
+          "output": "14:30: session ended, key revoked.\nThe spreadsheet breaks. Someone asks why. Good.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fired employee",
+                "icon": "🧑‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Session",
+                "icon": "📱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "API key",
+                "icon": "🔑",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Expenses",
+                "icon": "🧾"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "ended",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "revoked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "You need the news *and* the clean-up. Teams often buy the first and forget the second, because the demo shows a name turning grey in a list. The price: revoking a key can break something useful, so tell the customer's admin what stops."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A big customer says: \"We need SSO by March.\" All four questions are worth asking. Which answer changes your workload most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "How fast must leavers lose access?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Do you require two-step login?",
+          "correct": false,
+          "feedback": "Good to know. Their directory enforces it, and your code stays the same."
+        },
+        {
+          "id": "o3",
+          "text": "Which token field identifies a user?",
+          "correct": false,
+          "feedback": "Get it right, but it's one line: the issuer plus its fixed user ID."
+        },
+        {
+          "id": "o4",
+          "text": "Do you need a login for when SSO is down?",
+          "correct": false,
+          "feedback": "One or two guarded emergency accounts. Days, not months."
+        }
+      ],
+      "explanation": "\"By tomorrow\" is one job. \"Within the hour\" means SCIM and ending sessions. \"Within minutes\" means live signals: the OpenID Foundation's **CAEP** standard lets a directory send \"session revoked\". The answer turns a login button into a real design."
+    }
+  ],
+  "takeaway": "When SSO comes up, ask \"what still works an hour after someone is fired?\" Then list sessions, API keys and share links."
+}

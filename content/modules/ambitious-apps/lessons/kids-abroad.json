@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "id": "kids-abroad",
+  "kind": "lesson",
+  "title": "\"Teens love it!\"",
+  "goal": "You'll be able to say what changes when children use an app that wasn't made for them.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "A drawing app for adults is a hit with 12-year-olds. It has public profiles, open chat and location tags. What should the team look at now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Strangers can message a child by default",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A child's picture can show where home is",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Rules about age that now cover the app",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Children's drawings need stronger encryption",
+          "correct": false
+        }
+      ],
+      "explanation": "You didn't aim at children. They came. In the UK the Children's Code covers services **likely to be accessed** by under-18s, whoever you made them for. \"Our terms say 18+\" isn't a lock, and everyone knows it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Child",
+            "icon": "🧒"
+          },
+          {
+            "id": "n2",
+            "label": "Public profile",
+            "icon": "🖼️"
+          },
+          {
+            "id": "n3",
+            "label": "Stranger",
+            "icon": "👤"
+          },
+          {
+            "id": "n4",
+            "label": "Location tag",
+            "icon": "📍"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "posts",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "finds",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "includes",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "rules",
+      "type": "match",
+      "prompt": "Three countries, three ages. Match each rule to the people it's about (general information, December 2026).",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "US: COPPA",
+          "right": "Under 13: a parent must agree before data is collected"
+        },
+        {
+          "id": "p2",
+          "left": "Australia: social media minimum age",
+          "right": "Under 16: no account on certain platforms"
+        },
+        {
+          "id": "p3",
+          "left": "UK: Children's Code",
+          "right": "Under 18: private and safe by default"
+        }
+      ],
+      "explanation": "A 15-year-old is outside COPPA, needs protective defaults in the UK, and may not hold certain accounts in Australia. The UK plans a similar under-16 rule from 26 May 2027 (draft, December 2026). COPPA applies if you aim at children, or know that one is there. Not legal advice."
+    },
+    {
+      "id": "assure",
+      "type": "choice",
+      "prompt": "To keep children out, a drawing app plans to ask *everyone* for a photo of their passport, and to store it \"in case somebody asks\". What is the most dangerous part of that plan?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "It builds a pile of data worth stealing",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A child can use the passport of a parent",
+          "correct": false,
+          "feedback": "True, and a real weakness. It lets one child in. A leak exposes everybody."
+        },
+        {
+          "id": "o3",
+          "text": "Some adults have no passport to show",
+          "correct": false,
+          "feedback": "Also true, and unfair to them. Offer another way. It isn't the worst part."
+        },
+        {
+          "id": "o4",
+          "text": "Checking the photos by hand takes long",
+          "correct": false,
+          "feedback": "It will. Slow is a cost, not a danger."
+        }
+      ],
+      "explanation": "Checking age is called **age assurance**. You need one answer, \"old enough: yes\", and not the evidence. Let a specialist check it, keep the yes, destroy the rest. In Australia, data newly collected for the minimum age rule has strict limits on reuse and must be destroyed afterwards.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "The plan keeps",
+          "tone": "neutral",
+          "lines": [
+            "Passport photo",
+            "Full name, number, face"
+          ]
+        },
+        "right": {
+          "title": "The app needs",
+          "tone": "neutral",
+          "lines": [
+            "Old enough?",
+            "Yes or no"
+          ]
+        }
+      }
+    },
+    {
+      "id": "age-lab",
+      "type": "simulate",
+      "prompt": "Keep young children out of a drawing app's open chat. No passport may pass through your servers, and no name or birthday may be left there to steal.",
+      "intro": "A new law wants proof that you check ages. An attacker will copy your storage next spring. The numbers are illustrative.",
+      "controls": [
+        {
+          "id": "check",
+          "label": "Age check",
+          "options": [
+            {
+              "id": "tick",
+              "label": "\"I am 18\" tick box"
+            },
+            {
+              "id": "upload",
+              "label": "Passport photo, sent to us"
+            },
+            {
+              "id": "other",
+              "label": "A specialist checks, and tells us yes or no"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "We store",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Only the answer and the date"
+            },
+            {
+              "id": "all",
+              "label": "All we receive"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "check": "tick",
+            "keep": "all"
+          },
+          "output": "Every 12-year-old is 18 when a box asks nicely.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Young children",
+              "tone": "bad",
+              "lines": [
+                "Most get in"
+              ]
+            },
+            "right": {
+              "title": "You hold",
+              "tone": "neutral",
+              "lines": [
+                "A tick, and a birthday",
+                "someone made up"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "tick",
+            "keep": "yes"
+          },
+          "output": "Very tidy records of what children claimed.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Young children",
+              "tone": "bad",
+              "lines": [
+                "Most get in"
+              ]
+            },
+            "right": {
+              "title": "You hold",
+              "tone": "neutral",
+              "lines": [
+                "A tick and a date"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "upload",
+            "keep": "all"
+          },
+          "output": "It keeps children out. Next spring, 80,000\npassports are for sale.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Young children",
+              "tone": "good",
+              "lines": [
+                "Few get in"
+              ]
+            },
+            "right": {
+              "title": "You hold",
+              "tone": "bad",
+              "lines": [
+                "80,000 passports"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "upload",
+            "keep": "yes"
+          },
+          "output": "Better: nothing left to steal by spring.\nBut each passport still passed through your servers.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Young children",
+              "tone": "good",
+              "lines": [
+                "Few get in"
+              ]
+            },
+            "right": {
+              "title": "You hold",
+              "tone": "warn",
+              "lines": [
+                "Passports, briefly"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "other",
+            "keep": "all"
+          },
+          "output": "The specialist also sent name and birthday \"to help\".\nYou kept them. The attacker says thanks.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Young children",
+              "tone": "good",
+              "lines": [
+                "Few get in"
+              ]
+            },
+            "right": {
+              "title": "You hold",
+              "tone": "warn",
+              "lines": [
+                "Names and birthdays"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "other",
+            "keep": "yes"
+          },
+          "output": "\"Old enough: yes, 3 March.\"\nThat's all there is to steal, and enough to show a regulator.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Young children",
+              "tone": "good",
+              "lines": [
+                "Few get in"
+              ]
+            },
+            "right": {
+              "title": "You hold",
+              "tone": "good",
+              "lines": [
+                "Yes, and a date"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two decisions: who sees the evidence, and what stays behind. Refuse extra data even when it's offered. The price: you pay for each check, some adults will leave, and some 17-year-olds will be judged wrongly. Give people a way to appeal."
+    },
+    {
+      "id": "defaults",
+      "type": "swipe",
+      "prompt": "A 13-year-old joins a drawing app. How should these be set on her first day?",
+      "leftLabel": "Off by default",
+      "rightLabel": "On by default",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Her profile in public search",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Messages from people she doesn't know",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Location tags on her drawings",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A clear sign while location is on",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A private profile",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Personalised adverts",
+          "side": "left"
+        }
+      ],
+      "explanation": "It's called **privacy by default**. Few people change settings, and children least of all, so the default *is* the decision. The UK code also warns against **nudging**: a big bright \"Share!\" beside a small grey \"no thanks\"."
+    },
+    {
+      "id": "best-reply",
+      "type": "choice",
+      "prompt": "You ask a drawing app's founder: \"Do children use this?\" Four people in the room reply. Whose reply tells you the most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"Usage doubles when school ends at three.\"",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "\"Users confirm in our terms that they are 18.\"",
+          "correct": false,
+          "feedback": "That tells you what they clicked, not who they are."
+        },
+        {
+          "id": "o3",
+          "text": "\"In our survey, 94% said that they are adults.\"",
+          "correct": false,
+          "feedback": "Children who lied at sign-up will lie to a survey."
+        },
+        {
+          "id": "o4",
+          "text": "\"Our adverts are only ever shown to adults.\"",
+          "correct": false,
+          "feedback": "That's who you invited. The question is who came."
+        }
+      ],
+      "explanation": "Behaviour is evidence, promises aren't. The UK's Children's Code asks whether children are *likely* to use it, so you should look: school-hour patterns, support emails, what people draw. Do it gently, without building profiles of children to prove the point."
+    }
+  ],
+  "takeaway": "Ask \"who really uses this, how old are they, and what could we simply not collect?\" Then set the defaults for the youngest of them."
+}

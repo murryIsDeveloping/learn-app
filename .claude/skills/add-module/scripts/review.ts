@@ -4,7 +4,8 @@
  */
 import { isGraded, type GradedStep, type Lesson, type Step } from '../../../../src/content/schema.ts'
 import { validateContent } from '../../../../src/content/validate.ts'
-import { reachableOutcomes } from '../../../../src/content/step-checks.ts'
+import { positionWins, reachableOutcomes } from '../../../../src/content/step-checks.ts'
+import { createRng, hashString, maybeReverse } from '../../../../src/engine/random.ts'
 import { readContent } from '../../../../scripts/lib/read-content.ts'
 
 // --- stats ------------------------------------------------------------------
@@ -37,6 +38,7 @@ function printStats(lessons: readonly Lesson[]): void {
   const prompts = new Map<string, string>()
   let choices = 0
   let expected = 0
+  const sims = { count: 0, chance: 0, first: [] as string[], last: [] as string[] }
 
   for (const lesson of lessons) {
     const graded = lesson.steps.filter(isGraded)
@@ -63,6 +65,11 @@ function printStats(lessons: readonly Lesson[]): void {
         if (rank !== 'middle') ranks[rank].push(name)
       }
       if (step.type === 'simulate') {
+        const { first, last, chance } = positionWins(step)
+        sims.count++
+        sims.chance += chance
+        if (first) sims.first.push(name)
+        if (last) sims.last.push(name)
         const bare = step.outcomes.filter((outcome) => !outcome.visual).length
         if (bare > 0) look.push(`${name}: ${bare} of ${step.outcomes.length} outcomes have no visual. Is the text itself the picture?`)
         if (reachableOutcomes(step).has(-1)) look.push(`${name}: some combinations fall back to defaultOutput, which cannot show a visual. Write outcomes for them`)
@@ -83,6 +90,16 @@ function printStats(lessons: readonly Lesson[]): void {
       look.push(`the right answer is the ${rank} too often. Rewrite some of: ${names.join(', ')}`)
     }
   }
+  if (sims.count > 0) {
+    console.log(`\nSimulators: ${sims.count}. By chance, about ${Math.round(sims.chance)} would be solved by one blind try.`)
+    console.log(`  first option of everything wins: ${sims.first.length}`)
+    console.log(`  last option of everything wins: ${sims.last.length}`)
+    for (const end of ['first', 'last'] as const) {
+      if (sims[end].length > sims.chance * 1.5 + 1) {
+        look.push(`the ${end} option of everything wins too often. Add a setting that goes too far and fails for a real reason in some of: ${sims[end].join(', ')}`)
+      }
+    }
+  }
   console.log(look.length > 0 ? `\n${look.map((line) => `LOOK  ${line}`).join('\n')}` : '\nNothing stands out.')
 }
 
@@ -91,7 +108,7 @@ function printStats(lessons: readonly Lesson[]): void {
 /** Alphabetical, so the order in the file does not reveal the answer. */
 const list = (texts: readonly string[]) => texts.toSorted((a, b) => a.localeCompare(b)).map((text) => `  - ${text}`)
 
-function questionBody(step: GradedStep): string[] {
+function questionBody(step: GradedStep, name: string): string[] {
   switch (step.type) {
     case 'choice':
       return ['Pick one:', ...list(step.options.map((option) => option.text))]
@@ -112,12 +129,15 @@ function questionBody(step: GradedStep): string[] {
         `Scene ${index + 1}${node.id === step.start ? ' (start)' : ''}: ${node.text}`,
         ...list(node.choices.map((choice) => choice.text)),
       ])
-    case 'simulate':
+    case 'simulate': {
+      // As in the app: either way round, and nothing chosen yet.
+      const rng = createRng(hashString(name))
       return [
         step.intro,
         'Find the settings that work:',
-        ...step.controls.map((control) => `  ${control.label}: ${control.options.map((option) => option.label).join(' | ')}`),
+        ...step.controls.map((control) => `  ${control.label}: ${maybeReverse(control.options, rng).map((option) => option.label).join(' | ')}`),
       ]
+    }
   }
 }
 
@@ -125,7 +145,7 @@ function printQuiz(lessons: readonly Lesson[]): void {
   for (const lesson of lessons) {
     for (const step of lesson.steps.filter(isGraded)) {
       const visual = step.visual ? [`[picture: ${JSON.stringify(step.visual)}]`] : []
-      console.log([`## ${lesson.id}/${step.id}`, step.prompt, ...visual, ...questionBody(step), ''].join('\n'))
+      console.log([`## ${lesson.id}/${step.id}`, step.prompt, ...visual, ...questionBody(step, `${lesson.id}/${step.id}`), ''].join('\n'))
     }
   }
 }

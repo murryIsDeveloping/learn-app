@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 1,
+  "id": "nobody-can-read-it",
+  "kind": "lesson",
+  "title": "\"Not even we can read it\"",
+  "goal": "You'll be able to name the price of end-to-end encryption before anyone promises it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A family document vault promises: \"Only you can read your files. Not even we can.\" A customer forgets her password and loses her phone. She has no other device and no recovery key. What can support do?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Reset her password, and the files open again",
+          "correct": false,
+          "feedback": "Then you *could* read them, and the promise was false."
+        },
+        {
+          "id": "o1",
+          "text": "Nothing. Her files are gone for good",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Decrypt the files after a check of her passport",
+          "correct": false,
+          "feedback": "With which key? You don't have one."
+        },
+        {
+          "id": "o4",
+          "text": "Restore the files from last night's backup",
+          "correct": false,
+          "feedback": "A lovely copy of something nobody can open."
+        }
+      ],
+      "explanation": "That's **end-to-end encryption** (E2EE) keeping its word. The key lives with the user. Lose the key, lose the files. If support *can* help, then so can a thief in support, or a court order.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Her phone",
+            "icon": "📱"
+          },
+          {
+            "id": "n2",
+            "label": "Your server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n3",
+            "label": "Support",
+            "icon": "🎧"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "locked files",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "sees locked files",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "recovery",
+      "type": "concept",
+      "title": "Three ways to leave a spare key",
+      "body": "**Recovery key**: a long code on paper. Safe until it's lost. **Recovery contact**: a friend's device helps to unlock. **Protected backup**: a short PIN, guarded by hardware that stops guessing after a few tries. Each one is also a way in for somebody else.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Paper code",
+            "icon": "📄",
+            "detail": "Lost, or found by a burglar"
+          },
+          {
+            "label": "A friend",
+            "icon": "🧑‍🤝‍🧑",
+            "detail": "May fall out with you"
+          },
+          {
+            "label": "PIN and hardware",
+            "icon": "🔢",
+            "detail": "You must trust how it was built"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vault",
+      "type": "simulate",
+      "prompt": "Let a grandmother get her photos back after losing her phone. Keep your own staff out, and let nobody else use the spare key unnoticed.",
+      "intro": "She writes things down and trusts her daughter. A curious employee has full access to the server.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "The spare key is held by",
+          "options": [
+            {
+              "id": "her",
+              "label": "Her daughter's device, plus our half"
+            },
+            {
+              "id": "us",
+              "label": "The company"
+            }
+          ]
+        },
+        {
+          "id": "tell",
+          "label": "When it's used",
+          "options": [
+            {
+              "id": "quiet",
+              "label": "It just works"
+            },
+            {
+              "id": "loud",
+              "label": "A delay, and her daughter and email are told"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "us",
+            "tell": "quiet"
+          },
+          "output": "Photos are back! The employee has also\nhad a look. Nobody knows.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Grandmother",
+                "icon": "👵",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Spare key",
+                "icon": "🗝️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Employee",
+                "icon": "🧑‍💼",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "recovers",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "uses it too",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "us",
+            "tell": "loud"
+          },
+          "output": "Photos are back. The employee can still use the key,\njust not in secret. \"Not even we can\" is no longer true.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Grandmother",
+                "icon": "👵",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Spare key",
+                "icon": "🗝️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Employee",
+                "icon": "🧑‍💼",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "recovers",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "could",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "her",
+            "tell": "quiet"
+          },
+          "output": "Staff can't. But a quarrelling relative with the\ndaughter's phone could, in silence.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Grandmother",
+                "icon": "👵",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Spare key",
+                "icon": "🗝️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Employee",
+                "icon": "🧑‍💼"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "recovers",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "only half",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "her",
+            "tell": "loud"
+          },
+          "output": "Neither half is enough alone, and no attempt\ngoes unseen. Photos back by tomorrow.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Grandmother",
+                "icon": "👵",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Spare key",
+                "icon": "🗝️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Employee",
+                "icon": "🧑‍💼"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "recovers",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "only half",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Splitting the key means nobody holds enough alone. Apple's recovery contacts work on that idea. Whatever you choose, test it on a person who really has lost their phone, before you print \"not even we can\"."
+    },
+    {
+      "id": "swap",
+      "type": "choice",
+      "prompt": "A messenger is end-to-end encrypted. To write to Ben, Ana's phone asks the company's server for Ben's public key. A hacked server answers with the attacker's key. What happens?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Ana encrypts perfectly, for the wrong person",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The encryption is weaker, but it still holds",
+          "correct": false,
+          "feedback": "It's at full strength. That's no comfort."
+        },
+        {
+          "id": "o3",
+          "text": "Ben gets the message but he can't open it",
+          "correct": false,
+          "feedback": "He might never learn that there was one."
+        },
+        {
+          "id": "o2",
+          "text": "The message can't be sent, as the key is wrong",
+          "correct": false,
+          "feedback": "It's a fine key. It just isn't Ben's."
+        }
+      ],
+      "explanation": "Encryption hides the message, but who vouches for the *key*? Apps offer codes that two people can compare. **Key transparency** goes further: a public, checkable record of everyone's keys, so that a secret swap leaves a trace.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Ana",
+            "icon": "👩"
+          },
+          {
+            "id": "n2",
+            "label": "Key server",
+            "icon": "🗂️"
+          },
+          {
+            "id": "n3",
+            "label": "Ben",
+            "icon": "👨"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "Ben's key?",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n1",
+            "label": "here you go",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "encrypted",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "lose",
+      "type": "swipe",
+      "prompt": "A document vault turns on end-to-end encryption. Which features get hard or impossible on the server, and which carry on as before?",
+      "leftLabel": "Carries on",
+      "rightLabel": "Gets hard",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "Charging a monthly fee",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Making previews of files",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Signing out a stolen phone",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Counting how much space is used",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Searching inside documents",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Scanning uploads for viruses",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "Letting an AI summarise a folder",
+          "side": "right"
+        }
+      ],
+      "explanation": "Anything that *reads* the content must move to the user's device, or go. And note what is still visible: who, when, how much, with whom. That's **metadata**, and \"she wrote to a divorce lawyer at 2 a.m.\" needs no content."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A founder wants \"end-to-end encrypted\" on the home page by June. All four questions matter. Which one decides whether June is possible?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Which features must read the content?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Which library will do the encryption?",
+          "correct": false,
+          "feedback": "Choose a well-known one. It takes a week, not a redesign."
+        },
+        {
+          "id": "o3",
+          "text": "Can two people compare their keys?",
+          "correct": false,
+          "feedback": "A good answer to a swapped key. It can follow in July."
+        },
+        {
+          "id": "o4",
+          "text": "Are our backups encrypted as well?",
+          "correct": false,
+          "feedback": "With E2EE they hold locked files already."
+        }
+      ],
+      "explanation": "Search, previews, AI, virus scans and \"forgot password\" all want to read. Every \"yes\" is either moved to the device or makes the promise false. Adding E2EE later means rebuilding each of them, so decide before you build them."
+    }
+  ],
+  "takeaway": "When someone says \"end-to-end encrypted\", ask two things: \"what happens when I lose my phone?\" and \"who tells me which key is Ben's?\"",
+  "mission": {
+    "title": "Read a recovery page",
+    "brief": "The most honest page about any encrypted service is the one about losing access. It shows who really holds a key.",
+    "minutes": 15,
+    "steps": [
+      "Pick a password manager, messenger or cloud drive that says it is end-to-end encrypted.",
+      "Find its official help page about a forgotten password or a lost device.",
+      "Write down every way back in, and who has to help.",
+      "For each way, write who else could use it."
+    ],
+    "done": "A list of the ways back in, with one possible misuse next to each.",
+    "caution": "Only read. Don't start a real recovery or reset on your own account."
+  }
+}

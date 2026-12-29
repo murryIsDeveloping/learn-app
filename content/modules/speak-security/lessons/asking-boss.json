@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "id": "asking-boss",
+  "kind": "boss",
+  "title": "Boss: Lost in Translation",
+  "goal": "You'll be able to ask for the right security before anything gets built.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "b3-near-miss",
+      "type": "multi",
+      "prompt": "New app: Lingo Dock, where freelancers translate contracts. Read the brief closely. Which risks does this design bring?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A freelancer opens contracts from jobs they never claimed",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The translation company keeps the contracts it receives",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A reviewer's link gets forwarded and still works next year",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Contract text leaks through a mistyped address in an alert",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "An outside reviewer swaps the file for a changed version",
+          "correct": false
+        }
+      ],
+      "explanation": "Jobs, links and a third company each bring one. Alerts could go astray, but there's nothing in them to leak. Reviewers get page images, so there's no file for them to swap. If somebody later adds \"attach the contract\", that answer changes.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Clients",
+            "icon": "📄",
+            "detail": "Upload contracts. Pay by invoice, outside the app"
+          },
+          {
+            "label": "Freelancers",
+            "icon": "🖋️",
+            "detail": "Claim a job, then translate it"
+          },
+          {
+            "label": "Outside reviewers",
+            "icon": "🔗",
+            "detail": "A link shows page images, to comment on"
+          },
+          {
+            "label": "Machine translation",
+            "icon": "🤖",
+            "detail": "Another company makes a first draft"
+          },
+          {
+            "label": "Email alerts",
+            "icon": "✉️",
+            "detail": "Say \"new job\". No names, no text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b3-stride",
+      "type": "match",
+      "prompt": "A translation marketplace lists its threats. Match each to its STRIDE name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A freelancer denies ever downloading the leaked contract",
+          "right": "Repudiation"
+        },
+        {
+          "id": "p2",
+          "left": "Somebody changes one clause in a finished translation",
+          "right": "Tampering"
+        },
+        {
+          "id": "p3",
+          "left": "A new account poses as a well-known law firm",
+          "right": "Spoofing"
+        },
+        {
+          "id": "p4",
+          "left": "A freelancer's request runs with the project manager's rights",
+          "right": "Elevation of privilege"
+        }
+      ],
+      "explanation": "The request with the manager's rights tempts people to say spoofing. But the freelancer never *pretends* to be the manager: the system gives them the manager's power. That's elevation of privilege. Spoofing is the fake law firm, where the lie is about *who*."
+    },
+    {
+      "id": "b3-ticket",
+      "type": "spot",
+      "prompt": "A translation marketplace writes criteria for reviewer links. One is *meant* to keep a link to a single document, but it passes even if the link opens others too. Tap it.",
+      "language": "text",
+      "code": [
+        "AC1 Link expires 14 days after it is created",
+        "AC2 Client can switch it off at once",
+        "AC3 Editing through the link returns 403",
+        "AC4 Link opens the document it was made for",
+        "AC5 Every opening is logged with the time"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "It says what *must* work, not what must *not*. A link that opens this document plus 300 others passes. Add: \"Any other document returns 404.\" Security requirements need the unhappy half written down, because nobody demos it."
+    },
+    {
+      "id": "b3-untested",
+      "type": "choice",
+      "prompt": "A translation marketplace has one access test: freelancer B asks for freelancer A's contract by its ID, and gets 404. Which threat is still untested?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A freelancer still opens a contract after their job is closed",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A freelancer changes the ID and lands on someone's contract",
+          "correct": false,
+          "feedback": "That's exactly the test."
+        },
+        {
+          "id": "c",
+          "text": "A freelancer tries every contract ID, one after the other",
+          "correct": false,
+          "feedback": "Many IDs, same check. (Do limit the speed.)"
+        },
+        {
+          "id": "d",
+          "text": "A freelancer sends a contract ID they saw in a screenshot",
+          "correct": false,
+          "feedback": "It doesn't matter how they got the ID."
+        }
+      ],
+      "explanation": "The test proves that *strangers* are kept out. It never covers someone who had access and *lost* it. Permission that ends is where checks go stale: closed jobs, former staff, cancelled plans. Three of these are one threat with different stories."
+    },
+    {
+      "id": "b3-vendor",
+      "type": "scenario",
+      "prompt": "You run a translation marketplace. You're on a call with the company that will make the machine drafts.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "\"We take security very seriously. We're ISO 27001 certified!\" You have confidential contracts. You ask:",
+          "choices": [
+            {
+              "text": "\"What happens to a contract after you send the draft?\"",
+              "next": "keep",
+              "quality": "good",
+              "feedback": "A mechanism, and exactly your fear."
+            },
+            {
+              "text": "\"Could you send us the certificate, with its scope and the last audit date?\"",
+              "next": "cert",
+              "quality": "ok",
+              "feedback": "Good reading. It doesn't answer your question yet."
+            },
+            {
+              "text": "\"Which encryption do you use, in transit and at rest, and who manages the keys?\"",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "You get excellent answers about outsiders. Your worry is *them*."
+            }
+          ]
+        },
+        {
+          "id": "cert",
+          "text": "It arrives. The scope says: \"Head office, Leeds.\" The translation service runs somewhere else.",
+          "choices": [
+            {
+              "text": "\"Is the translation service covered? And what do you keep?\"",
+              "next": "keep",
+              "quality": "good",
+              "feedback": "You read the scope, not the logo."
+            },
+            {
+              "text": "\"Thanks. It's an accredited certificate, so that completes our checklist.\"",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "You now have proof that an office is well managed."
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "text": "\"We keep texts for 90 days, to improve quality. Our engineers may read samples.\"",
+          "choices": [
+            {
+              "text": "\"We need no storage, no training and nobody reading them. Can that go in the contract?\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Specific, and in writing."
+            },
+            {
+              "text": "\"That works, if your engineers have signed an NDA.\"",
+              "next": "trust",
+              "quality": "bad",
+              "feedback": "They still read it, and it still trains their system."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Zero days",
+          "text": "They have a plan for that. It costs a little more, and it was never on the website.",
+          "success": true
+        },
+        {
+          "id": "trust",
+          "title": "A familiar paragraph",
+          "text": "A client recognises a clause of theirs in somebody else's draft.",
+          "success": false
+        }
+      ],
+      "explanation": "The certificate was real, and it covered something else. \"What happens to it afterwards?\" is a question every company can answer and few volunteer. Ask about storage, training, people and deletion."
+    },
+    {
+      "id": "b3-evidence",
+      "type": "swipe",
+      "prompt": "A translation marketplace claims: \"Clients can't see each other's contracts.\" Does this back it up?",
+      "leftLabel": "Doesn't back it up",
+      "rightLabel": "Backs it up",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A two-client test on every route, in every build",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "An ISO 27001 certificate for the head office",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A pentest with two client accounts, on this version",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "An SCA report with no open alerts",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "AES-256 on the database disks",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A code walk-through of the shared ownership check",
+          "side": "right"
+        }
+      ],
+      "explanation": "Match the evidence to the *claim*. Good news about libraries, disks and offices is still good news about something else. A pentest counts here because it had two accounts. Without them, it goes on the other pile."
+    },
+    {
+      "id": "b3-requirement",
+      "type": "blank",
+      "prompt": "A translation marketplace fears that freelancers will keep contracts after a job ends. Turn it into a criterion.",
+      "template": "When a job is {{1}}, the freelancer's access to its files {{2}} within {{3}}.",
+      "answers": [
+        "closed",
+        "ends",
+        "one minute"
+      ],
+      "distractors": [
+        "secure",
+        "is protected"
+      ],
+      "code": false,
+      "explanation": "A trigger, a result and a number. It can't stop copies made earlier, so the *remaining* risk needs a different tool: a contract with the freelancer and a log of downloads. Saying what a requirement doesn't cover is part of doing it well."
+    },
+    {
+      "id": "b3-one",
+      "type": "choice",
+      "prompt": "You get one question before the translation marketplace is built. Which one uncovers most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Who can open each document, by which route, and until when?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Which OWASP Top 10 items will our scanner be able to find?",
+          "correct": false,
+          "feedback": "A question about the tool, not about the app."
+        },
+        {
+          "id": "c",
+          "text": "Which encryption will we use for documents in the database?",
+          "correct": false,
+          "feedback": "Worth asking. It covers one route out of five."
+        },
+        {
+          "id": "d",
+          "text": "Which company will do our pentest when we're ready to launch?",
+          "correct": false,
+          "feedback": "By then, the design is expensive to change."
+        }
+      ],
+      "explanation": "It covers clients, freelancers, reviewers, the translation company and your own support staff in one go, and \"until when\" catches links, closed jobs and stored drafts. If nobody can answer it, you've found the design work.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Clients",
+            "icon": "📄",
+            "detail": "Upload contracts. Pay by invoice, outside the app"
+          },
+          {
+            "label": "Freelancers",
+            "icon": "🖋️",
+            "detail": "Claim a job, then translate it"
+          },
+          {
+            "label": "Outside reviewers",
+            "icon": "🔗",
+            "detail": "A link shows page images, to comment on"
+          },
+          {
+            "label": "Machine translation",
+            "icon": "🤖",
+            "detail": "Another company makes a first draft"
+          },
+          {
+            "label": "Email alerts",
+            "icon": "✉️",
+            "detail": "Say \"new job\". No names, no text"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Before anything new gets built, ask: who can open what, by which route, and until when?",
+  "mission": {
+    "title": "Five questions for the next design review",
+    "brief": "Good questions are prepared, not improvised. With five in your pocket, you can be useful in a review of something you've never seen.",
+    "minutes": 15,
+    "steps": [
+      "Pick a feature that's being discussed at work, or one that an app you use has just announced.",
+      "Write one question of each kind: how does, who can, show me, what if.",
+      "Add a fifth: \"Who can open what, by which route, and until when?\"",
+      "Cross out any that could be answered with \"yes\", and rewrite them.",
+      "Ask at least one of them, in a review or over coffee."
+    ],
+    "done": "Five questions on one note, and one honest answer from somebody."
+  }
+}

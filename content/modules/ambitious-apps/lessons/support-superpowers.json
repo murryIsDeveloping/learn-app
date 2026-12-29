@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "id": "support-superpowers",
+  "kind": "lesson",
+  "title": "\"Let support see what users see\"",
+  "goal": "You'll be able to give support staff real help to offer without handing them every account.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "An email hosting company gives support a \"log in as customer\" button. It opens the customer's mailbox, exactly as they see it. A mail is deleted during a call. What does the log say?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A support person deleted a mail",
+          "correct": false,
+          "feedback": "It would, if the button left a trace of who was behind it."
+        },
+        {
+          "id": "o3",
+          "text": "Nothing, since support isn't logged",
+          "correct": false,
+          "feedback": "The action is logged. The wrong name is on it."
+        },
+        {
+          "id": "o1",
+          "text": "The customer deleted a mail",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "An unknown user deleted a mail",
+          "correct": false,
+          "feedback": "The system is quite sure who it was. It's wrong."
+        }
+      ],
+      "explanation": "\"Exactly as they see it\" means the system can't tell them apart. That is **impersonation**. When a customer says \"I never deleted that\", you have no answer. And whoever steals one support login owns every mailbox.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Support",
+            "icon": "🎧"
+          },
+          {
+            "id": "n2",
+            "label": "Log in as",
+            "icon": "🎭"
+          },
+          {
+            "id": "n3",
+            "label": "Mailbox",
+            "icon": "📬"
+          },
+          {
+            "id": "n4",
+            "label": "Log",
+            "icon": "📜"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "clicks",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "becomes customer",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "writes",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "delegate",
+      "type": "concept",
+      "title": "\"As\" is not the same as \"on behalf of\"",
+      "body": "**Delegation** keeps both names: Kim from support, acting for Dana. OAuth's token exchange standard has a claim for it, `act`, for \"actor\". Now rules can say \"actors may look, and may not delete\", and the log tells the truth.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Impersonation",
+          "tone": "bad",
+          "lines": [
+            "user: dana",
+            "actor: (nobody)",
+            "\"Dana deleted it\""
+          ]
+        },
+        "right": {
+          "title": "Delegation",
+          "tone": "good",
+          "lines": [
+            "user: dana",
+            "actor: kim (support)",
+            "\"Kim deleted it for Dana\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "as-user",
+      "type": "spot",
+      "prompt": "This route starts a support session in a customer's account. Tap the line that makes everything Kim from support does look like the customer's own work.",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/support/enter\", staffOnly, async (req, res) => {",
+        "  const ticket = await tickets.open(req.body.ticketId);",
+        "  if (!ticket) return res.status(400).send(\"no ticket\");",
+        "  if (!ticket.customerAgreed) return res.sendStatus(403);",
+        "  const session = await sessions.create({",
+        "    userId: ticket.customerId,",
+        "    scope: \"read\",",
+        "    minutes: 20,",
+        "  });",
+        "  await audit.log(\"support.enter\", ticket.id, req.staff.id);",
+        "  res.json({ session: session.id });",
+        "});"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The session carries only the customer's ID, so everything done in it looks like the customer. Add `actorId: req.staff.id`. A ticket, consent, read-only and 20 minutes are all excellent. The log records that Kim went in, but not what she did there."
+    },
+    {
+      "id": "snoop",
+      "type": "multi",
+      "prompt": "A famous footballer uses an email host. Forty support staff could open his account. Which measures help against a *curious* employee with a valid login?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Phishing-resistant login for all of the staff",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Access only with an open ticket from that customer",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Telling customers when support opens their account",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Reviewing who opens well-known accounts",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Encrypting the mailboxes when they are stored",
+          "correct": false
+        }
+      ],
+      "explanation": "Strong login and encryption stop outsiders. The curious colleague logs in properly and sees the decrypted mailbox. Against an **insider** you need a reason for each visit, and the certain knowledge that somebody will notice."
+    },
+    {
+      "id": "stories",
+      "type": "concept",
+      "title": "Attackers call support too",
+      "body": "In 2020 attackers phoned **Twitter** staff, posed as the IT desk and got into internal tools that could take over famous accounts. In 2023, **Okta**'s support system was breached. Customers had uploaded browser recordings (HAR files) there, some with live session tokens inside.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Twitter, 2020",
+          "tone": "warn",
+          "lines": [
+            "The way in: phone calls",
+            "The prize: admin tools"
+          ]
+        },
+        "right": {
+          "title": "Okta, 2023",
+          "tone": "warn",
+          "lines": [
+            "The way in: a stolen login",
+            "The prize: tickets with tokens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "call",
+      "type": "scenario",
+      "prompt": "Handle an urgent call at a hosting company's support desk.",
+      "start": "ring",
+      "nodes": [
+        {
+          "id": "ring",
+          "text": "You work in support. \"It's Dana from Bakery Bloom! My phone was stolen, orders are stuck, turn off my two-step login NOW.\" The number shown matches the account.",
+          "choices": [
+            {
+              "text": "Turn it off. The number matches and she's desperate.",
+              "next": "gone",
+              "quality": "bad",
+              "feedback": "Caller numbers can be faked, and thieves are good at desperate."
+            },
+            {
+              "text": "Start the recovery process, which takes a day.",
+              "next": "push",
+              "quality": "good",
+              "feedback": "Slow on purpose. It also alerts the real Dana."
+            },
+            {
+              "text": "Ask for her date of birth and her last invoice.",
+              "next": "gone",
+              "quality": "bad",
+              "feedback": "The thief has her mailbox open. It's all in there."
+            }
+          ]
+        },
+        {
+          "id": "push",
+          "text": "\"A DAY? I'll lose everything! Get me your manager!\"",
+          "choices": [
+            {
+              "text": "Stay kind, start the process, and offer her a call back.",
+              "next": "held",
+              "quality": "good",
+              "feedback": "Nice words, no exceptions. A call to the number on file helps too."
+            },
+            {
+              "text": "Make one exception, and write it in the ticket.",
+              "next": "gone",
+              "quality": "bad",
+              "feedback": "A beautifully documented break-in."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "held",
+          "title": "The real Dana calls back",
+          "text": "\"Who is trying to reset my account?\" The delay did its job.",
+          "success": true
+        },
+        {
+          "id": "gone",
+          "title": "Bakery closed",
+          "text": "Two-step login was off for four minutes. It was enough.",
+          "success": false
+        }
+      ],
+      "explanation": "If support can skip a rule, the rule is only as strong as the kindest person on shift. Give staff tools that *can't* skip it alone: a delay, a second approver, a message to the customer. It protects them as well."
+    }
+  ],
+  "takeaway": "Ask to see what one support login can do. If the answer is \"everything, silently\", that is your biggest feature.",
+  "mission": {
+    "title": "Ask what support can see",
+    "brief": "Few people outside support know what their tools can do. One friendly question often teaches more than a diagram.",
+    "minutes": 10,
+    "steps": [
+      "Pick a colleague or friend who works in support, or did once, anywhere.",
+      "Ask: \"How did you help a customer whose screen you couldn't see?\"",
+      "Ask: \"Could you open any account, and would anyone have noticed?\"",
+      "Decide which one change you'd make to that tool."
+    ],
+    "done": "One sentence describing the change, and who it would protect: customers, staff or both.",
+    "caution": "Ask about how the tools work, not about real customers. Keep the answers to yourself."
+  }
+}

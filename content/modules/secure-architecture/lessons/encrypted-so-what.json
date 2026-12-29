@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "id": "encrypted-so-what",
+  "kind": "lesson",
+  "title": "Encrypted at Rest. So What?",
+  "goal": "You'll be able to say which thieves encryption stops, and which ones it politely serves.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "which-thief",
+      "type": "swipe",
+      "prompt": "A clinic's supplier says: \"All data is encrypted at rest with AES-256.\" It means the database disks. Who does that stop?",
+      "leftLabel": "Stops them",
+      "rightLabel": "Serves them",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Someone who steals a disk from the data centre",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Someone who buys an old drive that was never wiped",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Someone using SQL injection in the web app",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "An employee with a database login",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Malware inside the running app server",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Someone who finds a database export on a USB stick",
+          "side": "right"
+        }
+      ],
+      "explanation": "Disk encryption unlocks when the machine starts. After that, everybody who asks *through the system* gets plain data, and so does an export. It protects lost hardware. Worth having, but it does not answer \"who can read our records?\"."
+    },
+    {
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "16 December",
+            "detail": "Malware on an engineer's laptop steals a login session",
+            "icon": "💻",
+            "tone": "warn"
+          },
+          {
+            "label": "22 December",
+            "detail": "The intruder copies the data out",
+            "icon": "🔑",
+            "tone": "bad"
+          },
+          {
+            "label": "4 January",
+            "detail": "Customers are told to rotate all their secrets",
+            "icon": "📣"
+          }
+        ]
+      },
+      "id": "circleci",
+      "type": "concept",
+      "title": "A real one: CircleCI, 2022",
+      "body": "CircleCI, a build service, held customers' secrets **encrypted at rest**. An intruder with a stolen staff session copied the data. They also pulled encryption keys *out of a running process*, so the encryption did not help.\n\nThe public report says so plainly."
+    },
+    {
+      "id": "who-reads",
+      "type": "explore",
+      "title": "Four places to encrypt",
+      "body": "Each step inwards leaves fewer people able to read, and breaks more features.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Disk",
+          "icon": "💽",
+          "detail": "Stops lost hardware. Everything that talks to the database still reads it all. No feature breaks."
+        },
+        {
+          "id": "h2",
+          "label": "Column or field",
+          "icon": "🔏",
+          "detail": "The *app* encrypts before saving. Database staff, and injection that dumps raw rows, see noise. Injection that changes *which* rows the app loads still gets them decrypted. Searching and sorting get hard."
+        },
+        {
+          "id": "h3",
+          "label": "Per customer",
+          "icon": "🗝️",
+          "detail": "Field encryption with a key for each customer. One leaked key opens one customer. More keys to look after."
+        },
+        {
+          "id": "h4",
+          "label": "End to end",
+          "icon": "📵",
+          "detail": "Only the users' devices hold keys. Your servers cannot read it. Neither can your search, your support team or your \"forgot password\" page."
+        }
+      ]
+    },
+    {
+      "id": "swap-the-row",
+      "type": "simulate",
+      "prompt": "Payslip.example encrypts each salary with AES-GCM, which notices any edited byte. Marlowe can write to the database, but has no key. Find how he gives himself the director's salary.",
+      "intro": "He can edit bytes, or copy a whole encrypted value from one row to another.",
+      "controls": [
+        {
+          "id": "move",
+          "label": "Marlowe",
+          "options": [
+            {
+              "id": "edit",
+              "label": "Edits bytes in his own value"
+            },
+            {
+              "id": "copy",
+              "label": "Copies the director's value to his row"
+            }
+          ]
+        },
+        {
+          "id": "aad",
+          "label": "Each value is tied to",
+          "options": [
+            {
+              "id": "none",
+              "label": "Nothing"
+            },
+            {
+              "id": "row",
+              "label": "Its employee ID"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "move": "edit"
+          },
+          "output": "Decrypting row 88...\nAuthentication failed. The bytes were changed.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited value",
+                "icon": "✏️"
+              },
+              {
+                "id": "n2",
+                "label": "Decrypt",
+                "icon": "🔓",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Error",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "tag is wrong",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "move": "copy",
+            "aad": "none"
+          },
+          "output": "Decrypting row 88... OK.\nSalary: 240,000\n\nNothing was edited. It is a perfect value, in the wrong place.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Director's value",
+                "icon": "💼",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Decrypt",
+                "icon": "🔓",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Marlowe: 240,000",
+                "icon": "🤑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "moved to row 88",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "valid!",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "move": "copy",
+            "aad": "row"
+          },
+          "output": "Decrypting row 88 with \"employee 88\"...\nAuthentication failed. This value was sealed for employee 1.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Director's value",
+                "icon": "💼"
+              },
+              {
+                "id": "n2",
+                "label": "Decrypt",
+                "icon": "🔓",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Error",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "moved to row 88",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "wrong owner",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Encryption proves a value is *intact*, not that it *belongs here*. Tie it to its place with **additional authenticated data** (AAD). AWS KMS calls it the **encryption context**. Test it: swap two rows and expect an error."
+    },
+    {
+      "id": "context-policy",
+      "type": "blank",
+      "prompt": "On AWS, a worker for one customer should be able to unwrap only that customer's keys. Complete the policy condition.",
+      "template": "{\n  \"Effect\": \"Allow\",\n  \"Action\": \"kms:{{1}}\",\n  \"Resource\": \"arn:aws:kms:eu-west-1:111122223333:key/k1\",\n  \"Condition\": { \"StringEquals\": {\n    \"kms:{{2}}:tenant\": \"t-4821\"\n  } }\n}",
+      "answers": [
+        "Decrypt",
+        "EncryptionContext"
+      ],
+      "distractors": [
+        "DescribeKey",
+        "ViaService",
+        "KeySpec"
+      ],
+      "code": true,
+      "explanation": "If the wrapped key was made with context `tenant=t-4821`, unwrapping needs the same words, and the policy insists on them. The context is *not* secret: it shows up in the logs. So use an ID there, never a name or an email."
+    },
+    {
+      "id": "best-follow-up",
+      "type": "choice",
+      "prompt": "You are choosing a supplier for patient records. Its answer to \"how is our data protected?\" is \"AES-256, encrypted at rest and in transit\". Which follow-up tells you most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"Which people and systems can get it decrypted?\"",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "\"Could you use a stronger algorithm than that?\"",
+          "correct": false,
+          "feedback": "AES-256 is not the weak spot. It almost never is."
+        },
+        {
+          "id": "o3",
+          "text": "\"Is the disk encryption switched on everywhere?\"",
+          "correct": false,
+          "feedback": "They have told you. It still does not say who can read."
+        },
+        {
+          "id": "o4",
+          "text": "\"How long are the keys, and who generated them?\"",
+          "correct": false,
+          "feedback": "Key length was in the answer, and it is fine."
+        }
+      ],
+      "explanation": "Encryption turns a data question into a *key* question. A good answer names roles, a log of each decryption, and what support staff can see. If nobody knows, that is an answer too."
+    }
+  ],
+  "takeaway": "\"Encrypted at rest\" stops a thief who has the hardware. Injection, insiders and malware need other walls: field encryption, few decrypt rights, and a log of each use.",
+  "mission": {
+    "title": "Read one incident report like an engineer",
+    "brief": "CircleCI published an unusually clear account of its January 2023 incident. Real reports show how encryption, sessions and permissions fail together.",
+    "minutes": 20,
+    "steps": [
+      "Search for \"CircleCI January 4 2023 incident report\" and open the one on circleci.com.",
+      "Note how the intruder got in, and which permission made it worse.",
+      "Find the sentence about encryption at rest and the keys.",
+      "List two design choices that would have made this smaller. Think of session length and who could mint production tokens."
+    ],
+    "done": "A note with four lines: the way in, what it reached, why encryption did not help, and your two choices."
+  }
+}

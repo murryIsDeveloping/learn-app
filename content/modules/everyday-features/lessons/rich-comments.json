@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "id": "rich-comments",
+  "kind": "lesson",
+  "title": "\"Let people format their comments\"",
+  "goal": "You'll be able to choose where user-written text gets cleaned, and what can undo it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Hivemind is a forum for beekeepers. Comments get bold text, links and pictures. The same comment also appears in an email digest and in the moderators' admin page. Where does a badly handled comment do the most harm?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "In the email digest",
+          "correct": false,
+          "feedback": "Mail apps strip most active content."
+        },
+        {
+          "id": "o2",
+          "text": "In the author's own preview",
+          "correct": false,
+          "feedback": "They can only surprise themselves there."
+        },
+        {
+          "id": "o1",
+          "text": "On the moderators' page",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "On the public thread, as more people see it",
+          "correct": false,
+          "feedback": "More readers, but each has only a reader's powers."
+        }
+      ],
+      "explanation": "Stored content runs with the powers of *whoever views it*. That's **stored XSS**. On the moderators' page a comment could ban members, read private reports or appoint a new moderator, and the log would blame the moderator who opened it. Internal tools are also where teams forget to clean.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "A comment",
+            "icon": "🐝"
+          },
+          {
+            "id": "n2",
+            "label": "Public thread",
+            "icon": "🌍"
+          },
+          {
+            "id": "n3",
+            "label": "Email digest",
+            "icon": "📧"
+          },
+          {
+            "id": "n4",
+            "label": "Moderator page",
+            "icon": "🛠️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sanitise",
+      "type": "concept",
+      "title": "Allow a little, drop the rest",
+      "body": "To accept formatting you need a **sanitiser**: a library that parses HTML and keeps only the tags on its list. The easier option is not to accept HTML at all. Store Markdown or an editor's structured format, and let *your* code produce the tags.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Accept HTML",
+          "tone": "warn",
+          "lines": [
+            "Anything can arrive",
+            "A sanitiser decides what stays",
+            "You keep that library updated"
+          ]
+        },
+        "right": {
+          "title": "Accept structure",
+          "tone": "good",
+          "lines": [
+            "Only known blocks can arrive",
+            "Your code writes the tags",
+            "Links need a check: web and mail addresses only"
+          ]
+        }
+      }
+    },
+    {
+      "id": "last-step",
+      "type": "order",
+      "prompt": "A forum stores comments as Markdown and turns @names into links. Put the steps for showing one comment in an order that nothing can undo.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Load the comment's Markdown"
+        },
+        {
+          "id": "i2",
+          "text": "Turn the Markdown into HTML"
+        },
+        {
+          "id": "i3",
+          "text": "Turn @names in that HTML into links"
+        },
+        {
+          "id": "i4",
+          "text": "Run the sanitiser"
+        },
+        {
+          "id": "i5",
+          "text": "Put the result on the page"
+        }
+      ],
+      "explanation": "The tempting slip is adding the @links last, because they are \"ours\". But people choose their own names, so that is user text as well. DOMPurify's README warns about exactly this: changing HTML after sanitising can undo it."
+    },
+    {
+      "id": "when",
+      "type": "swipe",
+      "prompt": "A forum can clean comments when they are saved, or each time they are shown. Which approach does each fact favour?",
+      "leftLabel": "Clean when saved",
+      "rightLabel": "Clean when shown",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "A dozen services read the text directly",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "The original must be kept for moderators",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A flaw in the library is fixed next month",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Pages must render as fast as possible",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "The cleaning rules will get stricter over time",
+          "side": "right"
+        }
+      ],
+      "explanation": "Cleaning at display applies today's rules to old comments. Cleaning at save is quicker, but freezes each comment under the rules of its day, so a library fix means reprocessing everything. Caching the clean version, keyed by rule version, gives you both."
+    },
+    {
+      "id": "look",
+      "type": "scenario",
+      "prompt": "Decide on a formatting feature that contains no script at all.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "A designer wants commenters to be able to set colours, sizes and positions. Scripts are blocked. What is left to worry about?",
+          "choices": [
+            {
+              "text": "Very little, as styling can't run any code.",
+              "next": "fake",
+              "quality": "bad",
+              "feedback": "A comment that covers the page and says \"Session expired, log in here\" needs no code."
+            },
+            {
+              "text": "Comments could imitate our own interface.",
+              "next": "limit",
+              "quality": "good",
+              "feedback": "It's called **content spoofing**. The page is yours, so people believe it."
+            },
+            {
+              "text": "Readability, so we need a contrast check.",
+              "next": "limit",
+              "quality": "ok",
+              "feedback": "Worth doing. There's a nastier problem, though."
+            }
+          ]
+        },
+        {
+          "id": "limit",
+          "text": "You keep the feature. How?",
+          "choices": [
+            {
+              "text": "Offer a few named styles, inside a fixed box.",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "\"Highlight\" and \"Note\" are styles. Free positioning is a paintbrush."
+            },
+            {
+              "text": "Allow the styling, with a quick report-and-remove team.",
+              "next": "fake",
+              "quality": "bad",
+              "feedback": "The report arrives after the passwords."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "A tasteful forum",
+          "text": "Three styles, one box, no fake login screens.",
+          "success": true
+        },
+        {
+          "id": "fake",
+          "title": "A very convincing comment",
+          "text": "It looked just like your login page. It was on your domain, too.",
+          "success": false
+        }
+      ],
+      "explanation": "Two different protections: a sanitiser stops content from *acting*, and layout limits stop it from *pretending*. Teams usually remember the first."
+    },
+    {
+      "id": "mentions",
+      "type": "multi",
+      "prompt": "A forum adds @mentions. Naming someone sends them the comment's text. Some boards are private. The text is cleaned before sending, and a mention stores the user's ID. Which questions are still open?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Can someone who takes over an old name get the mention?",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Can one comment notify 5,000 people?",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Can you notify somebody who can't see the board?",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "What happens to the notification when the comment is deleted?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Can a comment run a script in the notification?",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Does the name list reveal who is a member?",
+          "correct": true
+        }
+      ],
+      "explanation": "Cleaning covers scripts, and an ID survives a change of name. But a notification is a *copy*: it skips the page's access check and outlives the original. Autocomplete is a member list in disguise. And an unlimited fan-out is a spam cannon you built yourself."
+    },
+    {
+      "id": "layers",
+      "type": "choice",
+      "prompt": "A forum already cleans every comment. A teammate says a Content Security Policy is therefore pointless. What is the best answer?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "It is required before browsers accept user HTML",
+          "correct": false,
+          "feedback": "Browsers accept anything. That's the problem."
+        },
+        {
+          "id": "o1",
+          "text": "It limits the damage when the cleaning misses something",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "It replaces the sanitiser, so drop that instead",
+          "correct": false,
+          "feedback": "Then fake login boxes and rogue links stay."
+        },
+        {
+          "id": "o2",
+          "text": "It catches the comments that the sanitiser is unable to parse",
+          "correct": false,
+          "feedback": "It never touches the comment. It restricts what the page may run."
+        }
+      ],
+      "explanation": "Parsers disagree in odd corners, and libraries have bugs. That's why there are two layers: one that aims to be right, and one that assumes the first was wrong. Very sensitive products add a third and show user content from a separate domain."
+    }
+  ],
+  "takeaway": "Clean user content last, right before display, and check the staff pages that show it. They hold the most power."
+}

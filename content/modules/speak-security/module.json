@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "id": "speak-security",
+  "title": "Speak Security",
+  "tagline": "Say it right, ask it well, get it fixed",
+  "description": "Turn \"this feels risky\" into the right term, an honest size, a question worth asking and a decision. Read advisories and reports, hold your own with security people, and explain risk without the hype.",
+  "icon": "🗣️",
+  "color": "pink",
+  "category": "Cybersecurity",
+  "order": 100,
+  "prerequisites": [
+    "security-foundations"
+  ],
+  "units": [
+    {
+      "id": "name-it",
+      "title": "Name That Flaw",
+      "description": "From a bad feeling to the exact word, and what each word promises.",
+      "icon": "🏷️",
+      "lessons": [
+        "from-hunch-to-term",
+        "flaw-words",
+        "access-words",
+        "crypto-claims"
+      ],
+      "boss": "naming-boss"
+    },
+    {
+      "id": "size-it",
+      "title": "How Bad Is It, Really?",
+      "description": "Scores, forecasts, reachability, and what they mean for one real product.",
+      "icon": "📏",
+      "lessons": [
+        "read-the-vector",
+        "forecast-or-fact",
+        "can-it-reach-us",
+        "severity-to-risk"
+      ],
+      "boss": "sizing-boss"
+    },
+    {
+      "id": "ask-for-it",
+      "title": "Ask Better Questions",
+      "description": "Threats, requirements, suppliers and testers: get real answers before you build.",
+      "icon": "🙋",
+      "lessons": [
+        "stride-out-loud",
+        "testable-requirements",
+        "sharp-questions",
+        "right-test"
+      ],
+      "boss": "asking-boss"
+    },
+    {
+      "id": "make-it-happen",
+      "title": "Make It Happen",
+      "description": "Findings that hold up, calm disagreements, two-minute briefings and strangers with bad news.",
+      "icon": "🤝",
+      "lessons": [
+        "findings-that-hold",
+        "disagree-well",
+        "brief-the-boss",
+        "stranger-at-five"
+      ],
+      "boss": "happen-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Weakness",
+      "definition": "A kind of mistake, such as trusting raw input. Say it about a pattern: \"our weakness is building queries by hand\". Listed in CWE."
+    },
+    {
+      "term": "Vulnerability",
+      "definition": "A weakness in a real system that somebody could use. Say which system and which version."
+    },
+    {
+      "term": "Exploit",
+      "definition": "A working way to use a vulnerability. \"There's a public exploit\" means the attack is written, not that it was used on you."
+    },
+    {
+      "term": "Threat",
+      "definition": "Who or what could cause harm, and how. \"A losing bidder who wants a refund\" is a threat. \"Hackers\" is a mood."
+    },
+    {
+      "term": "Risk",
+      "definition": "How likely harm is for you, and how much it would hurt. It needs your facts, so nobody can look it up."
+    },
+    {
+      "term": "Severity",
+      "definition": "How bad a flaw is in general. It belongs to the flaw, so it doesn't change because of a deadline."
+    },
+    {
+      "term": "Priority",
+      "definition": "What you do first, after weighing risk against cost and time."
+    },
+    {
+      "term": "CVE",
+      "definition": "The ID of one published flaw, such as CVE-2021-44228. Products that share the faulty code share the ID. No CVE doesn't mean no flaw."
+    },
+    {
+      "term": "CWE",
+      "definition": "A catalogue of kinds of mistake, such as CWE-89 for SQL injection. Useful for finding the same mistake elsewhere."
+    },
+    {
+      "term": "NVD",
+      "definition": "The US National Vulnerability Database. It adds details to CVE records, but since April 2026 no longer to all of them."
+    },
+    {
+      "term": "Zero-day",
+      "definition": "A flaw the maker doesn't know about yet, or has had no time to fix. Often, attackers found it first."
+    },
+    {
+      "term": "OWASP Top 10",
+      "definition": "A list of the most critical web app risks, made for awareness. The 2025 edition is current (December 2026). Always quote the year."
+    },
+    {
+      "term": "OWASP API Security Top 10",
+      "definition": "The same idea for APIs. The 2023 edition is current (December 2026). The list made the names BOLA and BFLA popular in 2019, and added BOPLA in 2023."
+    },
+    {
+      "term": "CWE Top 25",
+      "definition": "MITRE's yearly list of the most dangerous weaknesses, based on recently published flaws."
+    },
+    {
+      "term": "Root cause",
+      "definition": "The mistake that made the flaw possible, as opposed to its result. \"Data leaked\" is a result. \"No owner check\" is a cause."
+    },
+    {
+      "term": "SSRF",
+      "definition": "Server-side request forgery: outsiders make your server send requests to addresses that only it can reach. Ask when a server fetches a URL."
+    },
+    {
+      "term": "DNS rebinding",
+      "definition": "A host name points to a harmless address while you check it, and to an internal one when you connect. A classic way around SSRF filters."
+    },
+    {
+      "term": "Mass assignment",
+      "definition": "The server saves every field in a request, including ones nobody meant to accept."
+    },
+    {
+      "term": "Path traversal",
+      "definition": "A file name from outside, such as ../../x, escapes the folder it was meant for."
+    },
+    {
+      "term": "Open redirect",
+      "definition": "Your trusted link forwards people to any address an outsider chooses."
+    },
+    {
+      "term": "Replay",
+      "definition": "Sending a real, old message or code again. Signing doesn't stop it. Freshness or single use does."
+    },
+    {
+      "term": "TOCTOU",
+      "definition": "Time of check to time of use: something changes between the check and the action, so the check no longer holds. A kind of race condition."
+    },
+    {
+      "term": "Race condition",
+      "definition": "A result that depends on which of two things happens first. Ask what happens if two requests arrive at once."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "A service with power that uses it for somebody who has none. Ask on whose behalf it acts."
+    },
+    {
+      "term": "Bearer token",
+      "definition": "A token or link that works for whoever holds it, like cash. Limit its life, its uses and what it opens."
+    },
+    {
+      "term": "Template injection",
+      "definition": "A user's text is treated as a template, which may run code. Updating the library doesn't help."
+    },
+    {
+      "term": "Preconditions",
+      "definition": "What must be true before an attack works. If one is missing in your design, say which."
+    },
+    {
+      "term": "Authentication",
+      "definition": "Checking who somebody is. \"Broken authentication\" means that somebody can pretend."
+    },
+    {
+      "term": "Authorisation",
+      "definition": "Checking what a known person may do to this particular thing."
+    },
+    {
+      "term": "BOLA",
+      "definition": "Broken object level authorisation: you can open a thing that isn't yours by changing its ID. Older name: IDOR."
+    },
+    {
+      "term": "BFLA",
+      "definition": "Broken function level authorisation: you can use an action meant for another role."
+    },
+    {
+      "term": "BOPLA",
+      "definition": "Broken object property level authorisation: the record is yours, but you can read or change a field you shouldn't."
+    },
+    {
+      "term": "Confidentiality",
+      "definition": "Only the right people can read it. This is what encryption is for."
+    },
+    {
+      "term": "Integrity",
+      "definition": "Nobody changed it without being noticed."
+    },
+    {
+      "term": "Authenticity",
+      "definition": "It really comes from who it says it comes from."
+    },
+    {
+      "term": "Non-repudiation",
+      "definition": "Somebody can't credibly deny what they did, because there is evidence."
+    },
+    {
+      "term": "MAC",
+      "definition": "Message authentication code: proof that someone holding the shared key made a message. Everyone who can check it could also have made it."
+    },
+    {
+      "term": "Digital signature",
+      "definition": "Made with a private key, checked with a public one. Checkers can't forge it. It hides nothing."
+    },
+    {
+      "term": "CSPRNG",
+      "definition": "A random generator made for secrets, whose output attackers can't predict."
+    },
+    {
+      "term": "Encryption at rest",
+      "definition": "Protects stored data from someone who takes the disk. It doesn't stop anyone who comes in through the app."
+    },
+    {
+      "term": "CVSS",
+      "definition": "A standard way to score severity from 0 to 10. Version 4.0 is current (December 2026). Don't compare its numbers with version 3.1."
+    },
+    {
+      "term": "Vector",
+      "definition": "The letters behind a CVSS score, such as AV:N/PR:L. They say what the attacker needs and gets. Read them before the number."
+    },
+    {
+      "term": "CVSS-B and CVSS-BTE",
+      "definition": "B is the base score, a general worst case. BTE adds the threat situation and your own environment."
+    },
+    {
+      "term": "EPSS",
+      "definition": "The estimated chance that a published flaw will see attack activity, anywhere, in the next 30 days. Quote the probability, not only the percentile."
+    },
+    {
+      "term": "KEV",
+      "definition": "CISA's catalogue of flaws with evidence of real attacks. Being listed is a fact. Not being listed proves nothing."
+    },
+    {
+      "term": "Reachability",
+      "definition": "Whether an attacker's data can get to the vulnerable code in this app. Ask which step was checked: installed, loaded, called or controlled."
+    },
+    {
+      "term": "VEX",
+      "definition": "A supplier's statement on whether a product is affected by a CVE, with a reason. It's a claim, so it can be wrong."
+    },
+    {
+      "term": "SBOM",
+      "definition": "Software bill of materials: the list of components inside a product."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How far the damage spreads if one thing fails. \"What's the most that one stolen key can do?\""
+    },
+    {
+      "term": "Compensating control",
+      "definition": "A different safeguard with comparable protection, used when the right fix isn't possible yet."
+    },
+    {
+      "term": "Residual risk",
+      "definition": "The risk that's left after your safeguards."
+    },
+    {
+      "term": "Risk appetite",
+      "definition": "How much risk the people in charge are willing to live with."
+    },
+    {
+      "term": "Risk acceptance",
+      "definition": "A decision to live with a risk, with a named person, a reason and an end date."
+    },
+    {
+      "term": "Chaining",
+      "definition": "Combining small flaws so that each one hands the next what it needs."
+    },
+    {
+      "term": "Threat model",
+      "definition": "An organised answer to \"what could go wrong here?\". Look again when a new party, new data or new power arrives."
+    },
+    {
+      "term": "STRIDE",
+      "definition": "Six prompts for finding threats: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege."
+    },
+    {
+      "term": "Repudiation",
+      "definition": "Denying an action when nobody can prove otherwise. Think of it with money, consent and approvals."
+    },
+    {
+      "term": "Trust boundary",
+      "definition": "A place where data or requests pass between parts that trust each other differently."
+    },
+    {
+      "term": "Abuse case",
+      "definition": "A story about misusing a feature: \"as a cheat, I refund the same rental twice\"."
+    },
+    {
+      "term": "Least privilege",
+      "definition": "Give each person, key and service only the power it needs, for only as long as it needs it."
+    },
+    {
+      "term": "Separation of duties",
+      "definition": "No single person can both do a sensitive thing and approve it."
+    },
+    {
+      "term": "ASVS",
+      "definition": "OWASP's list of security requirements that can be checked, in three levels. Quote it with the version: v5.0.0-8.2.2. OWASP certifies nobody."
+    },
+    {
+      "term": "Vulnerability scan",
+      "definition": "An automatic check for known problems. Broad and shallow, and good to run often."
+    },
+    {
+      "term": "Pentest",
+      "definition": "People try to get in, within an agreed scope and time, and combine flaws to show the harm."
+    },
+    {
+      "term": "Red team exercise",
+      "definition": "A realistic attack with a goal, to see whether your people notice and react."
+    },
+    {
+      "term": "SAST",
+      "definition": "Static testing: reads your code without running it."
+    },
+    {
+      "term": "DAST",
+      "definition": "Dynamic testing: attacks the running app from outside."
+    },
+    {
+      "term": "SCA",
+      "definition": "Software composition analysis: checks your list of libraries against known flaws."
+    },
+    {
+      "term": "IAST",
+      "definition": "Interactive testing: watches from inside the app while tests run. No tests, no findings."
+    },
+    {
+      "term": "False positive",
+      "definition": "A reported flaw that doesn't exist. A real flaw with a small audience isn't one."
+    },
+    {
+      "term": "Mitigated",
+      "definition": "The flaw is still there, but harder to use or less harmful. Not the same as fixed."
+    },
+    {
+      "term": "Remediated",
+      "definition": "The flaw is gone."
+    },
+    {
+      "term": "SOC 2 Type 1 and Type 2",
+      "definition": "An auditor's report on a company's controls. Type 1 covers their design on one date, Type 2 how they worked over a period. Check the scope and the exceptions."
+    },
+    {
+      "term": "Complementary user entity controls",
+      "definition": "The part of a supplier's SOC 2 report that lists what you, the customer, have to do yourself."
+    },
+    {
+      "term": "ISO 27001",
+      "definition": "A standard for managing security in an organisation. Always ask what the certificate's scope covers."
+    },
+    {
+      "term": "SSDF",
+      "definition": "NIST's Secure Software Development Framework, SP 800-218: practices for building software securely. It gives no rating."
+    },
+    {
+      "term": "SAMM",
+      "definition": "OWASP's maturity model: 15 practices, each with levels, for seeing where you are and choosing where to go."
+    },
+    {
+      "term": "Security incident",
+      "definition": "An event in which security was, or may have been, broken. Different from finding a hole nobody used."
+    },
+    {
+      "term": "Data breach",
+      "definition": "Data was seen, taken, changed or lost when it shouldn't have been. May start legal duties, so use the word with care."
+    },
+    {
+      "term": "CVD",
+      "definition": "Coordinated vulnerability disclosure: the finder and the maker agree on when the public hears about a flaw."
+    },
+    {
+      "term": "VDP",
+      "definition": "Vulnerability disclosure policy: the page that tells outsiders how to report a flaw and what is allowed."
+    },
+    {
+      "term": "Bug bounty",
+      "definition": "A programme that pays for valid reports. Comes after a VDP, not before it."
+    },
+    {
+      "term": "Safe harbour",
+      "definition": "A promise not to take legal action against people who research in good faith."
+    },
+    {
+      "term": "Embargo",
+      "definition": "An agreed silence about a flaw until a certain date."
+    },
+    {
+      "term": "Security advisory",
+      "definition": "A public note about a flaw: who is affected, what could happen and what to do."
+    },
+    {
+      "term": "Cyber Resilience Act",
+      "definition": "The EU law on security of products with digital elements. Since September 2026, manufacturers must report actively exploited flaws."
+    },
+    {
+      "term": "Vendored code",
+      "definition": "Somebody else's source copied into your own. Scanners that read package lists don't see it."
+    }
+  ],
+  "sources": [
+    {
+      "title": "MITRE: CWE",
+      "url": "https://cwe.mitre.org/"
+    },
+    {
+      "title": "MITRE: CVE to CWE root cause mapping guidance",
+      "url": "https://cwe.mitre.org/documents/cwe_usage/guidance.html"
+    },
+    {
+      "title": "CVE record: CVE-2021-44228 (NVD)",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+    },
+    {
+      "title": "GitHub Advisory: CVE-2021-23337 in lodash",
+      "url": "https://github.com/advisories/GHSA-35jh-r3h4-6jhm"
+    },
+    {
+      "title": "OWASP Top 10:2025",
+      "url": "https://top10.owasp.org/2025"
+    },
+    {
+      "title": "OWASP Top 10:2025, Establishing a Modern Application Security Program",
+      "url": "https://top10.owasp.org/2025/0x03_2025-Establishing_a_Modern_Application_Security_Program"
+    },
+    {
+      "title": "OWASP API Security Top 10 2023",
+      "url": "https://api-security.owasp.org/"
+    },
+    {
+      "title": "FIRST: CVSS v4.0 Specification",
+      "url": "https://www.first.org/cvss/v4-0/specification-document"
+    },
+    {
+      "title": "FIRST: CVSS v4.0 User Guide",
+      "url": "https://www.first.org/cvss/v4-0/user-guide"
+    },
+    {
+      "title": "FIRST: EPSS FAQ",
+      "url": "https://www.first.org/epss/faq"
+    },
+    {
+      "title": "CISA: Known Exploited Vulnerabilities catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities"
+    },
+    {
+      "title": "CISA: BOD 26-04, Prioritizing Security Updates Based on Risk",
+      "url": "https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk"
+    },
+    {
+      "title": "CISA: Minimum Requirements for VEX",
+      "url": "https://www.cisa.gov/sites/default/files/2023-04/minimum-requirements-for-vex-508c.pdf"
+    },
+    {
+      "title": "NIST: NVD operations update, April 2026",
+      "url": "https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth"
+    },
+    {
+      "title": "NIST glossary: risk",
+      "url": "https://csrc.nist.gov/glossary/term/risk"
+    },
+    {
+      "title": "NIST glossary: digital signature",
+      "url": "https://csrc.nist.gov/glossary/term/digital_signature"
+    },
+    {
+      "title": "Microsoft: STRIDE model",
+      "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+    },
+    {
+      "title": "OWASP ASVS",
+      "url": "https://asvs.owasp.org/"
+    },
+    {
+      "title": "NCSC: Penetration testing",
+      "url": "https://www.ncsc.gov.uk/guidance/penetration-testing"
+    },
+    {
+      "title": "NIST SP 800-115: Security Testing and Assessment",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final"
+    },
+    {
+      "title": "NIST: SSDF publications and status",
+      "url": "https://csrc.nist.gov/projects/ssdf/publications"
+    },
+    {
+      "title": "OWASP SAMM model",
+      "url": "https://owaspsamm.org/model/"
+    },
+    {
+      "title": "CERT/CC disclosure policy",
+      "url": "https://certcc.github.io/certcc_disclosure_policy/"
+    },
+    {
+      "title": "CERT Guide to Coordinated Vulnerability Disclosure",
+      "url": "https://certcc.github.io/CERT-Guide-to-CVD/"
+    },
+    {
+      "title": "CISA: Vulnerability disclosure policy template",
+      "url": "https://www.cisa.gov/vulnerability-disclosure-policy-template"
+    },
+    {
+      "title": "European Commission: Cyber Resilience Act reporting",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting"
+    },
+    {
+      "title": "CVE Program: CNA Operational Rules",
+      "url": "https://www.cve.org/ResourcesSupport/AllResources/CNARules"
+    },
+    {
+      "title": "CVE record: CVE-2026-4800 in lodash",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-4800"
+    },
+    {
+      "title": "RFC 7519: JSON Web Token",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519"
+    },
+    {
+      "title": "OWASP SSRF Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ]
+}

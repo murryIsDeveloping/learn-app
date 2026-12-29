@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "id": "teams-and-roles",
+  "kind": "lesson",
+  "title": "\"We need teams and roles\"",
+  "goal": "You'll be able to design roles that can't be used to climb.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Callsheet schedules film crews. It has Owner, Manager and Crew. Managers can invite people and set their role. Which is the first thing to check in that sentence?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Whether three roles will be enough",
+          "correct": false,
+          "feedback": "They won't be. But that's next quarter's problem."
+        },
+        {
+          "id": "o4",
+          "text": "Whether managers use a strong password",
+          "correct": false,
+          "feedback": "Worth having. It doesn't change what the role allows."
+        },
+        {
+          "id": "o1",
+          "text": "Whether a manager can make an owner",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Whether crew can see the role names",
+          "correct": false,
+          "feedback": "Seeing a label isn't having a power."
+        }
+      ],
+      "explanation": "If the power to assign roles has no ceiling, every manager is one click from owner. It's called **privilege escalation**. The rule: nobody can grant a permission they don't hold themselves.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Owner",
+            "icon": "👑",
+            "detail": "Billing, deleting, everything else"
+          },
+          {
+            "label": "Manager",
+            "icon": "🎬",
+            "detail": "Schedules, invites, sets roles"
+          },
+          {
+            "label": "Crew",
+            "icon": "🎥",
+            "detail": "Sees their own call times"
+          }
+        ]
+      }
+    },
+    {
+      "id": "membership",
+      "type": "concept",
+      "title": "Admin of what, exactly?",
+      "body": "Ines runs one production and is crew on another. So \"Ines is a manager\" is half a sentence. A role belongs to a **membership**: this person, in this team. Store roles on the user and she becomes a manager everywhere she goes.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Role on the user",
+          "tone": "bad",
+          "lines": [
+            "Ines: manager",
+            "...in every production she joins"
+          ]
+        },
+        "right": {
+          "title": "Role on the membership",
+          "tone": "good",
+          "lines": [
+            "Ines in *Night Ferry*: manager",
+            "Ines in *Goat Summer*: crew"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "This endpoint removes somebody from a production. Tap the line that trusts the wrong source.",
+      "language": "typescript",
+      "code": [
+        "async function removeMember(req: Request, user: User) {",
+        "  const teamId = req.params.teamId;",
+        "  const me = await members.find(user.id, teamId);",
+        "  if (!me) throw notFound();",
+        "  const target = await members.get(req.params.memberId);",
+        "  if (!target) throw notFound();",
+        "  if (req.body.actingRole !== \"owner\") throw no();",
+        "  await members.delete(target.id, { teamId });",
+        "  await audit.log(user.id, \"member.removed\", target.id);",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The caller states their own role, and the server believes it. Use `me.role`, loaded from the membership. The team ID also comes from the request, but it is only a *selector*: line 3 checks that this user belongs to it, and line 8 stays inside it."
+    },
+    {
+      "id": "edges",
+      "type": "multi",
+      "prompt": "A crew-scheduling app stores each role on the membership, and copies all of them into a login token that lasts a day. Which situations still need a decision before launch?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A demoted manager is still signed in",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Someone is crew in one team and manager in another",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "The only owner leaves the company",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The film is finished, but its team still exists",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A manager removes the person who hired her",
+          "correct": true
+        }
+      ],
+      "explanation": "Two teams are fine: the role sits on each membership. The rest is awkward. No owner means an **orphaned team** that support must rescue. The day-long token outlives the demotion. And access that nobody ends is access that stays."
+    },
+    {
+      "id": "ceiling",
+      "type": "swipe",
+      "prompt": "Managers in a team app can invite, promote and remove crew, but have no billing access. Under the rule \"nobody can grant or remove more than they hold\", may a manager do this?",
+      "leftLabel": "Allow",
+      "rightLabel": "Refuse",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "Give a crew member billing access",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Invite a new crew member",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Make herself an owner",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Remove the owner",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Remove a crew member",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Make a crew member a manager",
+          "side": "left"
+        }
+      ],
+      "explanation": "Managers may create equals here, which some products won't want. That's a choice. Going above your own level never is. Removal counts too: taking out everyone above you is another way to reach the top."
+    },
+    {
+      "id": "growth",
+      "type": "scenario",
+      "prompt": "Handle the request every role system receives in month four.",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "text": "A big customer writes: \"Our accountant needs to see invoices but must not see call times.\" You have Owner, Manager and Crew. What do you do?",
+          "choices": [
+            {
+              "text": "Make them an owner now, and tighten it next sprint.",
+              "next": "owner",
+              "quality": "bad",
+              "feedback": "\"Next sprint\" is the longest unit of time in software."
+            },
+            {
+              "text": "Add a role called Accountant.",
+              "next": "roles",
+              "quality": "ok",
+              "feedback": "Reasonable once. By the twelfth customer it is **role explosion**."
+            },
+            {
+              "text": "Split roles into permissions and grant \"read invoices\".",
+              "next": "perms",
+              "quality": "good",
+              "feedback": "Code asks \"may they read invoices?\", not \"are they an accountant?\""
+            }
+          ]
+        },
+        {
+          "id": "roles",
+          "text": "It works. Two customers later there are Accountant, Accountant Lite and Accountant (Old). Now what?",
+          "choices": [
+            {
+              "text": "Have code check permissions, with roles as named bundles.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "Later than ideal, still worth it. The names can vary, the checks don't."
+            },
+            {
+              "text": "Document what each role allows, in the help pages.",
+              "next": "mess",
+              "quality": "bad",
+              "feedback": "A map of the maze. The maze keeps growing."
+            }
+          ]
+        },
+        {
+          "id": "perms",
+          "text": "Now customers want to build their own roles. What stops a custom role from becoming a ladder?",
+          "choices": [
+            {
+              "text": "You can only include permissions you hold.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "The same ceiling, applied to a new door."
+            },
+            {
+              "text": "A warning on the screen for powerful permissions.",
+              "next": "mess",
+              "quality": "bad",
+              "feedback": "It is read by the manager who wants them."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Boring permissions",
+          "text": "Every check names an action, and nobody can hand out more than they have.",
+          "success": true
+        },
+        {
+          "id": "owner",
+          "title": "An accountant with a delete button",
+          "text": "She only wanted invoices. She can now delete the film.",
+          "success": false
+        },
+        {
+          "id": "mess",
+          "title": "The role museum",
+          "text": "Forty roles, no map, and one of them can do everything.",
+          "success": false
+        }
+      ],
+      "explanation": "Checking a permission instead of a role name keeps the code stable while roles come and go. The cost is an extra layer, and a screen that customers need to understand."
+    },
+    {
+      "id": "when",
+      "type": "choice",
+      "prompt": "A film-crew app copies each user's role into a login token that lasts 24 hours. A manager is demoted at 9:00. What did the team trade away, and for what?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Some speed, because tokens are bigger than cookies",
+          "correct": false,
+          "feedback": "A few bytes. The demoted manager is the bigger cost."
+        },
+        {
+          "id": "o1",
+          "text": "Up to a day of old power, for fewer database reads",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Nothing, because tokens are signed by the server",
+          "correct": false,
+          "feedback": "The signature proves you wrote it. It was true at 8:59."
+        },
+        {
+          "id": "o3",
+          "text": "Stronger security, since roles can't be edited now",
+          "correct": false,
+          "feedback": "True for the holder. Also true for you."
+        }
+      ],
+      "explanation": "It's a fair trade for \"can view schedules\" and a poor one for \"can delete production\". Many teams keep the token short-lived, or look up the current role for sensitive actions."
+    }
+  ],
+  "takeaway": "Roles belong to a membership, not a person. And nobody should be able to hand out more than they hold."
+}

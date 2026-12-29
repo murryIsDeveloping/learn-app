@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "id": "process-media",
+  "kind": "lesson",
+  "title": "\"Let's process their videos\"",
+  "goal": "You'll be able to treat opening a media file as running a stranger's input through risky code.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A wedding app makes thumbnails from guests' photos on its server. It checks the file type and size, and runs no scripts. A photo still takes over the server. How is that possible?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The file was a program with a photo's name",
+          "correct": false,
+          "feedback": "The type check would notice. This is a real image."
+        },
+        {
+          "id": "o4",
+          "text": "The guest had uploaded far too many photos",
+          "correct": false,
+          "feedback": "That slows a server down. It doesn't take it over."
+        },
+        {
+          "id": "o2",
+          "text": "The photo's name contained a command",
+          "correct": false,
+          "feedback": "Possible elsewhere. This one works with any name."
+        },
+        {
+          "id": "o1",
+          "text": "The code that decodes the image had a bug",
+          "correct": true
+        }
+      ],
+      "explanation": "Decoding is thousands of lines of code, often in C, doing sums on numbers the attacker chose. In 2023 a flaw in **libwebp** (CVE-2023-4863) let crafted images corrupt memory in programs that used it, and it was already being exploited.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Guest",
+            "icon": "🥂"
+          },
+          {
+            "id": "n2",
+            "label": "Photo",
+            "icon": "🖼️"
+          },
+          {
+            "id": "n3",
+            "label": "Decoder",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n4",
+            "label": "Thumbnail",
+            "icon": "🔲"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "uploads",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "is opened by",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "makes",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "bomb",
+      "type": "choice",
+      "prompt": "A 10 MB image arrives. It's 50,000 by 50,000 pixels of plain blue. Your server needs 4 bytes a pixel to open it. How much memory will that take?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "About 200 MB",
+          "correct": false,
+          "feedback": "Multiply the pixels: 2.5 billion of them."
+        },
+        {
+          "id": "o1",
+          "text": "About 10 GB",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "About 1 GB",
+          "correct": false,
+          "feedback": "You're a factor of ten too kind."
+        },
+        {
+          "id": "o2",
+          "text": "About 10 MB",
+          "correct": false,
+          "feedback": "That's the parcel. You're about to unpack it."
+        }
+      ],
+      "explanation": "2.5 billion pixels times 4 bytes. Plain blue squashes to almost nothing, and unpacks to a dead server. It's a **decompression bomb**. A file size limit doesn't help, so check the dimensions in the header *before* decoding.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "On disk",
+            "icon": "📦",
+            "detail": "10 MB"
+          },
+          {
+            "label": "Width",
+            "icon": "↔️",
+            "detail": "50,000 pixels"
+          },
+          {
+            "label": "Height",
+            "icon": "↕️",
+            "detail": "50,000 pixels"
+          },
+          {
+            "label": "Unpacked",
+            "icon": "🟦",
+            "detail": "?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "formats",
+      "type": "concept",
+      "title": "A video can be a shopping list",
+      "body": "Some formats don't hold the content. They *point* to it: \"part 1 is at this address\". A loosely configured converter may fetch that, from inside your network. That's SSRF in a video costume. Current FFmpeg blocks much of this by default, but settings and new bugs can open it again.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "#EXTM3U",
+          "#EXT-X-TARGETDURATION:10",
+          "#EXTINF:10,",
+          "http://10.0.0.5/admin",
+          "#EXTINF:10,",
+          "file:///etc/passwd"
+        ],
+        "caption": "first-dance.m3u8, simplified. Older or loosely set converters followed such links"
+      }
+    },
+    {
+      "id": "box-lab",
+      "type": "simulate",
+      "prompt": "A guest's video takes over the converter at a wedding app. Make sure that's all it gets.",
+      "intro": "Assume the decoder has a bug you don't know about. Choose where it runs.",
+      "controls": [
+        {
+          "id": "place",
+          "label": "Converter runs",
+          "options": [
+            {
+              "id": "web",
+              "label": "Inside the web app"
+            },
+            {
+              "id": "job",
+              "label": "In its own throwaway container"
+            }
+          ]
+        },
+        {
+          "id": "net",
+          "label": "It can reach",
+          "options": [
+            {
+              "id": "one",
+              "label": "One input file, one output file"
+            },
+            {
+              "id": "all",
+              "label": "The network and the storage keys"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "place": "web",
+            "net": "all"
+          },
+          "output": "The attacker is now your web app.\nDatabase, photos, sessions.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Video",
+                "icon": "🎬",
+                "detail": "Hostile",
+                "tone": "bad"
+              },
+              {
+                "label": "Converter",
+                "icon": "⚙️",
+                "detail": "Taken over",
+                "tone": "bad"
+              },
+              {
+                "label": "Everything else",
+                "icon": "🗄️",
+                "detail": "Reached",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "web",
+            "net": "one"
+          },
+          "output": "The rule existed on paper. But the converter lives inside\nthe web app, so it used the app's own memory and keys.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Video",
+                "icon": "🎬",
+                "detail": "Hostile",
+                "tone": "bad"
+              },
+              {
+                "label": "Converter",
+                "icon": "⚙️",
+                "detail": "Taken over",
+                "tone": "bad"
+              },
+              {
+                "label": "Everything else",
+                "icon": "🗄️",
+                "detail": "Reached",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "job",
+            "net": "all"
+          },
+          "output": "A separate box, with a map and keys to the building.\nEvery guest's photos: copied.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Video",
+                "icon": "🎬",
+                "detail": "Hostile",
+                "tone": "bad"
+              },
+              {
+                "label": "Converter",
+                "icon": "⚙️",
+                "detail": "Taken over",
+                "tone": "bad"
+              },
+              {
+                "label": "Everything else",
+                "icon": "🗄️",
+                "detail": "Photos reached",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "job",
+            "net": "one"
+          },
+          "output": "It took over a box with one video in it.\nThen the box was thrown away.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Video",
+                "icon": "🎬",
+                "detail": "Hostile",
+                "tone": "bad"
+              },
+              {
+                "label": "Converter",
+                "icon": "⚙️",
+                "detail": "Taken over",
+                "tone": "warn"
+              },
+              {
+                "label": "Everything else",
+                "icon": "🗄️",
+                "detail": "Not reached",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "You can't promise a bug-free decoder. You can promise it finds nothing: one job, one file, no network, no keys, a limit on time and memory. Walls without keys inside are what count. The price: each video starts more slowly, and your team has boxes to look after."
+    },
+    {
+      "id": "extra",
+      "type": "swipe",
+      "prompt": "A photo app strips and re-creates every uploaded image. Does that step deal with this problem, or not?",
+      "leftLabel": "Still a problem",
+      "rightLabel": "Dealt with",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "An image that unpacks to 10 GB",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A decoder that fetches linked files",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "A bug in the decoder that does the re-creating",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A script hidden after the image data",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The GPS position of someone's home in the file",
+          "side": "right"
+        }
+      ],
+      "explanation": "Re-creating the image throws away **metadata** and hidden extras, so it protects whoever downloads it. But the machine doing the work opens the original first. It takes the hit, so it needs the box."
+    },
+    {
+      "id": "ask",
+      "type": "match",
+      "prompt": "You plan a feature that converts customers' media. Match each question to the trouble it uncovers.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "What are the largest dimensions we accept?",
+          "right": "Decompression bombs"
+        },
+        {
+          "id": "p2",
+          "left": "Which formats do we switch off?",
+          "right": "Files that fetch other files"
+        },
+        {
+          "id": "p3",
+          "left": "Who watches for decoder updates?",
+          "right": "Known memory bugs"
+        },
+        {
+          "id": "p4",
+          "left": "What is stored in the file besides the picture?",
+          "right": "Home addresses in metadata"
+        }
+      ],
+      "explanation": "Formats and decoder updates get mixed up. A patched converter can still follow links, because that's a feature and not a bug. Switching off formats you don't need removes both kinds of trouble at once."
+    }
+  ],
+  "takeaway": "When a feature opens files from strangers, ask: \"when the decoder gets taken over, what is in the room with it?\""
+}

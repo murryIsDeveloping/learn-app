@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "id": "apart-boss",
+  "kind": "boss",
+  "title": "Boss: The Museum Basement",
+  "goal": "You'll be able to find where a shared, multi-customer design leaks, and pick the question that matters.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "what-applies",
+      "type": "multi",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Shared tables",
+            "detail": "PostgreSQL with row-level security. A transaction pooler arrives in spring",
+            "icon": "🗄️"
+          },
+          {
+            "label": "Museums lend objects",
+            "detail": "The borrower may read, not change, the condition report until the return date",
+            "icon": "🖼️"
+          },
+          {
+            "label": "The public can search",
+            "detail": "Objects on show only. Insured values are secret. Museums type plain text, no HTML",
+            "icon": "🔎"
+          },
+          {
+            "label": "A nightly job",
+            "detail": "Writes all 400 insurance lists in one run. The emailed link asks for a login",
+            "icon": "🌙"
+          },
+          {
+            "label": "Staff login",
+            "detail": "One large provider, for everyone",
+            "icon": "🔑"
+          }
+        ]
+      },
+      "prompt": "This is the plan for Shelfmark, a shared catalogue for 400 museums. Which risks does it bring in?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A setting left on a pooled connection",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A job whose role skips the policies",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Search results that carry secret values",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A borrower who still reads after the return date",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A login code sent to the wrong provider",
+          "correct": false
+        }
+      ],
+      "explanation": "Pooling, jobs and search are three classic ways around a good policy. Loans add a fourth: access that has to *end*. A login code can only go astray between two providers, and this app has one."
+    },
+    {
+      "id": "ruled-out",
+      "type": "match",
+      "prompt": "Shelfmark is a shared catalogue for 400 museums. None of these risks applies to it. Match each to the fact that rules it out.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A stranger opens an insurance list from a forwarded email",
+          "right": "The link in the email asks for a login"
+        },
+        {
+          "id": "p2",
+          "left": "One museum's script runs in another museum's browser",
+          "right": "Museums can enter plain text only"
+        },
+        {
+          "id": "p3",
+          "left": "A borrower quietly improves a condition report",
+          "right": "A loan gives read access, nothing else"
+        },
+        {
+          "id": "p4",
+          "left": "A stolen database gives away staff passwords",
+          "right": "Staff sign in at an outside provider"
+        }
+      ],
+      "explanation": "Each of these facts is one feature request away from changing: \"attach the PDF\", \"let us use bold text\", \"let the borrower add a note\". Write the fact beside the risk, and you will know when to look again."
+    },
+    {
+      "id": "two-holes",
+      "type": "spot",
+      "prompt": "This is Shelfmark's migration, run by the owner of the tables. Each museum must see only its own objects, and values are secret. Tap the **two** lines where a hole is made, not where access is granted.",
+      "language": "sql",
+      "code": [
+        "CREATE TABLE objects (",
+        "  id uuid PRIMARY KEY,",
+        "  museum_id uuid NOT NULL,",
+        "  title text NOT NULL,",
+        "  value_eur numeric,",
+        "  on_show boolean NOT NULL DEFAULT false",
+        ");",
+        "ALTER TABLE objects ENABLE ROW LEVEL SECURITY;",
+        "CREATE POLICY own ON objects USING (museum_id = museum());",
+        "CREATE POLICY shown ON objects FOR SELECT USING (on_show);",
+        "CREATE VIEW insured AS SELECT id, value_eur FROM objects;",
+        "GRANT SELECT, INSERT, UPDATE ON objects TO app;",
+        "GRANT SELECT ON insured TO app;"
+      ],
+      "targets": [
+        10,
+        11
+      ],
+      "explanation": "The `shown` policy is joined with OR, so other museums get whole rows, `value_eur` included. **RLS hides rows, not columns.** The view runs with its owner's rights, and the owner skips policies. Serve public search from a separate table without values."
+    },
+    {
+      "id": "loan-design",
+      "type": "simulate",
+      "prompt": "A borrowing museum should read one object's condition report, until the return date and not a day longer. Find a design that does it.",
+      "intro": "It is the day after the return date. The nightly clean-up job failed last night.",
+      "controls": [
+        {
+          "id": "grant",
+          "label": "How the loan is stored",
+          "options": [
+            {
+              "id": "copy",
+              "label": "Copy the report to the borrower"
+            },
+            {
+              "id": "link",
+              "label": "A link: borrower of this object"
+            },
+            {
+              "id": "role",
+              "label": "Give a \"borrower\" role at the lender"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "label": "How it ends",
+          "options": [
+            {
+              "id": "job",
+              "label": "A nightly job removes it"
+            },
+            {
+              "id": "read",
+              "label": "The date is checked on each read"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "grant": "copy"
+          },
+          "output": "The borrower owns a copy. No date applies to it, and corrections never reach it.\nA copy has lost its permissions.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Borrower reads",
+              "tone": "bad",
+              "lines": [
+                "This report: still yes",
+                "Other objects: no"
+              ]
+            },
+            "right": {
+              "title": "Lender can",
+              "tone": "bad",
+              "lines": [
+                "Take it back: no",
+                "Fix a mistake: no"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "role",
+            "end": "job"
+          },
+          "output": "The role covers the lender's whole collection, and the job failed.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Borrower reads",
+              "tone": "bad",
+              "lines": [
+                "This report: still yes",
+                "Other objects: YES"
+              ]
+            },
+            "right": {
+              "title": "Lender can",
+              "tone": "warn",
+              "lines": [
+                "Take it back: by hand",
+                "Fix a mistake: yes"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "role",
+            "end": "read"
+          },
+          "output": "It ended on time. But for three months, \"borrower\" could read every object at the lender.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Borrower reads",
+              "tone": "warn",
+              "lines": [
+                "This report: no, ended",
+                "Other objects: yes, until now"
+              ]
+            },
+            "right": {
+              "title": "Lender can",
+              "tone": "good",
+              "lines": [
+                "Take it back: yes",
+                "Fix a mistake: yes"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "link",
+            "end": "job"
+          },
+          "output": "Only one object, as it should be. But the job failed last night, so access goes on.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Borrower reads",
+              "tone": "warn",
+              "lines": [
+                "This report: still yes",
+                "Other objects: no"
+              ]
+            },
+            "right": {
+              "title": "Lender can",
+              "tone": "good",
+              "lines": [
+                "Take it back: yes",
+                "Fix a mistake: yes"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "link",
+            "end": "read"
+          },
+          "output": "One object, and the date is part of the question.\nNo job needs to run for access to end.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Borrower reads",
+              "tone": "good",
+              "lines": [
+                "This report: no, ended",
+                "Other objects: no"
+              ]
+            },
+            "right": {
+              "title": "Lender can",
+              "tone": "good",
+              "lines": [
+                "Take it back: yes",
+                "Fix a mistake: yes"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "explanation": "This rule is about a relationship, so ReBAC fits better than a role. Checking the date on each read **fails closed**. A clean-up job **fails open**: when it breaks, access stays."
+    },
+    {
+      "id": "safe-or-leaky",
+      "type": "swipe",
+      "prompt": "Shelfmark is a shared catalogue for 400 museums. Where does each design choice leave a leak?",
+      "leftLabel": "Leaves a leak",
+      "rightLabel": "Holds up",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Cache key: search words and page number, public search only",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Cache key: object ID, for staff pages with values",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Job carries the museum ID and queries as that museum",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Loan check runs once, when the export is queued",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"This inventory number is taken\" across all museums",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Public search reads a table without values",
+          "side": "right"
+        }
+      ],
+      "explanation": "The public search key looks unsafe, but public results are the same for everybody, so nothing else belongs in the key. An object ID alone is not enough for staff pages: values depend on *who asks*."
+    },
+    {
+      "id": "loan-and-cache",
+      "type": "choice",
+      "prompt": "Museums lend objects through Shelfmark. Every choice below was approved on its own. Which pair lets a *former* borrower read a report written after the return date?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Loans end by date + permission answers cached for a day",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Loans end by date + one report, read in place, never copied",
+          "correct": false,
+          "feedback": "A healthy pair. There is one report, and access to it ends."
+        },
+        {
+          "id": "o3",
+          "text": "Reports exported as PDF + links that die after an hour",
+          "correct": false,
+          "feedback": "A late reader gets the *old* PDF. Nothing new goes into it."
+        },
+        {
+          "id": "o4",
+          "text": "Read-only borrowers + lenders who edit reports every day",
+          "correct": false,
+          "feedback": "The edits are visible to current borrowers, as intended."
+        }
+      ],
+      "explanation": "The date check is right, and for a day nobody runs it. That is the **new enemy problem** again, brought by a harmless speed-up. Let a cached \"yes\" expire no later than the loan. The price is a few more lookups, on the days that loans end."
+    },
+    {
+      "id": "name-the-thing",
+      "type": "match",
+      "prompt": "Match each remark about a shared catalogue for museums to its proper name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"The nightly job has admin rights and does what the message says\"",
+          "right": "Confused deputy"
+        },
+        {
+          "id": "p2",
+          "left": "\"He was removed, but the old yes was still cached\"",
+          "right": "New enemy problem"
+        },
+        {
+          "id": "p3",
+          "left": "\"The search says 4 results, but shows none\"",
+          "right": "Oracle"
+        },
+        {
+          "id": "p4",
+          "left": "\"One museum's photo import slows down all the others\"",
+          "right": "Noisy neighbour"
+        }
+      ],
+      "explanation": "The nightly job and the cached yes both end with the wrong person reading something. In a confused deputy, the *power* is wrong: the helper has more than the person asking. In the new enemy problem, the *timing* is wrong."
+    },
+    {
+      "id": "first-today",
+      "type": "choice",
+      "prompt": "Shelfmark, a shared museum catalogue, launches tomorrow, and there is time for one repair. Three of these findings leak a little today. One has leaked nothing so far. Which do you repair?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The nightly job skips all policies. No leak found",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Search totals count objects that are not on show",
+          "correct": false,
+          "feedback": "A real leak of a small fact. It can wait a week."
+        },
+        {
+          "id": "o3",
+          "text": "\"Number already in use\" reveals other catalogues",
+          "correct": false,
+          "feedback": "It confirms that a number exists. Annoying, not urgent."
+        },
+        {
+          "id": "o4",
+          "text": "Borrowers keep access for an hour too long",
+          "correct": false,
+          "feedback": "Worth fixing. One borrower sees one report for slightly too long."
+        }
+      ],
+      "explanation": "The job reads all 400 museums and filters by hand, then sends *email*, which nobody can take back. One forgotten filter is enough. The others leak a little now. This one leaks nothing now, and then everything. Sort findings by what one more small mistake would cost."
+    },
+    {
+      "id": "the-review",
+      "type": "scenario",
+      "prompt": "Design review for Shelfmark, a shared catalogue for 400 museums. The lead says: \"Isolation is done. We have row-level security.\" You have the floor.",
+      "start": "floor",
+      "nodes": [
+        {
+          "id": "floor",
+          "text": "What do you ask first?",
+          "choices": [
+            {
+              "text": "\"Which role does the app log in as?\"",
+              "next": "role",
+              "quality": "good",
+              "feedback": "The policy exists. This asks whether it applies."
+            },
+            {
+              "text": "\"Could we give each museum its own database?\"",
+              "next": "silo",
+              "quality": "ok",
+              "feedback": "A fair question, but it restarts the project and skips the one in front of you."
+            },
+            {
+              "text": "\"Does every table with museum data have a policy?\"",
+              "next": "tables",
+              "quality": "ok",
+              "feedback": "Worth knowing. It checks that policies exist, not that they apply."
+            }
+          ]
+        },
+        {
+          "id": "tables",
+          "text": "\"All 31. A script checks it on every build.\" Impressive. And then?",
+          "choices": [
+            {
+              "text": "\"What does `SELECT current_user` return in production?\"",
+              "next": "role",
+              "quality": "good",
+              "feedback": "Now you are asking whether those 31 policies apply."
+            },
+            {
+              "text": "\"Can it check what each says?\"",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "A better script, still reading rules that the app may be skipping."
+            }
+          ]
+        },
+        {
+          "id": "silo",
+          "text": "\"400 migrations per release? With three people?\" Point taken. So, about the shared one:",
+          "choices": [
+            {
+              "text": "\"Is there a login that these policies do not apply to?\"",
+              "next": "role",
+              "quality": "good",
+              "feedback": "Now you are testing the claim they made."
+            },
+            {
+              "text": "\"Then let's add a second policy on the sensitive tables.\"",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "Ordinary policies add up with OR. A second one can only show more."
+            }
+          ]
+        },
+        {
+          "id": "role",
+          "text": "\"Hm. The app uses the same login that runs migrations. Why?\" The room goes quiet. What do you ask for?",
+          "choices": [
+            {
+              "text": "A separate role for the app, and a test that signs in as two museums",
+              "next": "won",
+              "quality": "good",
+              "feedback": "One fixes the owner bypass. The other proves it. Run both museums on one connection, and it covers pooling too."
+            },
+            {
+              "text": "FORCE on all 31 tables, so that the owner is checked as well",
+              "next": "half",
+              "quality": "ok",
+              "feedback": "It closes the owner gap. Pooling, views and jobs stay untested."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "won",
+          "title": "Isolation, with evidence",
+          "text": "\"We have RLS\" has become \"we have a test that fails when RLS is skipped\".",
+          "success": true
+        },
+        {
+          "id": "half",
+          "title": "One gap closed",
+          "text": "Better than this morning. Nobody has tested the pooler, the views or the nightly job.",
+          "success": false
+        },
+        {
+          "id": "lost",
+          "title": "The meeting moves on",
+          "text": "Someone writes \"RLS: done\". The owner role keeps reading everything.",
+          "success": false
+        }
+      ],
+      "explanation": "A control that *exists* and a control that *applies* are different claims. Ask for the evidence: which role, which connection, which test. The same question works for backups, alerts and firewalls."
+    }
+  ],
+  "takeaway": "\"We have X\" is where a review starts. Ask which test would fail if X stopped working.",
+  "mission": {
+    "title": "Sketch isolation for an imaginary product",
+    "brief": "Following one customer's data through a whole product is a skill you can practise on paper. Pick something made up: software for beekeepers, or for escape rooms.",
+    "minutes": 25,
+    "steps": [
+      "Give the product a shared database, one sharing feature, a search box and a nightly job.",
+      "Draw every place that a customer's data comes to rest: tables, cache, queue, files, search, emails, logs.",
+      "At each one, write how the customer is identified and who checks it.",
+      "Circle the weakest spot. Write the test that would fail if it leaked."
+    ],
+    "done": "A one-page drawing with every resting place labelled, one circle, and one test written as a sentence."
+  }
+}

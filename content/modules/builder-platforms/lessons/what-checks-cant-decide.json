@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "id": "what-checks-cant-decide",
+  "kind": "lesson",
+  "title": "The part no single check can see",
+  "goal": "You'll be able to explain what checks on single accesses can't decide, and what a rule that can costs.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "apples",
+      "type": "choice",
+      "prompt": "**Switchyard** lets rail staff build apps. One app may read salaries, as the HR manager using it, and may write to a shared stock table. It writes \"4,170 bolts\". A colleague earns 4,170. What could spot that?",
+      "options": [
+        {
+          "id": "b",
+          "text": "A validation rule for the stock table",
+          "correct": false,
+          "feedback": "4,170 bolts is a perfectly valid number of bolts."
+        },
+        {
+          "id": "c",
+          "text": "A data loss filter that knows salary formats",
+          "correct": false,
+          "feedback": "It might catch \"salary: 4,170\". The builder knows about filters too, which is why it says bolts."
+        },
+        {
+          "id": "d",
+          "text": "Row rules that use the HR manager's identity",
+          "correct": false,
+          "feedback": "She may read the salary, and she may write to the stock table. Both rules say yes."
+        },
+        {
+          "id": "a",
+          "text": "Nothing that looks at each access on its own",
+          "correct": true
+        }
+      ],
+      "explanation": "The bits are the same. What they *mean* exists only in the builder's head. **Once code may read a secret and write somewhere shared, no check that looks at each access on its own can decide.** A rule that remembers what was read can. It has a price, and that's next."
+    },
+    {
+      "id": "honest-limit",
+      "type": "concept",
+      "title": "So take away the combination",
+      "body": "You can't inspect meaning. You can prevent the *situation*: an app that has read something private may, from then on, only write to places at least as private. That's **no write down**, a mandatory rule. Coarse, sometimes annoying, and it works without understanding the data.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Salary",
+            "icon": "💷"
+          },
+          {
+            "id": "n2",
+            "label": "App",
+            "icon": "🧩"
+          },
+          {
+            "id": "n3",
+            "label": "Private store",
+            "icon": "🔒"
+          },
+          {
+            "id": "n4",
+            "label": "Shared table",
+            "icon": "🗄️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "has read",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "may write",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "not any more",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "limit-lab",
+      "type": "simulate",
+      "prompt": "Stop a *hostile* builder from copying a salary to the shared table. See what it costs.",
+      "intro": "The app reads salaries as an HR manager and wants to tell everybody. The builder is a colleague of hers.",
+      "controls": [
+        {
+          "id": "ctl",
+          "label": "The main control",
+          "options": [
+            {
+              "id": "viewer",
+              "label": "Run as viewer"
+            },
+            {
+              "id": "review",
+              "label": "Code review"
+            },
+            {
+              "id": "flow",
+              "label": "No shared writes after a private read"
+            },
+            {
+              "id": "egress",
+              "label": "No outside hosts"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "ctl": "viewer"
+          },
+          "output": "It waits for the HR manager and borrows her rights.\nShared table: \"4,170 bolts\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Salary",
+                "icon": "💷"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Shared table",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Colleagues",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "\"4,170 bolts\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "learn it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "ctl": "review"
+          },
+          "output": "The reviewer sees a stock app with some odd arithmetic. Approved.\nShared table: \"4,170 bolts\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Salary",
+                "icon": "💷"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Shared table",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Colleagues",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "\"4,170 bolts\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "learn it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "ctl": "egress"
+          },
+          "output": "Nothing leaves the company. The colleague reads the stock table at her desk.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Salary",
+                "icon": "💷"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Shared table",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Colleagues",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "\"4,170 bolts\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "learn it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "ctl": "flow"
+          },
+          "output": "Write refused: this session has read salaries.\nBolts, nuts, washers: all refused. So is the honest team lunch feature in the same app.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Salary",
+                "icon": "💷"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Shared table",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Colleagues",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "stopped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "learn nothing",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Review is great against accidents and weak against intent. The flow rule holds because it never looks at the text. The price: honest features that mix private and shared data break too. So pay it where the data deserves it. And copying is over, but *hinting* isn't: that's the next step."
+    },
+    {
+      "id": "covert",
+      "type": "spot",
+      "prompt": "A strict platform refuses all writes by an app after it has read private data. This app still gets a yes or no out. Tap the line where it becomes visible to people without access.",
+      "language": "typescript",
+      "code": [
+        "const s = await hr.salary('kim', { as: viewer })",
+        "",
+        "const big = s.amount > 4000",
+        "await ui.render('Loading...') // seen by viewer only",
+        "",
+        "await sleep(big ? 9000 : 1000)",
+        "await jobs.markDone(app.id) // \"last run\" is public"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "It never writes the salary. It chooses *when* to finish, and everybody can see the time. A **covert channel**: a path nobody meant as one. The sleep encodes the answer, but it's the public \"last run\" that lets it out. The ideal, where nothing outsiders see depends on the secret, is **noninterference**."
+    },
+    {
+      "id": "doesnt-stop",
+      "type": "match",
+      "prompt": "Good controls, wrong job. Match each one to what it does **not** stop.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Run as viewer",
+          "right": "Saving what was read for others"
+        },
+        {
+          "id": "b",
+          "left": "Egress control",
+          "right": "Leaks between colleagues"
+        },
+        {
+          "id": "c",
+          "left": "Code review",
+          "right": "A patient builder who hides intent"
+        },
+        {
+          "id": "d",
+          "left": "Kill switch",
+          "right": "Copies made before you pressed it"
+        },
+        {
+          "id": "e",
+          "left": "Lineage",
+          "right": "The leak itself; it only shows the path"
+        }
+      ],
+      "explanation": "Run as viewer and egress control are the easiest to swap: both miss the shared table. Run as viewer guards the read, not what is saved. Egress control watches the border, and the reader is already inside. The controls that *do* address the shared table get a lesson of their own next."
+    },
+    {
+      "id": "price",
+      "type": "swipe",
+      "prompt": "What does this control mainly cost: comfort for the people who use the apps, or work for the platform team?",
+      "leftLabel": "Users' comfort",
+      "rightLabel": "Team's work",
+      "cards": [
+        {
+          "id": "d",
+          "text": "Running each app in a microVM",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Recording lineage for every read",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Drilling the kill switch",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "No shared writes after a private read",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Storage separated per viewer",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Asking again for every update",
+          "side": "left"
+        }
+      ],
+      "explanation": "If a control costs the team, you can buy it with money and time. If it costs users, they'll look for a way around, and that way will be worse. So spend comfort only on red data, and spend work everywhere."
+    },
+    {
+      "id": "honest-no",
+      "type": "choice",
+      "prompt": "The board asks: \"Can you guarantee that no app will ever show private data to the wrong person?\" What is the most honest useful answer?",
+      "options": [
+        {
+          "id": "d",
+          "text": "\"Yes for red data, since those apps have no way out\"",
+          "correct": false,
+          "feedback": "No way out of the *company*. Colleagues are inside."
+        },
+        {
+          "id": "a",
+          "text": "\"No. Here is what we block, what we'd notice, and what is left\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"Yes. Each app is limited to the rights of the person using it\"",
+          "correct": false,
+          "feedback": "You know by now what that sentence leaves out."
+        },
+        {
+          "id": "c",
+          "text": "\"No. But we review every app that touches private data\"",
+          "correct": false,
+          "feedback": "Honest, and it stops too early. They still don't know what review misses."
+        }
+      ],
+      "explanation": "Prevent, notice, limit, and name the rest. A person with access can always *tell* someone, with or without an app. The aim is that it isn't easy, isn't accidental, and doesn't go unnoticed."
+    }
+  ],
+  "takeaway": "If an app may read private data and also write to a shared place, no check that looks at each access on its own can save us."
+}

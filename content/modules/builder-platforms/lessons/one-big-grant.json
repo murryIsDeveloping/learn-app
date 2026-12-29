@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "id": "one-big-grant",
+  "kind": "lesson",
+  "title": "Give it the master key, it said",
+  "goal": "You'll be able to judge what database power a generated app should get.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "grants",
+      "type": "spot",
+      "prompt": "**Pawtrail** lets vet clinics build apps with AI. The app needs to read appointments. The AI hit a permission error and \"fixed\" it. Tap the two lines that hand over far too much.",
+      "language": "sql",
+      "code": [
+        "CREATE ROLE app_81 LOGIN;",
+        "GRANT USAGE ON SCHEMA clinic TO app_81;",
+        "GRANT SELECT ON clinic.appointments TO app_81;",
+        "-- fix: permission denied",
+        "GRANT ALL ON ALL TABLES IN SCHEMA clinic TO app_81;",
+        "ALTER ROLE app_81 BYPASSRLS;"
+      ],
+      "targets": [
+        5,
+        6
+      ],
+      "explanation": "The third line was already enough for appointments. Then: every table, every action, and no row rules. `BYPASSRLS` means exactly what it says. To a model trying to get rid of an error, more power is always a working fix. `USAGE` only lets the app find things in the schema."
+    },
+    {
+      "id": "owner-skip",
+      "type": "concept",
+      "title": "The owner is not subject to the rules",
+      "body": "PostgreSQL has row rules for \"each clinic sees its own animals\". But a table's **owner** normally skips them. Many generators let the app *create* its tables, so the app *is* the owner. The rules exist, look right, and don't apply.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "App role",
+            "icon": "🧩"
+          },
+          {
+            "id": "n2",
+            "label": "Row rules",
+            "icon": "📏"
+          },
+          {
+            "id": "n3",
+            "label": "animals",
+            "icon": "🐾"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "owner: skips",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "for all others",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "force",
+      "type": "blank",
+      "prompt": "A generated vet app connects as the owner of the table `animals`. Turn the row rules on, and make them count for the owner too.",
+      "template": "ALTER TABLE animals\n  {{1}} ROW LEVEL SECURITY;\nALTER TABLE animals\n  {{2}} ROW LEVEL SECURITY;",
+      "answers": [
+        "ENABLE",
+        "FORCE"
+      ],
+      "distractors": [
+        "GRANT",
+        "BYPASS"
+      ],
+      "code": true,
+      "explanation": "`ENABLE` alone leaves the owner out. `FORCE` includes the owner. But the owner may also switch both off again, so for code you don't trust it's a speed bump. Better: the app connects as a role that owns nothing.",
+      "hint": "One switches the rules on. The other stops somebody from being an exception."
+    },
+    {
+      "id": "role-lab",
+      "type": "simulate",
+      "prompt": "Make sure a vet at Clinic A can't get Clinic B's animals, even when the app's code is hostile.",
+      "intro": "The rule on the table says: you see rows of your own clinic. The app's builder is trying to get around it.",
+      "controls": [
+        {
+          "id": "role",
+          "label": "Queries run as",
+          "options": [
+            {
+              "id": "plain",
+              "label": "A role that owns nothing"
+            },
+            {
+              "id": "owner",
+              "label": "The owner of the tables"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "The viewer's clinic is set by",
+          "options": [
+            {
+              "id": "app",
+              "label": "The app, in its own SQL"
+            },
+            {
+              "id": "platform",
+              "label": "The platform's data API, which runs the query"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "role": "owner",
+            "who": "app"
+          },
+          "output": "ALTER TABLE animals DISABLE ROW LEVEL SECURITY;\nThe owner may do that. All clinics: visible.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App code",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Owner role",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Row rule",
+                "icon": "📏",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Clinic B",
+                "icon": "🐾",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "connects",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "switched off",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "owner",
+            "who": "platform"
+          },
+          "output": "GET /animals. The API sets Clinic A, correctly.\nBut it runs as the owner, and owners skip row rules. All clinics: visible.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App code",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Owner role",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Row rule",
+                "icon": "📏",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Clinic B",
+                "icon": "🐾",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "calls the API",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "skips it",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "plain",
+            "who": "app"
+          },
+          "output": "SET app.clinic = 'B';\nThe rule works perfectly, for whoever the app claims to be.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App code",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Plain role",
+                "icon": "🎭",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Row rule",
+                "icon": "📏",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Clinic B",
+                "icon": "🐾",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "connects",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "says \"I am B\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "readable",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "plain",
+            "who": "platform"
+          },
+          "output": "GET /animals. Clinic A's 212 animals.\nThe code never gets a connection on which it could say it is B.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App code",
+                "icon": "😈",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Plain role",
+                "icon": "🎭",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Row rule",
+                "icon": "📏",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Clinic B",
+                "icon": "🐾",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "calls the API",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "is Clinic A",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two traps. The owner skips the rule, and can even remove it. And a rule is only as honest as whoever tells it who's asking. On a raw SQL connection the app can change that value, so code you don't trust shouldn't have one. A data API sets the clinic and runs the query itself."
+    },
+    {
+      "id": "view-trap",
+      "type": "choice",
+      "prompt": "An AI creates a PostgreSQL view over `animals`, \"to simplify the query\". The table has row rules per clinic. Users who read the view see all clinics. Why?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The users were given access to the view only",
+          "correct": false,
+          "feedback": "Right, and that's normal. It's the view's access to the table that counts."
+        },
+        {
+          "id": "a",
+          "text": "By default the view uses its owner's rights",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Views are copies, made when they were created",
+          "correct": false,
+          "feedback": "That's a *materialized* view. It has this problem too, for a different reason."
+        },
+        {
+          "id": "c",
+          "text": "Row rules cannot work on tables that have views",
+          "correct": false,
+          "feedback": "They can. The question is whose rules are applied."
+        }
+      ],
+      "explanation": "Run as owner, hiding in a query. `security_invoker = true` makes the view use the reader's rights and rules. A materialized view stays a stored copy, so the setting wouldn't help: no rule on the source reaches it."
+    },
+    {
+      "id": "narrower",
+      "type": "swipe",
+      "prompt": "A generated app at a vet clinic asks for this access. Reasonable for its job, or should the platform refuse it?",
+      "leftLabel": "Reasonable",
+      "rightLabel": "Refuse",
+      "cards": [
+        {
+          "id": "e",
+          "text": "Weight chart: read owners' phone numbers",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Waiting room screen: read the reason for each visit",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Appointment reminder: read owners' phone numbers",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Weight chart: read weights of one animal",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Waiting room screen: read first names and times",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Appointment reminder: change appointments",
+          "side": "right"
+        }
+      ],
+      "explanation": "Phone numbers are fine for one app and not for the other: the *field* tells you nothing without the *job*. You can judge these without reading a line of code, by comparing the *label on the app* with the *access it wants*. A platform can show exactly that to a reviewer."
+    },
+    {
+      "id": "service-key",
+      "type": "choice",
+      "prompt": "Many backends have a service key that ignores all row rules. An AI builder puts it in the server code of a generated app, and it works at once. What is the best objection?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The key has to be replaced by hand every few months",
+          "correct": false,
+          "feedback": "A chore. It doesn't change what the key can do on a normal day."
+        },
+        {
+          "id": "a",
+          "text": "Now every bug in the app is a bug in the whole database",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Someone could find the key in the app's repository",
+          "correct": false,
+          "feedback": "A real risk, with a known fix. This is a bad idea even if nobody ever sees the key."
+        },
+        {
+          "id": "c",
+          "text": "The audit log will show the key and not the person",
+          "correct": false,
+          "feedback": "Also true. It hurts the investigation; the other thing causes it."
+        }
+      ],
+      "explanation": "One forgotten check, one injection, one curious builder, and there's no second layer. That's **blast radius**. A role with only the app's own access turns the same bug into a small one."
+    }
+  ],
+  "takeaway": "When a permission error disappears, ask what was granted to make it go. Watch for ALL, BYPASS, owner and service keys.",
+  "mission": {
+    "title": "See the owner walk past the rule",
+    "brief": "Reading that owners skip row rules is forgettable. Watching it happen in your own database is not.",
+    "minutes": 25,
+    "steps": [
+      "Start a throwaway PostgreSQL, for example in a container on your machine.",
+      "Create a table with a `clinic` column and four invented rows. Enable row-level security and add a policy for one clinic.",
+      "Query it as the owner. Count the rows. If you are a superuser, switch to an ordinary owner role first.",
+      "Create a role that owns nothing, grant it `SELECT`, and query again.",
+      "Add `FORCE ROW LEVEL SECURITY` and repeat as the owner."
+    ],
+    "done": "Three row counts, and one sentence that explains why the first is higher.",
+    "caution": "Use a local, empty database with invented data. Superusers skip the rules even with FORCE."
+  }
+}

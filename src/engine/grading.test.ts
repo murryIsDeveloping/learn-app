@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureStep } from '../../tests/helpers/content.ts'
-import { gradeStep, runSimulation, scenarioAt, type Answer } from './grading.ts'
+import { gradeStep, openControls, runSimulation, scenarioAt, type Answer } from './grading.ts'
 
 const right = { correct: true, wrong: [], missed: [] }
 
@@ -115,6 +115,15 @@ describe('simulate', () => {
       { when: { grind: 'fine', time: 'long' }, output: 'second', success: true },
     ]
     expect(runSimulation({ outcomes, defaultOutput: '-' }, { grind: 'fine', time: 'long' }).output).toBe('first')
+  })
+  it('knows which controls still need a choice', () => {
+    const open = (settings: Record<string, string>) => openControls(step.controls, settings).map(({ id }) => id)
+    expect(open({})).toEqual(['grind', 'time'])
+    expect(open({ time: 'long' })).toEqual(['grind'])
+    expect(open({ grind: 'coarse' })).toEqual(['time'])
+    expect(open({ grind: 'fine', time: 'short' })).toEqual([])
+    // An option of another control is no choice, and neither is one that does not exist.
+    expect(open({ grind: 'long', time: 'gone' })).toEqual(['grind', 'time'])
   })
   it('is correct when the settings succeed', () => {
     expect(gradeStep(step, { type: 'simulate', settings: { grind: 'coarse', time: 'long' } })).toEqual(right)

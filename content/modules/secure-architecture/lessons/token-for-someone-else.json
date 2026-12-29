@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "id": "token-for-someone-else",
+  "kind": "lesson",
+  "title": "A Real Token, Not for You",
+  "goal": "You'll be able to say which token proves a login, and spot code that accepts anyone's.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "fern-quiz",
+      "type": "simulate",
+      "prompt": "You run Fernswap, a plant-swapping app, and this is your test system. A quiz called \"Which Fern Are You?\" uses the same login provider. Get the quiz owner into Ines's Fernswap account.",
+      "intro": "Ines signed in to the quiz, so its owner holds real tokens for her. He sends one to your server.",
+      "controls": [
+        {
+          "id": "send",
+          "label": "He sends",
+          "options": [
+            {
+              "id": "id",
+              "label": "Her ID token"
+            },
+            {
+              "id": "access",
+              "label": "Her access token"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "label": "Your server",
+          "options": [
+            {
+              "id": "userinfo",
+              "label": "Asks the provider whose it is"
+            },
+            {
+              "id": "sig",
+              "label": "Checks the signature"
+            },
+            {
+              "id": "aud",
+              "label": "Checks signature and audience"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "send": "access",
+            "check": "userinfo"
+          },
+          "output": "Provider: \"That token belongs to Ines.\"\nFernswap: \"Welcome back, Ines!\"\n\nNobody asked which app the token was made for.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Quiz owner",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Fernswap",
+                "icon": "🌿",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "In as Ines",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "real token",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "let in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "send": "access"
+          },
+          "output": "This provider's access tokens are random strings, not JWTs.\nThere is no signature to check. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Quiz owner",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Fernswap",
+                "icon": "🌿",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "random string",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "cannot read it",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "id",
+            "check": "userinfo"
+          },
+          "output": "The provider only answers that question for access tokens.\n401. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Quiz owner",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Fernswap",
+                "icon": "🌿",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "wrong kind",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "401",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "id",
+            "check": "sig"
+          },
+          "output": "Signature: genuine.\nFernswap: \"Welcome back, Ines!\"\n\nIt is genuine. It was also addressed to the quiz.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Quiz owner",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Fernswap",
+                "icon": "🌿",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "In as Ines",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "real token",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "let in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "send": "id",
+            "check": "aud"
+          },
+          "output": "Signature: genuine.\nAudience: fern-quiz. We are fernswap. Refused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Quiz owner",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Fernswap",
+                "icon": "🌿",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "real token",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not for us",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "This is **token substitution**. Nothing was forged. \"Whose token is it?\" and \"was it issued to *my* app?\" are different questions, and only the audience answers the second one."
+    },
+    {
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "ID token",
+          "tone": "info",
+          "lines": [
+            "Read by: your app",
+            "Says: who just logged in",
+            "Audience: your `client_id`"
+          ]
+        },
+        "right": {
+          "title": "Access token",
+          "tone": "neutral",
+          "lines": [
+            "Read by: an API",
+            "Says: what the caller may do",
+            "Audience: that API"
+          ]
+        }
+      },
+      "id": "two-tokens",
+      "type": "concept",
+      "title": "Two tokens, two readers",
+      "body": "\"Sign in with...\" uses **OpenID Connect** (OIDC), a login layer on top of **OAuth**. Two tokens come back, and they have different readers.\n\nThe day you add social login, or one login for web, mobile and API, this becomes your problem."
+    },
+    {
+      "id": "which-token",
+      "type": "swipe",
+      "prompt": "An app uses OpenID Connect. Which token does each job?",
+      "leftLabel": "ID token",
+      "rightLabel": "Access token",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Tell the app which person just signed in",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Call the provider's calendar API",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Travel in the `Authorization` header to your API",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Name the app's own `client_id` as its audience",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Carry scopes such as `swaps:write`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Hold the `nonce` the app made up for this login",
+          "side": "left"
+        }
+      ],
+      "explanation": "The ID token is a letter *to the app* about a login. Once the app has read it, its work is done. The access token is for calling APIs, and the app should treat it as a string it passes on."
+    },
+    {
+      "id": "any-app-gets-in",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "await jwtVerify(token, jwks, {",
+          "  issuer: 'https://id.example.com',",
+          "  algorithms: ['RS256'],",
+          "})"
+        ]
+      },
+      "prompt": "This check guards an API. The same provider signs ID tokens and access tokens for 60 apps, all with the same keys. What gets through that should not?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "An access token that expired an hour ago",
+          "correct": false,
+          "feedback": "`jwtVerify` rejects a token whose `exp` has passed."
+        },
+        {
+          "id": "o2",
+          "text": "An ID token that was issued to another app",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A token someone signed with their own key",
+          "correct": false,
+          "feedback": "The key has to come from the provider's published set."
+        },
+        {
+          "id": "o4",
+          "text": "A token issued by a different provider",
+          "correct": false,
+          "feedback": "The issuer is pinned."
+        }
+      ],
+      "explanation": "The code pins the issuer and stops there. Every token this provider signs for *any* of the 60 apps passes, ID tokens included. Search a codebase for `jwtVerify` or `jwt.verify` without an `audience`."
+    },
+    {
+      "id": "pin-it",
+      "type": "blank",
+      "prompt": "Your API should accept only access tokens made for it, and never an ID token. The provider follows RFC 9068, which gives JWT access tokens their own type.",
+      "template": "await jwtVerify(token, jwks, {\n  issuer: 'https://id.example.com',\n  {{1}}: 'https://api.example.com',\n  typ: '{{2}}',\n})",
+      "answers": [
+        "audience",
+        "at+jwt"
+      ],
+      "distractors": [
+        "client_id",
+        "id_token",
+        "scope"
+      ],
+      "code": true,
+      "explanation": "`audience` says which API the token is for. `at+jwt` in the header says \"I am an access token\", so an ID token fails at once. Not every provider sets that type. If yours does not, the audience check is what you have."
+    },
+    {
+      "id": "just-send-the-id-token",
+      "type": "choice",
+      "prompt": "The mobile team says: \"Let's send the ID token to our API. It already has the user's email in it.\" What would you be giving up?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Knowing who the token was made for",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Knowing which provider issued the token",
+          "correct": false,
+          "feedback": "`iss` is still in there, and the signature still proves it."
+        },
+        {
+          "id": "o3",
+          "text": "Knowing when the token stops being valid",
+          "correct": false,
+          "feedback": "An ID token carries an `exp` as well."
+        },
+        {
+          "id": "o4",
+          "text": "Knowing which person the token is about",
+          "correct": false,
+          "feedback": "`sub` says who. That part works, which is why the idea sounds good."
+        }
+      ],
+      "explanation": "It works in the demo. But an ID token names *the app* as audience, so the API must loosen its check, and then other apps' tokens fit too. The right way costs a little: register the API as an audience of its own, and have the app request a second token for it."
+    }
+  ],
+  "takeaway": "A token is only good for the reader named in it. The price is one registered audience per API. The gain: a token that leaks from one app opens nothing else."
+}

@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "kind": "lesson",
+  "minutes": 4,
+  "id": "trust-a-directory",
+  "title": "\"Everyone @acme belongs to Acme\"",
+  "goal": "You'll be able to decide which statements from a customer's login system to believe.",
+  "takeaway": "A customer's login system may speak about its own people, on domains it has proved. Treat anything else it says as a rumour.",
+  "steps": [
+    {
+      "id": "email",
+      "type": "choice",
+      "prompt": "An expenses app matches SSO users by the email in the login token. An attacker creates their own company directory, sets a user's email to `cfo@victim.example`, and signs in as the CFO. What went wrong?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The CFO had chosen a weak password",
+          "correct": false,
+          "feedback": "She has no password here. Hers was never touched."
+        },
+        {
+          "id": "o2",
+          "text": "The app didn't check the token's signature",
+          "correct": false,
+          "feedback": "The signature is real. The attacker's directory made it."
+        },
+        {
+          "id": "o1",
+          "text": "The app trusted a label that others can edit",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The app didn't warn the CFO by email",
+          "correct": false,
+          "feedback": "A nice extra. The account was already open."
+        }
+      ],
+      "explanation": "Each directory controls its own users' details. A known version of this flaw in Microsoft logins is nicknamed **nOAuth**. Identify people by *who issued the token* plus that issuer's fixed user ID. Email is for display.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Another directory",
+            "icon": "🏴‍☠️"
+          },
+          {
+            "id": "n2",
+            "label": "Token",
+            "icon": "🎟️"
+          },
+          {
+            "id": "n3",
+            "label": "Expenses app",
+            "icon": "🧾"
+          },
+          {
+            "id": "n4",
+            "label": "CFO's account",
+            "icon": "👩‍💼"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "email: cfo@…",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "sign in",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "opens",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "quote",
+      "type": "concept",
+      "title": "Read a token as a quotation",
+      "body": "\"*Acme's directory says* this is user 8812.\" Acme may speak about Acme's people, and about nobody else's. Two fields identify a person: who issued the token, and that issuer's fixed ID for them. The rest is decoration.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "{",
+          "  \"iss\": \"https://login.acme.example\",",
+          "  \"sub\": \"8812-c4\",",
+          "  \"email\": \"priya@acme.example\"",
+          "}"
+        ],
+        "caption": "Identify by iss and sub. Display the email."
+      }
+    },
+    {
+      "id": "find-user",
+      "type": "spot",
+      "prompt": "This function signs people in with a company login. Tap the line that can pick an account belonging to a *different* customer.",
+      "language": "typescript",
+      "code": [
+        "export async function signIn(token: IdToken) {",
+        "  const org = await orgs.byIssuer(token.iss);",
+        "  if (!org) throw new Error(\"unknown directory\");",
+        "  await verifySignature(token, org.keys);",
+        "  let user = await users.find(org.id, token.sub);",
+        "  if (!user) {",
+        "    user = await users.findByEmail(token.email);",
+        "    if (user) await users.link(user.id, org.id, token.sub);",
+        "  }",
+        "  user ??= await users.create(org.id, token);",
+        "  return sessions.start(user.id);",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The search by `sub` stays inside one customer. The fallback by email looks through *everybody*. It was added to link old password accounts, which is a real need. Limit it to addresses on a domain this customer has proved, and ask for the old password once."
+    },
+    {
+      "id": "domain-claim",
+      "type": "concept",
+      "title": "Proving that @acme is Acme",
+      "body": "A **domain claim** says: everyone with an @acme.example address must use Acme's login. Acme loves it, because no stray accounts are left. It's also powerful, so ask for proof first, such as a secret value in the domain's DNS.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "New sign-up",
+            "icon": "🧑‍💼"
+          },
+          {
+            "id": "n2",
+            "label": "Expenses app",
+            "icon": "🧾"
+          },
+          {
+            "id": "n3",
+            "label": "Acme's login",
+            "icon": "🏢"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "…@acme.example",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "sent to",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-proof",
+      "type": "multi",
+      "prompt": "An expenses app lets a trial customer claim the email domain `bigbank.example` without any proof. It then trusts that customer's login for every address on the domain. What can that customer now do in the app?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Have bank staff sent to the trial customer's own login",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Sign in as someone at the bank",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Read the bank's incoming email",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Collect new sign-ups from the bank in their team",
+          "correct": true
+        }
+      ],
+      "explanation": "A claim changes what *your app* believes. It doesn't touch the bank's mail server, so no email is read. Everything inside the app is up for grabs, though. It's the same mistake as with custom domains: a name was taken on trust."
+    },
+    {
+      "id": "locked-out",
+      "type": "choice",
+      "prompt": "At 09:00 a customer's company login fails. Nobody can open the expenses app, not even the admin who could switch SSO off. What should have been prepared?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "One guarded emergency account that skips SSO",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A normal password for every member of staff",
+          "correct": false,
+          "feedback": "It works. So does the old password of everyone who has left."
+        },
+        {
+          "id": "o3",
+          "text": "A switch that turns SSO off when it fails",
+          "correct": false,
+          "feedback": "Then an attacker only has to make it fail."
+        },
+        {
+          "id": "o4",
+          "text": "Sessions that last a month, to ride it out",
+          "correct": false,
+          "feedback": "Also a month for whoever was fired on Friday."
+        }
+      ],
+      "explanation": "It's called a **break-glass account**: one or two, with a strong passkey, locked away, and an alert to everyone when used. It's a hole in your own wall, made on purpose, so it gets the best lock you have. Test it before the bad day."
+    },
+    {
+      "id": "parts",
+      "type": "match",
+      "prompt": "You join a sales call with a large company. Match the word they use to what they want.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "SSO",
+          "right": "Staff sign in with their company account"
+        },
+        {
+          "id": "p2",
+          "left": "SCIM",
+          "right": "Joiners and leavers update by themselves"
+        },
+        {
+          "id": "p3",
+          "left": "Domain claim",
+          "right": "Everyone at our address must use our login"
+        },
+        {
+          "id": "p4",
+          "left": "Break-glass account",
+          "right": "A way in when the company login is down"
+        },
+        {
+          "id": "p5",
+          "left": "CAEP",
+          "right": "Live news that a session must end"
+        }
+      ],
+      "explanation": "SCIM and CAEP both carry bad news about leavers. SCIM manages the *account*, on the directory's schedule. CAEP is a message about a *session*, sent at once. SSO alone does neither: it proves who someone is at login."
+    },
+    {
+      "id": "best-reply",
+      "type": "choice",
+      "prompt": "You ask a colleague: \"How do we know this customer owns the email domain it claims?\" Which reply lets you relax?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"They published a DNS value we gave them.\"",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "\"Their admin signed up with that address.\"",
+          "correct": false,
+          "feedback": "That proves one mailbox, not the whole company."
+        },
+        {
+          "id": "o3",
+          "text": "\"Their directory puts it in every token.\"",
+          "correct": false,
+          "feedback": "Their directory can write anything there. That's the problem."
+        },
+        {
+          "id": "o4",
+          "text": "\"Sales has the name on a signed contract.\"",
+          "correct": false,
+          "feedback": "Sales checked a PDF. Somebody else typed the domain into a form."
+        }
+      ],
+      "explanation": "Good questions need an ear for good answers. Three of these prove something true and nearby: a mailbox, a setting, a contract. Only control of the domain's DNS proves control of the domain."
+    }
+  ]
+}

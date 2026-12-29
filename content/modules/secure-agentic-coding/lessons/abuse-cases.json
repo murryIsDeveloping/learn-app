@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "abuse-cases",
+  "kind": "lesson",
+  "title": "Meet your worst customer",
+  "goal": "You'll be able to get abuse cases out of an agent before it writes any code.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "crumbs",
+      "type": "choice",
+      "prompt": "**Crumbs** is a bakery loyalty app. The spec: 'When a friend signs up with your code, you both get £5.' The code is flawless. What goes wrong first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone slips SQL into the invite code field",
+          "correct": false,
+          "feedback": "The code is flawless, remember. This needs a coding mistake."
+        },
+        {
+          "id": "b",
+          "text": "Someone invites 400 versions of themselves",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Someone steals the table of invite codes",
+          "correct": false,
+          "feedback": "Lots of work to get something people post in public."
+        },
+        {
+          "id": "d",
+          "text": "Someone guesses the admin login page",
+          "correct": false,
+          "feedback": "Possible anywhere. The new feature adds nothing here."
+        }
+      ],
+      "explanation": "No bug needed. The feature works exactly as written, and it prints money. Security folk call this a **business logic flaw**: the rules are wrong, not the code."
+    },
+    {
+      "id": "abuse-case",
+      "type": "concept",
+      "title": "Write the villain a user story",
+      "body": "An **abuse case** is a user story for somebody you don't want: who they are, what they gain, how they do it. You need them whenever a feature hands out something of value: money, messages, access, attention.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "User story",
+          "tone": "neutral",
+          "lines": [
+            "As a customer",
+            "I invite a friend",
+            "so we both get £5"
+          ]
+        },
+        "right": {
+          "title": "Abuse case",
+          "tone": "warn",
+          "lines": [
+            "As a bored student",
+            "I invite 400 fake emails",
+            "so I eat free for a year"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spot-the-gain",
+      "type": "match",
+      "prompt": "Four new features. Match each one to the abuse case it brings with it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Free trial, no card needed",
+          "right": "New email, new trial, forever"
+        },
+        {
+          "id": "b",
+          "left": "Download all my data in one click",
+          "right": "One stolen session takes everything"
+        },
+        {
+          "id": "c",
+          "left": "Invite people by email, with a note",
+          "right": "Your server delivers my spam"
+        },
+        {
+          "id": "d",
+          "left": "Show how many are left in stock",
+          "right": "A rival charts your daily sales"
+        }
+      ],
+      "explanation": "Ask what each feature **gives away**: value, data, your sending reputation, information. The invite is the sneaky one. The victim isn't your user at all, and the spam arrives from your trusted domain."
+    },
+    {
+      "id": "code-or-rules",
+      "type": "swipe",
+      "prompt": "Each of these causes trouble. Is the code broken, or are the rules?",
+      "leftLabel": "Broken code",
+      "rightLabel": "Broken rules",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Coupons stack until the total is £0",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "The search box runs typed SQL",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "You can refund a gift card you already spent",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A username is shown as raw HTML",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Cancel a yearly plan: full refund, and you keep premium",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "A filename with `../` reads other folders",
+          "side": "left"
+        }
+      ],
+      "explanation": "Scanners are good at the left pile, because those patterns look alike in every app. The right pile only looks wrong to someone who knows what the business meant. That someone is you."
+    },
+    {
+      "id": "hints-help",
+      "type": "choice",
+      "prompt": "A 2025 study tried three ways of prompting a coding agent for safer code. This is how often the result worked and was secure. What should a team take from it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Skip security wording, since it makes no difference",
+          "correct": false,
+          "feedback": "It helped a little. And wording is nearly free."
+        },
+        {
+          "id": "b",
+          "text": "Let the agent choose the risks, then trust the code",
+          "correct": false,
+          "feedback": "That moved the bar by under three points."
+        },
+        {
+          "id": "c",
+          "text": "Name the exact risk, then still test for that risk",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Repeat the reminder until the bar gets high enough",
+          "correct": false,
+          "feedback": "Nothing here suggests repetition works."
+        }
+      ],
+      "explanation": "Knowing the exact risk helped most, and still left most features failing. When the agent picked its own risks, fewer features worked at all. So use an agent to **suggest** abuse cases. You choose, and tests decide.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "General reminder",
+            "value": 11.8
+          },
+          {
+            "label": "Agent picks risks",
+            "value": 14.5
+          },
+          {
+            "label": "Told exact risk",
+            "value": 15.1
+          }
+        ],
+        "unit": "%",
+        "caption": "SusVibes, revised September 2026. One of 12 setups"
+      }
+    },
+    {
+      "id": "ask-first",
+      "type": "blank",
+      "prompt": "You want an agent to think like a cheat before it builds a referral bonus. Finish the request.",
+      "template": "Don't write code yet. List {{1}} for this feature: who does it, {{2}}, and how we'd notice. Then suggest one {{3}} for each.",
+      "answers": [
+        "abuse cases",
+        "what they gain",
+        "testable rule"
+      ],
+      "distractors": [
+        "happy paths",
+        "how they log in",
+        "security library"
+      ],
+      "code": false,
+      "explanation": "'Don't write code yet' does real work. Once code exists, everyone defends it. Asking what they **gain** filters out the silly villains, because nobody attacks for free."
+    },
+    {
+      "id": "gift-cards",
+      "type": "scenario",
+      "prompt": "An agent listed 14 abuse cases for a new gift card feature. Decide what happens to the list.",
+      "start": "list",
+      "nodes": [
+        {
+          "id": "list",
+          "text": "The list runs from 'spends one card twice' to 'guesses a 16-digit code by hand'. Launch is in two weeks.",
+          "choices": [
+            {
+              "text": "Tell the agent to defend against all 14",
+              "next": "bloat",
+              "quality": "bad",
+              "feedback": "Now a hand-typing villain gets the same effort as a double spend."
+            },
+            {
+              "text": "Take those with real loss, and note the rest as accepted",
+              "next": "race",
+              "quality": "good",
+              "feedback": "Accepting a risk in writing beats forgetting it."
+            },
+            {
+              "text": "Skip it, the agent said most are unlikely",
+              "next": "loss",
+              "quality": "bad",
+              "feedback": "It doesn't know your fraud history. You do."
+            }
+          ]
+        },
+        {
+          "id": "race",
+          "text": "'Spends one card twice, from two phones at the same moment.' The agent calls it an edge case. What do you ask for?",
+          "choices": [
+            {
+              "text": "Disable the Pay button after the first tap",
+              "next": "loss",
+              "quality": "bad",
+              "feedback": "The second phone has its own button."
+            },
+            {
+              "text": "One card, one spend, even with parallel requests. Test it.",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "A rule, the hard condition and the proof."
+            },
+            {
+              "text": "Log double spends so support can fix them",
+              "next": "loss",
+              "quality": "ok",
+              "feedback": "Good to have. The money has already left, though."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Boring launch",
+          "text": "Two phones, one coffee. The second one is politely refused.",
+          "success": true
+        },
+        {
+          "id": "bloat",
+          "title": "Still building",
+          "text": "Week five. The gift card form now has a captcha, a cooldown and no customers.",
+          "success": false
+        },
+        {
+          "id": "loss",
+          "title": "Popular with students",
+          "text": "Someone published a guide. It has a table of contents.",
+          "success": false
+        }
+      ],
+      "explanation": "Pick by loss, write down what you accept, and turn the rest into rules with a test. A disabled button only guards the browser it lives in."
+    }
+  ],
+  "takeaway": "Before any feature with value in it, ask: 'Don't write code yet. List the abuse cases: who, what they gain, and how we'd notice.'"
+}

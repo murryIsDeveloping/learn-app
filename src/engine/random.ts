@@ -41,6 +41,14 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
   return result
 }
 
+/**
+ * The same order or its reverse, equally likely. For scales such as 5, 15, 60, which a shuffle would
+ * make hard to read.
+ */
+export function maybeReverse<T>(items: readonly T[], rng: Rng): T[] {
+  return rng() < 0.5 ? [...items] : items.toReversed()
+}
+
 /** Shuffles so that the result never equals the input order. Use for `order` steps. */
 export function shuffleApart<T>(items: readonly T[], rng: Rng): T[] {
   const result = shuffle(items, rng)

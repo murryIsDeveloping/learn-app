@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "id": "findings-that-hold",
+  "kind": "lesson",
+  "title": "Read between the findings",
+  "goal": "You'll be able to see what a finding proves, and write one that survives questions.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "overreach",
+      "type": "spot",
+      "prompt": "A finding about a car park app says more than its evidence shows. Tap the line that goes too far.",
+      "language": "text",
+      "code": [
+        "Title: Permit holders can end others' sessions",
+        "Tested: 12 May, staging, build 340",
+        "Evidence: as driver A, ended driver B's session",
+        "Cause: no owner check in POST /sessions/:id/end",
+        "Impact: all drivers' card data is exposed",
+        "Severity: 7.1 High, CVSS-B v4.0"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "The tester ended a session. Nobody saw a card number. One invented line lets a sceptical reader throw out the whole finding, true parts included. Say what follows from the evidence: another permit holder can end your parking, and you get the fine."
+    },
+    {
+      "id": "three",
+      "type": "concept",
+      "title": "Seen, worked out, guessed",
+      "body": "A solid finding keeps three things apart. **Observed**: I did this and saw that. **Inferred**: so this is probably true as well. **Assumed**: I couldn't check this. Readers forgive a gap that you point out. They don't forgive one they find.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Observed",
+            "icon": "👁️",
+            "detail": "\"I ended driver B's session\""
+          },
+          {
+            "label": "Inferred",
+            "icon": "🧠",
+            "detail": "\"All sessions are probably affected\""
+          },
+          {
+            "label": "Assumed",
+            "icon": "❓",
+            "detail": "\"Production runs the same code\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "seen-or-not",
+      "type": "swipe",
+      "prompt": "A tester writes about a car park app after one afternoon on staging. Observed, or inferred?",
+      "leftLabel": "Observed",
+      "rightLabel": "Inferred",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"The request returned 200 as driver A\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"An attacker could end every session in the city\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Driver B's session shows as ended\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"Production is affected in the same way\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"The log has no entry for this action\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"Nobody has used this flaw so far\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "\"Nobody has used this flaw so far\" hides an inference inside a calm sentence. If the action isn't logged, nobody *can* know. The honest version: \"We can't tell if it has been used, because it isn't logged.\" That's a second finding."
+    },
+    {
+      "id": "root",
+      "type": "choice",
+      "prompt": "A car park app lets drivers end each other's sessions. Which recommendation prevents most trouble?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Load every session through one query that includes the driver's ID",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Add an owner check to the route that ends a parking session",
+          "correct": false,
+          "feedback": "Correct, for one route. Extend and refund are still waiting."
+        },
+        {
+          "id": "c",
+          "text": "Replace the session numbers with long and random identifiers",
+          "correct": false,
+          "feedback": "Harder to guess, still not checked."
+        },
+        {
+          "id": "d",
+          "text": "Block any account that ends more than ten sessions an hour",
+          "correct": false,
+          "feedback": "The first ten drivers get fined."
+        }
+      ],
+      "explanation": "A fix at one route closes *this instance*. A single safe way to load sessions closes the **class**: new routes get the check for free. Random IDs and limits are fine extras (defence in depth), but neither is the missing check.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "e",
+            "label": "End",
+            "icon": "🛑"
+          },
+          {
+            "id": "x",
+            "label": "Extend",
+            "icon": "⏱️"
+          },
+          {
+            "id": "r",
+            "label": "Refund",
+            "icon": "💶"
+          },
+          {
+            "id": "s",
+            "label": "Sessions",
+            "icon": "🚗"
+          }
+        ],
+        "edges": [
+          {
+            "from": "e",
+            "to": "s",
+            "label": "by number",
+            "animated": true
+          },
+          {
+            "from": "x",
+            "to": "s",
+            "label": "by number",
+            "animated": true
+          },
+          {
+            "from": "r",
+            "to": "s",
+            "label": "by number",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "status",
+      "type": "match",
+      "prompt": "A car park company tracks its findings. Match what happened to the right status.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The flaw is gone from the live version",
+          "right": "Remediated"
+        },
+        {
+          "id": "p2",
+          "left": "Still there, but harder to use or less harmful",
+          "right": "Mitigated"
+        },
+        {
+          "id": "p3",
+          "left": "A director decided to live with it until May",
+          "right": "Risk accepted"
+        },
+        {
+          "id": "p4",
+          "left": "It turned out that the flaw never existed",
+          "right": "False positive"
+        }
+      ],
+      "explanation": "\"Mitigated\" gets used as a polite word for \"fixed\", and it isn't one: the flaw is *still there*. Ask, \"Mitigated by what, and what happens if that's switched off?\" Only \"false positive\" means there was nothing to fix."
+    },
+    {
+      "id": "clean-report",
+      "type": "multi",
+      "prompt": "A pentest of a car park app ends with \"no high or critical findings\". What can you *not* conclude?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That every route and role was tested",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "That two medium flaws can't be combined",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "That next month's release will be fine too",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "That the testers rated what they found below high",
+          "correct": false
+        }
+      ],
+      "explanation": "That the testers rated their finds below high is all the sentence says. Read the scope, the limits and the mediums. A chain of two mediums often hides there. NCSC describes a pentest as a check on known issues *on the day of the test*."
+    },
+    {
+      "id": "sentence",
+      "type": "blank",
+      "prompt": "Testers of a parking app only had access to staging, and ran out of time before refunds. Complete their most honest sentence.",
+      "template": "We {{1}} this on staging. We {{2}} that production is the same, and we {{3}} test refunds.",
+      "answers": [
+        "confirmed",
+        "assume",
+        "didn't"
+      ],
+      "distractors": [
+        "guarantee",
+        "fixed"
+      ],
+      "code": false,
+      "explanation": "Observed, assumed, not covered: three facts, one breath. It tells the reader exactly which question to ask next. Reports that sound certain about everything are usually certain about very little."
+    }
+  ],
+  "takeaway": "In the next finding you read or write, mark each sentence: observed, inferred or assumed. Fix the ones that pretend."
+}

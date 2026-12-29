@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "id": "sticky-labels",
+  "kind": "lesson",
+  "title": "Labels that stick",
+  "goal": "You'll be able to explain how labels travel with data, who may lower one, and who must do the labelling.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "lattice",
+      "type": "concept",
+      "title": "What if the data remembered?",
+      "body": "On **Presswork**, a newsroom platform, each piece of data carries a **label**: who may receive it. Whatever is made from it inherits that label. Mix two, and the result gets the **join**: only readers allowed by *both*. Dorothy Denning set out this idea in 1976.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Interview",
+            "icon": "🎙️"
+          },
+          {
+            "id": "n2",
+            "label": "Budget",
+            "icon": "💷"
+          },
+          {
+            "id": "n3",
+            "label": "Summary",
+            "icon": "📝"
+          },
+          {
+            "id": "n4",
+            "label": "Readers",
+            "icon": "👥"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "label A",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "label B",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "A and B",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "join-it",
+      "type": "choice",
+      "prompt": "A newsroom app mixes two documents into one summary. The interview may be read by Ana, Ben and Cy. The budget may be read by Ben, Cy and Dee. Who may read the summary?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Whoever ran the app",
+          "correct": false,
+          "feedback": "They may see it, but this answer ignores the documents. It's how leaks start."
+        },
+        {
+          "id": "d",
+          "text": "Ana, Ben and Cy",
+          "correct": false,
+          "feedback": "Ana isn't cleared for the budget."
+        },
+        {
+          "id": "a",
+          "text": "Ben and Cy",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Ana, Ben, Cy and Dee",
+          "correct": false,
+          "feedback": "That's the union. Ana would learn the budget and Dee the interview."
+        }
+      ],
+      "explanation": "More ingredients, fewer readers. It feels backwards, because more data sounds like more access. But each reader needs to be cleared for everything that could show through."
+    },
+    {
+      "id": "newsroom-mix",
+      "type": "simulate",
+      "prompt": "Publish a story summary the whole newsroom can read, using facts from the interview.",
+      "intro": "40 people work here. The interview notes are for the 6 people on the desk. The source's name is for the editor only. An editor can sign off a lower label.",
+      "controls": [
+        {
+          "id": "notes",
+          "label": "Interview notes",
+          "options": [
+            {
+              "id": "no",
+              "label": "Leave out"
+            },
+            {
+              "id": "yes",
+              "label": "Use them"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "label": "Source's name",
+          "options": [
+            {
+              "id": "no",
+              "label": "Leave out"
+            },
+            {
+              "id": "yes",
+              "label": "Include it"
+            }
+          ]
+        },
+        {
+          "id": "sign",
+          "label": "Editor sign-off",
+          "options": [
+            {
+              "id": "no",
+              "label": "None"
+            },
+            {
+              "id": "yes",
+              "label": "Checked and signed"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "notes": "no",
+            "name": "no",
+            "sign": "no"
+          },
+          "output": "Everyone can read it. It says nothing new.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 40,
+                "tone": "info"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "notes": "no",
+            "name": "no",
+            "sign": "yes"
+          },
+          "output": "Everyone can read it. It says nothing new.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 40,
+                "tone": "info"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "notes": "no",
+            "name": "yes",
+            "sign": "no"
+          },
+          "output": "The strictest ingredient wins.\nReaders: 1, the editor.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 1,
+                "tone": "warn"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "notes": "no",
+            "name": "yes",
+            "sign": "yes"
+          },
+          "output": "The editor refuses to sign. The name would be out.\nReaders: 1.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 1,
+                "tone": "warn"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "notes": "yes",
+            "name": "no",
+            "sign": "no"
+          },
+          "output": "One desk ingredient makes it a desk document.\nReaders: 6.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 6,
+                "tone": "warn"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "notes": "yes",
+            "name": "no",
+            "sign": "yes"
+          },
+          "output": "The editor read it, found nothing that points to the source, and signed.\nReaders: 40. The decision is on record.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 40,
+                "tone": "good"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "notes": "yes",
+            "name": "yes",
+            "sign": "no"
+          },
+          "output": "The strictest ingredient wins.\nReaders: 1, the editor.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 1,
+                "tone": "warn"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "notes": "yes",
+            "name": "yes",
+            "sign": "yes"
+          },
+          "output": "The editor refuses to sign. The name would be out.\nReaders: 1.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Newsroom",
+                "value": 40
+              },
+              {
+                "label": "Can read it",
+                "value": 1,
+                "tone": "warn"
+              }
+            ],
+            "unit": "people"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Labels only ratchet up. Somebody with authority has to bring them down on purpose: **declassification**. It's a human judgement with a name on it, and the part most designs forget to build."
+    },
+    {
+      "id": "creep",
+      "type": "choice",
+      "prompt": "Six months after adding labels, a newsroom finds that almost every document is \"editor only\". No one did anything wrong. What happened?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The editor declassified far too many documents",
+          "correct": false,
+          "feedback": "That would make documents *more* readable."
+        },
+        {
+          "id": "a",
+          "text": "Each mix kept the strictest label, and mixes got mixed",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Staff picked the strictest label to stay out of trouble",
+          "correct": false,
+          "feedback": "That happens too, but here labels were set by the system, not by people."
+        },
+        {
+          "id": "c",
+          "text": "Old labels expired and fell back to the default",
+          "correct": false,
+          "feedback": "Labels in this model never expire by themselves."
+        }
+      ],
+      "explanation": "This is **label creep**. Left alone, people start working around the system, usually with screenshots. Keep labels few, keep apps from mixing what they don't need, and make sign-off quick."
+    },
+    {
+      "id": "who-stamps",
+      "type": "swipe",
+      "prompt": "Labels only help if they're true. A newsroom app's builder may be hostile. Can the app lie about what this record was made from?",
+      "leftLabel": "App can lie",
+      "rightLabel": "App can't",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The app sends a list of sources with each record",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "The app ticks \"contains nothing confidential\"",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The data API notes each read as it answers it",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "The storage API stamps the record with every read noted so far",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The app labels each paragraph it writes",
+          "side": "left"
+        }
+      ],
+      "explanation": "An app that hides a source just leaves it out. So the platform has to see the reads itself, at a door every read passes through. Hails, a 2012 research framework for platforms that run other people's apps, worked this way: reading private data raised the app's own label."
+    },
+    {
+      "id": "label-reality",
+      "type": "choice",
+      "prompt": "A platform team wants full label tracking inside every app that users write in plain JavaScript. What is the fairest warning?",
+      "options": [
+        {
+          "id": "d",
+          "text": "It makes access control unnecessary, so plan to drop that",
+          "correct": false,
+          "feedback": "Labels still need someone to check who the reader is."
+        },
+        {
+          "id": "a",
+          "text": "Easy at the platform's edge, very hard inside free code",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It is a theory that nobody has ever built in practice",
+          "correct": false,
+          "feedback": "Research languages like Jif do it, and it's being tried for AI agents. Theory it isn't."
+        },
+        {
+          "id": "c",
+          "text": "It works fully once every database column has a label",
+          "correct": false,
+          "feedback": "Labels on columns are the start. The code in between can mix and hint."
+        }
+      ],
+      "explanation": "The practical version treats the app as a sealed box: whatever it writes gets the label of everything it *has read so far*. Coarse, sometimes too strict, but it needs no trust in the app's code. Following values *inside* the code is called **taint tracking**."
+    },
+    {
+      "id": "ifc-words",
+      "type": "match",
+      "prompt": "Match each information flow term to what it means.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Join",
+          "right": "A label strict enough for every ingredient"
+        },
+        {
+          "id": "b",
+          "left": "Declassification",
+          "right": "A signed decision to lower a label"
+        },
+        {
+          "id": "c",
+          "left": "Label creep",
+          "right": "Everything slowly becomes unreadable"
+        },
+        {
+          "id": "d",
+          "left": "Taint tracking",
+          "right": "Following marked values through code"
+        }
+      ],
+      "explanation": "Join and label creep are cause and effect: many small joins, one big creep. NIST calls the general control **information flow enforcement** (AC-4), and keeping labels attached to data is AC-16."
+    }
+  ],
+  "takeaway": "When two sources are combined, ask who may see both. That short list is the audience for the result."
+}

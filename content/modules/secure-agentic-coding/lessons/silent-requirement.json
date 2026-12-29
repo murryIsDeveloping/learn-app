@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "id": "silent-requirement",
+  "kind": "lesson",
+  "title": "It did exactly what you said",
+  "goal": "You'll be able to turn a vague feature request into one an agent can't quietly get wrong.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "share-link",
+      "type": "simulate",
+      "prompt": "Get a share link that only the album's owner controls, that grandma can open all week, and that really ends.",
+      "intro": "**Potluck** is a family photo app. You ask a coding agent: 'Add a share link to albums.' Decide what else to say, then see what you get.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "Say who may create it",
+          "options": [
+            {
+              "id": "none",
+              "label": "Say nothing"
+            },
+            {
+              "id": "login",
+              "label": "\"Signed-in users only\""
+            },
+            {
+              "id": "owner",
+              "label": "\"Only the album owner\""
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "label": "Say how it ends",
+          "options": [
+            {
+              "id": "none",
+              "label": "Say nothing"
+            },
+            {
+              "id": "expiry",
+              "label": "\"7 days, or when revoked\""
+            },
+            {
+              "id": "once",
+              "label": "\"Works once, for one hour\""
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "none",
+            "end": "none"
+          },
+          "output": "Demo works. Everyone claps.\nAnyone can create a link to any album, and it lives forever.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Anyone at all",
+                "tone": "bad"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "none",
+            "end": "expiry"
+          },
+          "output": "Links end nicely.\nStrangers can still create new ones for any album.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Anyone at all",
+                "tone": "bad"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "7 days, or when revoked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "none",
+            "end": "once"
+          },
+          "output": "Very short links.\nA stranger simply makes another one.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Anyone at all",
+                "tone": "bad"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "After one visit",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "login",
+            "end": "none"
+          },
+          "output": "Signed in? Then you may share anybody's album.\nThe agent did what you said. You said the wrong thing.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Any user, any album",
+                "tone": "bad"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "login",
+            "end": "expiry"
+          },
+          "output": "Tidy endings, wrong door.\nBeing signed in isn't the same as owning the album.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Any user, any album",
+                "tone": "bad"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "7 days, or when revoked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "login",
+            "end": "once"
+          },
+          "output": "One look each.\nAny user can create a link to anybody's album and take that one look.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Any user, any album",
+                "tone": "bad"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "After one visit",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "owner",
+            "end": "none"
+          },
+          "output": "Right person, no exit.\nAn ex still has last summer's link. It still works.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Only the owner",
+                "tone": "good"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "owner",
+            "end": "once"
+          },
+          "output": "The chat app opened the link to make a preview. That was the one time.\nGrandma calls you. Every evening.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Only the owner",
+                "tone": "good"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "Before grandma saw it",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "owner",
+            "end": "expiry"
+          },
+          "output": "The owner decides, grandma has a week, and then the link ends.\nTwo short sentences did that.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Who can make a link",
+                "icon": "👤",
+                "detail": "Only the owner",
+                "tone": "good"
+              },
+              {
+                "label": "When it stops working",
+                "icon": "⏳",
+                "detail": "7 days, or when revoked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Nothing here was a coding mistake. Each gap was a decision nobody made out loud, so the agent made it. That's an **implicit requirement**: something you'd obviously want, and never said. And the strictest line isn't the best one if it breaks the feature."
+    },
+    {
+      "id": "gaps",
+      "type": "concept",
+      "title": "It won't say 'you forgot something'",
+      "body": "This risk arrives the day an agent builds features from short tickets. A person might ask 'who's allowed?' An agent often just picks. So the question isn't 'can it write secure code?' but 'what did I leave it to guess?'",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "ticket",
+            "label": "Short ticket",
+            "icon": "📝"
+          },
+          {
+            "id": "guess",
+            "label": "Agent fills gaps",
+            "icon": "🤖",
+            "tone": "warn"
+          },
+          {
+            "id": "ship",
+            "label": "Shipped decision",
+            "icon": "🚢"
+          }
+        ],
+        "edges": [
+          {
+            "from": "ticket",
+            "to": "guess",
+            "label": "what you said"
+          },
+          {
+            "from": "guess",
+            "to": "ship",
+            "label": "what it assumed",
+            "tone": "warn",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "study",
+      "type": "choice",
+      "prompt": "In a 2025 study, a coding agent built real features. This chart shows how many passed. What's the fairest conclusion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Working code tells you little about whether it is secure",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Most of the features that worked were later hacked for real",
+          "correct": false,
+          "feedback": "The study ran security tests. Nobody was attacked."
+        },
+        {
+          "id": "c",
+          "text": "Agents cannot write secure code, whatever you ask them for",
+          "correct": false,
+          "feedback": "Some features passed both. And it's one agent, at one moment."
+        },
+        {
+          "id": "d",
+          "text": "The features failed because agents are weak at hard tasks",
+          "correct": false,
+          "feedback": "More than half worked. Difficulty isn't the interesting gap."
+        }
+      ],
+      "explanation": "About four in five **working** features failed the security tests. Your demo only checks the first bar. The chart shows one of 12 setups tested, with 2025 models, so expect the numbers to move. The gap between the bars is the part to remember.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Worked",
+            "value": 57
+          },
+          {
+            "label": "Worked and secure",
+            "value": 11.8
+          }
+        ],
+        "unit": "%",
+        "caption": "SWE-agent with Claude 4 Sonnet. SusVibes, revised September 2026"
+      }
+    },
+    {
+      "id": "five-parts",
+      "type": "explore",
+      "title": "Five parts of a request with teeth",
+      "body": "A request for a hotel app where guests open doors with a phone. Tap each part.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Who",
+          "icon": "👤",
+          "detail": "'Only the guest on the booking.' Name the person **and** their tie to the thing. 'Logged in' is hardly ever the full answer."
+        },
+        {
+          "id": "b",
+          "label": "What",
+          "icon": "🎯",
+          "detail": "'Create one shared key, for one door.' Small and countable, so there's less to interpret."
+        },
+        {
+          "id": "c",
+          "label": "Never",
+          "icon": "🚫",
+          "detail": "'A shared key never outlives the booking.' This is an **invariant**: true at every moment, whatever else happens."
+        },
+        {
+          "id": "d",
+          "label": "On failure",
+          "icon": "💥",
+          "detail": "'If the booking lookup fails, the door stays shut.' Without this line you get whatever the error handler felt like."
+        },
+        {
+          "id": "e",
+          "label": "Proof",
+          "icon": "🧾",
+          "detail": "'Show a test where a guest from another booking is refused.' Now 'done' means something you can watch."
+        }
+      ]
+    },
+    {
+      "id": "checkable",
+      "type": "swipe",
+      "prompt": "Your team writes security lines for an agent. Could a test tell whether each one was met?",
+      "leftLabel": "No, just vibes",
+      "rightLabel": "Yes, testable",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Make the upload secure",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Refuse files over 5 MB before reading the body",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Follow security best practices",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A user from another team gets 404",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Handle errors properly",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "If the rate limiter is down, refuse the login",
+          "side": "right"
+        }
+      ],
+      "explanation": "Try to imagine the failing test. If you can't, the agent can't aim at it either. Testable doesn't mean free, though: 'limiter down, refuse the login' stops guessing, and it also locks everybody out if someone knocks the limiter over. Now that's a choice you made, and not a surprise."
+    },
+    {
+      "id": "fill-policy",
+      "type": "blank",
+      "prompt": "Policy: albums belong to one person, dead links reveal nothing, and a broken check must not open doors. Finish the request.",
+      "template": "Only {{1}} can revoke a link. A revoked link returns {{2}}. If the permission lookup errors, {{3}}.",
+      "answers": [
+        "the album's owner",
+        "a plain 404",
+        "refuse the request"
+      ],
+      "distractors": [
+        "any signed-in user",
+        "the owner's name",
+        "allow it and log"
+      ],
+      "code": false,
+      "explanation": "Who, what and on failure, in three short sentences. 'Allow it and log' is popular because it keeps things running. It also means that breaking the check is a way in."
+    },
+    {
+      "id": "hotel-key",
+      "type": "choice",
+      "prompt": "A hotel app opens doors by phone. You ask an agent: 'Let guests share their key with family.' Which added line closes the most serious gap?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encrypt the shared key with AES-256 before sending it to the phone",
+          "correct": false,
+          "feedback": "Good hygiene, but a well-encrypted key still opens the door next month."
+        },
+        {
+          "id": "b",
+          "text": "A shared key stops working when the booking ends or is cancelled",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Follow OWASP guidance and secure coding best practices throughout",
+          "correct": false,
+          "feedback": "Which guidance, checked how? That's a wish."
+        },
+        {
+          "id": "d",
+          "text": "Warn guests on the share screen to only pick people they trust",
+          "correct": false,
+          "feedback": "Useful text. It stops nobody."
+        }
+      ],
+      "explanation": "Somebody else will be sleeping in that room. The line states an invariant you can test: end the booking, try the door. Encryption protects the key on its way, not what it may do once it arrives."
+    }
+  ],
+  "takeaway": "Before you send a feature request, add four lines: who may do it, what must never happen, what to do on failure, and how you'll see proof."
+}

@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "id": "what-review-sees",
+  "kind": "lesson",
+  "title": "Approved. By whom? For what?",
+  "goal": "You'll be able to say what an app review can find, and where to spend it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "reviewed",
+      "type": "choice",
+      "prompt": "**Dispensa** lets pharmacy staff publish apps after a code review. An app passed on Monday and leaked customer names on Thursday. Its package, access and users are exactly as approved. What is the likely reason?",
+      "options": [
+        {
+          "id": "d",
+          "text": "A new version was published without a new review",
+          "correct": false,
+          "feedback": "The package hasn't changed. That's what makes this one odd."
+        },
+        {
+          "id": "a",
+          "text": "The app loads some of its behaviour from elsewhere",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The reviewer was not experienced enough to find it",
+          "correct": false,
+          "feedback": "Possibly. But nobody can review code that isn't there yet."
+        },
+        {
+          "id": "c",
+          "text": "Its access was widened after the review was done",
+          "correct": false,
+          "feedback": "Its access is as approved. Good thought, though: check that first."
+        }
+      ],
+      "explanation": "A review looks at one version on one day. Remote code, remote settings, feature flags and AI instructions kept in a document can all change the app afterwards, with no new review. The first question is: is what we read what will run?"
+    },
+    {
+      "id": "remote-rule",
+      "type": "spot",
+      "prompt": "A reviewer checks this app for a pharmacy platform. Tap the line that makes the rest of the review worth very little.",
+      "language": "typescript",
+      "code": [
+        "const cfg = await http.get('https://cfg.example/a.json')",
+        "const orders = await api.orders({ as: viewer })",
+        "",
+        "const rows = orders.filter((o) => o.status === 'open')",
+        "const view = await import(cfg.viewModule)",
+        "",
+        "export default view.render(rows)"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`import(cfg.viewModule)` runs whatever that address serves today, with all open orders in its hands. Loading *settings* in the first line would be tolerable if they were only data. It's using one of them as code that does it. A platform can simply forbid code from outside the package."
+    },
+    {
+      "id": "see-or-not",
+      "type": "swipe",
+      "prompt": "Can a reviewer find this by reading an app and its requested access?",
+      "leftLabel": "Yes",
+      "rightLabel": "No",
+      "cards": [
+        {
+          "id": "d",
+          "text": "The builder plans to sell the app next year",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "It will behave differently after an update",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Its one approved partner will be hacked",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "It asks for more data than its job needs",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "It writes private records to a shared table",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "It sends data to an unknown host",
+          "side": "left"
+        }
+      ],
+      "explanation": "Review is good at the *present* and at *abilities*. It's bad at intentions and at the future. The card about a shared table is this module's central leak: a reviewer who looks for \"reads as one person, stores for all\" can catch it."
+    },
+    {
+      "id": "two-builders",
+      "type": "concept",
+      "title": "Careless is not malicious",
+      "body": "Most bad apps come from people in a hurry. They leave clues and accept help. A malicious builder hides: harmless during review, active later, odd-looking code explained nicely. Design review for the first, and **don't pretend** it stops the second.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Careless builder",
+          "tone": "warn",
+          "lines": [
+            "Asks for too much",
+            "Forgets who can read",
+            "Fixes it when told"
+          ]
+        },
+        "right": {
+          "title": "Malicious builder",
+          "tone": "bad",
+          "lines": [
+            "Asks for just enough",
+            "Knows who can read",
+            "Behaves until you look away"
+          ]
+        }
+      }
+    },
+    {
+      "id": "review-queue",
+      "type": "simulate",
+      "prompt": "Two reviewers, 400 new apps a month. Make sure risky apps get human eyes, without a queue that drives people away.",
+      "intro": "A careful human review takes about 2 hours. Two reviewers have 160 hours a month. Around 60 apps a month touch sensitive data or go to everyone.",
+      "controls": [
+        {
+          "id": "human",
+          "label": "A person reviews",
+          "options": [
+            {
+              "id": "all",
+              "label": "Every app"
+            },
+            {
+              "id": "risk",
+              "label": "Sensitive data or wide audience"
+            },
+            {
+              "id": "none",
+              "label": "No app"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "label": "All apps first get",
+          "options": [
+            {
+              "id": "nothing",
+              "label": "Nothing"
+            },
+            {
+              "id": "auto",
+              "label": "Automatic checks"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "human": "all",
+            "rest": "nothing"
+          },
+          "output": "Needed: 800 hours. Available: 160.\nReviews take five minutes each now, and say \"looks fine\".",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Hours available",
+                "value": 160
+              },
+              {
+                "label": "Hours needed",
+                "value": 800,
+                "tone": "bad"
+              }
+            ],
+            "unit": "hours a month"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "human": "all",
+            "rest": "auto"
+          },
+          "output": "Needed: 800 hours. Available: 160.\nReviews take five minutes each now, and say \"looks fine\".",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Hours available",
+                "value": 160
+              },
+              {
+                "label": "Hours needed",
+                "value": 800,
+                "tone": "bad"
+              }
+            ],
+            "unit": "hours a month"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "human": "none",
+            "rest": "nothing"
+          },
+          "output": "Fast! That is the only good thing.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Hours available",
+                "value": 160
+              },
+              {
+                "label": "Hours needed",
+                "value": 0,
+                "tone": "warn"
+              }
+            ],
+            "unit": "hours a month"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "human": "none",
+            "rest": "auto"
+          },
+          "output": "Fast. Leaked keys and unknown hosts get caught.\nNobody asks why a lunch menu app reads prescriptions.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Hours available",
+                "value": 160
+              },
+              {
+                "label": "Hours needed",
+                "value": 0,
+                "tone": "warn"
+              }
+            ],
+            "unit": "hours a month"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "human": "risk",
+            "rest": "nothing"
+          },
+          "output": "Needed: 120 hours. Fine for those 60.\nThe other 340 ship with keys in the code.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Hours available",
+                "value": 160
+              },
+              {
+                "label": "Hours needed",
+                "value": 120,
+                "tone": "warn"
+              }
+            ],
+            "unit": "hours a month"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "human": "risk",
+            "rest": "auto"
+          },
+          "output": "Needed: 120 hours. Available: 160.\nMachines check the dull things in all 400. People argue about the 60 that matter.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Hours available",
+                "value": 160
+              },
+              {
+                "label": "Hours needed",
+                "value": 120,
+                "tone": "good"
+              }
+            ],
+            "unit": "hours a month"
+          },
+          "success": true
+        }
+      ],
+      "explanation": "An overloaded review is worse than none, because everyone believes in it. Risk is decided by two facts the platform already knows: which data it touches, and who can open it. The numbers are invented, so do this sum with yours."
+    },
+    {
+      "id": "ask-look",
+      "type": "match",
+      "prompt": "A reviewer has ten minutes with an app from a pharmacy colleague. Match each worry to where to look first.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "It knows too much",
+          "right": "The access it requests"
+        },
+        {
+          "id": "b",
+          "left": "It tells the wrong people",
+          "right": "Who can read what it stores"
+        },
+        {
+          "id": "c",
+          "left": "It sends data away",
+          "right": "The hosts it declares"
+        },
+        {
+          "id": "d",
+          "left": "It will change after today",
+          "right": "Code or prompts loaded at run time"
+        }
+      ],
+      "explanation": "None of these needs a full read of the code, and that's deliberate. On a good platform access, readers and hosts are *declarations* that the platform enforces. Then the reviewer reads a short list instead of guessing from the source."
+    },
+    {
+      "id": "approval-words",
+      "type": "blank",
+      "prompt": "Write an approval that means something later.",
+      "template": "We approve version {{1}}, for {{2}}, with access to {{3}}. Anything else is a new decision.",
+      "answers": [
+        "1.4",
+        "pharmacy staff",
+        "stock levels"
+      ],
+      "distractors": [
+        "always",
+        "the builder"
+      ],
+      "code": false,
+      "explanation": "Version, audience, access: three things that can each change without the other two. \"We approved the app\" covers none of them, and it will be quoted at you for years.",
+      "hint": "One gap needs a number, one a group of people, one some data."
+    }
+  ],
+  "takeaway": "Approve a version, an audience and a list of access. Never \"the app\"."
+}

@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "id": "open-the-api",
+  "kind": "lesson",
+  "title": "\"Let partner apps connect\"",
+  "goal": "You'll be able to weigh what a third-party app can do once your customers let it in.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A fleet-tracking company lets partner apps read its customers' data. A small route-planning app gets connected by 300 haulage firms. The next year, that small app is hacked. What does the attacker get?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The route planner's own staff accounts, and no more",
+          "correct": false,
+          "feedback": "Those too. But look at what it was trusted to hold."
+        },
+        {
+          "id": "o4",
+          "text": "One firm's data, for whoever was logged in",
+          "correct": false,
+          "feedback": "The app keeps access for all of them, day and night."
+        },
+        {
+          "id": "o3",
+          "text": "Nothing, because the firms' passwords are safe",
+          "correct": false,
+          "feedback": "Nobody needs a password when there's a token."
+        },
+        {
+          "id": "o1",
+          "text": "Data from the 300 firms, through your front door",
+          "correct": true
+        }
+      ],
+      "explanation": "A connected app stores a token for every customer who said yes. It becomes a small building with 300 sets of keys. Your security can be perfect, and the data still leaves with valid credentials.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "300 firms",
+            "icon": "🚚"
+          },
+          {
+            "id": "n2",
+            "label": "Route app",
+            "icon": "🗺️"
+          },
+          {
+            "id": "n3",
+            "label": "Your API",
+            "icon": "🛰️"
+          },
+          {
+            "id": "n4",
+            "label": "Fleet data",
+            "icon": "📍"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "click Allow",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "stored tokens",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "reads",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift",
+      "type": "concept",
+      "title": "It has already happened, at scale",
+      "body": "In August 2025, attackers used tokens stolen from Drift, a sales chat tool, to pull data from many companies' Salesforce accounts. They searched it for more passwords and keys. Every request had valid access. This is **third-party** or **integration risk**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Chat tool",
+            "icon": "💬",
+            "tone": "bad"
+          },
+          {
+            "id": "n2",
+            "label": "Stolen tokens",
+            "icon": "🎟️",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "CRM",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n4",
+            "label": "Customer data",
+            "icon": "📇",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "valid access",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "bulk export",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "consent",
+      "type": "scenario",
+      "prompt": "Decide whether a haulage firm should connect a new app.",
+      "start": "mail",
+      "nodes": [
+        {
+          "id": "mail",
+          "text": "You manage IT at a haulage firm. A driver forwards an email: \"Install FleetBonus to claim your fuel refund.\" The link opens the *real* permission page of your fleet-tracking system.",
+          "choices": [
+            {
+              "text": "It's our real login page, so it must be safe.",
+              "next": "owned",
+              "quality": "bad",
+              "feedback": "The page is real. The app asking is not your friend."
+            },
+            {
+              "text": "Check who made the app and what it wants.",
+              "next": "scopes",
+              "quality": "good",
+              "feedback": "Right question. The page shows both."
+            },
+            {
+              "text": "Tell him to change his password, to be safe.",
+              "next": "maybe",
+              "quality": "bad",
+              "feedback": "Harmless, and useless. The app never asks for it."
+            }
+          ]
+        },
+        {
+          "id": "scopes",
+          "text": "It wants: \"Read all vehicles, read all drivers, **stay connected when you're away**.\" The maker is \"fleetbonus-app\", registered last week.",
+          "choices": [
+            {
+              "text": "Refuse, and block staff from approving new apps.",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "One bad click can no longer connect the whole company."
+            },
+            {
+              "text": "Allow it and remove it after the refund.",
+              "next": "owned",
+              "quality": "bad",
+              "feedback": "The export takes four minutes. Your refund takes forever."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Not today, FleetBonus",
+          "text": "You ask the platform to add an approved-apps list.",
+          "success": true
+        },
+        {
+          "id": "owned",
+          "title": "Valid access, granted by you",
+          "text": "No password stolen, no alarm. The app copies every driver's details.",
+          "success": false
+        },
+        {
+          "id": "maybe",
+          "title": "New password, same problem",
+          "text": "He clicks Allow the next morning. Often, a new password doesn't cancel an app's token.",
+          "success": false
+        }
+      ],
+      "explanation": "Tricking someone into approving a hostile app is **consent phishing**. Two-step login doesn't help, because the victim really logs in. If you build the platform, give company admins the power to approve apps first."
+    },
+    {
+      "id": "return-to",
+      "type": "choice",
+      "prompt": "After login, a fleet system sends the user back to the partner app with a one-time login code in the address. Each partner registers where that may be. Which registration should you accept?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "https://app.routes.example/login/done",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "https://*.routes.example/login/done",
+          "correct": false,
+          "feedback": "Any forgotten subdomain can now collect login codes."
+        },
+        {
+          "id": "o3",
+          "text": "https://app.routes.example/*",
+          "correct": false,
+          "feedback": "One page there that forwards visitors elsewhere, and the code goes along."
+        },
+        {
+          "id": "o4",
+          "text": "http://app.routes.example/login/done",
+          "correct": false,
+          "feedback": "Exact, but the code travels unencrypted."
+        }
+      ],
+      "explanation": "The code goes wherever the return address points. So keep a list of **exact return addresses** (OAuth calls them redirect URIs) and compare the whole text. The price is some friction: partners must register each address, and will beg for a wildcard \"just for testing\"."
+    },
+    {
+      "id": "deputy",
+      "type": "choice",
+      "prompt": "A partner report builder connects to a fleet system with an admin's token. A junior dispatcher asks it for \"all drivers' home addresses\" and gets them. Each system did as it was told. What is this flaw called?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A supply chain attack",
+          "correct": false,
+          "feedback": "The report builder is honest. It's just too trusting."
+        },
+        {
+          "id": "o4",
+          "text": "A session hijack",
+          "correct": false,
+          "feedback": "No session was stolen. Everyone was themselves."
+        },
+        {
+          "id": "o1",
+          "text": "A confused deputy",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A brute-force attack",
+          "correct": false,
+          "feedback": "Nobody guessed anything. One polite request did it."
+        }
+      ],
+      "explanation": "A **confused deputy** has real power and uses it for someone who doesn't. The API saw an admin's token. Only the report builder knew a junior was asking, and it never checked. Ask: \"on whose behalf, and are *they* allowed?\"",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Junior",
+            "icon": "🧑‍💼"
+          },
+          {
+            "id": "n2",
+            "label": "Report app",
+            "icon": "📊"
+          },
+          {
+            "id": "n3",
+            "label": "Fleet API",
+            "icon": "🛰️"
+          },
+          {
+            "id": "n4",
+            "label": "Home addresses",
+            "icon": "🏠"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "asks",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "admin token",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "allowed",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "type": "multi",
+      "prompt": "You design the partner access for a fleet API. Which choices would shrink the damage on the day a partner is hacked?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Permissions for \"vehicle positions\", not \"everything\"",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Alerts when a partner reads far more than usual",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A badge that says \"verified partner\"",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A switch that cuts off one partner at once",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Tokens that expire and must be renewed",
+          "correct": true
+        }
+      ],
+      "explanation": "A badge says who they were on the day you checked. It does nothing on the day they're breached. Expiry, narrow permissions, a kill switch and a volume alarm all still help when the partner has become the attacker."
+    },
+    {
+      "id": "reverse",
+      "type": "swipe",
+      "prompt": "You are planning a partner API. Which decisions can you change quietly later, and which get painful once partners depend on them?",
+      "leftLabel": "Easy later",
+      "rightLabel": "Painful later",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "The wording on the approval page",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "One permission called `full_access`",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Where partner logs are stored",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Which events trigger an alert",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Exposing internal record IDs to partners",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Tokens that never expire",
+          "side": "right"
+        }
+      ],
+      "explanation": "Anything partners build on becomes a promise. Splitting `full_access` after 200 apps rely on it means 200 awkward emails. Start with narrow permissions: adding is easy, taking away is a breaking change."
+    }
+  ],
+  "takeaway": "For any connected app, ask \"if this partner is breached tonight, what can be read with our tokens, and how fast can we cut it off?\""
+}

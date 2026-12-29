@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 1,
+  "id": "the-way-out",
+  "kind": "lesson",
+  "title": "Every way out",
+  "goal": "You'll be able to list how data leaves an app, and close the exits that matter.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "dns-log",
+      "type": "spot",
+      "prompt": "**Haulway** lets freight companies build apps on shipment data. Apps may only call hosts under `maps.example`. These are one app's name lookups. Tap the line that smells of data leaving.",
+      "language": "log",
+      "code": [
+        "10:01  A  api.maps.example",
+        "10:01  A  tiles.maps.example",
+        "10:02  A  time.haulway.example",
+        "10:02  A  fra-1.haulway.example",
+        "10:03  A  acme-steel-9t-genoa.x1.example",
+        "10:04  A  api.maps.example"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "A customer, a weight and a port, dressed up as a host name. The lookup alone delivers it: the question travels to whoever runs `x1.example`. Blocking the connection afterwards changes nothing. `fra-1` looks odd too, but it's the platform's own domain."
+    },
+    {
+      "id": "exits",
+      "type": "explore",
+      "title": "Count the exits",
+      "body": "An app holds a customer list it was allowed to read. Tap the ways it can leave.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Server calls",
+          "icon": "🌐",
+          "detail": "A plain HTTPS request. The one everybody thinks of. An **egress** allowlist covers it."
+        },
+        {
+          "id": "b",
+          "label": "Name lookups",
+          "icon": "📡",
+          "detail": "**DNS exfiltration**. In March 2026 BeyondTrust described a cloud code sandbox, meant to have no outside access, that still answered public DNS queries. They say it was fixed that April."
+        },
+        {
+          "id": "c",
+          "label": "Viewer's browser",
+          "icon": "🖥️",
+          "detail": "The app's page loads an image from anywhere, with data in the address. Your server rules never see it. It needs a Content Security Policy, and even that doesn't stop links to other sites."
+        },
+        {
+          "id": "d",
+          "label": "Approved services",
+          "icon": "✅",
+          "detail": "You allowed a storage service. The attacker has an account there too."
+        },
+        {
+          "id": "e",
+          "label": "People",
+          "icon": "📤",
+          "detail": "Email, chat, a CSV button. Sometimes the whole point of the app."
+        }
+      ]
+    },
+    {
+      "id": "exit-lab",
+      "type": "simulate",
+      "prompt": "The builder of this app is hostile. Close the three exits that technology can close.",
+      "intro": "The app may read shipment data. It needs the map service. It tries every exit it can find.",
+      "controls": [
+        {
+          "id": "net",
+          "label": "Server network",
+          "options": [
+            {
+              "id": "list",
+              "label": "Allowlist for HTTPS"
+            },
+            {
+              "id": "proxy",
+              "label": "Allowlist, names resolved by proxy"
+            },
+            {
+              "id": "open",
+              "label": "Open"
+            }
+          ]
+        },
+        {
+          "id": "page",
+          "label": "App's pages may load",
+          "options": [
+            {
+              "id": "any",
+              "label": "Anything"
+            },
+            {
+              "id": "own",
+              "label": "Only approved addresses"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "net": "open",
+            "page": "any"
+          },
+          "output": "HTTPS from server   LEAKS\nDNS lookups         LEAKS\nViewer's browser    LEAKS\nIt simply posts the file.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shipments",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩"
+              },
+              {
+                "id": "n3",
+                "label": "Exits",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "3 open",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "data",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "open",
+            "page": "own"
+          },
+          "output": "HTTPS from server   LEAKS\nDNS lookups         LEAKS\nViewer's browser    loads closed\nIt simply posts the file.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shipments",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩"
+              },
+              {
+                "id": "n3",
+                "label": "Exits",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "2 open",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "data",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "list",
+            "page": "any"
+          },
+          "output": "HTTPS from server   closed\nDNS lookups         LEAKS\nViewer's browser    LEAKS\nThe firewall is proud of itself. The name server is chatting.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shipments",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩"
+              },
+              {
+                "id": "n3",
+                "label": "Exits",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "2 open",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "data",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "list",
+            "page": "own"
+          },
+          "output": "HTTPS from server   closed\nDNS lookups         LEAKS\nViewer's browser    loads closed\nThe firewall is proud of itself. The name server is chatting.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shipments",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩"
+              },
+              {
+                "id": "n3",
+                "label": "Exits",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "1 open",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "data",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "proxy",
+            "page": "any"
+          },
+          "output": "HTTPS from server   closed\nDNS lookups         closed\nViewer's browser    LEAKS\nThe server is a fortress. The page loads a one-pixel image from the attacker, address full of cargo.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shipments",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩"
+              },
+              {
+                "id": "n3",
+                "label": "Exits",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "1 open",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "data",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "net": "proxy",
+            "page": "own"
+          },
+          "output": "HTTPS from server   closed\nDNS lookups         closed\nViewer's browser    loads closed\nWhat is left: links and redirects to other sites, approved services, and people.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shipments",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🧩"
+              },
+              {
+                "id": "n3",
+                "label": "Exits",
+                "icon": "🚪",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "allowed read",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "3 closed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "much less",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "With an allowlisting proxy, the app never looks up names itself: it asks the proxy, which refuses unknown hosts before any lookup. The page needs its own rule, because it runs on the viewer's machine and not in your network."
+    },
+    {
+      "id": "multi-tenant-host",
+      "type": "choice",
+      "prompt": "A freight platform allows apps to send files to `files.storage.example`, a large public storage service. Why is that allowlist entry weak?",
+      "options": [
+        {
+          "id": "b",
+          "text": "The storage company could read what is uploaded",
+          "correct": false,
+          "feedback": "Encrypt it if that worries you. It's a different party from the attacker."
+        },
+        {
+          "id": "c",
+          "text": "Large files can hide more than an API request can",
+          "correct": false,
+          "feedback": "Size changes how fast it leaks, not whether."
+        },
+        {
+          "id": "d",
+          "text": "Host names are easier to fake than addresses",
+          "correct": false,
+          "feedback": "With HTTPS and certificate checks, faking the host is the hard way."
+        },
+        {
+          "id": "a",
+          "text": "The attacker can open an account at the same host",
+          "correct": true
+        }
+      ],
+      "explanation": "An allowlist by host says \"this company\", not \"our account there\". Route the call through a platform proxy that fixes the account or bucket, or allow only an exact address that belongs to you.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Freight app",
+            "icon": "🚚"
+          },
+          {
+            "id": "n2",
+            "label": "Egress rule",
+            "icon": "🚦"
+          },
+          {
+            "id": "n3",
+            "label": "files.storage.example",
+            "icon": "☁️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "upload",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "host is on the list",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "inward",
+      "type": "multi",
+      "prompt": "Limiting outgoing traffic also protects your own side. Which destinations should apps from strangers never reach?",
+      "options": [
+        {
+          "id": "b",
+          "text": "The platform's internal admin API",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Another customer's private database",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The approved map service",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "The cloud metadata address, 169.254.169.254",
+          "correct": true
+        }
+      ],
+      "explanation": "The metadata service can hand out the server's own cloud credentials: ambient authority on tap. \"Outgoing\" includes sideways. Start from *deny everything* and add what each app declares, like Atlassian's Forge does with its external fetch permissions."
+    },
+    {
+      "id": "inside-or-out",
+      "type": "swipe",
+      "prompt": "A freight platform closes every technical exit for data. Does that stop this leak?",
+      "leftLabel": "Stops it",
+      "rightLabel": "Doesn't",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A cargo list is posted to the builder's own server at night",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "One customer's rates land in a table that a rival's clerk, also a user, can read",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Weights are smuggled out in name lookups",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A dispatcher sees salaries in a summary made for the boss",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The app's page loads a pixel with a customer name in its address",
+          "side": "left"
+        }
+      ],
+      "explanation": "Egress control draws a circle around the platform. The rival's clerk and the dispatcher are both standing *inside* it. Strong against outsiders, silent about colleagues and fellow customers: those need rules about storage."
+    },
+    {
+      "id": "exit-fix",
+      "type": "swipe",
+      "prompt": "An app may read data it must not send away. Which control closes this way out?",
+      "leftLabel": "Egress proxy",
+      "rightLabel": "Page policy (CSP)",
+      "cards": [
+        {
+          "id": "e",
+          "text": "The app's page sends what the user types to another site",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "The app posts data to a server at night",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "The app hides data in name lookups",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The app fetches a file from an unknown host",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The app's page loads a tracking pixel",
+          "side": "right"
+        }
+      ],
+      "explanation": "Ask where the code runs. On your server: the proxy sees it. In the browser: only the page's policy can stop it. One caution: a CSP doesn't block every trick, for example sending the user to another page with data in the link."
+    }
+  ],
+  "takeaway": "For any \"locked down\" environment, ask about DNS, the browser, and approved hosts where anyone can open an account."
+}

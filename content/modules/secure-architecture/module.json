@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "id": "secure-architecture",
+  "title": "Secure Architecture",
+  "tagline": "Design choices that make whole bugs impossible",
+  "description": "A second login button, a second customer, an encrypted column, a robot that deploys. Each brings risks with names. Learn what you accept with each choice, and what to ask before you build.",
+  "icon": "🏛️",
+  "color": "amber",
+  "category": "Cybersecurity",
+  "order": 90,
+  "prerequisites": [
+    "security-foundations",
+    "api-server-security"
+  ],
+  "units": [
+    {
+      "id": "who-sent-you",
+      "title": "Who Sent You?",
+      "description": "Social login, company login, \"connect your account\". What each token proves, and where a login goes astray.",
+      "icon": "🎫",
+      "lessons": [
+        "token-for-someone-else",
+        "three-random-strings",
+        "the-way-back",
+        "same-email-new-owner",
+        "customers-sign-the-notes",
+        "tokens-in-the-browser"
+      ],
+      "boss": "identity-boss"
+    },
+    {
+      "id": "keeping-apart",
+      "title": "Good Fences",
+      "description": "The day you get a second customer. Keep their data apart in tables, caches, jobs and shared folders.",
+      "icon": "🏘️",
+      "lessons": [
+        "one-house-or-many",
+        "the-database-says-no",
+        "the-policy-that-slept",
+        "who-can-see-this",
+        "the-side-doors"
+      ],
+      "boss": "apart-boss"
+    },
+    {
+      "id": "secrets-and-keys",
+      "title": "Keys to the Keys",
+      "description": "\"It's encrypted\" is where the questions start. Who can open it, how much, and what if a key leaks?",
+      "icon": "🗝️",
+      "lessons": [
+        "a-key-for-the-key",
+        "encrypted-so-what",
+        "changing-the-locks",
+        "find-without-reading",
+        "signed-by-whom"
+      ],
+      "boss": "keys-boss"
+    },
+    {
+      "id": "cloud-and-delivery",
+      "title": "From Pull Request to Production",
+      "description": "Clouds, clusters and build robots all trust each other. Follow that trust, and find who else fits.",
+      "icon": "🚚",
+      "lessons": [
+        "robots-with-passports",
+        "one-step-from-admin",
+        "soft-walls",
+        "strangers-pull-requests",
+        "receipts-and-tripwires"
+      ],
+      "boss": "delivery-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "OpenID Connect (OIDC)",
+      "definition": "A login layer on top of OAuth. It adds the ID token, which tells an app who signed in."
+    },
+    {
+      "term": "OAuth",
+      "definition": "A standard for letting an app act on someone's account at another service, without sharing the password."
+    },
+    {
+      "term": "ID token",
+      "definition": "A signed note for the app about a login: who, when, and for which app. Not meant for calling APIs."
+    },
+    {
+      "term": "Access token",
+      "definition": "A token for calling an API. It says what the caller may do."
+    },
+    {
+      "term": "Token substitution",
+      "definition": "Using a genuine token that was issued to a different app. Stopped by checking the audience."
+    },
+    {
+      "term": "state",
+      "definition": "A random value that ties the return from a login page to the browser that started it."
+    },
+    {
+      "term": "nonce",
+      "definition": "A random value that ties an ID token to one login. In DPoP, a value from the server that keeps proofs fresh."
+    },
+    {
+      "term": "PKCE",
+      "definition": "Say \"pixie\". Ties a login code to whoever started the login, by sending a hash first and the secret later."
+    },
+    {
+      "term": "Authorization code injection",
+      "definition": "Pasting someone else's stolen login code into your own session, so the app redeems it for you."
+    },
+    {
+      "term": "Login CSRF",
+      "definition": "Making a victim's browser finish a login or connection that the attacker started."
+    },
+    {
+      "term": "Public client",
+      "definition": "An app that cannot keep a secret, such as a browser or mobile app."
+    },
+    {
+      "term": "Redirect URI",
+      "definition": "The address a login server sends the user back to. It should match one registered string exactly."
+    },
+    {
+      "term": "Open redirect",
+      "definition": "A page that forwards visitors to any address in its URL."
+    },
+    {
+      "term": "Subdomain takeover",
+      "definition": "Claiming a forgotten DNS name that still points at a service you can sign up for."
+    },
+    {
+      "term": "Mix-up attack",
+      "definition": "Confusing an app about which of its login providers answered, so it sends a code to the wrong one."
+    },
+    {
+      "term": "Account pre-hijacking",
+      "definition": "Creating an account with a victim's email first, and waiting for them to join it."
+    },
+    {
+      "term": "Identity provider (IdP)",
+      "definition": "The system that checks who someone is and vouches for them to other apps."
+    },
+    {
+      "term": "SAML",
+      "definition": "An older XML standard for company single sign-on. The signed note it sends is called an assertion."
+    },
+    {
+      "term": "IdP-initiated login",
+      "definition": "A login that starts in the customer's portal, so your app never asked for it."
+    },
+    {
+      "term": "Replay",
+      "definition": "Using a genuine message or token a second time."
+    },
+    {
+      "term": "Backend for Frontend (BFF)",
+      "definition": "A small server that keeps all tokens for a browser app. The browser holds only a cookie."
+    },
+    {
+      "term": "Sender-constrained token",
+      "definition": "A token that works only together with a key, so a stolen copy is useless."
+    },
+    {
+      "term": "DPoP",
+      "definition": "A way for browsers and apps to prove they hold a token's key, with a fresh signature on each request."
+    },
+    {
+      "term": "mTLS",
+      "definition": "TLS where both sides show a certificate. Between servers, it can also tie a token to its owner."
+    },
+    {
+      "term": "Tenant",
+      "definition": "One customer in a product that serves many, whose data must stay apart."
+    },
+    {
+      "term": "Tenant context",
+      "definition": "The answer to \"which customer is this for?\", carried through requests, jobs and files."
+    },
+    {
+      "term": "Silo, pool, bridge",
+      "definition": "Separate resources for each tenant, shared resources, or a mix of the two."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How much is affected when one thing fails or leaks."
+    },
+    {
+      "term": "Noisy neighbour",
+      "definition": "A tenant whose heavy use slows down the others."
+    },
+    {
+      "term": "Row-level security (RLS)",
+      "definition": "Database rules that decide which rows a role can see or change."
+    },
+    {
+      "term": "Fail closed",
+      "definition": "When a check breaks, access is refused. The opposite is to fail open."
+    },
+    {
+      "term": "Covert channel",
+      "definition": "A way to learn something hidden through a side effect, such as \"that name is taken\"."
+    },
+    {
+      "term": "Oracle",
+      "definition": "Anything that answers a question it should not, such as a result count that includes hidden items."
+    },
+    {
+      "term": "RBAC, ABAC, ReBAC",
+      "definition": "Permissions decided by role, by facts about the request, or by relationships between people and things."
+    },
+    {
+      "term": "Role explosion",
+      "definition": "So many special-case roles that nobody can say what they mean."
+    },
+    {
+      "term": "Separation of duties",
+      "definition": "One sensitive action needs two different people."
+    },
+    {
+      "term": "New enemy problem",
+      "definition": "An old permission is applied to new content, so a removed person still sees it."
+    },
+    {
+      "term": "Policy decision point",
+      "definition": "The part that decides whether something is allowed. An enforcement point asks it, and obeys."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "A powerful helper that is tricked into using its power for someone who lacks it."
+    },
+    {
+      "term": "TOCTOU",
+      "definition": "Time of check to time of use. Things can change between checking a permission and acting on it."
+    },
+    {
+      "term": "Envelope encryption",
+      "definition": "Encrypting data with a data key, then encrypting that key with another key."
+    },
+    {
+      "term": "Data key (DEK)",
+      "definition": "The key that encrypts the content itself."
+    },
+    {
+      "term": "Key-encryption key (KEK)",
+      "definition": "A key that encrypts only other keys."
+    },
+    {
+      "term": "KMS",
+      "definition": "Key management service. It holds keys, uses them for callers who are allowed, and logs each use."
+    },
+    {
+      "term": "HSM",
+      "definition": "Hardware security module. Tamper-resistant hardware that holds keys."
+    },
+    {
+      "term": "AAD",
+      "definition": "Additional authenticated data. Ties an encrypted value to its place, so it cannot be moved. AWS KMS says \"encryption context\"."
+    },
+    {
+      "term": "Rewrap",
+      "definition": "Encrypting the same data key with a new key. The data stays as it was, so it is not enough if a data key may have been seen."
+    },
+    {
+      "term": "Crypto-shredding",
+      "definition": "Deleting data everywhere, backups included, by destroying the only key that opens it."
+    },
+    {
+      "term": "Terraform state",
+      "definition": "Terraform's record of what it built. It can contain passwords in plain text."
+    },
+    {
+      "term": "Deterministic encryption",
+      "definition": "Equal inputs give equal outputs. Searchable, and it shows patterns."
+    },
+    {
+      "term": "Blind index",
+      "definition": "A keyed hash stored beside an encrypted value, so it can be found without decrypting."
+    },
+    {
+      "term": "Frequency analysis",
+      "definition": "Guessing hidden values by counting how often each one appears."
+    },
+    {
+      "term": "Tokenisation",
+      "definition": "Replacing a value with a meaningless stand-in, and keeping the real one in another system."
+    },
+    {
+      "term": "HMAC",
+      "definition": "A keyed hash that shows a message is genuine. Whoever can check it can also create it."
+    },
+    {
+      "term": "XML signature wrapping",
+      "definition": "Moving a signed part of a document aside, so the app reads an unsigned one instead."
+    },
+    {
+      "term": "Parser differential",
+      "definition": "Two programs read the same text differently, and an attacker uses the gap."
+    },
+    {
+      "term": "Domain separation",
+      "definition": "Making sure something signed for one purpose is not accepted for another."
+    },
+    {
+      "term": "Bring your own key (BYOK)",
+      "definition": "The customer controls the key, so they can cut off your access. Clouds also use the words for importing key material, and say \"customer-managed key\" for this."
+    },
+    {
+      "term": "Workload identity federation",
+      "definition": "Swapping a job's signed identity for short-lived cloud access, with no stored key."
+    },
+    {
+      "term": "Trust policy",
+      "definition": "The rule that says who may become a role."
+    },
+    {
+      "term": "Namespace reuse",
+      "definition": "A stranger registers a name that you gave up, and inherits the trust in it."
+    },
+    {
+      "term": "Privilege escalation path",
+      "definition": "A chain of small permissions that leads to a powerful one."
+    },
+    {
+      "term": "Permissions boundary",
+      "definition": "In AWS, a ceiling on what a role's or user's own policies can give it. It grants nothing."
+    },
+    {
+      "term": "Service control policy (SCP)",
+      "definition": "In AWS, a ceiling for users and roles in a member account. It grants nothing, and does not limit the management account."
+    },
+    {
+      "term": "Kubernetes namespace",
+      "definition": "A named section of a cluster. Rules can be attached to it, but it is not a wall by itself."
+    },
+    {
+      "term": "NetworkPolicy",
+      "definition": "A Kubernetes rule about which pods may talk. It needs a network plugin that enforces it."
+    },
+    {
+      "term": "Pod Security Admission",
+      "definition": "The Kubernetes check that can refuse pods which ask for risky powers."
+    },
+    {
+      "term": "Sandboxed runtime",
+      "definition": "A way to run containers with an extra layer between them and the host's kernel."
+    },
+    {
+      "term": "Pwn request",
+      "definition": "A pull request whose code runs in a job that holds your secrets."
+    },
+    {
+      "term": "Script injection",
+      "definition": "Text from outside, such as a title, pasted into a build script and executed."
+    },
+    {
+      "term": "Attestation",
+      "definition": "A signed statement about software, such as who built it and from which code."
+    },
+    {
+      "term": "Provenance",
+      "definition": "The record of where and how software was built. It does not say that the software is good."
+    },
+    {
+      "term": "Persistence",
+      "definition": "A way back in that an intruder leaves behind."
+    },
+    {
+      "term": "Canary token",
+      "definition": "A fake key or file that nobody should touch. If it is used, you get an alarm."
+    },
+    {
+      "term": "Break-glass access",
+      "definition": "An emergency way in, for when the normal login is down. Rarely used, and it raises an alarm."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700"
+    },
+    {
+      "title": "RFC 10017: OAuth 2.0 for Browser-Based Applications",
+      "url": "https://www.rfc-editor.org/rfc/rfc10017"
+    },
+    {
+      "title": "OpenID Connect Core 1.0",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html"
+    },
+    {
+      "title": "RFC 7636: Proof Key for Code Exchange (PKCE)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7636"
+    },
+    {
+      "title": "RFC 9068: JWT Profile for OAuth 2.0 Access Tokens",
+      "url": "https://www.rfc-editor.org/rfc/rfc9068"
+    },
+    {
+      "title": "RFC 9207: OAuth 2.0 Authorization Server Issuer Identification",
+      "url": "https://www.rfc-editor.org/rfc/rfc9207"
+    },
+    {
+      "title": "RFC 9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9449"
+    },
+    {
+      "title": "RFC 8705: OAuth 2.0 Mutual-TLS Client Authentication",
+      "url": "https://www.rfc-editor.org/rfc/rfc8705"
+    },
+    {
+      "title": "Microsoft Entra: Secure applications by validating claims",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation"
+    },
+    {
+      "title": "USENIX Security 2022: Pre-hijacked accounts",
+      "url": "https://www.usenix.org/conference/usenixsecurity22/presentation/sudhodanan"
+    },
+    {
+      "title": "OWASP SAML Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "GitHub: Bypassing SAML SSO with parser differentials",
+      "url": "https://github.blog/security/sign-in-as-anyone-bypassing-saml-sso-authentication-with-parser-differentials/"
+    },
+    {
+      "title": "AWS SaaS Lens: Silo, pool and bridge models",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html"
+    },
+    {
+      "title": "OWASP Multi-Tenant Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "PostgreSQL: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "title": "PostgreSQL: CREATE VIEW (security_invoker)",
+      "url": "https://www.postgresql.org/docs/current/sql-createview.html"
+    },
+    {
+      "title": "PgBouncer: Features by pooling mode",
+      "url": "https://www.pgbouncer.org/features.html"
+    },
+    {
+      "title": "Zanzibar: Google's Global Authorization System",
+      "url": "https://www.usenix.org/conference/atc19/presentation/pang"
+    },
+    {
+      "title": "AWS KMS: GenerateDataKey",
+      "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html"
+    },
+    {
+      "title": "AWS KMS: Encryption context",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html"
+    },
+    {
+      "title": "AWS KMS: Rotate KMS keys",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+    },
+    {
+      "title": "AWS KMS: Delete KMS keys",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+    },
+    {
+      "title": "AWS Database Encryption SDK: Beacons",
+      "url": "https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/beacons.html"
+    },
+    {
+      "title": "CircleCI incident report, January 4, 2023",
+      "url": "https://circleci.com/blog/jan-4-2023-incident-report/"
+    },
+    {
+      "title": "CISA: Cyber Safety Review Board on the 2023 Exchange Online intrusion",
+      "url": "https://www.cisa.gov/resources-tools/resources/CSRB-Review-Summer-2023-MEO-Intrusion"
+    },
+    {
+      "title": "Terraform: Manage sensitive data",
+      "url": "https://developer.hashicorp.com/terraform/language/manage-sensitive-data"
+    },
+    {
+      "title": "Terraform: external data source",
+      "url": "https://registry.terraform.io/providers/hashicorp/external/latest/docs/data-sources/external"
+    },
+    {
+      "title": "GitHub: OpenID Connect reference (subject claims)",
+      "url": "https://docs.github.com/en/actions/reference/security/oidc"
+    },
+    {
+      "title": "AWS IAM: Create a role for OIDC federation",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html"
+    },
+    {
+      "title": "Google Cloud: Best practices for Workload Identity Federation",
+      "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation"
+    },
+    {
+      "title": "Microsoft Entra: Workload identity federation",
+      "url": "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation"
+    },
+    {
+      "title": "AWS IAM: Pass a role to an AWS service",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+    },
+    {
+      "title": "AWS IAM: Permissions boundaries",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+    },
+    {
+      "title": "Kubernetes: RBAC Good Practices",
+      "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+    },
+    {
+      "title": "Kubernetes: Network Policies",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+    },
+    {
+      "title": "Kubernetes: Multi-tenancy",
+      "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+    },
+    {
+      "title": "Kubernetes: Pod Security Admission",
+      "url": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+    },
+    {
+      "title": "GitHub: Securely using pull_request_target",
+      "url": "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target"
+    },
+    {
+      "title": "GitHub Changelog: pull_request_target blocked by default",
+      "url": "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2"
+    },
+    {
+      "title": "GitHub: Workflow dependency lockfiles",
+      "url": "https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles"
+    },
+    {
+      "title": "GitHub Security Lab: Preventing pwn requests",
+      "url": "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/"
+    },
+    {
+      "title": "GitHub: Artifact attestations",
+      "url": "https://docs.github.com/en/actions/concepts/security/artifact-attestations"
+    },
+    {
+      "title": "GitHub CLI: gh attestation verify",
+      "url": "https://cli.github.com/manual/gh_attestation_verify"
+    },
+    {
+      "title": "SLSA v1.2: Verifying artifacts",
+      "url": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+    },
+    {
+      "title": "AWS CloudTrail: Logging data events",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+    },
+    {
+      "title": "GitHub: Deployments and environments",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments"
+    },
+    {
+      "title": "GitHub Changelog: Safer defaults for actions/checkout",
+      "url": "https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout"
+    },
+    {
+      "title": "AWS Organizations: Service control policies",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+    }
+  ]
+}

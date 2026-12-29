@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "id": "safe-by-default",
+  "kind": "lesson",
+  "title": "What happens if nobody decides?",
+  "goal": "You'll be able to pick defaults that keep people safe and still let them work.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "default-lab",
+      "type": "simulate",
+      "prompt": "Set the defaults for **Greenroom**, where theatre staff build apps. Aim for few risky apps *and* few people working around you.",
+      "intro": "100 new apps this month. Most builders never open the settings page, so your defaults are what they get.",
+      "controls": [
+        {
+          "id": "see",
+          "label": "A new app is visible to",
+          "options": [
+            {
+              "id": "all",
+              "label": "All staff"
+            },
+            {
+              "id": "me",
+              "label": "Its builder only"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "label": "What it saves is",
+          "options": [
+            {
+              "id": "shared",
+              "label": "Shared by all users"
+            },
+            {
+              "id": "own",
+              "label": "Separate per viewer"
+            }
+          ]
+        },
+        {
+          "id": "hatch",
+          "label": "To change that, builders",
+          "options": [
+            {
+              "id": "free",
+              "label": "Flip a switch"
+            },
+            {
+              "id": "ask",
+              "label": "Give a reason and an end date"
+            },
+            {
+              "id": "never",
+              "label": "Can't"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "see": "all",
+            "store": "shared",
+            "hatch": "free"
+          },
+          "output": "Everything open, because nobody said otherwise.\nThe payroll helper is visible to the interns.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 85,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 2,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "store": "shared",
+            "hatch": "never"
+          },
+          "output": "Everything open, because nobody said otherwise.\nThe payroll helper is visible to the interns.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 78,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 10,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "store": "shared",
+            "hatch": "ask"
+          },
+          "output": "Everything open, because nobody said otherwise.\nThe payroll helper is visible to the interns.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 80,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 5,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "store": "own",
+            "hatch": "free"
+          },
+          "output": "Half safe. The open half is the half people forget.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 48,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 2,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "store": "own",
+            "hatch": "never"
+          },
+          "output": "Half safe. The open half is the half people forget.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 35,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 25,
+                "tone": "bad"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "store": "own",
+            "hatch": "ask"
+          },
+          "output": "Half safe. The open half is the half people forget.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 38,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 5,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "me",
+            "store": "shared",
+            "hatch": "free"
+          },
+          "output": "Half safe. The open half is the half people forget.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 48,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 2,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "me",
+            "store": "shared",
+            "hatch": "never"
+          },
+          "output": "Half safe. The open half is the half people forget.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 35,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 25,
+                "tone": "bad"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "me",
+            "store": "shared",
+            "hatch": "ask"
+          },
+          "output": "Half safe. The open half is the half people forget.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 38,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 5,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "me",
+            "store": "own",
+            "hatch": "free"
+          },
+          "output": "Good start. But the switch is right there, and it makes the error go away.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 22,
+                "tone": "bad"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 2,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "me",
+            "store": "own",
+            "hatch": "never"
+          },
+          "output": "Very tidy numbers. The stage crew moved to a spreadsheet you can't see.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 2,
+                "tone": "good"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 45,
+                "tone": "bad"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "me",
+            "store": "own",
+            "hatch": "ask"
+          },
+          "output": "Most apps never need more. The ones that do have a reason, a name and an end date.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Risky apps",
+                "value": 6,
+                "tone": "good"
+              },
+              {
+                "label": "Gone elsewhere",
+                "value": 5,
+                "tone": "good"
+              }
+            ],
+            "unit": "of 100 apps"
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two ways to lose: open by default, or closed with no door. The numbers are invented, the pattern isn't. An **escape hatch** with a reason and an end date is what makes a strict default liveable."
+    },
+    {
+      "id": "old-rules",
+      "type": "concept",
+      "title": "Two rules from 1975",
+      "body": "Saltzer and Schroeder's classic paper has two for this lesson. **Fail-safe defaults**: base access on permission, not on exclusion. **Psychological acceptability**: make it easy to use correctly, so people do so without thinking. The first without the second gets you spreadsheets.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Fail-safe default",
+          "tone": "info",
+          "lines": [
+            "Nothing is open until allowed",
+            "A mistake shows up as \"no\""
+          ]
+        },
+        "right": {
+          "title": "Psychological acceptability",
+          "tone": "info",
+          "lines": [
+            "The safe way is the easy way",
+            "Settings say what they do"
+          ]
+        }
+      }
+    },
+    {
+      "id": "wording",
+      "type": "choice",
+      "prompt": "A builder at a theatre is about to switch an app to run as owner. Which label on the switch helps them decide best?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Reduced security. Only for experienced builders",
+          "correct": false,
+          "feedback": "It says *that* there's a risk, but not what the risk is. Everyone thinks they're experienced."
+        },
+        {
+          "id": "d",
+          "text": "Fix access errors for users without permission",
+          "correct": false,
+          "feedback": "True, and it describes why people click it. It hides what they give away."
+        },
+        {
+          "id": "a",
+          "text": "Everyone who opens this app can use your access",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Run with owner's rights (definer mode)",
+          "correct": false,
+          "feedback": "Exact, if you already know what definer mode is. Most builders here sew costumes."
+        }
+      ],
+      "explanation": "It says *who* gets *what*. If a setting can only be explained with jargon, people pick whichever side makes the error disappear. Bonus points for naming three things that would become visible."
+    },
+    {
+      "id": "defaults",
+      "type": "swipe",
+      "prompt": "A new platform for user-built apps starts with this default. Safe start, or trouble later?",
+      "leftLabel": "Safe start",
+      "rightLabel": "Trouble",
+      "cards": [
+        {
+          "id": "e",
+          "text": "New data fields are visible to existing apps",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Copying an app also copies its connections",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "No outside hosts until the builder lists them",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Access to data ends after a year",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Apps read with the viewer's rights",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Any signed-in colleague can open any app",
+          "side": "right"
+        }
+      ],
+      "explanation": "The sneaky one is new fields. Somebody adds `diagnosis` to a record, and thirty old apps can read it by the evening. Existing grants should name fields, so that new ones start closed. Copied connections are how one approval quietly becomes ten."
+    },
+    {
+      "id": "hatch",
+      "type": "blank",
+      "prompt": "A theatre's app needs shared storage. Write the exception so that it does not become the rule.",
+      "template": "App {{1}} may use shared storage, because {{2}}, until {{3}}. Asked for by Lou, approved by the data owner.",
+      "answers": [
+        "Prop List",
+        "the crew edits it together",
+        "30 June"
+      ],
+      "distractors": [
+        "it did not work otherwise",
+        "further notice"
+      ],
+      "code": false,
+      "explanation": "Which app, a reason that explains a *need*, and an end date. \"It didn't work otherwise\" describes an error message. \"Until further notice\" is a long way of writing \"forever\"."
+    },
+    {
+      "id": "measure",
+      "type": "multi",
+      "prompt": "How can a platform team tell whether its safe defaults really work for people?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Count exceptions, and see which ones repeat",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Look for apps being rebuilt outside the platform",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Watch five builders try to share an app",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Aim for zero approved exceptions this quarter",
+          "correct": false
+        }
+      ],
+      "explanation": "If 60 teams ask for the same exception, the default is wrong or a feature is missing. Zero exceptions looks perfect and usually means people stopped asking."
+    },
+    {
+      "id": "shared-default",
+      "type": "choice",
+      "prompt": "Most teams on a platform want apps where people work together. Someone suggests shared storage as the default \"because everybody turns it on anyway\". What is the better answer?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Agree, but show a clear warning on every shared app",
+          "correct": false,
+          "feedback": "The leak is now labelled. It still happens, to people who never saw the warning."
+        },
+        {
+          "id": "c",
+          "text": "Agree, but only for apps that run as the viewer",
+          "correct": false,
+          "feedback": "Tempting. But running as the viewer covers the read, and shared storage is about what comes after."
+        },
+        {
+          "id": "d",
+          "text": "Keep it private, and approve each request by hand",
+          "correct": false,
+          "feedback": "Fair for a few. If everybody needs it, you've built a queue."
+        },
+        {
+          "id": "a",
+          "text": "Offer \"shared with people who may see the source\"",
+          "correct": true
+        }
+      ],
+      "explanation": "People ask for a switch; what they need is a way to work together. Strictest-label storage gives most of that: colleagues with the same access share freely, and others see less. Good platforms compete with the unsafe option by being *more useful*."
+    }
+  ],
+  "takeaway": "For each setting, ask what most people get if they never open the page. That is your real security policy."
+}

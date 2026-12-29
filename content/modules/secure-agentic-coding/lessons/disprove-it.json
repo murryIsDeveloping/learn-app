@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "disprove-it",
+  "kind": "lesson",
+  "title": "Confidently wrong",
+  "goal": "You'll be able to separate real findings from convincing nonsense, and ask for evidence that settles it.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "real-or-not",
+      "type": "swipe",
+      "prompt": "An agent reports six 'critical' findings. Read the facts. Could an attacker really use each one?",
+      "leftLabel": "Not exploitable",
+      "rightLabel": "Exploitable",
+      "cards": [
+        {
+          "id": "a",
+          "text": "SQL built from text, but only from a constant in the same file",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Redirects are allowed if they start with `https://example.com`",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "MD5 names cached copies of the team's own images",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The invoice owner is checked, but only in the browser",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "`eval` in a build script that reads one reviewed file",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "The name of an uploaded file goes straight into `path.join`",
+          "side": "right"
+        }
+      ],
+      "explanation": "The redirect one looks guarded, but `https://example.com.evil.test` starts the same way. The others have scary words and no attacker on the line. The question is always: **can someone I don't trust control this value?**"
+    },
+    {
+      "id": "terms",
+      "type": "concept",
+      "title": "Two words for that",
+      "body": "A **false positive** is a finding that isn't a problem. **Reachability** asks whether an attacker's input can get to the risky line at all. You need both words as soon as AI starts filing security bugs, since every report sounds equally sure of itself.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Claude Code, 2025",
+            "value": 14
+          },
+          {
+            "label": "Codex, 2025",
+            "value": 18
+          }
+        ],
+        "unit": "% were real",
+        "caption": "Semgrep, 11 open source Python apps. Newer models and tools will differ."
+      }
+    },
+    {
+      "id": "budget",
+      "type": "choice",
+      "prompt": "An agent hands you 50 findings. In a 2025 test, about one in seven from such a tool was real. How do you plan your afternoon?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fix all 50, since fixing is cheap with an agent",
+          "correct": false,
+          "feedback": "That is 43 needless changes to security code. What could go wrong?"
+        },
+        {
+          "id": "b",
+          "text": "Expect a handful of real ones, and sort before fixing",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Ignore the list, because most of it is going to be wrong",
+          "correct": false,
+          "feedback": "Seven real holes would like to thank you."
+        },
+        {
+          "id": "d",
+          "text": "Fix only those the agent itself has marked as critical",
+          "correct": false,
+          "feedback": "It grades its own homework, and it likes drama."
+        }
+      ],
+      "explanation": "About seven real ones in fifty is still a good haul. The cost is the **sorting**. Do a quick pass first: what a stranger can reach, and what would hurt. Then try to disprove those, with evidence you can check in a minute."
+    },
+    {
+      "id": "weak-link",
+      "type": "spot",
+      "prompt": "This finding is marked critical. Before anyone gets out of bed, tap the step that nobody has checked.",
+      "language": "text",
+      "code": [
+        "Finding   Path traversal in GET /files",
+        "Severity  Critical",
+        "",
+        "Source    req.query.name, set by the caller",
+        "Step 1    files.ts:12 passes it to resolveFile()",
+        "Step 2    resolveFile() probably does no checks",
+        "Sink      store.ts:40 calls fs.readFile(path)",
+        "",
+        "Impact    Any file on the server can be read"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "'Probably' has no file and no line. If `resolveFile()` keeps the path inside one folder, the finding is gone. A trace is only as good as its weakest step, and agents tend to skip the one that would spoil the story.",
+      "hint": "Which step has no address in the code?"
+    },
+    {
+      "id": "second-opinion",
+      "type": "choice",
+      "prompt": "You doubt a finding from an agent and want an honest second opinion. What works best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ask the same chat to argue against its own finding",
+          "correct": false,
+          "feedback": "Better than 'are you sure'. But it still has its own story in view."
+        },
+        {
+          "id": "b",
+          "text": "Ask the same chat to rate its confidence from one to ten",
+          "correct": false,
+          "feedback": "You will get an eight. You always get an eight."
+        },
+        {
+          "id": "c",
+          "text": "Give a fresh one the code and claim, and say: refute this",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Ask a fresh one to confirm the finding and its severity",
+          "correct": false,
+          "feedback": "Ask for a yes and you tend to get a yes."
+        }
+      ],
+      "explanation": "The first chat has a story to defend, and models lean towards what you seem to want. A **fresh** agent with the job to **disprove** pulls the other way. A finding that survives an honest attack is worth your time."
+    },
+    {
+      "id": "evidence",
+      "type": "multi",
+      "prompt": "Which of these would help convince you that a reported flaw is real?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The path from input to risky line, with file and line for each step",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A failing test on a local copy that shows the wrong person getting in",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A note on which checks were looked for on the way, and not found",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A severity of 9.8, with a detailed paragraph on the damage",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Three famous breaches with the same type of flaw",
+          "correct": false
+        }
+      ],
+      "explanation": "The 9.8 and the famous breaches are about how bad it **would** be. Fluent, frightening, and no evidence. The 'which checks did you look for' note is rare and golden, because most false alarms come from a guard that sits one file away."
+    },
+    {
+      "id": "critical",
+      "type": "scenario",
+      "prompt": "Thursday, 17:20. An AI review marks a server-side request forgery as critical in a recipe app's image import. The release is tomorrow.",
+      "start": "claim",
+      "nodes": [
+        {
+          "id": "claim",
+          "text": "The report: 'The server fetches any URL that a user enters.' What do you do first?",
+          "choices": [
+            {
+              "text": "Cancel the release and call everybody in",
+              "next": "panic",
+              "quality": "ok",
+              "feedback": "If true, reasonable. Is it true?"
+            },
+            {
+              "text": "Follow the URL from the form to the fetch",
+              "next": "trace",
+              "quality": "good",
+              "feedback": "Five minutes of reading."
+            },
+            {
+              "text": "Put it on the list for after the release",
+              "next": "burned",
+              "quality": "bad",
+              "feedback": "The last five were false alarms, so this feels reasonable. This one isn't."
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "text": "The code refuses private addresses, and connects only to the address it checked. Then it follows redirects, without checking those. Real or not?",
+          "choices": [
+            {
+              "text": "Not real, private addresses are already refused",
+              "next": "burned",
+              "quality": "bad",
+              "feedback": "For the first address. Not for the one it redirects to."
+            },
+            {
+              "text": "Real, but narrower than the report says",
+              "next": "fixed",
+              "quality": "good",
+              "feedback": "A redirect can lead inside. The claim was wrong. The bug was not."
+            },
+            {
+              "text": "Not sure, so lower it to medium and move on",
+              "next": "burned",
+              "quality": "ok",
+              "feedback": "A severity is not a place to store doubt."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "fixed",
+          "title": "Shipped on Friday",
+          "text": "Redirects are off, and a test proves it. The report now says what was really wrong.",
+          "success": true
+        },
+        {
+          "id": "panic",
+          "title": "Pizza at midnight",
+          "text": "Eleven people, one bug, a two-line fix. It could have waited for a trace.",
+          "success": false
+        },
+        {
+          "id": "burned",
+          "title": "Friday, later",
+          "text": "Someone imports a recipe picture from an address that redirects somewhere cosy.",
+          "success": false
+        }
+      ],
+      "explanation": "A badly argued finding can still point at a real hole. Check the **claim**, and also look at what the trace shows you on the way. After several false alarms, the temptation to close without reading is how real ones get through.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "form",
+            "label": "Recipe form",
+            "icon": "📝"
+          },
+          {
+            "id": "srv",
+            "label": "Import server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "web",
+            "label": "Any website",
+            "icon": "🌐"
+          }
+        ],
+        "edges": [
+          {
+            "from": "form",
+            "to": "srv",
+            "label": "a URL"
+          },
+          {
+            "from": "srv",
+            "to": "web",
+            "label": "fetches it"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Before you act on an AI finding, ask: 'Show the path, file and line for each step, and tell me which checks you looked for.'"
+}

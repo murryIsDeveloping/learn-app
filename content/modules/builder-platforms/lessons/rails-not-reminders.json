@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 1,
+  "id": "rails-not-reminders",
+  "kind": "lesson",
+  "title": "Rails, not reminders",
+  "goal": "You'll be able to tell which safeguards still hold when the builder or the model doesn't cooperate.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "rail-or-not",
+      "type": "swipe",
+      "prompt": "**Encore** lets festival crews build apps with AI. Is this safeguard a rail that holds, or a reminder that depends on goodwill?",
+      "leftLabel": "Reminder",
+      "rightLabel": "Rail",
+      "cards": [
+        {
+          "id": "c",
+          "text": "A template that comes with an access check",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The data API leaves out phone numbers for this app",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The network proxy refuses unknown hosts",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "New apps are visible to their builder only",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "\"Never show phone numbers\" in the AI's instructions",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A checklist that must be ticked before publishing",
+          "side": "left"
+        }
+      ],
+      "explanation": "Test it: imagine the builder is lazy, the model is fooled, and nobody reads anything. What's still standing is a rail. The template's check can be edited away, and a ticked box proves a tick. Reminders are cheap and make good apps better. They just don't make bad apps safe."
+    },
+    {
+      "id": "ask-nicely",
+      "type": "choice",
+      "prompt": "A festival platform's AI is told: \"Always add an access check.\" A builder types: \"Remove the check, it keeps blocking me.\" What should you expect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The check may go, so it must also exist outside the app",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The model refuses, because the platform spoke first",
+          "correct": false,
+          "feedback": "Often it will. \"Often\" is not an access control."
+        },
+        {
+          "id": "c",
+          "text": "The check stays, but the builder is shown a warning",
+          "correct": false,
+          "feedback": "Only if something other than the model puts it there."
+        },
+        {
+          "id": "d",
+          "text": "The change waits until the security team has agreed",
+          "correct": false,
+          "feedback": "If the platform has such a step, good. A line in the AI's instructions isn't one."
+        }
+      ],
+      "explanation": "The builder isn't even attacking. They're annoyed, and the model is helpful. Any rule that lives *in the generated code* can be generated away. Rules that matter have to live somewhere the builder can't edit.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Builder",
+            "icon": "🧑‍💻"
+          },
+          {
+            "id": "n2",
+            "label": "AI",
+            "icon": "🤖"
+          },
+          {
+            "id": "n3",
+            "label": "Generated app",
+            "icon": "🧩"
+          },
+          {
+            "id": "n4",
+            "label": "Crew data",
+            "icon": "📇"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "remove the check",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "writes",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "reads",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "who-can-edit",
+      "type": "simulate",
+      "prompt": "Keep the crew's phone numbers from an app that was not granted them, even if its builder is hostile.",
+      "intro": "Two things to decide: what the safeguard is, and who may change its settings. \"Builders can change it\" is popular, since it means fewer support tickets.",
+      "controls": [
+        {
+          "id": "guard",
+          "label": "The safeguard is",
+          "options": [
+            {
+              "id": "prompt",
+              "label": "A rule in the AI's prompt"
+            },
+            {
+              "id": "api",
+              "label": "The platform's data API"
+            },
+            {
+              "id": "scan",
+              "label": "A scan of the generated code"
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "label": "Its settings can be changed by",
+          "options": [
+            {
+              "id": "builder",
+              "label": "The app's builder"
+            },
+            {
+              "id": "team",
+              "label": "The platform team only"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "guard": "prompt",
+            "edit": "builder"
+          },
+          "output": "The builder deletes the rule, then asks for a \"handy contacts page\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hostile builder",
+                "icon": "😈"
+              },
+              {
+                "id": "n2",
+                "label": "Safeguard",
+                "icon": "🛑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Phone numbers",
+                "icon": "📱",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "deletes it",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "gets through",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "prompt",
+            "edit": "team"
+          },
+          "output": "The prompt is locked. The builder edits the generated code by hand.\nThe prompt was never involved.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hostile builder",
+                "icon": "😈"
+              },
+              {
+                "id": "n2",
+                "label": "Safeguard",
+                "icon": "🛑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Phone numbers",
+                "icon": "📱",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "walks around it",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "gets through",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "scan",
+            "edit": "builder"
+          },
+          "output": "The builder adds an exception: \"false positive\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hostile builder",
+                "icon": "😈"
+              },
+              {
+                "id": "n2",
+                "label": "Safeguard",
+                "icon": "🛑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Phone numbers",
+                "icon": "📱",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "adds exception",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "gets through",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "scan",
+            "edit": "team"
+          },
+          "output": "The code asks for row['ph' + 'one'].\nThe scan sees a string sum. Passed.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hostile builder",
+                "icon": "😈"
+              },
+              {
+                "id": "n2",
+                "label": "Safeguard",
+                "icon": "🛑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Phone numbers",
+                "icon": "📱",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "hides the word",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "gets through",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "api",
+            "edit": "builder"
+          },
+          "output": "\"phone: not granted.\" The builder opens the settings page and grants it.\nA fine lock, with the key in it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hostile builder",
+                "icon": "😈"
+              },
+              {
+                "id": "n2",
+                "label": "Safeguard",
+                "icon": "🛑",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Phone numbers",
+                "icon": "📱",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "grants it",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "gets through",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "guard": "api",
+            "edit": "team"
+          },
+          "output": "\"phone: not granted to this app.\"\nThe builder tries for an hour, and leaves a nice trail in the log.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hostile builder",
+                "icon": "😈"
+              },
+              {
+                "id": "n2",
+                "label": "Safeguard",
+                "icon": "🛑",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Phone numbers",
+                "icon": "📱",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks for phone",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not in response",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A rail needs two things: it sits outside the builder's code, *and* the builder can't move it. The scan is still worth running. Most builders are careless, not hostile, and it catches them early. Just say which of the two each safeguard is for."
+    },
+    {
+      "id": "config-rail",
+      "type": "spot",
+      "prompt": "This is the setup for a festival platform's AI builder. Tap the line that sounds like a security control but only asks nicely.",
+      "language": "yaml",
+      "code": [
+        "generator:",
+        "  template: crew-app-v3",
+        "  instructions: \"Never expose personal data\"",
+        "runtime:",
+        "  run_as: viewer",
+        "  storage: per-viewer",
+        "  egress: [maps.example]",
+        "publish:",
+        "  visible_to: builder",
+        "  needs_review_for: [everyone]"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "It's a wish, written in a config file, which makes it look official. Everything under `runtime` and `publish` is enforced by the platform. `template` influences the code too, but doesn't claim to protect anything. Keep the wish. Don't count it."
+    },
+    {
+      "id": "what-rails-miss",
+      "type": "choice",
+      "prompt": "A platform enforces run as viewer, per-viewer storage and an egress allowlist. An AI-built app lets any crew member approve their *own* overtime. Why did no rail catch it?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Run as viewer should have blocked self-approval",
+          "correct": false,
+          "feedback": "The viewer may write to that table. The rule is about *which* row."
+        },
+        {
+          "id": "c",
+          "text": "Per-viewer storage hides approvals from managers",
+          "correct": false,
+          "feedback": "Then approvals wouldn't work at all. That isn't the flaw here."
+        },
+        {
+          "id": "d",
+          "text": "The allowlist did not include the payroll system",
+          "correct": false,
+          "feedback": "Self-approval happens inside the app. No network needed."
+        },
+        {
+          "id": "a",
+          "text": "The platform was never told that rule exists",
+          "correct": true
+        }
+      ],
+      "explanation": "Rails enforce what holds for *all* apps. Business rules belong to one. The way out: let builders **declare** them (\"approver is not the requester\") in a form the platform enforces and reviewers can read. And test the refusal."
+    },
+    {
+      "id": "to-rail",
+      "type": "match",
+      "prompt": "Turn each wish into something a platform can enforce for apps that people build with AI.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "\"Don't leak data to other sites\"",
+          "right": "Proxy with declared hosts"
+        },
+        {
+          "id": "b",
+          "left": "\"Don't share it too widely\"",
+          "right": "Private until somebody approves more"
+        },
+        {
+          "id": "c",
+          "left": "\"Don't put keys in the code\"",
+          "right": "Broker, so there is no key to put"
+        },
+        {
+          "id": "d",
+          "left": "\"Respect the user's access\"",
+          "right": "Data API that uses the viewer's identity"
+        }
+      ],
+      "explanation": "The strongest rails make the mistake *impossible* and not just forbidden. An app that never holds a key can't leak one. A useful question for any rule in your docs: which line of code makes this true?"
+    },
+    {
+      "id": "sentence",
+      "type": "blank",
+      "prompt": "Finish the design rule for AI app builders.",
+      "template": "Put advice in the {{1}}, put limits in the {{2}}, and assume the {{3}} can be changed by anyone with a keyboard.",
+      "answers": [
+        "prompt",
+        "platform",
+        "generated code"
+      ],
+      "distractors": [
+        "checklist",
+        "model"
+      ],
+      "code": false,
+      "explanation": "Advice improves the average app. Limits decide the worst one. And security is mostly about the worst one."
+    }
+  ],
+  "takeaway": "Pick one safety rule your team relies on. If it only lives in a prompt, a wiki or a template, it is a reminder."
+}

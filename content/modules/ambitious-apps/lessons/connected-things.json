@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "id": "connected-things",
+  "kind": "lesson",
+  "title": "\"What if it had a sensor?\"",
+  "goal": "You'll be able to list what changes when your software lives in a box that someone else owns.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A start-up sells a pet feeder that is controlled by an app. Every feeder ships with the same secret key for talking to the cloud. Someone buys one, opens it and reads the chip. What have they got?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The feeding times of their own cat",
+          "correct": false,
+          "feedback": "That too. And then everybody's."
+        },
+        {
+          "id": "o1",
+          "text": "A key that works as any feeder",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Nothing, because the chip is sealed",
+          "correct": false,
+          "feedback": "You sold them the chip, and all the time in the world."
+        },
+        {
+          "id": "o2",
+          "text": "A key that works only for theirs",
+          "correct": false,
+          "feedback": "If only. They all have the same one."
+        }
+      ],
+      "explanation": "The attacker has your product on a kitchen table, with a screwdriver. A secret that's in every box is published. Give each device its own identity, so that one opened feeder is only one opened feeder.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Feeder A",
+            "icon": "🐈"
+          },
+          {
+            "id": "n2",
+            "label": "Feeder B",
+            "icon": "🐕"
+          },
+          {
+            "id": "n3",
+            "label": "Feeder C",
+            "icon": "🦜"
+          },
+          {
+            "id": "n4",
+            "label": "Cloud",
+            "icon": "☁️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n4",
+            "label": "key: K1",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "key: K1",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "key: K1",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fleet",
+      "type": "simulate",
+      "prompt": "A flaw is found in 40,000 pet feeders. Keep the attacker to one device, and get the flaw fixed.",
+      "intro": "The attacker owns one feeder and has read its memory.",
+      "controls": [
+        {
+          "id": "key",
+          "label": "Device keys",
+          "options": [
+            {
+              "id": "own",
+              "label": "One key each"
+            },
+            {
+              "id": "shared",
+              "label": "One key for all"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "label": "Updates",
+          "options": [
+            {
+              "id": "none",
+              "label": "None planned"
+            },
+            {
+              "id": "signed",
+              "label": "Signed, over the air"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "key": "shared",
+            "fix": "none"
+          },
+          "output": "40,000 feeders obey a stranger.\nThey will do so until they break.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Controlled",
+                "value": 40000,
+                "tone": "bad"
+              },
+              {
+                "label": "Can be fixed",
+                "value": 0,
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "shared",
+            "fix": "signed"
+          },
+          "output": "You can fix the flaw. But the shared key still\nopens every feeder until the last one updates.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Controlled",
+                "value": 40000,
+                "tone": "bad"
+              },
+              {
+                "label": "Can be fixed",
+                "value": 40000,
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "own",
+            "fix": "none"
+          },
+          "output": "One feeder lost through its key.\nThe flaw itself stays open in every kitchen.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Controlled",
+                "value": 1,
+                "tone": "good"
+              },
+              {
+                "label": "Can be fixed",
+                "value": 0,
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "own",
+            "fix": "signed"
+          },
+          "output": "One feeder is cut off by its key.\nThe rest are patched by the weekend.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Controlled",
+                "value": 1,
+                "tone": "good"
+              },
+              {
+                "label": "Can be fixed",
+                "value": 40000,
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Both choices are made in the factory, before you sell the first one. Later you can't add a key store to a box in someone's kitchen, or an updater to a device that has none."
+    },
+    {
+      "id": "life",
+      "type": "order",
+      "prompt": "Put the life of a well-designed smart lock in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The factory gives it a unique key"
+        },
+        {
+          "id": "i2",
+          "text": "An owner pairs it with their account"
+        },
+        {
+          "id": "i3",
+          "text": "It installs signed updates for years"
+        },
+        {
+          "id": "i4",
+          "text": "The owner resets it and sells it"
+        },
+        {
+          "id": "i5",
+          "text": "The next owner pairs it"
+        }
+      ],
+      "explanation": "The step teams forget is the sale. If a reset only clears the box, and the cloud still lists the old account, the seller can open the buyer's front door. Reset must end the old pairing at *both* ends."
+    },
+    {
+      "id": "law",
+      "type": "concept",
+      "title": "The label says how long",
+      "body": "Some of this is now law (as of December 2026). In the **UK**, consumer smart products can't have a shared default password, must say how long they get security updates, and need a contact for reporting flaws. The **EU**'s Cyber Resilience Act goes further.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "April 2024",
+            "detail": "UK rules for smart products start",
+            "icon": "🇬🇧"
+          },
+          {
+            "label": "September 2026",
+            "detail": "EU: actively exploited flaws must be reported, with a first warning in 24 hours",
+            "icon": "🇪🇺",
+            "tone": "info"
+          },
+          {
+            "label": "December 2027",
+            "detail": "EU: the main duties apply",
+            "icon": "🇪🇺",
+            "tone": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "support",
+      "type": "choice",
+      "prompt": "The finance team wants to promise 2 years of updates for a thermostat that people keep on the wall for 12. What is the main problem?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Updates can't be sent to devices on a wall",
+          "correct": false,
+          "feedback": "They can. Nobody has to climb a ladder."
+        },
+        {
+          "id": "o3",
+          "text": "Customers will not read the promise anyway",
+          "correct": false,
+          "feedback": "Many won't. Attackers read the code instead."
+        },
+        {
+          "id": "o2",
+          "text": "Two years is too short to recover the costs",
+          "correct": false,
+          "feedback": "A pricing question. Finance has that covered."
+        },
+        {
+          "id": "o1",
+          "text": "For 10 years it is online with known holes",
+          "correct": true
+        }
+      ],
+      "explanation": "The **support period** is a security decision with a price. In the EU, the Cyber Resilience Act will require at least five years from December 2027, or the expected life if that is shorter, and longer support for things that last. Not legal advice. Plan who pays in year eight."
+    },
+    {
+      "id": "promise",
+      "type": "multi",
+      "prompt": "You're reviewing a plan for a smart greenhouse controller. Which questions need an answer before the hardware is ordered, because no update can fix them later?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Where does each unit keep its own key?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "How does it recover from a failed update?",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Does it still water plants if the cloud is gone?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Must the owner log in again to open the vents?",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "How long do we keep its temperature readings?",
+          "correct": false
+        }
+      ],
+      "explanation": "A key store, room for a second copy of the software and a local fallback need chips and memory. A fresh login and data retention are real security questions too, but they live in the app and the cloud. You can settle those on any Tuesday."
+    }
+  ],
+  "takeaway": "For any device idea, ask three things: does each unit have its own key, can we update it, and what happens when it is sold?"
+}

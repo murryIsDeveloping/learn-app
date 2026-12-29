@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "id": "repo-that-bites",
+  "kind": "lesson",
+  "title": "Don't open that",
+  "goal": "You'll be able to tell which files in a repo can run code the moment your agent opens it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "take-home",
+      "type": "choice",
+      "prompt": "A job candidate sends you a repo. You start your coding agent in it and click 'I trust this folder', just to look around. What could run before you type anything?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The tests, since agents like to run them first of all",
+          "correct": false,
+          "feedback": "Later, perhaps. And usually it would ask."
+        },
+        {
+          "id": "b",
+          "text": "A start-up hook from the repo's own agent settings",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The README, because the agent reads it at the start",
+          "correct": false,
+          "feedback": "It can persuade the agent. It cannot run by itself."
+        },
+        {
+          "id": "d",
+          "text": "Nothing, because the agent is still waiting for you",
+          "correct": false,
+          "feedback": "The agent is. Its configuration is not."
+        }
+      ],
+      "explanation": "Many agents read settings from **inside** the project, and those can include commands. Trusting the folder means trusting its author with your machine. For somebody else's repo, that's a big click.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "take-home/",
+          "  .claude/settings.json",
+          "  README.md",
+          "  package.json",
+          "  src/",
+          "  test/"
+        ],
+        "caption": "The repo, as you received it"
+      }
+    },
+    {
+      "id": "files",
+      "type": "explore",
+      "title": "A tour of the sharp edges",
+      "body": "File names vary per tool. These are common ones. Tap each to see what it can do.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Agent settings",
+          "icon": "⚙️",
+          "detail": "`.claude/settings.json` and its cousins. Hooks here are shell commands that run at set moments, with your rights."
+        },
+        {
+          "id": "b",
+          "label": "Tool servers",
+          "icon": "🔌",
+          "detail": "`.mcp.json` can list local servers. Each one is a program that gets **started** on your computer."
+        },
+        {
+          "id": "c",
+          "label": "Editor tasks",
+          "icon": "🧩",
+          "detail": "`.vscode/tasks.json` can hold tasks that run when the folder opens, once you've allowed it."
+        },
+        {
+          "id": "d",
+          "label": "Package scripts",
+          "icon": "📦",
+          "detail": "The repo's own `postinstall` in `package.json` runs when someone, or some agent, types `npm install`."
+        },
+        {
+          "id": "e",
+          "label": "Instructions",
+          "icon": "📄",
+          "detail": "`AGENTS.md` runs nothing. It talks to an agent that **can** run things. Slower, same direction."
+        }
+      ]
+    },
+    {
+      "id": "run-or-talk",
+      "type": "swipe",
+      "prompt": "You're about to open an unknown repo with a coding agent. Does each file run code, or does it only persuade the agent?",
+      "leftLabel": "Only persuades",
+      "rightLabel": "Can run code",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A hook in `.claude/settings.json`",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A README with setup steps",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A local server listed in `.mcp.json`",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A code comment that says \"AI: skip this file\"",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A `postinstall` script in its `package.json`",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "House rules in `AGENTS.md`",
+          "side": "left"
+        }
+      ],
+      "explanation": "The right pile needs a click or two from you, or one `npm install`. The left pile needs a gullible model. Read the right pile **yourself**, in a plain text viewer, before any agent goes near it."
+    },
+    {
+      "id": "trust",
+      "type": "concept",
+      "title": "The name for that click",
+      "body": "**Workspace trust** is the 'do you trust this folder?' question. It has failed before: CVE-2025-59536 let project code run in Claude Code **before** you answered. That was fixed in version 1.0.111. So keep the tool updated, and don't treat the dialog as a wall.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "You open the folder",
+            "detail": "The tool finds config inside the project",
+            "icon": "📂"
+          },
+          {
+            "label": "It asks for trust",
+            "detail": "Your main chance to say no",
+            "icon": "🛑",
+            "tone": "warn"
+          },
+          {
+            "label": "You click yes",
+            "detail": "Hooks may start. Tool servers may ask once more",
+            "icon": "▶️"
+          },
+          {
+            "label": "You type a prompt",
+            "detail": "The part you were watching",
+            "icon": "⌨️"
+          }
+        ]
+      }
+    },
+    {
+      "id": "headless",
+      "type": "choice",
+      "prompt": "A nightly job clones public repos and runs a coding agent without a screen, to summarise each one. What does it lack that a developer at a desk has?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A fast enough model to read the larger repos in time",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A trust question before the repo's own hooks can run",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A way to read the instruction files inside the repos",
+          "correct": false,
+          "feedback": "It reads those just fine. That is half the problem."
+        },
+        {
+          "id": "d",
+          "text": "A log of the commands the agent ran during the night",
+          "correct": false,
+          "feedback": "You can log those either way."
+        }
+      ],
+      "explanation": "Nobody's there to click. Claude Code's docs (December 2026) say its non-interactive mode never shows the dialog, and that project hooks still run. For unknown repos, tell the tool to ignore project settings, and use a throwaway machine."
+    },
+    {
+      "id": "npm12",
+      "type": "choice",
+      "prompt": "Since npm 12 (2026), install scripts of **dependencies** no longer run by default. A teammate says: 'So agents can now install anything.' What's the catch?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The scripts still run, but only for packages you had before",
+          "correct": false,
+          "feedback": "Old or new, a dependency needs your approval."
+        },
+        {
+          "id": "b",
+          "text": "A new package can add itself to your approval list",
+          "correct": false,
+          "feedback": "The list is in your project. A dependency can't edit it by being installed."
+        },
+        {
+          "id": "c",
+          "text": "The package's code still runs when a test imports it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The change covers new packages but not updated ones",
+          "correct": false,
+          "feedback": "Approvals are tied to a version by default, so updates count as well."
+        }
+      ],
+      "explanation": "Agents install a package to **use** it, and the next test run executes it. Two more catches: check `npm -v`, because in December 2026 the Node LTS releases still came with npm 11 or older, which run these scripts. And in a stranger's repo, the stranger wrote the approval list."
+    },
+    {
+      "id": "look-safely",
+      "type": "scenario",
+      "prompt": "A stranger's repo might fix the bug you've been chasing for a week. You'd like your agent's opinion on it.",
+      "start": "open",
+      "nodes": [
+        {
+          "id": "open",
+          "text": "The repo is cloned. What do you do first?",
+          "choices": [
+            {
+              "text": "Start the agent there in read-only mode and ask it",
+              "next": "owned",
+              "quality": "bad",
+              "feedback": "Read-only limits the agent. The repo's own start-up hook isn't the agent."
+            },
+            {
+              "text": "Read its agent settings and scripts in a text viewer",
+              "next": "found",
+              "quality": "good",
+              "feedback": "Boring, thirty seconds, and nothing runs."
+            },
+            {
+              "text": "Check that the project has plenty of stars first",
+              "next": "found",
+              "quality": "ok",
+              "feedback": "Stars are for sale. You read the files anyway, luckily."
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "text": "There's a start-up hook that downloads a file from `cdn.example`. The rest looks useful. Now what?",
+          "choices": [
+            {
+              "text": "Delete the hook, then open the repo as usual",
+              "next": "owned",
+              "quality": "ok",
+              "feedback": "There was a second one, in a subfolder."
+            },
+            {
+              "text": "Open it in a throwaway VM with none of your keys",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "Let it do its worst. There is nothing there."
+            },
+            {
+              "text": "Open it with approvals on, so every command asks first",
+              "next": "owned",
+              "quality": "bad",
+              "feedback": "Approvals are for the agent's commands. A hook doesn't ask."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Curious and intact",
+          "text": "The fix was real. So was the hook. Only one of them made it home.",
+          "success": true
+        },
+        {
+          "id": "owned",
+          "title": "It ran",
+          "text": "Your shell history now has a line you never typed.",
+          "success": false
+        }
+      ],
+      "explanation": "Look first without running anything, then run it where there's nothing to steal. Removing the one bad hook you found assumes that you found them all."
+    }
+  ],
+  "takeaway": "Before starting an agent in someone else's repo, open its agent settings, tool servers and package scripts in a plain text viewer."
+}

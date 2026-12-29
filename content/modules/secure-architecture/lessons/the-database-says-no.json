@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "id": "the-database-says-no",
+  "kind": "lesson",
+  "title": "Let the Database Say No",
+  "goal": "You'll be able to read a row-level security policy and predict what it lets through.",
+  "minutes": 5,
+  "steps": [
+    {
+      "visual": {
+        "kind": "code",
+        "language": "sql",
+        "lines": [
+          "ALTER TABLE reports",
+          "  ENABLE ROW LEVEL SECURITY;",
+          "",
+          "CREATE POLICY own_firm ON reports",
+          "  USING (firm_id =",
+          "    current_setting('app.firm')::uuid);"
+        ],
+        "caption": "The app sets `app.firm` at the start of each request."
+      },
+      "id": "rls-idea",
+      "type": "concept",
+      "title": "A bouncer inside the table",
+      "body": "Plumbline stores building inspections for many firms in shared tables. **Row-level security** (RLS) moves the filter *into* PostgreSQL. Forget the `WHERE`, and the database adds it.\n\nIt becomes interesting when many developers, or a reporting tool, query one pool."
+    },
+    {
+      "id": "nobody-set-it",
+      "type": "choice",
+      "prompt": "A reports table has the policy `firm_id = current_setting('app.firm')::uuid`. A new script runs `SELECT * FROM reports` as the app role, on a fresh connection, without setting `app.firm`. What comes back?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "An error, because the setting does not exist",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Every row, because no firm was asked for",
+          "correct": false,
+          "feedback": "This is the fear. The policy fails in the safe direction."
+        },
+        {
+          "id": "o3",
+          "text": "No rows, because nothing matches the policy",
+          "correct": false,
+          "feedback": "That is what `current_setting('app.firm', true)` would do: it returns null instead of failing."
+        },
+        {
+          "id": "o4",
+          "text": "The rows of the firm that was active last",
+          "correct": false,
+          "feedback": "A new connection has no \"last\"."
+        }
+      ],
+      "explanation": "It **fails closed**: loudly, without leaking. With `true` as a second argument you get \"no rows\" on a *fresh* connection. On a reused one the setting can be an empty string, and `''::uuid` is an error too. The dependable quiet version: `nullif(current_setting('app.firm', true), '')::uuid`."
+    },
+    {
+      "id": "force-is-on",
+      "type": "simulate",
+      "prompt": "`FORCE ROW LEVEL SECURITY` makes a policy apply even to the table's owner. On your test database, find a case where FORCE is on and *other firms' reports still come out*.",
+      "intro": "You run SELECT * FROM reports with the firm set to Alder & Sons.",
+      "controls": [
+        {
+          "id": "role",
+          "label": "The app logs in as",
+          "options": [
+            {
+              "id": "owner",
+              "label": "The table's owner"
+            },
+            {
+              "id": "super",
+              "label": "A superuser"
+            },
+            {
+              "id": "app",
+              "label": "A plain app role"
+            }
+          ]
+        },
+        {
+          "id": "mode",
+          "label": "Table setting",
+          "options": [
+            {
+              "id": "enable",
+              "label": "ENABLE only"
+            },
+            {
+              "id": "force",
+              "label": "ENABLE + FORCE"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "role": "owner",
+            "mode": "enable"
+          },
+          "output": "All firms, 48,210 rows.\nOwners skip their own policies unless you say FORCE. It is off here, so keep looking.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Owner role",
+                "icon": "👑",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🛂"
+              },
+              {
+                "id": "n3",
+                "label": "All firms",
+                "icon": "📚",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "walks past",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "owner",
+            "mode": "force"
+          },
+          "output": "Alder & Sons only, 212 rows.\nFORCE did its job.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Owner role",
+                "icon": "👑"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "One firm",
+                "icon": "📄",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "app"
+          },
+          "output": "Alder & Sons only, 212 rows.\nA role that owns nothing cannot skip the policy.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App role",
+                "icon": "🧑‍🔧"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "One firm",
+                "icon": "📄",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "super",
+            "mode": "enable"
+          },
+          "output": "All firms, 48,210 rows.\nNow switch FORCE on. Surely that helps?",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Superuser",
+                "icon": "🦸",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🛂"
+              },
+              {
+                "id": "n3",
+                "label": "All firms",
+                "icon": "📚",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "walks past",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "super",
+            "mode": "force"
+          },
+          "output": "All firms, 48,210 rows. FORCE is on.\n\nSuperusers and roles with BYPASSRLS always skip policies. No error, no warning.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Superuser",
+                "icon": "🦸",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🛂"
+              },
+              {
+                "id": "n3",
+                "label": "All firms",
+                "icon": "📚",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "walks past",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "RLS protects you only from roles it applies to. Many apps connect as the role that ran the migrations, which owns every table. Ask \"which role does the app log in as, and does it own the tables?\""
+    },
+    {
+      "id": "using-with-check",
+      "type": "blank",
+      "prompt": "A firm may edit its own reports, and must not hand one over to another firm by changing `firm_id`. Complete the policy.",
+      "template": "CREATE POLICY edit_own ON reports\n  FOR UPDATE\n  -- rows you may pick up:\n  {{1}} (firm_id = my_firm())\n  -- what they may look like afterwards:\n  {{2}} (firm_id = my_firm());",
+      "answers": [
+        "USING",
+        "WITH CHECK"
+      ],
+      "distractors": [
+        "WHERE",
+        "HAVING",
+        "RETURNING"
+      ],
+      "code": true,
+      "explanation": "`USING` judges the row before the change, `WITH CHECK` judges it after. If you leave out `WITH CHECK` here, PostgreSQL reuses `USING`. Trouble starts when someone writes `WITH CHECK (true)` to make an error go away."
+    },
+    {
+      "id": "two-policies",
+      "type": "choice",
+      "prompt": "A table has a policy: \"a firm sees its own reports\". A developer wants to hide drafts, so she adds a second one: `CREATE POLICY no_drafts ON reports FOR SELECT USING (published)`. What does a firm see now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Its own reports, plus every firm's published ones",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Its own reports, but only the published ones",
+          "correct": false,
+          "feedback": "That is what she wanted. It needs `AS RESTRICTIVE`."
+        },
+        {
+          "id": "o3",
+          "text": "Its own reports, since the older policy wins",
+          "correct": false,
+          "feedback": "Policies have no order. They are combined."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing, since two policies cancel each other",
+          "correct": false,
+          "feedback": "They are combined, not cancelled."
+        }
+      ],
+      "explanation": "Ordinary policies are **permissive** and are joined with OR. Each one you add can only show *more*. To narrow, write `AS RESTRICTIVE`, which is joined with AND. In review, treat a second policy on one table as a yellow flag."
+    },
+    {
+      "id": "rls-price",
+      "type": "choice",
+      "prompt": "Plumbline wants row-level security on all 60 tables. The lead asks: \"What will it cost us?\" Which answer is honest?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Slower queries, and rows that vanish silently",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A rewrite, since each query needs its filter taken out",
+          "correct": false,
+          "feedback": "Existing filters keep working next to the policy. Many teams keep both."
+        },
+        {
+          "id": "o3",
+          "text": "One database login for each firm, to tell them apart",
+          "correct": false,
+          "feedback": "One app role is enough, because the firm comes from a setting."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing much, as the database was filtering rows anyway",
+          "correct": false,
+          "feedback": "It was filtering when *you* asked. Now it does so on every query, in its own order."
+        }
+      ],
+      "explanation": "PostgreSQL checks the policy *before* most conditions in your query, so a useful index may go unused. Measure your slowest pages first. And a hidden row looks just like a missing one, so tell the people who debug. Often worth it, never free."
+    },
+    {
+      "id": "does-rls-help",
+      "type": "swipe",
+      "prompt": "Plumbline's RLS works and the app role cannot skip it. The app sets the firm for each request. Does RLS stop this?",
+      "leftLabel": "Stops it",
+      "rightLabel": "Does not",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A new endpoint forgets the firm filter",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A bug sets the wrong firm for a request",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A hasty `JOIN` in a report crosses firms",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Someone reads a colleague's draft in the same firm",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "SQL injection that also runs `SET app.firm`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A shared storage bucket serves another firm's photo",
+          "side": "right"
+        }
+      ],
+      "explanation": "RLS catches *forgotten filters*. It believes whatever firm it is told, so a wrong setting or injected SQL that changes it walks through. And it guards tables only: files, caches and search indexes need their own walls."
+    }
+  ],
+  "takeaway": "Row-level security guards you only from roles it applies to. Let the app log in as a role that owns nothing and skips nothing, and measure the slowest queries."
+}

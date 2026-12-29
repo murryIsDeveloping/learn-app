@@ -1,0 +1,584 @@
+{
+  "schemaVersion": 1,
+  "id": "delivery-boss",
+  "kind": "boss",
+  "title": "Boss: The Wind Farm",
+  "goal": "You'll be able to follow trust from a pull request to a turbine, and find where a stranger gets in.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "what-applies",
+      "type": "multi",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "The agent",
+            "detail": "Open source. Updates itself over HTTPS from mirrors that customers run",
+            "icon": "🌬️"
+          },
+          {
+            "label": "Customers' models",
+            "detail": "Python files, uploaded and run in one shared Kubernetes cluster",
+            "icon": "🧠"
+          },
+          {
+            "label": "Releases",
+            "detail": "GitHub Actions takes a role in AWS, with no stored keys",
+            "icon": "🚀"
+          },
+          {
+            "label": "Infrastructure",
+            "detail": "Terraform. A plan with cloud access runs on every pull request, strangers' included",
+            "icon": "🧱"
+          }
+        ]
+      },
+      "prompt": "This is the plan for Gustline, which predicts when wind turbines need repairs. Which risks does it bring in?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A stranger's pull request runs with cloud credentials",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A customer's model escapes to other customers' pods",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Turbines install a build that was never released",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Someone who taps the mirror's cable alters an update",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A leaked cloud key from the build system works for years",
+          "correct": false
+        }
+      ],
+      "explanation": "Public code, uploaded models and self-updating agents each bring one. HTTPS protects an update *between mirror and turbine*. It says nothing about what the mirror's owner put there. And with no stored keys, a thief in the build gets hours, not years."
+    },
+    {
+      "id": "two-lines",
+      "type": "spot",
+      "prompt": "This is how Gustline releases its agent. The repository is public. Tap the **two** lines you would block in review.",
+      "language": "yaml",
+      "code": [
+        "on:",
+        "  push: { tags: ['v*'] }",
+        "  issue_comment: { types: [created] }",
+        "jobs:",
+        "  test:",
+        "    uses: ./.github/workflows/test.yml",
+        "  release:",
+        "    needs: test",
+        "    runs-on: ubuntu-latest",
+        "    permissions: { id-token: write, contents: read }",
+        "    steps:",
+        "      - uses: actions/checkout@3d8c0e7...  # v7, full hash",
+        "      - run: echo \"Note: ${{ github.event.comment.body }}\"",
+        "      - run: ./publish.sh"
+      ],
+      "targets": [
+        3,
+        13
+      ],
+      "explanation": "Anybody on the internet can comment, and each comment starts a job that may ask for the release identity. The `echo` then pastes that comment into a shell script. `id-token: write` is right for a release job, *if* only releases can start it. Tests run in a separate job, as they should."
+    },
+    {
+      "id": "chain",
+      "type": "simulate",
+      "prompt": "You test Gustline's setup with permission. You can push a branch, but not merge or release. Find a setup that *stops you* from reaching production.",
+      "intro": "Your branch contains your own workflow. It asks AWS for a role.",
+      "controls": [
+        {
+          "id": "trust",
+          "label": "The cloud trusts",
+          "options": [
+            {
+              "id": "any",
+              "label": "Any run in this repository"
+            },
+            {
+              "id": "env",
+              "label": "Only the \"release\" environment"
+            }
+          ]
+        },
+        {
+          "id": "envrule",
+          "label": "That environment",
+          "options": [
+            {
+              "id": "tags",
+              "label": "Accepts only release tags, after approval"
+            },
+            {
+              "id": "open",
+              "label": "Accepts any branch"
+            }
+          ]
+        },
+        {
+          "id": "role",
+          "label": "The role",
+          "options": [
+            {
+              "id": "admin",
+              "label": "May do everything"
+            },
+            {
+              "id": "narrow",
+              "label": "May upload one file"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "trust": "any",
+            "role": "admin"
+          },
+          "output": "Your branch got the role. The role can do everything.\nThe environment settings never mattered: nobody asked about them.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your branch",
+                "icon": "🌿",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Cloud role",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "accepted",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "everything",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "trust": "any",
+            "role": "narrow"
+          },
+          "output": "Your branch got the role. It can replace one file: the agent that every turbine downloads.\n\n\"Narrow\" was not small.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your branch",
+                "icon": "🌿",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Cloud role",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Every turbine",
+                "icon": "🌬️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "accepted",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "one file",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "trust": "env",
+            "envrule": "open"
+          },
+          "output": "Your workflow says \"environment: release\". Nothing objects.\nThe rule was exact. The environment let anyone in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your branch",
+                "icon": "🌿",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "\"release\"",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Production",
+                "icon": "🏭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "just asks",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "role",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "trust": "env",
+            "envrule": "tags"
+          },
+          "output": "Your workflow says \"environment: release\".\nGitHub: only release tags, and an approval. A separate rule decides who may create such tags. You have neither. Stopped.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your branch",
+                "icon": "🌿"
+              },
+              {
+                "id": "n2",
+                "label": "\"release\"",
+                "icon": "🚪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Stopped",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Trust is a chain: branch, environment, role, file, turbine. Each link was \"configured\", and only one pair of settings holds. Follow the *whole* path. And judge a permission by what it reaches: one file can be every turbine."
+    },
+    {
+      "id": "enough-on-its-own",
+      "type": "swipe",
+      "prompt": "Gustline runs customers' uploaded Python models in one shared Kubernetes cluster. Which measures really separate customers from each other?",
+      "leftLabel": "Not a wall",
+      "rightLabel": "A real wall",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "One namespace for each customer",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A sandboxed runtime for each model",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A NetworkPolicy, in a cluster whose plugin ignores it",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Separate machines for each customer",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A scan of uploaded files for known malware",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A label with `warn: restricted`",
+          "side": "left"
+        }
+      ],
+      "explanation": "Most of these help: they catch mistakes and slow people down. The ignored NetworkPolicy does nothing at all. Uploaded models are *strangers' code*, so ask of each measure: \"if the code is hostile, does this stop it, or only notice it?\""
+    },
+    {
+      "id": "name-it",
+      "type": "match",
+      "prompt": "Match each finding in a delivery pipeline to its name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "May hand an admin role to a new function",
+          "right": "Privilege escalation path"
+        },
+        {
+          "id": "p2",
+          "left": "A stranger's code runs next to the secrets",
+          "right": "Pwn request"
+        },
+        {
+          "id": "p3",
+          "left": "An old organisation name is registered again",
+          "right": "Namespace reuse"
+        },
+        {
+          "id": "p4",
+          "left": "A trust rule still welcomes an outsider after clean-up",
+          "right": "Persistence"
+        }
+      ],
+      "explanation": "The escalation path and the persistence are often one story: an intruder climbs up, then leaves a door open. That is why \"we changed all the passwords\" does not finish an incident. Look for new trust, not only for stolen secrets."
+    },
+    {
+      "id": "matters-most",
+      "type": "choice",
+      "prompt": "Gustline's turbines fetch updates from mirrors that customers run. There are four findings, and time to fix one this week. Which one?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Turbines install any file with a valid receipt",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Ten developers can read the password of the live sensor database",
+          "correct": false,
+          "feedback": "Serious, and next. You know all ten, and can change the password in an hour."
+        },
+        {
+          "id": "o3",
+          "text": "The malware scan missed two of five test models",
+          "correct": false,
+          "feedback": "It will always miss some. The sandbox has to hold, not the scan."
+        },
+        {
+          "id": "o4",
+          "text": "Reads of customers' sensor files are not recorded",
+          "correct": false,
+          "feedback": "You would regret it after a break-in. It does not let anyone in."
+        }
+      ],
+      "explanation": "Anyone on GitHub can produce a valid receipt for their own build. So whoever controls a mirror can run code on turbines. Rank by three things: who can do it, what it reaches, and how hard it is to undo. Machines in the sea are hard to undo."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "Each of these Gustline changes was approved on its own. Which pair together lets an outsider take production credentials?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Plans run for strangers too + plans use an admin role",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "No stored cloud keys + a trust rule for any branch",
+          "correct": false,
+          "feedback": "A real gap, for insiders. Only people with write access can push a branch."
+        },
+        {
+          "id": "o3",
+          "text": "Tests run for strangers too + tests get no secrets",
+          "correct": false,
+          "feedback": "Their code runs, and finds nothing to take."
+        },
+        {
+          "id": "o4",
+          "text": "Customers upload models + scans miss new malware",
+          "correct": false,
+          "feedback": "A risk for the cluster. The release credentials are not there."
+        }
+      ],
+      "explanation": "GitHub gives forks no credentials by default; here somebody chose a trigger that does. A plan runs code from the pull request. With a read-only role that costs little. With an admin role, a stranger needs one pull request. Both choices sounded sensible: \"check early\" and \"avoid permission errors\"."
+    },
+    {
+      "id": "design-day",
+      "type": "scenario",
+      "prompt": "You advise Gustline, which updates software on wind turbines. The lead asks: \"What are the three decisions we'll regret if we get them wrong?\" Take them one at a time.",
+      "start": "first",
+      "nodes": [
+        {
+          "id": "first",
+          "text": "\"First: how do turbines decide what to install?\"",
+          "choices": [
+            {
+              "text": "They check the receipt: our repository, a release tag",
+              "next": "second",
+              "quality": "good",
+              "feedback": "The machine itself refuses. It does not trust the network or the storage."
+            },
+            {
+              "text": "They install only from approved mirrors, over HTTPS",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "HTTPS proves which mirror answered. It says nothing about who put the file there."
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "text": "\"Second: who can cause a release?\"",
+          "choices": [
+            {
+              "text": "A protected tag, plus one approval by another person",
+              "next": "third",
+              "quality": "good",
+              "feedback": "Two people, and a rule that the cloud can check as well."
+            },
+            {
+              "text": "Any senior developer, once all the tests have passed",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "One stolen session is enough. Tests catch mistakes, not a careful intruder."
+            },
+            {
+              "text": "Only the lead, so that we always know who did it",
+              "next": "slow",
+              "quality": "ok",
+              "feedback": "Clear, and it stops when the lead is on holiday, or is phished."
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "text": "\"Hm. I do go on holiday.\" So?",
+          "choices": [
+            {
+              "text": "Two people for each release: one tags it, another approves",
+              "next": "third",
+              "quality": "good",
+              "feedback": "No single person, and no single point of failure."
+            },
+            {
+              "text": "A deputy gets the same rights, for when the lead is away",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "Now either of two accounts is enough on its own. The risk doubled."
+            }
+          ]
+        },
+        {
+          "id": "third",
+          "text": "\"Third: when it goes wrong anyway?\"",
+          "choices": [
+            {
+              "text": "An alarm for odd releases, and a tested way back",
+              "next": "won",
+              "quality": "good",
+              "feedback": "You find out quickly, and you can act."
+            },
+            {
+              "text": "Two people go through the release log together every Monday",
+              "next": "late",
+              "quality": "ok",
+              "feedback": "Good habit. A bad release on Tuesday gets six quiet days."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "won",
+          "title": "They will not regret these",
+          "text": "Origin is checked at the turbine, two people release, and a bad day has an alarm and a way back.",
+          "success": true
+        },
+        {
+          "id": "late",
+          "title": "Good walls, no smoke detector",
+          "text": "Prevention is solid. When it fails, you find out next Monday.",
+          "success": false
+        },
+        {
+          "id": "lost",
+          "title": "One weak link",
+          "text": "Everything after that link was built with care, and it does not matter.",
+          "success": false
+        }
+      ],
+      "explanation": "The three decisions fit almost any product: **what do we accept as genuine, who can make something genuine, and how do we find out when that fails?** They worked for logins, tenants and keys as well."
+    }
+  ],
+  "takeaway": "Before something ambitious starts, ask: what will this system believe, who can make it believe that, and how would we find out it was fooled?",
+  "mission": {
+    "title": "Read how a pull request steals secrets",
+    "brief": "GitHub Security Lab's article made the term \"pwn request\" famous. It shows the exact patterns, so you will recognise them in any project you meet.",
+    "minutes": 20,
+    "steps": [
+      "Search for \"GitHub Security Lab preventing pwn requests\" and open the article on securitylab.github.com.",
+      "Find the unsafe example. Name its two halves: the stranger's code and the secret.",
+      "Find the safer pattern with two workflows. Say what travels between them, and why it is still untrusted.",
+      "Open the workflow files of a public project that you like. Only read: which triggers does it use?"
+    ],
+    "done": "A list of the triggers in one public project, with \"outsider can influence it: yes/no\" beside each.",
+    "caution": "Read only. Do not open test pull requests or comments on projects that are not yours. If you find a real problem, look for the project's security policy and report it privately."
+  }
+}

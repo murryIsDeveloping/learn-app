@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 1,
+  "id": "opening-boss",
+  "kind": "boss",
+  "title": "Boss: The Open-Door Ogre",
+  "goal": "You'll be able to find what goes wrong when one app opens itself to outsiders in four ways.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "first-look",
+      "type": "multi",
+      "prompt": "Read the plan for Pawtal, booking software for vet clinics. Nobody has listed the risks yet. Which ones does *this* plan bring?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A clinic's URL that points into Pawtal's own network",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A forged webhook that makes Pawtal change a booking",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A clinic's old address, claimed by a stranger",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A partner's code that reads the page a vet has open",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "One breached partner with tokens for many clinics",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "Stolen password hashes of a chain's staff",
+          "correct": false
+        }
+      ],
+      "explanation": "The other three are real risks of a slightly different app: one that *receives* webhooks, one that runs plugins in its page, one that keeps passwords for chain staff. Check which way each arrow points, and on whose machine the code runs.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Web address",
+            "icon": "🌐",
+            "detail": "Each clinic uses its own, such as book.happypaws.example"
+          },
+          {
+            "label": "Events",
+            "icon": "📮",
+            "detail": "Pawtal sends new bookings to a URL the clinic enters"
+          },
+          {
+            "label": "Partner apps",
+            "icon": "🔌",
+            "detail": "Run on their own servers and call our API"
+          },
+          {
+            "label": "Chains",
+            "icon": "🏢",
+            "detail": "Staff can only sign in with their company login"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leaving",
+      "type": "choice",
+      "prompt": "Happy Paws leaves the VetGroup chain, but keeps its Pawtal account under a new owner. Look at what is still set up. What keeps telling VetGroup about every new booking?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The clinic's web address",
+          "correct": false,
+          "feedback": "The clinic holds that name. It can stay as it is."
+        },
+        {
+          "id": "o2",
+          "text": "The webhook for new bookings",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The PetSure partner app",
+          "correct": false,
+          "feedback": "It talks to PetSure. Worth a review, but not a line to VetGroup."
+        },
+        {
+          "id": "o4",
+          "text": "The switched-off company login",
+          "correct": false,
+          "feedback": "Off, and the sessions are gone. The part everyone remembers."
+        }
+      ],
+      "explanation": "Switching off SSO felt like the end. But data also leaves by *push*, and a webhook needs no login. After a split, look at every place where data goes out, not only at who can come in.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Web address",
+            "icon": "🌐",
+            "detail": "book.happypaws.example, DNS held by the clinic"
+          },
+          {
+            "label": "Webhook",
+            "icon": "📮",
+            "detail": "ledgerly.example/in/4471, entered by the chain's head office"
+          },
+          {
+            "label": "Partner app",
+            "icon": "🔌",
+            "detail": "PetSure, approved by the clinic in March"
+          },
+          {
+            "label": "VetGroup login",
+            "icon": "🏢",
+            "detail": "Switched off on Monday, sessions ended"
+          }
+        ]
+      }
+    },
+    {
+      "id": "endings",
+      "type": "match",
+      "prompt": "A clinic leaves a vet chain and takes its booking account along. Each leftover needs its own ending. Match them.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A webhook to the chain's server",
+          "right": "Delete it, and use a new secret for the next one"
+        },
+        {
+          "id": "p2",
+          "left": "A partner app the chain approved",
+          "right": "Revoke it, and let the new owner decide again"
+        },
+        {
+          "id": "p3",
+          "left": "Staff who only had the chain's login",
+          "right": "Invite each of them to a new account"
+        },
+        {
+          "id": "p4",
+          "left": "A web address under the chain's domain",
+          "right": "Move to a name that the clinic controls"
+        }
+      ],
+      "explanation": "The webhook and the partner app get mixed up. One *sends* data to an address, so the address must go. The other *fetches* data with a token, so the token must go. The decision to share it belongs to the new owner."
+    },
+    {
+      "id": "partner-day",
+      "type": "scenario",
+      "prompt": "Handle a partner's bad day at a booking platform.",
+      "start": "call",
+      "nodes": [
+        {
+          "id": "call",
+          "text": "You run a vet booking platform. PetSure, an insurance partner connected to 400 clinics, emails: \"We may have had an incident. Investigating.\"",
+          "choices": [
+            {
+              "text": "Ask them which clinics are affected before you act.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "A fair question. Their answer takes nine days, an export takes an hour."
+            },
+            {
+              "text": "Suspend PetSure's access, then read the logs.",
+              "next": "quiet",
+              "quality": "good",
+              "feedback": "Reversible, and it buys time to think. 400 clinics lose a feature today."
+            },
+            {
+              "text": "Lower PetSure's rate limit while they investigate.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "A slower leak. It's still valid access."
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "text": "Access is off. At 14:00 a clinic calls: \"Our accounts software has had no new bookings since last night. Is Pawtal down?\" It isn't. Bookings are being sent, and accepted.",
+          "choices": [
+            {
+              "text": "Send last night's bookings to the clinic's URL again.",
+              "next": "gift",
+              "quality": "bad",
+              "feedback": "Helpful. Which URL is that, since last night?"
+            },
+            {
+              "text": "Compare each clinic's webhook URL with last week's.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "312 of them changed at 02:10, by PetSure's token."
+            },
+            {
+              "text": "Restore PetSure, since clinics are losing work.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "The clinic uses other software. And the thief says thanks."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Contained, twice",
+          "text": "The tokens were dead, but 312 webhooks still pointed at the attacker. You restore them and tell the clinics.",
+          "success": true
+        },
+        {
+          "id": "gift",
+          "title": "Delivered to the thief",
+          "text": "The attacker had changed the URL. He now has last night's bookings in duplicate.",
+          "success": false
+        },
+        {
+          "id": "late",
+          "title": "Contained by the newspapers",
+          "text": "The access was valid all the way through.",
+          "success": false
+        }
+      ],
+      "explanation": "A **kill switch** stops what a partner can do *next*. It doesn't undo what it already changed. So logs must show which partner changed what, and cutting someone off includes checking what they left behind."
+    },
+    {
+      "id": "settings-code",
+      "type": "spot",
+      "prompt": "Partner apps may change a vet clinic's settings. Tap the line that lets a hacked partner keep receiving bookings after its tokens are revoked.",
+      "language": "typescript",
+      "code": [
+        "partnerApi.patch(\"/settings\", async (req, res) => {",
+        "  requireScope(req.token, \"settings:write\");",
+        "  const clinic = await clinics.ofToken(req.token);",
+        "  const change = pick(req.body, [",
+        "    \"openingHours\",",
+        "    \"holidayNote\",",
+        "    \"webhookUrl\",",
+        "    \"reminderText\",",
+        "  ]);",
+        "  await checkPublicUrls(change);",
+        "  await settings.update(clinic.id, change);",
+        "  await audit.log(req.partner.id, clinic.id, change);",
+        "  res.json(change);",
+        "});"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "Opening hours are a setting. Where the data *goes* is a power. The URL check passes, because the attacker's server is perfectly public. Take `webhookUrl` off the list, and let a person at the clinic confirm that change. The scope and the log are fine."
+    },
+    {
+      "id": "not-theirs",
+      "type": "choice",
+      "prompt": "VetGroup, a chain, signs in to a booking platform through its own directory. A valid token arrives from it, with the email of Anna, who owns an unrelated clinic. What should the platform do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Treat it as a VetGroup user, not as Anna",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Open Anna's account, as the signature is valid",
+          "correct": false,
+          "feedback": "The signature proves that VetGroup said it. Not that it's true."
+        },
+        {
+          "id": "o3",
+          "text": "Open Anna's account, and email her a notice",
+          "correct": false,
+          "feedback": "A polite note about a break-in."
+        },
+        {
+          "id": "o4",
+          "text": "Ask VetGroup's admin whether it is Anna",
+          "correct": false,
+          "feedback": "The admin controls that directory. You'd be asking the claimant."
+        }
+      ],
+      "explanation": "Issuer plus its fixed ID makes this a VetGroup person who has a strange email. No link to Anna's clinic, no drama. Signed means \"they said so\", and VetGroup has no say over Anna.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "VetGroup login",
+            "icon": "🏢"
+          },
+          {
+            "id": "n2",
+            "label": "Booking platform",
+            "icon": "🐾"
+          },
+          {
+            "id": "n3",
+            "label": "Anna's clinic",
+            "icon": "🐈"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "anna@solo-vet.example",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "?",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain",
+      "type": "choice",
+      "prompt": "A clinic forgot its DNS record, so a stranger now runs `book.happypaws.example`. Pawtal's login page still returns partner-app users to any address on `happypaws.example`. What does the pair give the stranger?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The clinic's whole DNS account",
+          "correct": false,
+          "feedback": "They hold one name, not the account."
+        },
+        {
+          "id": "o1",
+          "text": "Login codes meant for the real app",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The clinic's old booking records",
+          "correct": false,
+          "feedback": "Tempting, but the page starts out empty."
+        },
+        {
+          "id": "o2",
+          "text": "The platform's own signing keys",
+          "correct": false,
+          "feedback": "Those never travel through a browser."
+        }
+      ],
+      "explanation": "After login, a code goes to the return address, and this list accepts every address on the domain. A boring DNS leftover now collects login codes. Other protections may make a stolen code useless on its own, but don't lean on that. List exact return addresses.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "User",
+            "icon": "🐕"
+          },
+          {
+            "id": "n2",
+            "label": "Login page",
+            "icon": "✅"
+          },
+          {
+            "id": "n3",
+            "label": "Clinic's name",
+            "icon": "🌐"
+          },
+          {
+            "id": "n4",
+            "label": "A stranger",
+            "icon": "🕵️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "signs in",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "returns to",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n3",
+            "label": "now runs it",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-first",
+      "type": "choice",
+      "prompt": "Before its launch, a vet booking platform has four open findings and one free engineer. No partner or chain is live yet, but anyone can open a trial account. Which finding should she start with?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The webhook sender",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The partner tokens",
+          "correct": false,
+          "feedback": "Close second. It gets harder with every partner, but there are none yet."
+        },
+        {
+          "id": "o3",
+          "text": "The freed addresses",
+          "correct": false,
+          "feedback": "Needs a clinic to leave first. Do it before that happens."
+        },
+        {
+          "id": "o4",
+          "text": "The chain sessions",
+          "correct": false,
+          "feedback": "Needs a chain, and then a firing. You have time."
+        }
+      ],
+      "explanation": "The scanner rated the tokens higher, and the sender takes longest. But three of the four wait for an event: a partner, a departure, a firing. The sender can be used tonight by anyone with a trial account. Ask \"who can do this today?\" before you look at the score.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Webhook sender",
+            "icon": "📮",
+            "detail": "Reaches internal servers. Scanner: medium. 4 days"
+          },
+          {
+            "label": "Partner tokens",
+            "icon": "🎟️",
+            "detail": "Never expire. Scanner: high. 2 days"
+          },
+          {
+            "label": "Freed addresses",
+            "icon": "🌐",
+            "detail": "Claimable at once. Scanner: not found. 2 days"
+          },
+          {
+            "label": "Chain sessions",
+            "icon": "🏢",
+            "detail": "Survive a firing by 8 hours. Scanner: medium. 1 day"
+          }
+        ]
+      }
+    },
+    {
+      "id": "best-reply",
+      "type": "choice",
+      "prompt": "You ask the founder of a vet booking platform: \"What happens when a clinic leaves?\" Which reply worries you least?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"Tokens and webhooks stop, and we hold its address for a year.\"",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "\"We delete its account and all of its data within the hour.\"",
+          "correct": false,
+          "feedback": "Thorough inside. Its DNS record still points at you, and the name is free."
+        },
+        {
+          "id": "o3",
+          "text": "\"Our terms say it must remove its DNS record and its apps.\"",
+          "correct": false,
+          "feedback": "Some will. Design for the one that has already gone home."
+        },
+        {
+          "id": "o4",
+          "text": "\"Its admin gets a checklist, and support helps with each step.\"",
+          "correct": false,
+          "feedback": "Kind, and it depends on someone who no longer cares."
+        }
+      ],
+      "explanation": "The other three rely on the clinic doing something, or forget what lives outside the account. A good answer covers the name, the tokens and the pushes, and works even if nobody at the clinic lifts a finger."
+    }
+  ],
+  "takeaway": "For anything you open to outsiders, design the last day first: how it is revoked, who gets told, and what stays behind.",
+  "mission": {
+    "title": "Interview a permission page",
+    "brief": "You already approve connected apps. Looking at them as their designer shows how much a single \"Allow\" can carry.",
+    "minutes": 10,
+    "steps": [
+      "Open the connected-apps page of one personal account, such as Google, GitHub or Slack.",
+      "Pick two apps and read what each may do.",
+      "For each, ask: if this app were breached tonight, what could be read?",
+      "Remove one that you no longer use."
+    ],
+    "done": "One app removed, or one sentence for each app on why it deserves its access.",
+    "caution": "Use a personal account. For a work account, ask whoever manages it before you remove anything."
+  }
+}

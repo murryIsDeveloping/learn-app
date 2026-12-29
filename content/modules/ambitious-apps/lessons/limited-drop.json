@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "id": "limited-drop",
+  "kind": "lesson",
+  "title": "\"Let's do a limited drop\"",
+  "goal": "You'll be able to design scarce sales that bots can't simply win or block.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A national park releases 200 campsites at 09:00. A site you select is held for 15 minutes while you pay. At 09:01 all 200 are held. At 09:16 almost none are paid for, and at 09:17 all are held again. What is going on?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Campers can't make up their minds this year",
+          "correct": false,
+          "feedback": "200 of them, all at 09:17?"
+        },
+        {
+          "id": "o4",
+          "text": "The site is counting the campsites wrongly",
+          "correct": false,
+          "feedback": "The count is right. That's how they do it."
+        },
+        {
+          "id": "o1",
+          "text": "Someone is holding stock without buying it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The payment provider is down that morning",
+          "correct": false,
+          "feedback": "Then the holds would end and nobody would re-take them so fast."
+        }
+      ],
+      "explanation": "It's **denial of inventory**: a bot fills every basket and never pays. A rival might do it. A reseller may use the same trick while he looks for buyers. No rule was broken. The hold is the weapon.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "09:00",
+            "detail": "200 campsites open",
+            "icon": "🏕️"
+          },
+          {
+            "label": "09:01",
+            "detail": "200 held",
+            "icon": "🛒"
+          },
+          {
+            "label": "09:16",
+            "detail": "3 paid",
+            "icon": "💳"
+          },
+          {
+            "label": "09:17",
+            "detail": "200 held",
+            "icon": "🛒"
+          }
+        ]
+      }
+    },
+    {
+      "id": "names",
+      "type": "match",
+      "prompt": "Match each scarce-sale trick to what the person gets out of it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Scalping",
+          "right": "Buys the stock to resell it dearer"
+        },
+        {
+          "id": "p2",
+          "left": "Denial of inventory",
+          "right": "Buys nothing, blocks everyone"
+        },
+        {
+          "id": "p3",
+          "left": "Sniping",
+          "right": "Acts in the last second, so nobody can answer"
+        },
+        {
+          "id": "p4",
+          "left": "Shill bidding",
+          "right": "Pushes the price up with fake rivals"
+        }
+      ],
+      "explanation": "Scalpers and basket-blockers use similar bots, so they're often confused. A scalper pays, so limits per person hurt him. A blocker never pays, so what hurts him is short holds, or a deposit."
+    },
+    {
+      "id": "drop-lab",
+      "type": "simulate",
+      "prompt": "Give ordinary campers a fair chance at 200 campsites.",
+      "intro": "2,000 people want one. A bot can click 1,000 times faster than any of them.",
+      "controls": [
+        {
+          "id": "how",
+          "label": "Who gets a site",
+          "options": [
+            {
+              "id": "first",
+              "label": "First come, first served"
+            },
+            {
+              "id": "draw",
+              "label": "A draw among all who enter"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "One entry per",
+          "options": [
+            {
+              "id": "account",
+              "label": "Free account"
+            },
+            {
+              "id": "person",
+              "label": "Verified booking name, shown on arrival"
+            },
+            {
+              "id": "fee",
+              "label": "£40 entry fee, never returned"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "how": "first",
+            "who": "account"
+          },
+          "output": "Bot: 188 sites in 0.4 seconds.\nHumans: a spinner.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Campers",
+                "value": 12,
+                "tone": "bad"
+              },
+              {
+                "label": "Bots",
+                "value": 188,
+                "tone": "bad"
+              }
+            ],
+            "unit": "sites"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "first",
+            "who": "person"
+          },
+          "output": "Each name gets one, and the bot has helpers.\nStill, whoever clicks fastest wins.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Campers",
+                "value": 95,
+                "tone": "warn"
+              },
+              {
+                "label": "Bots",
+                "value": 105,
+                "tone": "warn"
+              }
+            ],
+            "unit": "sites"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "draw",
+            "who": "account"
+          },
+          "output": "Speed is worthless now. But the bot entered\nwith 8,000 free accounts.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Campers",
+                "value": 40,
+                "tone": "bad"
+              },
+              {
+                "label": "Bots",
+                "value": 160,
+                "tone": "bad"
+              }
+            ],
+            "unit": "sites"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "draw",
+            "who": "person"
+          },
+          "output": "No race, one entry per real name, and the name\nmust match at the gate. Resale is worthless.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Campers",
+                "value": 195,
+                "tone": "good"
+              },
+              {
+                "label": "Bots",
+                "value": 5,
+                "tone": "good"
+              }
+            ],
+            "unit": "sites"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "how": "first",
+            "who": "fee"
+          },
+          "output": "The bot pays and sells on with a profit.\nMost families don't try.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Campers",
+                "value": 60,
+                "tone": "warn"
+              },
+              {
+                "label": "Bots",
+                "value": 140,
+                "tone": "bad"
+              }
+            ],
+            "unit": "sites"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "draw",
+            "who": "fee"
+          },
+          "output": "Fewer bot entries, and fewer families.\nYou built a lottery for people with money.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Campers",
+                "value": 110,
+                "tone": "warn"
+              },
+              {
+                "label": "Bots",
+                "value": 90,
+                "tone": "bad"
+              }
+            ],
+            "unit": "sites"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "First come, first served rewards the fastest machine. A **draw** removes speed. Names checked at the gate remove resale. The price: you now handle people's ID, and a camper who falls ill can't pass the site to a friend. The numbers are illustrative."
+    },
+    {
+      "id": "waiting",
+      "type": "concept",
+      "title": "The queue is a security feature",
+      "body": "A **waiting room** lets people in at a rate you can handle. But the pass it hands out must be checked by the *server that sells*, tied to one visitor, and short-lived. Otherwise someone finds the real address, or sells one pass 500 times.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Crowd",
+            "icon": "👥"
+          },
+          {
+            "id": "n2",
+            "label": "Waiting room",
+            "icon": "🎟️"
+          },
+          {
+            "id": "n3",
+            "label": "Checkout",
+            "icon": "🏕️"
+          },
+          {
+            "id": "n4",
+            "label": "Bot",
+            "icon": "🤖"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "signed pass",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n3",
+            "label": "goes straight here?",
+            "tone": "warn",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "hold-count",
+      "type": "spot",
+      "prompt": "This code should allow each person at most two campsite holds at a time. Tap the line that counts the wrong thing, so that one bot can hold the whole park.",
+      "language": "typescript",
+      "code": [
+        "export async function holdSite(user: User, siteId: string) {",
+        "  const pass = await passes.verify(user.queuePass);",
+        "  if (!pass) throw new Error(\"join the queue\");",
+        "  return db.transaction(async (tx) => {",
+        "    const site = await tx.sites.lockRow(siteId);",
+        "    if (site.heldUntil > new Date()) return null;",
+        "    const active = await tx.holds.countActive({ siteId });",
+        "    if (active >= 2) throw new Error(\"too many holds\");",
+        "    await tx.holds.create({ user: user.id, siteId });",
+        "    site.heldUntil = minutesFromNow(15);",
+        "    return tx.sites.save(site);",
+        "  });",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "It counts the holds on this *site*, which is never more than one, so the limit never bites. Count by `user.id`. The `active >= 2` line looks guilty, but it only judges the number it is given. Limit repeated holds as well, or a bot keeps its two sites all day."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A band wants to sell 500 signed records \"to real fans\". All four questions will come up. Which one should come first, because it may make the others unnecessary?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Must it be a race at all?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Which CAPTCHA annoys fans least?",
+          "correct": false,
+          "feedback": "They all annoy someone. And people solve them for pennies."
+        },
+        {
+          "id": "o3",
+          "text": "Can we spot accounts that share a card?",
+          "correct": false,
+          "feedback": "It catches lazy bots. The good ones use many cards."
+        },
+        {
+          "id": "o4",
+          "text": "Can we block data centre addresses?",
+          "correct": false,
+          "feedback": "You can. Bots will rent home connections instead."
+        }
+      ],
+      "explanation": "Detection is an arms race, rules are not. A draw over two days, a limit per person and pick-up by name take away the bot's only talent. As a bonus, your servers have a quiet morning."
+    }
+  ],
+  "takeaway": "When something is scarce, ask \"what does speed buy here?\" and \"what does holding cost?\" before you ask how to detect bots."
+}

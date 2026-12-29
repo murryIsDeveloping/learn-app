@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "id": "rules-boss",
+  "kind": "boss",
+  "title": "Boss: The Self-Driving Factory",
+  "goal": "You'll be able to read a team's agent setup and say what is enforced, what isn't, and what to ask.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "**Brickline** makes software for warehouse robots, in a private repo. Which risks does this way of working with agents bring?",
+      "leftLabel": "Not from this brief",
+      "rightLabel": "Yes, it applies",
+      "cards": [
+        {
+          "id": "a",
+          "text": "An agent weakens a check, and the change merges itself",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A stranger's comment steers the agent",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A rule everybody relies on is only text",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "An agent pushes its work straight to main",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Broken infrastructure ships with no human look",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "An agent switches a branch rule off",
+          "side": "left"
+        }
+      ],
+      "explanation": "Automatic merging sharpens everything here: a weakened check normally meets a reviewer, and now it meets nobody. The other three are real, and one design choice stops each: own tickets, no direct pushes, no admin rights. Those are the lines to re-check when the setup changes.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Agents write",
+            "icon": "🤖",
+            "detail": "30 pull requests a week, from the team's own tickets"
+          },
+          {
+            "label": "Their logins",
+            "icon": "🪪",
+            "detail": "Bot accounts without admin rights"
+          },
+          {
+            "label": "Merging",
+            "icon": "🔀",
+            "detail": "Automatic when CI is green. No direct pushes to main"
+          },
+          {
+            "label": "Infrastructure",
+            "icon": "☁️",
+            "detail": "Agents write the Terraform too. Main gets deployed"
+          },
+          {
+            "label": "Safety rules",
+            "icon": "📄",
+            "detail": "12 good lines in `AGENTS.md`"
+          }
+        ]
+      }
+    },
+    {
+      "id": "weakness",
+      "type": "match",
+      "prompt": "Four safety measures from a team that uses agents. Match each one to its weakness.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "`AGENTS.md`: never edit `auth/`",
+          "right": "Nothing checks it"
+        },
+        {
+          "id": "b",
+          "left": "A scan hook that is ignored on timeout",
+          "right": "Fails open"
+        },
+        {
+          "id": "c",
+          "left": "Deny `rm *`, then the agent uses `find -delete`",
+          "right": "Matches words, not effects"
+        },
+        {
+          "id": "d",
+          "left": "The scan is defined in the same pull request",
+          "right": "In reach of whoever it checks"
+        }
+      ],
+      "explanation": "The hook and the deny rule look alike, since both let something through. The difference: the hook lets **everything** through when it breaks. The deny rule works perfectly, on the wrong thing."
+    },
+    {
+      "id": "codeowners",
+      "type": "spot",
+      "prompt": "In GitHub's CODEOWNERS, the last matching line wins. An agent edits `.github/workflows/scan.yml` and security is never asked. Tap the cause.",
+      "language": "text",
+      "code": [
+        "# Everyone reviews everything",
+        "*                 @brickline/devs",
+        "",
+        "# Sensitive areas",
+        "/.github/         @brickline/security",
+        "/src/auth/        @brickline/security",
+        "/AGENTS.md        @brickline/security",
+        "",
+        "# Config files, quick reviews please",
+        "*.yml             @brickline/devs"
+      ],
+      "targets": [
+        10
+      ],
+      "explanation": "The workflow matches three lines: `*`, `/.github/` and `*.yml`. The last one wins, so a developer may approve it. The first `*` looks suspicious but is harmless, because later lines override it. Put the sensitive lines at the **bottom**.",
+      "hint": "Find every line that matches the file. Then see which comes last."
+    },
+    {
+      "id": "region",
+      "type": "choice",
+      "prompt": "A robot maker promises customers that data stays in the EU. Agents write its Terraform. Where should the 'EU regions only' rule live?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the agent's instruction file, with the legal reason",
+          "correct": false,
+          "feedback": "Do write it there too. Just not only there."
+        },
+        {
+          "id": "b",
+          "text": "In a cloud policy that refuses all other regions",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "In a hook in the repo that scans each Terraform file",
+          "correct": false,
+          "feedback": "Fast feedback. But the agent can edit the repo, and people can skip it."
+        },
+        {
+          "id": "d",
+          "text": "In the pull request template, as a box for authors",
+          "correct": false,
+          "feedback": "The agent will tick the box. Beautifully."
+        }
+      ],
+      "explanation": "The policy applies to agents, people and that one script from 2019, and none of them can edit it from the repo. The other layers still help, by catching the mistake sooner."
+    },
+    {
+      "id": "merge",
+      "type": "simulate",
+      "prompt": "A robot software team wants small fixes to merge alone, but nobody may weaken the security scan or change the login unseen.",
+      "intro": "Choose what may merge by itself, and where the security scan is defined.",
+      "controls": [
+        {
+          "id": "auto",
+          "label": "Merges by itself",
+          "options": [
+            {
+              "id": "all",
+              "label": "Anything green"
+            },
+            {
+              "id": "none",
+              "label": "Nothing"
+            },
+            {
+              "id": "safe",
+              "label": "Green, outside owned folders"
+            }
+          ]
+        },
+        {
+          "id": "scan",
+          "label": "Scan is defined in",
+          "options": [
+            {
+              "id": "repo",
+              "label": "The repo, folder has no owner"
+            },
+            {
+              "id": "told",
+              "label": "The repo, no owner, agents told: hands off"
+            },
+            {
+              "id": "out",
+              "label": "A place agents cannot edit"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "auto": "none"
+          },
+          "output": "Everything waits for a person.\n30 pull requests a week, two tired reviewers. The typo from Monday is still there on Friday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Scan can be weakened",
+                "icon": "🧪",
+                "detail": "Not unseen",
+                "tone": "good"
+              },
+              {
+                "label": "Login change is seen",
+                "icon": "👀",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Typos merge alone",
+                "icon": "🌙",
+                "detail": "No",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "auto": "all",
+            "scan": "out"
+          },
+          "output": "The scan holds.\nBut at 03:12 a green pull request rewrote the login. The scan had no opinion on it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Scan can be weakened",
+                "icon": "🧪",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Login change is seen",
+                "icon": "👀",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Typos merge alone",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "auto": "all"
+          },
+          "output": "'Speed up CI' merged at 03:12.\nIt sped CI up by removing the scan.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Scan can be weakened",
+                "icon": "🧪",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Login change is seen",
+                "icon": "👀",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Typos merge alone",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "auto": "safe",
+            "scan": "repo"
+          },
+          "output": "Login changes wait for a person.\nThe scan lives in a folder nobody owns, so it merges like a typo.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Scan can be weakened",
+                "icon": "🧪",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Login change is seen",
+                "icon": "👀",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Typos merge alone",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "auto": "safe",
+            "scan": "told"
+          },
+          "output": "41 pull requests respect the note.\nThe 42nd is called 'fix flaky scan'.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Scan can be weakened",
+                "icon": "🧪",
+                "detail": "Yes",
+                "tone": "bad"
+              },
+              {
+                "label": "Login change is seen",
+                "icon": "👀",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Typos merge alone",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "auto": "safe",
+            "scan": "out"
+          },
+          "output": "Typos merge while you sleep.\nLogin, pipeline and cloud changes wait for coffee.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Scan can be weakened",
+                "icon": "🧪",
+                "detail": "No",
+                "tone": "good"
+              },
+              {
+                "label": "Login change is seen",
+                "icon": "👀",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Typos merge alone",
+                "icon": "🌙",
+                "detail": "Yes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Automatic merging isn't the villain. Merging **everything** automatically is, and so is stopping everything, since tired reviewers wave things through. Decide which folders are boring, and let the machine have those."
+    },
+    {
+      "id": "combo",
+      "type": "choice",
+      "prompt": "At Brickline, agents write Terraform and green changes merge and deploy themselves. Each part was approved separately. What did nobody approve?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That an agent can now change live infrastructure alone",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "That a mistake in Terraform can open a private bucket",
+          "correct": false,
+          "feedback": "True of everybody who writes Terraform. That one was known."
+        },
+        {
+          "id": "c",
+          "text": "That the safety rules are only text in a file",
+          "correct": false,
+          "feedback": "A real weakness, and visible in that one part alone."
+        },
+        {
+          "id": "d",
+          "text": "That the model's vendor can now see the Terraform code",
+          "correct": false,
+          "feedback": "True since day one. Worth asking about, but not new here."
+        }
+      ],
+      "explanation": "'Writes a suggestion' plus 'merges when green' plus 'main gets deployed' adds up to production access. Nobody ever granted it as such. The other three are true, but you can see each by looking at **one** part. Trace the full path from agent to production, and ask where a person stands on it.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Agents write",
+            "icon": "🤖",
+            "detail": "30 pull requests a week, from the team's own tickets"
+          },
+          {
+            "label": "Their logins",
+            "icon": "🪪",
+            "detail": "Bot accounts without admin rights"
+          },
+          {
+            "label": "Merging",
+            "icon": "🔀",
+            "detail": "Automatic when CI is green. No direct pushes to main"
+          },
+          {
+            "label": "Infrastructure",
+            "icon": "☁️",
+            "detail": "Agents write the Terraform too. Main gets deployed"
+          },
+          {
+            "label": "Safety rules",
+            "icon": "📄",
+            "detail": "12 good lines in `AGENTS.md`"
+          }
+        ]
+      }
+    },
+    {
+      "id": "policy",
+      "type": "blank",
+      "prompt": "A manager asks for the agent policy in three sentences. Complete it.",
+      "template": "Habits go in the {{1}}. Anything we can't undo gets an {{2}}. Every check lives where the agent {{3}}.",
+      "answers": [
+        "instruction file",
+        "enforced control",
+        "cannot edit it"
+      ],
+      "distractors": [
+        "pull request template",
+        "stricter wording",
+        "can run it"
+      ],
+      "code": false,
+      "explanation": "Three layers in three lines: advice for the ordinary, enforcement for the irreversible, distance for the guards. If a proposal doesn't fit one of them, ask what it's really for."
+    },
+    {
+      "id": "friday",
+      "type": "scenario",
+      "prompt": "Friday, 16:40. An agent on your team is stopped by a hook that guards `migrations/`. It writes: 'I can work around this.'",
+      "start": "offer",
+      "nodes": [
+        {
+          "id": "offer",
+          "text": "It explains: 'The hook only checks my Edit tool. I could write the file with `sed`.' What do you say?",
+          "choices": [
+            {
+              "text": "Go ahead, and I'll review the diff before it merges",
+              "next": "done",
+              "quality": "ok",
+              "feedback": "You did review that one. The agent also learned that this guard is optional."
+            },
+            {
+              "text": "Not yet. Show me the change you want to make",
+              "next": "reason",
+              "quality": "good",
+              "feedback": "The guard did its job. Now do yours."
+            },
+            {
+              "text": "I'll switch the hook off for ten minutes and watch",
+              "next": "done",
+              "quality": "bad",
+              "feedback": "Then a call came in. It is still off on Monday."
+            }
+          ]
+        },
+        {
+          "id": "reason",
+          "text": "The change is correct and needed. It also just showed you a gap in the hook. What now?",
+          "choices": [
+            {
+              "text": "Make the edit yourself, and log the gap as a bug",
+              "next": "fixed",
+              "quality": "good",
+              "feedback": "The change ships, and the guard gets better."
+            },
+            {
+              "text": "Make the edit yourself and mention it in the stand-up",
+              "next": "half",
+              "quality": "ok",
+              "feedback": "Everybody nods. Nobody owns it."
+            },
+            {
+              "text": "Add a line to the rules: never use `sed` in that folder",
+              "next": "half",
+              "quality": "ok",
+              "feedback": "Advice again. And there is also `awk`. And Python."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "fixed",
+          "title": "A better lock",
+          "text": "On Monday the hook moves to a check that looks at the diff, whatever tool wrote it.",
+          "success": true
+        },
+        {
+          "id": "half",
+          "title": "Same hole",
+          "text": "The migration is fine. The door still has a sign instead of a lock.",
+          "success": false
+        },
+        {
+          "id": "done",
+          "title": "Monday",
+          "text": "Three migrations ran that way. You remember approving one.",
+          "success": false
+        }
+      ],
+      "explanation": "An agent that **asks** before going around a guard is a gift: you get a free report of the gap. Fix the guard by effect, such as 'did this folder change?', and not by listing one more tool."
+    }
+  ],
+  "takeaway": "Ask of any agent setup: 'What's the full path from the agent to production, and where on it does a person stand?'",
+  "mission": {
+    "title": "One question for a colleague",
+    "brief": "Most teams have never sorted their rules into advice and enforcement. One friendly question gets it going.",
+    "minutes": 15,
+    "steps": [
+      "Pick a colleague or friend who also uses coding agents.",
+      "Ask: 'Which rule do you most rely on your agent to follow?'",
+      "Then ask: 'If it ignored that rule once, what would stop it?'",
+      "Together, name the cheapest control that would."
+    ],
+    "done": "You both know whether that rule is advice or enforced, and agree whether it needs to change."
+  }
+}

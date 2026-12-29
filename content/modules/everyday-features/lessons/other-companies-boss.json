@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "id": "other-companies-boss",
+  "kind": "boss",
+  "title": "Boss: The Friendly Partner",
+  "goal": "You'll be able to judge an app that leans on four other companies at once.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Boxwise organises house moves. Match each integration to the question that matters most.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Insurance company calls our webhook",
+          "right": "What can a message from outside change?"
+        },
+        {
+          "id": "p2",
+          "left": "Customers connect their mailbox",
+          "right": "What could a thief of our database open?"
+        },
+        {
+          "id": "p3",
+          "left": "Chat bubble on every page",
+          "right": "What does somebody else's code get to see?"
+        },
+        {
+          "id": "p4",
+          "left": "Text updates about the van",
+          "right": "What does one cost, and who can trigger it?"
+        }
+      ],
+      "explanation": "All four partners are honest companies. The questions aren't about whether you trust them. They're about what happens on their bad day, or on yours.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Webhook",
+            "icon": "📮",
+            "detail": "\"Insurance approved\""
+          },
+          {
+            "label": "Mailbox",
+            "icon": "📧",
+            "detail": "Finds removal quotes automatically"
+          },
+          {
+            "label": "Chat",
+            "icon": "💬",
+            "detail": "Loaded on all pages"
+          },
+          {
+            "label": "Texts",
+            "icon": "📱",
+            "detail": "\"Your van is 10 minutes away\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "type": "multi",
+      "prompt": "Boxwise, an app for house moves, is connected to partners as shown. Which risks are still open?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A supplier's script reading the list of valuables",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A late webhook undoing a newer decision",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Strangers writing their own words into our texts",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A forged \"insurance approved\" message",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Strangers earning money from our texts",
+          "correct": false
+        }
+      ],
+      "explanation": "A signature says who wrote a message, not whether it is the latest. Our wording rules out strangers' words. And pumping needs texts that are cheap to trigger: nobody pays for a house move to earn a few pence.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Webhook",
+            "icon": "📮",
+            "detail": "Signed by the insurer. We store what it says"
+          },
+          {
+            "label": "Chat",
+            "icon": "💬",
+            "detail": "One line in the template that all pages share"
+          },
+          {
+            "label": "Texts",
+            "icon": "📱",
+            "detail": "We write them. Sent once a move is paid for"
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-facts",
+      "type": "choice",
+      "prompt": "A moving app shows customers their quote emails inside the app. It is built as shown. Which two facts together let an outside company read private mail?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The mail page, and the tokens we store for it",
+          "correct": false,
+          "feedback": "The service uses them for the logged-in customer only, and never sends one to the browser."
+        },
+        {
+          "id": "o4",
+          "text": "The stored tokens, and the insurer's webhook",
+          "correct": false,
+          "feedback": "The webhook can change one field on that firm's own moves. It never meets a token."
+        },
+        {
+          "id": "o1",
+          "text": "The mail page, and the script on every page",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The script on every page, and the insurer's webhook",
+          "correct": false,
+          "feedback": "Two outsiders, but they never touch the same data."
+        }
+      ],
+      "explanation": "The script runs as the logged-in customer, so on the mail page it can read whatever she can. A bad day at the *chat* company then exposes *mail*. Encrypting the tokens doesn't help: the page does the opening. Keep outside scripts off that page.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Mail page",
+            "icon": "📧",
+            "detail": "Shows the customer's own messages"
+          },
+          {
+            "label": "Mail tokens",
+            "icon": "🔐",
+            "detail": "Encrypted, used by one small service"
+          },
+          {
+            "label": "Chat",
+            "icon": "💬",
+            "detail": "Script in the shared page template"
+          },
+          {
+            "label": "Webhook",
+            "icon": "📮",
+            "detail": "May set \"insured\" on that firm's moves"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mailbox",
+      "type": "choice",
+      "prompt": "Boxwise reads customers' whole mailboxes to find quotes from removal firms. It wants to keep the convenience and lose most of the risk. What should it do?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Encrypt the mailbox tokens with a stronger algorithm",
+          "correct": false,
+          "feedback": "Good hygiene, but the running app can still open every mailbox."
+        },
+        {
+          "id": "o4",
+          "text": "Ask customers to accept a longer privacy notice",
+          "correct": false,
+          "feedback": "That moves the blame, not the data."
+        },
+        {
+          "id": "o3",
+          "text": "Keep only the messages that mention a removal firm",
+          "correct": false,
+          "feedback": "Less to store, which is good. The token still opens everything."
+        },
+        {
+          "id": "o1",
+          "text": "Give each customer an address to forward quotes to",
+          "correct": true
+        }
+      ],
+      "explanation": "With a forwarding address, Boxwise receives only what the customer chose to send. A breach exposes quotes and not ten years of mail. The cost is one extra step for the customer. Always ask if a narrower *feature* exists, not only a narrower permission."
+    },
+    {
+      "id": "widget",
+      "type": "simulate",
+      "prompt": "Let customers get help by chat, without the chat supplier learning who is moving house, or when.",
+      "intro": "The inventory page lists jewellery and paintings. Its address looks like `/moves/14-may/12-oak-lane`. The widget is always told the address of the page it sits on. Choose where the chat goes and how it runs.",
+      "controls": [
+        {
+          "id": "page",
+          "label": "Chat appears on",
+          "options": [
+            {
+              "id": "all",
+              "label": "Every page"
+            },
+            {
+              "id": "some",
+              "label": "Help pages only"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "It runs as",
+          "options": [
+            {
+              "id": "script",
+              "label": "A script in our page"
+            },
+            {
+              "id": "frame",
+              "label": "A sandboxed frame"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "page": "all",
+            "how": "script"
+          },
+          "output": "The supplier can read which house will be empty, when,\nand what is in the boxes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Inventory page",
+                "icon": "💍",
+                "detail": "Readable by the supplier",
+                "tone": "bad"
+              },
+              {
+                "label": "Help page",
+                "icon": "❓",
+                "detail": "Readable by the supplier",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "page": "all",
+            "how": "frame"
+          },
+          "output": "The frame can't read the page. It is told the address, though:\n14 May, 12 Oak Lane. That's enough.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Inventory page",
+                "icon": "💍",
+                "detail": "Its address is passed on",
+                "tone": "bad"
+              },
+              {
+                "label": "Help page",
+                "icon": "❓",
+                "detail": "Outside the frame's reach",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "page": "some",
+            "how": "script"
+          },
+          "output": "The inventory is out of sight. On the help page the script\nstill acts as the logged-in customer.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Inventory page",
+                "icon": "💍",
+                "detail": "Not loaded here",
+                "tone": "good"
+              },
+              {
+                "label": "Help page",
+                "icon": "❓",
+                "detail": "Acts as the customer",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "page": "some",
+            "how": "frame"
+          },
+          "output": "Chat where people need help, in a box that can't look around.\nThe valuables stay boring.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Inventory page",
+                "icon": "💍",
+                "detail": "Not loaded here",
+                "tone": "good"
+              },
+              {
+                "label": "Help page",
+                "icon": "❓",
+                "detail": "Outside the frame's reach",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A script on one harmless page still runs on your origin, with the visitor's session. So \"which page\" and \"which cage\" are two separate decisions."
+    },
+    {
+      "id": "hook",
+      "type": "spot",
+      "prompt": "An app for house moves handles an insurance webhook. The signature is already checked and `firm` is the mover whose secret matched. Tap the line that trusts the message too much.",
+      "language": "typescript",
+      "code": [
+        "async function onInsurance(firm: Firm, event: Event) {",
+        "  if (await seen.has(firm.id, event.id)) return;",
+        "  const move = await moves.find({",
+        "    id: event.data.moveId,",
+        "    firmId: firm.id,",
+        "  });",
+        "  if (!move) return;",
+        "  await moves.setInsured(move.id, event.data.status);",
+        "  await seen.add(firm.id, event.id);",
+        "}"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "The move lookup is bound to the firm, so that part is right. But line 8 writes whatever this message says, and it might be yesterday's \"approved\" arriving after today's \"cancelled\". Ask the insurer for the current status and store that."
+    },
+    {
+      "id": "partner-day",
+      "type": "scenario",
+      "prompt": "A partner of a moving app has a bad day.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Your chat supplier posts: \"We are investigating unauthorised access to our systems.\" Their script runs on your help pages. They also hold a token for your customer database. First?",
+          "choices": [
+            {
+              "text": "Switch the widget off and revoke their token.",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "Two switches, a few minutes, and both can be undone."
+            },
+            {
+              "text": "Ask them which systems and customers are affected.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "A good question. Switch off first, as the answer may take days."
+            },
+            {
+              "text": "Remove the script with today's release.",
+              "next": "half",
+              "quality": "ok",
+              "feedback": "One of their two ways in is now closed."
+            }
+          ]
+        },
+        {
+          "id": "half",
+          "text": "The script is gone. What about the other way in?",
+          "choices": [
+            {
+              "text": "Revoke the token now.",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "The quiet one was the big one."
+            },
+            {
+              "text": "Rotate it in tomorrow's maintenance window.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "A sound habit for calm weeks. Tonight it still works."
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "text": "Both are off. Customers ask what was exposed. What lets you answer?",
+          "choices": [
+            {
+              "text": "Our own log of what that token read.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "You don't need to wait for their report."
+            },
+            {
+              "text": "The supplier's incident report, when it arrives.",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "It covers all their customers. Yours are asking about themselves."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Off by lunch, answered by dinner",
+          "text": "The token had read 212 chat profiles, no inventories. You could say so on the same day.",
+          "success": true
+        },
+        {
+          "id": "late",
+          "title": "Still investigating",
+          "text": "So are your customers. And a journalist.",
+          "success": false
+        }
+      ],
+      "explanation": "For each partner, write down every way they are connected: scripts, tokens, webhooks, data they store. On the bad day you will remember the visible one."
+    },
+    {
+      "id": "texts",
+      "type": "swipe",
+      "prompt": "A moving app texts van updates to customers. A finance colleague fears SMS pumping. Does this fact lower that risk, or not?",
+      "leftLabel": "Lowers it",
+      "rightLabel": "Doesn't lower it",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "Only two country codes are allowed",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Texts go only to customers with a paid booking",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "The text is a fixed template",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "The texts are sent over an encrypted API",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "The arrival time comes from the van's GPS",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Sending stops at a daily limit",
+          "side": "left"
+        }
+      ],
+      "explanation": "Fraudsters don't care what the text says, only that it is sent and to where. A template protects your *name*. Limits on who, where and how many protect your *money*."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A moving app may add a fifth partner. The team can put only one question on its permanent checklist. Which one covers the most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "If they are breached tonight, what do they hold?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Have they passed a security audit this year?",
+          "correct": false,
+          "feedback": "Useful evidence. It doesn't say what *you* gave them."
+        },
+        {
+          "id": "o4",
+          "text": "How many other companies already use their product?",
+          "correct": false,
+          "feedback": "Drift had plenty."
+        },
+        {
+          "id": "o3",
+          "text": "Is their data centre in the same country as ours?",
+          "correct": false,
+          "feedback": "It matters legally. It won't limit a stolen token."
+        }
+      ],
+      "explanation": "The answer is your **blast radius**: the scripts, tokens and copies in their hands. It's the one part you control before anything goes wrong, by giving them less."
+    }
+  ],
+  "takeaway": "For each partner, know what they hold of yours, and where the off switch is.",
+  "mission": {
+    "title": "Draw the bad-day map",
+    "brief": "Teams discover how a supplier is connected on the day it is breached. Drawing it in advance takes twenty minutes.",
+    "minutes": 20,
+    "steps": [
+      "Invent an app with three partners, for example payments, chat and email.",
+      "For each, write every connection: scripts, tokens, webhooks, copies of data.",
+      "Next to each connection, write what the partner could do with it, and how you would switch it off.",
+      "Mark the connection with no off switch, and sketch one."
+    ],
+    "done": "A small map with every connection, its power, and an off switch for each.",
+    "caution": "If you do this for a real company, keep the map in its own approved tools. It is a useful document for the wrong person."
+  }
+}

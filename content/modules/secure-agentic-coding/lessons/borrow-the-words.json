@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "borrow-the-words",
+  "kind": "lesson",
+  "title": "Say the exact name",
+  "goal": "You'll be able to use precise security terms so that agents and people build the right thing.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "symptoms",
+      "type": "match",
+      "prompt": "Your colleague describes five bugs in plain English. Match each one to the name you would put in the ticket.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "I changed the ID and saw your order",
+          "right": "Broken object-level authorisation"
+        },
+        {
+          "id": "b",
+          "left": "I added `\"role\":\"admin\"` and it stuck",
+          "right": "Mass assignment"
+        },
+        {
+          "id": "c",
+          "left": "I pressed Pay twice and paid twice",
+          "right": "Missing idempotency"
+        },
+        {
+          "id": "d",
+          "left": "The check crashed, so it let me in",
+          "right": "Failing open"
+        },
+        {
+          "id": "e",
+          "left": "The server fetched an address I chose",
+          "right": "Server-side request forgery"
+        }
+      ],
+      "explanation": "Mass assignment means saving whatever fields arrive. It gets mixed up with object-level authorisation: one is the wrong **fields** on your own record, the other is the wrong **record**. **Idempotent** means doing it twice has the effect of doing it once."
+    },
+    {
+      "id": "compressed",
+      "type": "concept",
+      "title": "A name is a zipped-up requirement",
+      "body": "'Users see each other's stuff' could mean ten bugs. 'Object-level authorisation' means one, with known causes, fixes and tests. An agent has read thousands of pages about that name. You get all of it for three words.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Symptom",
+          "tone": "warn",
+          "lines": [
+            "'Fix the bug where people see other orders'",
+            "May hide the button and call it done"
+          ]
+        },
+        "right": {
+          "title": "Name, place, behaviour",
+          "tone": "info",
+          "lines": [
+            "'Enforce object-level authorisation on `/orders/:id`'",
+            "'Wrong owner gets 404'"
+          ]
+        }
+      }
+    },
+    {
+      "id": "persona",
+      "type": "choice",
+      "prompt": "Before asking an agent for a login page, a colleague always types 'Act as a world-class security expert.' What does OpenSSF's guide for AI assistants say about that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep it, but only when the model is a small one",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Drop it, and state the security needs directly",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Keep it, and raise the seniority for big tasks",
+          "correct": false,
+          "feedback": "Sadly there is no promotion that fixes this."
+        },
+        {
+          "id": "d",
+          "text": "Drop it, since models ignore personas entirely",
+          "correct": false,
+          "feedback": "They do react to them. Just not reliably with safer code."
+        }
+      ],
+      "explanation": "The guide (2025) doesn't generally recommend personas. In one study it cites, the persona prompt gave the **most** weaknesses of the techniques tested. Flattery isn't a spec. 'Lock after 5 failures' is."
+    },
+    {
+      "id": "asvs",
+      "type": "concept",
+      "title": "A menu of ready-made requirements",
+      "body": "The **OWASP ASVS** is a long list of testable security requirements, each with a number. You don't need to invent wording. Pick the ones a feature needs, and include the version, because numbers move between releases.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "v5.0.0-8.2.2",
+          "",
+          "Restrict access to specific data",
+          "items to people with explicit",
+          "permission for them, to prevent",
+          "IDOR and BOLA."
+        ],
+        "caption": "Shortened. IDOR and BOLA both name the ID-swapping bug."
+      }
+    },
+    {
+      "id": "buildable",
+      "type": "swipe",
+      "prompt": "Read each line from a ticket. Is it precise enough for an agent to build and test?",
+      "leftLabel": "Too vague",
+      "rightLabel": "Precise enough",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Fix the auth",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Allowlist the fields `PATCH /me` may change",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Make the export OWASP compliant",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Enforce object-level authorisation on every invoice route",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Sanitise all inputs",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Creating a payment is idempotent per `Idempotency-Key`",
+          "side": "right"
+        }
+      ],
+      "explanation": "'OWASP compliant' sounds precise because it has a capital letter. OWASP publishes dozens of lists, so which one, and which item? Good lines name a flaw or rule **and** the place it applies."
+    },
+    {
+      "id": "wrong-word",
+      "type": "spot",
+      "prompt": "An agent read this ticket and added a second login screen. Everyone is annoyed. Tap the line with the wrong word in it.",
+      "language": "text",
+      "code": [
+        "Feature: managers export team payroll",
+        "",
+        "1. Require a second factor before export",
+        "2. Authenticate that the manager owns the team",
+        "3. Export only the fields on the allowlist",
+        "4. If the team lookup fails, refuse",
+        "5. Test: manager of team B gets 404 for team A"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "**Authenticate** means prove who you are. Owning the team is about what you may do, so the word is **authorise**. The agent did what the ticket said. The line above it is fine, because a second factor really is authentication.",
+      "hint": "One line describes a permission, but uses the word for something else."
+    },
+    {
+      "id": "sanitised",
+      "type": "choice",
+      "prompt": "You reported script injection in a comments feature. The agent replies: 'Done, input is now sanitised.' Which reply tells you the most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Which library did you use, and is it the newest version?",
+          "correct": false,
+          "feedback": "A fine library in the wrong place still leaves the hole."
+        },
+        {
+          "id": "b",
+          "text": "Is it encoded where it is shown, for that exact context?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Did you sanitise it in the browser as well as the server?",
+          "correct": false,
+          "feedback": "The attacker doesn't use your browser code."
+        },
+        {
+          "id": "d",
+          "text": "Can you sanitise it twice, to be on the safe side?",
+          "correct": false,
+          "feedback": "Now people called O'Reilly get odd symbols in their name."
+        }
+      ],
+      "explanation": "'Sanitised' only means something with a destination: HTML, a URL, SQL, a shell. Each needs different treatment. Asking **where and for which context** turns a comforting word into something you can check."
+    }
+  ],
+  "takeaway": "Write security tickets as name, place, behaviour: 'Enforce object-level authorisation on /invoices/:id. Wrong owner gets 404.'",
+  "mission": {
+    "title": "Read one page of ASVS",
+    "brief": "Requirements you can copy save hours of wording. One chapter is enough to learn how they sound.",
+    "minutes": 15,
+    "steps": [
+      "Open the OWASP ASVS 5.0 on GitHub and find chapter V8, Authorization.",
+      "Read the level 1 and level 2 requirements.",
+      "Pick three and say each one out loud in your own words.",
+      "Rewrite one as a ticket line for an imaginary library app: name, place, behaviour."
+    ],
+    "done": "You have one ticket line with its ASVS number, and you could explain it to a colleague without looking."
+  }
+}

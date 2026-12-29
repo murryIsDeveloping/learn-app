@@ -1,0 +1,579 @@
+{
+  "schemaVersion": 1,
+  "id": "copies-forget",
+  "kind": "lesson",
+  "title": "The copy forgot its rules",
+  "goal": "You'll be able to choose where an app keeps data, knowing what each choice costs.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "ctas",
+      "type": "choice",
+      "prompt": "Clinics build apps on **Tidewell**. Its `patients` table has a rule that hides rows per nurse. An app runs the code below, and its users may read the app's tables. What can they see in `recent`?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Only the rows the app's builder is allowed to see",
+          "correct": false,
+          "feedback": "Whoever *ran* the copy decided what went in. After that, no rule trims it for anyone."
+        },
+        {
+          "id": "a",
+          "text": "Every row that was copied, whoever is looking",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Only the rows the original rule allows them",
+          "correct": false,
+          "feedback": "The rule belongs to `patients`. `recent` is a new table with no rules at all."
+        },
+        {
+          "id": "c",
+          "text": "Nothing, until somebody adds a rule for it",
+          "correct": false,
+          "feedback": "That's what happens when the rules are switched on with none written. On a new table they're off."
+        }
+      ],
+      "explanation": "In PostgreSQL, row-level security belongs to a table, not to the data in it. Copy the data and the policy stays behind. The copy holds whatever the copying user could see, for anyone who may read it.",
+      "visual": {
+        "kind": "code",
+        "language": "sql",
+        "lines": [
+          "CREATE TABLE recent AS",
+          "  SELECT name, allergy, ward",
+          "  FROM patients",
+          "  WHERE seen_on > now() - interval '7 days';"
+        ],
+        "caption": "Run by an app, as a senior nurse"
+      }
+    },
+    {
+      "id": "container",
+      "type": "concept",
+      "title": "Rules live on the box",
+      "body": "Permissions are written on the **container**: a table, a folder, a file. The contents carry nothing. So each copy starts a new life under whatever rules its new box has, usually \"members of this app\".",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "patients",
+            "icon": "🏥"
+          },
+          {
+            "id": "n2",
+            "label": "App copy",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n3",
+            "label": "CSV",
+            "icon": "📄"
+          },
+          {
+            "id": "n4",
+            "label": "Chat post",
+            "icon": "💬"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "rule stays",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "export",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "pasted",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "four-stores",
+      "type": "explore",
+      "title": "Four ways to keep it",
+      "body": "These names are plain descriptions, not industry terms. Tap each one.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Shared store",
+          "icon": "🗄️",
+          "detail": "One table for all users of the app. Simple, collaborative, and the reason this unit exists."
+        },
+        {
+          "id": "b",
+          "label": "Per-viewer store",
+          "icon": "🗃️",
+          "detail": "What the app saves for you, only you can read back. Stops leaks between users. Also stops teamwork."
+        },
+        {
+          "id": "c",
+          "label": "Strictest-label store",
+          "icon": "🏷️",
+          "detail": "A record remembers what it was made from. Only people allowed to see **all** of that may read it."
+        },
+        {
+          "id": "d",
+          "label": "Live query",
+          "icon": "📡",
+          "detail": "Keep only a reference. Fetch the real thing again for each viewer, with that viewer's rights."
+        }
+      ]
+    },
+    {
+      "id": "store-cost",
+      "type": "match",
+      "prompt": "An app must keep data it read for one user. Match each design to the price you pay for it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Shared store",
+          "right": "Readers may see what the source would refuse"
+        },
+        {
+          "id": "b",
+          "left": "Per-viewer store",
+          "right": "Colleagues can't work on the same record"
+        },
+        {
+          "id": "c",
+          "left": "Strictest-label store",
+          "right": "Mixed records end up with very few readers"
+        },
+        {
+          "id": "d",
+          "left": "Live query",
+          "right": "Slower, and no memory of how things were"
+        }
+      ],
+      "explanation": "None is free. Live queries sound perfect, but they can't hold anything *new*, like a comment, and they show today's value, not last month's. Labels are the ones people underestimate: mixing shrinks the audience."
+    },
+    {
+      "id": "handover-lab",
+      "type": "simulate",
+      "prompt": "Let Bea read Ada's handover note, while Ada, who changed ward yesterday, sees nothing.",
+      "intro": "On Monday Ada wrote a handover note in the app, quoting a patient record. Bea took over the ward. Ada moved to another one.",
+      "controls": [
+        {
+          "id": "store",
+          "label": "The note is kept in",
+          "options": [
+            {
+              "id": "shared",
+              "label": "A shared store"
+            },
+            {
+              "id": "label",
+              "label": "A strictest-label store"
+            },
+            {
+              "id": "own",
+              "label": "A per-viewer store"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "label": "Rights are checked",
+          "options": [
+            {
+              "id": "saved",
+              "label": "When it was saved"
+            },
+            {
+              "id": "read",
+              "label": "Every time it is read"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "store": "shared",
+            "when": "saved"
+          },
+          "output": "Everyone in the app sees the note. No check ever mentions the patient.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n2",
+                "label": "Store",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bea",
+                "icon": "👩‍⚕️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Ada",
+                "icon": "🧑‍⚕️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "checked once",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads it",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "reads it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "when": "read"
+          },
+          "output": "Everyone in the app sees the note. No check ever mentions the patient.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n2",
+                "label": "Store",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bea",
+                "icon": "👩‍⚕️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Ada",
+                "icon": "🧑‍⚕️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no label kept",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads it",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "reads it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "when": "saved"
+          },
+          "output": "Bea sees nothing: it's Ada's private copy.\nAda still has it. She was allowed on Monday.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n2",
+                "label": "Store",
+                "icon": "🗄️",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "Bea",
+                "icon": "👩‍⚕️",
+                "tone": "warn"
+              },
+              {
+                "id": "n4",
+                "label": "Ada",
+                "icon": "🧑‍⚕️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "checked once",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "reads it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "when": "read"
+          },
+          "output": "Ada's copy is checked again and refused.\nBea sees nothing either. The handover handed over nothing.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n2",
+                "label": "Store",
+                "icon": "🗄️",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "Bea",
+                "icon": "👩‍⚕️",
+                "tone": "warn"
+              },
+              {
+                "id": "n4",
+                "label": "Ada",
+                "icon": "🧑‍⚕️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "keeps its label",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "label",
+            "when": "saved"
+          },
+          "output": "Bea reads it. So does Ada: the list of readers was frozen on Monday.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n2",
+                "label": "Store",
+                "icon": "🗄️",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "Bea",
+                "icon": "👩‍⚕️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Ada",
+                "icon": "🧑‍⚕️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "checked once",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads it",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "reads it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "label",
+            "when": "read"
+          },
+          "output": "Bea may see the patient, so she sees the note.\nAda may not any more, so she gets nothing.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n2",
+                "label": "Store",
+                "icon": "🗄️",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "Bea",
+                "icon": "👩‍⚕️",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Ada",
+                "icon": "🧑‍⚕️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "keeps its label",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads it",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A label only helps if it's checked against *today's* rights. Copying the list of allowed readers next to the row feels like a fix, but that list is itself a copy, and copies go stale."
+    },
+    {
+      "id": "canary-test",
+      "type": "order",
+      "prompt": "You want a test that catches an app copying private data to other users. Put the steps in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Put a unique marker word in a record only user A may read"
+        },
+        {
+          "id": "b",
+          "text": "As user A, use the app so that it reads that record"
+        },
+        {
+          "id": "c",
+          "text": "As user B, open every screen, search and export"
+        },
+        {
+          "id": "d",
+          "text": "Fail the test if the marker word shows up anywhere"
+        }
+      ],
+      "explanation": "The usual test asks for A's *record* as B, and passes, because the source is guarded. This one asks where the *contents* went. Finding the marker proves a leak. **Not** finding it proves little: a summary, a translation or an average leaves the odd word behind and keeps the secret. So read what B sees, too."
+    }
+  ],
+  "takeaway": "Before an app stores something it read, write down who may read the store. If the list is longer than the source's, stop and choose again."
+}

@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "id": "naming-boss",
+  "kind": "boss",
+  "title": "Boss: The Wall of Lockers",
+  "goal": "You'll be able to name an unfamiliar app's risks, and turn down names that don't fit.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "b1-near-miss",
+      "type": "multi",
+      "prompt": "New app: Nookbox, parcel lockers for blocks of flats. Read the brief closely. Which risks does this design really bring?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replay of a door code that was already used",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "BOLA: one manager opens another block's deliveries",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Mass assignment through a courier's update",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "SSRF through calls to the lock supplier",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Theft of couriers' password hashes from Nookbox",
+          "correct": false
+        }
+      ],
+      "explanation": "\"Every field is saved\" is mass assignment, announced in advance. SSRF needs an outsider to choose the destination, and here it's fixed. Couriers and managers sign in elsewhere, so Nookbox holds no passwords to steal. Rule a term out with a *design fact*, not with a feeling.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Residents",
+            "icon": "🔢",
+            "detail": "Open a door with a code that is valid for 24 hours"
+          },
+          {
+            "label": "Couriers",
+            "icon": "📷",
+            "detail": "Sign in through their own company. Send updates and a photo; every field they send is saved"
+          },
+          {
+            "label": "Building managers",
+            "icon": "🏢",
+            "detail": "Same company sign-in. Should only see their own block"
+          },
+          {
+            "label": "Lock supplier",
+            "icon": "🔒",
+            "detail": "Nookbox calls one address, fixed in its settings"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1-match",
+      "type": "match",
+      "prompt": "Nookbox runs parcel lockers in blocks of flats. Match what testers saw to the right name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Code 4417 opens the door again a day later",
+          "right": "Replay"
+        },
+        {
+          "id": "p2",
+          "left": "Block A's manager lists Block B's parcels",
+          "right": "BOLA"
+        },
+        {
+          "id": "p3",
+          "left": "A courier's login can call \"open all doors\"",
+          "right": "BFLA"
+        },
+        {
+          "id": "p4",
+          "left": "A courier adds \"paid: true\" to a delivery and it sticks",
+          "right": "Mass assignment"
+        }
+      ],
+      "explanation": "BOLA and BFLA are the close pair. Block B's parcels are the wrong *thing*. \"Open all doors\" is the wrong *action*, whichever doors they are."
+    },
+    {
+      "id": "b1-toctou",
+      "type": "spot",
+      "prompt": "A parcel locker team writes a new version that allows each code only once. In a test, two people send the same code in the same instant, and both get in. Tap the check whose answer can be out of date when the door opens.",
+      "language": "typescript",
+      "code": [
+        "async function openDoor(code: string, doorId: string) {",
+        "  const c = await db.codes.find({ code, doorId });",
+        "  if (!c) throw new NotFound();",
+        "  if (c.expiresAt < new Date()) throw new Expired();",
+        "  if (c.usedAt !== null) throw new AlreadyUsed();",
+        "  await locks.open(doorId);",
+        "  await db.codes.markUsed(c.id);",
+        "  await audit.write(\"door.opened\", { doorId });",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Both requests read `usedAt` before either writes it: **TOCTOU**. Moving `markUsed` up a line only narrows the gap. Claim the code in one atomic update that succeeds for a single caller, then open the door. The expiry check looks guilty too, but it was right for both."
+    },
+    {
+      "id": "b1-supplier",
+      "type": "choice",
+      "prompt": "The lock supplier for a parcel locker app writes: \"There are no CVEs for our controller, and all door messages are encrypted.\" What have you learnt about someone recording an \"open\" message and sending it again?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing yet: neither claim is about reuse",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It can't work, as the message is encrypted",
+          "correct": false,
+          "feedback": "You don't need to read a message to repeat it."
+        },
+        {
+          "id": "c",
+          "text": "It can't work, as somebody would have found it",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It works only if the encryption key has leaked",
+          "correct": false
+        }
+      ],
+      "explanation": "No CVE means nothing was *published*. Encryption means outsiders can't *read* the message. A recorded message can still be sent again unread. Ask, \"What makes each open command valid only once?\""
+    },
+    {
+      "id": "b1-fit",
+      "type": "swipe",
+      "prompt": "A parcel locker company is drafting a report. Does the term fit what it describes?",
+      "leftLabel": "Doesn't fit",
+      "rightLabel": "Fits",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"Exploit\": a script that opens any door",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"CVE\": a missing check in our own portal",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "\"Threat\": thieves who watch the lobby",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "\"Authentication flaw\": managers see other blocks",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"Integrity\": altered door commands are rejected",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "\"Risk\": CWE-294",
+          "side": "left"
+        }
+      ],
+      "explanation": "A flaw in your own portal is a vulnerability, normally without a CVE. Managers seeing other blocks is *authorisation*. CWE-294 is a kind of mistake; risk needs a likelihood and a harm."
+    },
+    {
+      "id": "b1-finding",
+      "type": "blank",
+      "prompt": "Write the first line of a finding about parcel lockers whose one-time codes keep working.",
+      "template": "A {{1}} can {{2}} an old code, because the server never {{3}} it after use.",
+      "answers": [
+        "neighbour",
+        "replay",
+        "cancels"
+      ],
+      "distractors": [
+        "encrypts",
+        "forge"
+      ],
+      "code": false,
+      "explanation": "Who, what, and the cause. You don't *forge* an old code: it's real, and that's the problem. Encrypting it wouldn't help either, since a copied code would still open the door."
+    },
+    {
+      "id": "b1-meeting",
+      "type": "scenario",
+      "prompt": "You're in the kick-off meeting for a parcel locker app. Somebody proposes a feature.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "\"Couriers could let a neighbour collect: they send the neighbour a link that opens the door.\" You say:",
+          "choices": [
+            {
+              "text": "\"Who else could end up with that link, and for how long would it work?\"",
+              "next": "name",
+              "quality": "good",
+              "feedback": "You asked about the mechanism: holding it is enough."
+            },
+            {
+              "text": "\"Fine, as long as nobody can guess the link.\"",
+              "next": "long",
+              "quality": "bad",
+              "feedback": "Sound advice about guessing. Nobody needs to guess it."
+            },
+            {
+              "text": "\"Then let's log every opening of a door, with the time, so that we can see who used the link.\"",
+              "next": "vague",
+              "quality": "bad",
+              "feedback": "The log will say that the link was used. It can't say by whom."
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "text": "\"Whoever it gets forwarded to, I suppose. It could sit in a chat for months. Does that have a name?\"",
+          "choices": [
+            {
+              "text": "\"A bearer link. It should expire, and work once.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "A name, and two requirements."
+            },
+            {
+              "text": "\"An open redirect. We should only send links from our own domain.\"",
+              "next": "long",
+              "quality": "bad",
+              "feedback": "That's about where a link *leads*. This one leads to the right door, for anyone."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "On the whiteboard",
+          "text": "\"Expires in 24 hours, one use, one door.\" Three tests, before any code.",
+          "success": true
+        },
+        {
+          "id": "vague",
+          "title": "A very tidy log",
+          "text": "\"14:02, link used.\" And at 14:05. And on Sunday.",
+          "success": false
+        },
+        {
+          "id": "long",
+          "title": "A very good link",
+          "text": "Impossible to guess, and very easy to forward.",
+          "success": false
+        }
+      ],
+      "explanation": "A **bearer** token or link gives access to whoever holds it, like cash. The danger is copying, not guessing. So the useful limits are time, number of uses and what it opens."
+    },
+    {
+      "id": "b1-chain",
+      "type": "choice",
+      "prompt": "At a parcel locker company, managers can open other blocks' delivery photos. Photos often show the label, with the door code. Codes work for 24 hours, even after use. Which summary is right?",
+      "options": [
+        {
+          "id": "a",
+          "text": "BOLA shows the photo, the photo shows the code, replay opens the door",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The photo upload runs code on the server, and that opens the door",
+          "correct": false,
+          "feedback": "Nothing here runs an uploaded file."
+        },
+        {
+          "id": "c",
+          "text": "A manager's login is bypassed, and then the door trusts the photo",
+          "correct": false,
+          "feedback": "Every login worked as designed."
+        },
+        {
+          "id": "d",
+          "text": "The door code gets easier to guess once there are enough photos",
+          "correct": false,
+          "feedback": "It isn't guessed. It is read."
+        }
+      ],
+      "explanation": "Three findings that each look modest become a theft. This is **chaining**, and exact names make it visible: each link hands over what the next one needs. Break any one link and the chain fails.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Residents",
+            "icon": "🔢",
+            "detail": "Open a door with a code that is valid for 24 hours"
+          },
+          {
+            "label": "Couriers",
+            "icon": "📷",
+            "detail": "Sign in through their own company. Send updates and a photo; every field they send is saved"
+          },
+          {
+            "label": "Building managers",
+            "icon": "🏢",
+            "detail": "Same company sign-in. Should only see their own block"
+          },
+          {
+            "label": "Lock supplier",
+            "icon": "🔒",
+            "detail": "Nookbox calls one address, fixed in its settings"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "When you describe a flaw, check three things: is it the right word, does it name the cause, and is everything the term needs really there?",
+  "mission": {
+    "title": "Translate one public CVE",
+    "brief": "Real records are terse and full of terms. After this one, the next record you meet takes two minutes instead of twenty.",
+    "minutes": 20,
+    "steps": [
+      "Open cve.org and pick a recent CVE for software you have heard of.",
+      "Write down the product, the affected versions and the CWE.",
+      "Look up that CWE and read its description and alternate terms.",
+      "Write two sentences for a colleague who is not a developer: who can do what, and what the attacker needs first.",
+      "List one thing the record does not tell you."
+    ],
+    "done": "Two plain sentences and one named gap, in your own notes.",
+    "caution": "Read only. Do not try the flaw on any real system."
+  }
+}

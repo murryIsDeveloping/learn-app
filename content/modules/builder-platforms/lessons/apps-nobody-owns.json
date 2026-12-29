@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "id": "apps-nobody-owns",
+  "kind": "lesson",
+  "title": "Whose app is this?",
+  "goal": "You'll be able to find and defuse apps that have outlived their owner.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "leaver",
+      "type": "choice",
+      "prompt": "At **Lakeside University**, Priya built an app that everyone uses to book labs. It runs with her own access to student records. She leaves on Friday. What is the worst realistic outcome?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The students lose the bookings that they made before",
+          "correct": false,
+          "feedback": "Bad, and visible, and there may be a backup."
+        },
+        {
+          "id": "a",
+          "text": "It keeps running with her access, and nobody is watching",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It stops on Monday, and all of the labs are double-booked",
+          "correct": false,
+          "feedback": "Loud and annoying. You'll know by 9 am."
+        },
+        {
+          "id": "c",
+          "text": "Priya keeps signing in to the app from her new job",
+          "correct": false,
+          "feedback": "Closing her account stops that. The app's stored connection is another matter."
+        }
+      ],
+      "explanation": "Noisy failures get fixed. A quiet one runs for years: an **orphaned app** with real access, no owner, no updates. OWASP's Citizen Development list has this under **Asset Management Failures**."
+    },
+    {
+      "id": "smells",
+      "type": "explore",
+      "title": "The abandoned app tour",
+      "body": "Tap the signs that an app has outlived its owner.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "No owner",
+          "icon": "👻",
+          "detail": "The owner field shows an account that was closed in March."
+        },
+        {
+          "id": "b",
+          "label": "No users",
+          "icon": "🕸️",
+          "detail": "Last opened 200 days ago. Its nightly job still copies 9,000 records."
+        },
+        {
+          "id": "c",
+          "label": "Zombie connection",
+          "icon": "🧟",
+          "detail": "OWASP's word for old, broad, forgotten credentials that still work. Often made for a test."
+        },
+        {
+          "id": "d",
+          "label": "No updates",
+          "icon": "📦",
+          "detail": "Its libraries are from three years ago, bugs included."
+        },
+        {
+          "id": "e",
+          "label": "Loved by all",
+          "icon": "❤️",
+          "detail": "The nasty one: everybody depends on it, so nobody dares touch it."
+        }
+      ]
+    },
+    {
+      "id": "event-stream",
+      "type": "concept",
+      "title": "Somebody offers to take over",
+      "body": "In 2018 the npm package `event-stream` got a new maintainer. The old one no longer used it and handed it over. The newcomer soon added a dependency, which later carried malicious code. Taking over an app means taking over **all the trust it ever earned**.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Tired owner",
+            "detail": "Doesn't use it any more",
+            "icon": "😴"
+          },
+          {
+            "label": "Kind offer",
+            "detail": "Someone volunteers to maintain it",
+            "icon": "🤝"
+          },
+          {
+            "label": "New dependency",
+            "detail": "Looks small and useful",
+            "icon": "📦"
+          },
+          {
+            "label": "Malicious version",
+            "detail": "Goes to everyone who trusts the name",
+            "icon": "💥"
+          }
+        ]
+      }
+    },
+    {
+      "id": "handover",
+      "type": "choice",
+      "prompt": "A stranger offers to take over a popular lab booking app that its owner no longer maintains. How should the platform treat this handover?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Like an attack: block handovers for all of the apps",
+          "correct": false,
+          "feedback": "Then apps die or get shared logins. People do change jobs."
+        },
+        {
+          "id": "a",
+          "text": "Like a new app: review it and ask the users again",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Like an update: check whether the code has changed",
+          "correct": false,
+          "feedback": "It hasn't. Not yet. The person who may change it has."
+        },
+        {
+          "id": "c",
+          "text": "Like an account change: move it and send a receipt",
+          "correct": false,
+          "feedback": "That's how it went for `event-stream`: quick, friendly, and without a second look."
+        }
+      ],
+      "explanation": "A new owner is the biggest capability change there is, and it shows up in no diff of the code. Hold the access until somebody has looked at who is taking over and why."
+    },
+    {
+      "id": "leaver-lab",
+      "type": "simulate",
+      "prompt": "Priya leaves on Friday. Keep the booking app useful without leaving her access lying around.",
+      "intro": "The app needs lab times. Priya could also read student records. Her app never needed them.",
+      "controls": [
+        {
+          "id": "id",
+          "label": "The app runs with",
+          "options": [
+            {
+              "id": "hers",
+              "label": "Priya's connection"
+            },
+            {
+              "id": "own",
+              "label": "Its own narrow identity"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "label": "When an owner leaves",
+          "options": [
+            {
+              "id": "nothing",
+              "label": "Nothing happens"
+            },
+            {
+              "id": "claim",
+              "label": "A new owner must claim it in 30 days"
+            },
+            {
+              "id": "kill",
+              "label": "Their apps stop at once"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "id": "hers",
+            "leave": "nothing"
+          },
+          "output": "The app runs on. So does her access to 30,000 student records.\nNobody owns either.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "App for the students",
+                "icon": "🧪",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Access it holds",
+                "icon": "🔑",
+                "detail": "A person's: far too much",
+                "tone": "bad"
+              },
+              {
+                "label": "Someone responsible",
+                "icon": "👤",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "hers",
+            "leave": "kill"
+          },
+          "output": "Friday, 17:01: no lab can be booked.\nSomeone switches it back on with an admin account. \"Just for now.\"",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "App for the students",
+                "icon": "🧪",
+                "detail": "Down",
+                "tone": "bad"
+              },
+              {
+                "label": "Access it holds",
+                "icon": "🔑",
+                "detail": "An admin account, \"for now\"",
+                "tone": "bad"
+              },
+              {
+                "label": "Someone responsible",
+                "icon": "👤",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "hers",
+            "leave": "claim"
+          },
+          "output": "Omar claims it. It still runs as Priya, whose account is closed.\nHe reconnects it with his access, and it all starts again.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "App for the students",
+                "icon": "🧪",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Access it holds",
+                "icon": "🔑",
+                "detail": "A person's: far too much",
+                "tone": "bad"
+              },
+              {
+                "label": "Someone responsible",
+                "icon": "👤",
+                "detail": "Omar",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "own",
+            "leave": "nothing"
+          },
+          "output": "The app runs on with little access.\nNo one updates it. No one will notice when it breaks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "App for the students",
+                "icon": "🧪",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Access it holds",
+                "icon": "🔑",
+                "detail": "Lab times only",
+                "tone": "good"
+              },
+              {
+                "label": "Someone responsible",
+                "icon": "👤",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "own",
+            "leave": "kill"
+          },
+          "output": "Friday, 17:01: no lab can be booked.\nSomeone switches it back on with an admin account. \"Just for now.\"",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "App for the students",
+                "icon": "🧪",
+                "detail": "Down",
+                "tone": "bad"
+              },
+              {
+                "label": "Access it holds",
+                "icon": "🔑",
+                "detail": "An admin account, \"for now\"",
+                "tone": "bad"
+              },
+              {
+                "label": "Someone responsible",
+                "icon": "👤",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "own",
+            "leave": "claim"
+          },
+          "output": "Omar claims it on day 3. He gets the code and a narrow identity.\nPriya's access closed on Friday, and nobody noticed.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "App for the students",
+                "icon": "🧪",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Access it holds",
+                "icon": "🔑",
+                "detail": "Lab times only",
+                "tone": "good"
+              },
+              {
+                "label": "Someone responsible",
+                "icon": "👤",
+                "detail": "Omar",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two habits, and they need each other. A separate identity means people can leave without the app inheriting them. A claim period means there's always a name. A hard stop looks strict and usually ends in a workaround."
+    },
+    {
+      "id": "retire",
+      "type": "order",
+      "prompt": "A university wants to retire an old, loved app without drama. Put the steps in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Find out who uses it and what it can reach"
+        },
+        {
+          "id": "b",
+          "text": "Tell those people the date it will be switched off"
+        },
+        {
+          "id": "c",
+          "text": "Switch it off, but keep its data for a while"
+        },
+        {
+          "id": "d",
+          "text": "After a quiet month, delete its data and its access"
+        }
+      ],
+      "explanation": "Switching off *before* deleting is the trick: it's the only honest way to find the one team that uses it every January. Delete first and you'll find them too, but with nothing to give back. If the app is actively leaking, skip the politeness and switch it off now."
+    },
+    {
+      "id": "expire",
+      "type": "swipe",
+      "prompt": "A platform for user-built apps wants fewer orphans. Does this measure prevent them, or only find them later?",
+      "leftLabel": "Prevents",
+      "rightLabel": "Finds",
+      "cards": [
+        {
+          "id": "d",
+          "text": "A monthly list of apps with no logins",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A scan for owners with closed accounts",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Every app needs two named owners",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Access ends after a year unless renewed",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Accounts of leavers trigger a handover",
+          "side": "left"
+        }
+      ],
+      "explanation": "Expiry is the quiet star: an app that nobody misses ends by itself. Its cost is a yearly question to every owner, and some will click yes without reading. Two owners halve the odds of zero. Reports help only if someone acts on them."
+    }
+  ],
+  "takeaway": "Ask of any internal tool: who gets the call when it breaks, and whose access does it use? No answer, or a leaver's name, is a finding."
+}

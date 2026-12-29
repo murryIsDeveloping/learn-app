@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "id": "sell-gift-cards",
+  "kind": "lesson",
+  "title": "\"Let's sell gift cards\"",
+  "goal": "You'll be able to treat codes that hold value like cash that anyone can carry off.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A bookshop chain sells digital gift cards. The code is emailed, and anyone holding it can spend it. What does the code behave like?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A banknote with a number on it",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A bank card you can cancel",
+          "correct": false,
+          "feedback": "Cancel it how? You don't know who holds it."
+        },
+        {
+          "id": "o4",
+          "text": "A receipt that shows somebody paid",
+          "correct": false,
+          "feedback": "A receipt can't buy a stack of hardbacks."
+        },
+        {
+          "id": "o2",
+          "text": "A password for a customer's account",
+          "correct": false,
+          "feedback": "No account here. Whoever types it, spends it."
+        }
+      ],
+      "explanation": "It's a **bearer instrument**: possession is ownership. No login, no name, no questions. That is why gifts are easy, and why thieves love them.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Buyer's card",
+            "icon": "💳"
+          },
+          {
+            "id": "n2",
+            "label": "Bookshop",
+            "icon": "📚"
+          },
+          {
+            "id": "n3",
+            "label": "Code by email",
+            "icon": "✉️"
+          },
+          {
+            "id": "n4",
+            "label": "Anyone",
+            "icon": "🧍"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "pays £50",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "sends",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "spends",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "guess",
+      "type": "choice",
+      "prompt": "A bookshop's gift codes are `BOOK-` and six digits. It has 50,000 live cards, and anyone can check a balance online. About how many guesses does a bot need to find a card with money on it?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "About 500,000",
+          "correct": false,
+          "feedback": "That finds one *particular* card. The bot isn't fussy."
+        },
+        {
+          "id": "o1",
+          "text": "About 20",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "About 1,000",
+          "correct": false,
+          "feedback": "You'd hope. Divide the possible codes by the live ones."
+        },
+        {
+          "id": "o3",
+          "text": "About 50,000",
+          "correct": false,
+          "feedback": "That's how many cards there are, not how rare they are."
+        }
+      ],
+      "explanation": "Six digits is 1,000,000 codes, and 50,000 are live. That's 1 in 20. The attacker doesn't want *your* card, any card will do. More sales make guessing easier. OWASP calls this **token cracking**.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Possible codes",
+            "value": 1000000
+          },
+          {
+            "label": "Live cards",
+            "value": 50000
+          }
+        ],
+        "unit": "codes"
+      }
+    },
+    {
+      "id": "code-lab",
+      "type": "simulate",
+      "prompt": "Make guessing a bookshop gift card hopeless.",
+      "intro": "A botnet tries 10 million codes a day from thousands of addresses. 50,000 cards are live. The drained numbers are illustrative.",
+      "controls": [
+        {
+          "id": "code",
+          "label": "Code",
+          "options": [
+            {
+              "id": "six",
+              "label": "6 digits"
+            },
+            {
+              "id": "sixteen",
+              "label": "16 random letters and digits"
+            }
+          ]
+        },
+        {
+          "id": "limit",
+          "label": "Balance check",
+          "options": [
+            {
+              "id": "ip",
+              "label": "Limit per IP address"
+            },
+            {
+              "id": "pin",
+              "label": "Limit per IP, plus a 4-digit PIN"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "code": "six",
+            "limit": "ip"
+          },
+          "output": "Cards drained: nearly all of them.\nThousands of addresses, each one polite.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cards drained",
+                "value": 49000,
+                "tone": "bad"
+              },
+              {
+                "label": "Live cards",
+                "value": 50000
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "six",
+            "limit": "pin"
+          },
+          "output": "About 50 hits a day. Slow and steady:\n9,000 cards in six months.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cards drained",
+                "value": 9000,
+                "tone": "bad"
+              },
+              {
+                "label": "Live cards",
+                "value": 50000
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "sixteen",
+            "limit": "ip"
+          },
+          "output": "Cards drained: 0\nToo many codes to try before the sun burns out.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cards drained",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Live cards",
+                "value": 50000
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "code": "sixteen",
+            "limit": "pin"
+          },
+          "output": "Cards drained: 0\nThe PIN also helps when a code leaks in a photo.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cards drained",
+                "value": 0,
+                "tone": "good"
+              },
+              {
+                "label": "Live cards",
+                "value": 50000
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Rate limits fight the bot. A long random code removes the game. Limits per address are weak alone, because attackers rent addresses by the thousand."
+    },
+    {
+      "id": "washing",
+      "type": "concept",
+      "title": "Turning stolen cards into clean ones",
+      "body": "A thief has stolen card numbers. Shipping a TV to his house is risky. Buying gift codes takes seconds and leaves no address. By the time the chargeback lands, the code is spent. OWASP's name is **cashing out**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Stolen card",
+            "icon": "💳",
+            "tone": "bad"
+          },
+          {
+            "id": "n2",
+            "label": "Bookshop",
+            "icon": "📚"
+          },
+          {
+            "id": "n3",
+            "label": "Gift code",
+            "icon": "🎁"
+          },
+          {
+            "id": "n4",
+            "label": "Resold",
+            "icon": "🏷️",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "buys",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "instant",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "half price",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gen",
+      "type": "spot",
+      "prompt": "This service creates gift cards for a bookshop. Tap two lines: one lets a thief work out other people's codes, the other makes a card spendable before it is paid for.",
+      "language": "typescript",
+      "code": [
+        "export async function issue(order: Order) {",
+        "  const n = await nextSequence(\"gift_card\");",
+        "  const code = `BOOK-${n.toString().padStart(9, \"0\")}`;",
+        "  const card = await db.giftCards.create({",
+        "    code,",
+        "    amount: order.amount,",
+        "    currency: order.currency,",
+        "    status: \"active\",",
+        "  });",
+        "  await payments.capture(order.paymentId);",
+        "  await email.sendGift(order.recipient, card);",
+        "  return card.id;",
+        "}"
+      ],
+      "targets": [
+        2,
+        8
+      ],
+      "explanation": "Codes count upwards, so owning one reveals its neighbours. And the card is `active` before the payment is captured: if that fails, free books. Line 3 makes the code look long, but nine digits that count upwards are still a queue."
+    },
+    {
+      "id": "caller",
+      "type": "scenario",
+      "prompt": "Help a bookshop customer whose large gift card order was blocked.",
+      "start": "call",
+      "nodes": [
+        {
+          "id": "call",
+          "text": "You run support at a bookshop. An older man calls: he needs five £200 gift cards today, and his order was blocked. He sounds scared.",
+          "choices": [
+            {
+              "text": "Unblock it. It's his own card and his own money.",
+              "next": "drained",
+              "quality": "bad",
+              "feedback": "True, and exactly what a scammer is counting on."
+            },
+            {
+              "text": "Ask gently if someone told him to buy them.",
+              "next": "told",
+              "quality": "good",
+              "feedback": "Kind, quick, and the question that matters."
+            },
+            {
+              "text": "Say the system blocked it and you can't discuss it.",
+              "next": "elsewhere",
+              "quality": "bad",
+              "feedback": "He'll buy them in another shop within the hour."
+            }
+          ]
+        },
+        {
+          "id": "told",
+          "text": "\"Yes. The tax office. They're waiting on my mobile for the codes.\"",
+          "choices": [
+            {
+              "text": "Tell him no tax office takes gift cards, and to hang up.",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "Clear and specific. He can check it himself."
+            },
+            {
+              "text": "Sell him one card, so that he can test it.",
+              "next": "drained",
+              "quality": "bad",
+              "feedback": "That's £200 for the scammer and a reason to continue."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Phone down, money safe",
+          "text": "He calls his daughter. You add a warning to the checkout page.",
+          "success": true
+        },
+        {
+          "id": "drained",
+          "title": "The codes were read out",
+          "text": "Spent within minutes. Bearer value can't be called back.",
+          "success": false
+        },
+        {
+          "id": "elsewhere",
+          "title": "Not your shop, still your customer",
+          "text": "He lost the money somewhere else. Nobody asked him why.",
+          "success": false
+        }
+      ],
+      "explanation": "Scammers ask for gift cards because codes work like cash and are hard to trace or reverse. Your product can be the exit for a crime against someone else. Purchase limits, warnings and trained staff are security features."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A team plans store credit that customers can send to friends. All four questions are worth asking. Which answer changes the design most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "How fast can it become goods or cash?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "How long does a code stay valid?",
+          "correct": false,
+          "feedback": "It matters to the accountants and the law. A thief spends it today."
+        },
+        {
+          "id": "o3",
+          "text": "Which of our staff can see the codes?",
+          "correct": false,
+          "feedback": "A real insider risk. But the shop front can be abused without any staff."
+        },
+        {
+          "id": "o4",
+          "text": "Do we store the codes hashed?",
+          "correct": false,
+          "feedback": "Good: a stolen database then helps nobody. Buying codes with a stolen card still works."
+        }
+      ],
+      "explanation": "Fraud follows **liquidity**. Credit that pays for a cake next week can stay simple. Credit that buys a console in ten seconds needs limits, delays and someone watching. The other questions improve a design. This one tells you which design you need."
+    }
+  ],
+  "takeaway": "When a feature issues anything with value, ask \"who can spend this if it leaks?\" and \"how fast does it become cash?\""
+}

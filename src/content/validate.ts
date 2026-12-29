@@ -8,12 +8,13 @@ import {
   isGraded,
   lessonSchema,
   moduleSchema,
+  type GradedStep,
   type Lesson,
   type Module,
   type Step,
   type StepOf,
 } from './schema.ts'
-import { findCycle, settingCombinations, matchOutcome } from './step-checks.ts'
+import { findCycle, positionWins } from './step-checks.ts'
 
 export interface ContentFile {
   /** Path as shown to people, e.g. content/modules/demo/lessons/intro.json */
@@ -216,6 +217,33 @@ export function findPositionReference(text: string): string | null {
   return null
 }
 
+const ORDINAL = '(?:first|second|third|fourth|fifth|last|top|bottom|middle)'
+const PLACE_PATTERNS = [
+  /\b(?:[Oo]ption|[Aa]nswer|[Cc]ard|[Cc]hoice)s? (?:[A-F]|[1-6])\b/,
+  new RegExp(`\\bthe ${ORDINAL} (?:(?:two|three|four|five) )?(?:options?|answers?|choices?|cards?|pairs?)\\b`, 'i'),
+]
+/** In a story, or in text with gaps, these can point at an event or a gap, which do keep their order. */
+const LIST_PATTERNS = [
+  // A plural after the number names something else: "the last two lines", "the first three days".
+  /\bthe (?:first|last|top|bottom|middle) (?:two|three|four|five)\b(?! (?!always|is|was)[a-z]+s\b| people\b)/i,
+  new RegExp(`\\bonly the ${ORDINAL} one\\b`, 'i'),
+  // Only at the very start: later on, "the last one" mostly means something the text just named.
+  new RegExp(`^the ${ORDINAL}(?: one\\b| (?:is|are|was)\\b| and (?:the )?${ORDINAL}\\b(?! [a-z]+s\\b))`, 'i'),
+]
+
+/** Finds explanations that point at an answer by its place, e.g. "The first two get mixed up". */
+export function findAnswerPlace(text: string, type: GradedStep['type']): string | null {
+  if (type === 'order' || type === 'spot' || type === 'simulate') return null
+  // Code keeps its order, and emphasis would hide a phrase.
+  const plain = text.replace(/`[^`]*`/g, 'code').replaceAll('*', '')
+  const patterns = type === 'scenario' || type === 'blank' ? PLACE_PATTERNS : [...PLACE_PATTERNS, ...LIST_PATTERNS]
+  for (const pattern of patterns) {
+    const match = pattern.exec(plain)
+    if (match) return match[0]
+  }
+  return null
+}
+
 export function checkPositionReferences(lesson: Lesson): LessonFinding[] {
   return lesson.steps.filter(isGraded).flatMap((step) => {
     const texts: [string, string | undefined][] = [
@@ -231,8 +259,15 @@ export function checkPositionReferences(lesson: Lesson): LessonFinding[] {
         texts.push([`options[${i}].feedback`, option.feedback]),
       )
     }
+    if (step.type === 'scenario') {
+      step.nodes.forEach((node, n) =>
+        node.choices.forEach((choice, c) => texts.push([`nodes[${n}].choices[${c}].feedback`, choice.feedback])),
+      )
+    }
     return texts.flatMap(([field, text]) => {
-      const reference = text === undefined ? null : findPositionReference(text)
+      if (text === undefined) return []
+      const isAfterAnswer = field === 'explanation' || field.endsWith('feedback')
+      const reference = findPositionReference(text) ?? (isAfterAnswer ? findAnswerPlace(text, step.type) : null)
       if (!reference) return []
       return [
         {
@@ -240,7 +275,7 @@ export function checkPositionReferences(lesson: Lesson): LessonFinding[] {
           step: stepName(step),
           field,
           problem: `says "${reference}", but answers are shuffled`,
-          fix: 'name the answer by what it says instead of where it is',
+          fix: 'every learner sees another order, so name each answer by what it says instead of where it is',
         },
       ]
     })
@@ -261,10 +296,7 @@ export function checkCanFail(lesson: Lesson): LessonFinding[] {
       ]
     }
     if (step.type === 'simulate') {
-      const alwaysWins = settingCombinations(step.controls).every(
-        (settings) => step.outcomes[matchOutcome(step.outcomes, settings)]?.success === true,
-      )
-      if (!alwaysWins) return []
+      if (positionWins(step).chance < 1) return []
       return [
         {
           severity: 'warning',

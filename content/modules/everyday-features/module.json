@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 1,
+  "id": "everyday-features",
+  "title": "It's Just a Small Feature",
+  "tagline": "Every ticket brings a guest",
+  "description": "Invites, uploads, webhooks, exports, a chatbot. Take features teams ship every month, predict what each one brings, learn the proper names, and choose a safer design before the ticket is started.",
+  "icon": "🧩",
+  "color": "blue",
+  "category": "Cybersecurity",
+  "order": 65,
+  "prerequisites": [
+    "security-foundations",
+    "web-security"
+  ],
+  "units": [
+    {
+      "id": "letting-in",
+      "title": "Letting People In",
+      "description": "Invites, outside logins, recovery and roles: every way in is a promise about who someone is.",
+      "icon": "🚪",
+      "lessons": [
+        "invite-people",
+        "social-login",
+        "reset-password",
+        "teams-and-roles"
+      ],
+      "boss": "letting-in-boss"
+    },
+    {
+      "id": "user-content",
+      "title": "Content From Users",
+      "description": "Comments, photos, link previews and search: other people's words and files on your pages.",
+      "icon": "🖼️",
+      "lessons": [
+        "rich-comments",
+        "photo-uploads",
+        "link-previews",
+        "search-and-filters"
+      ],
+      "boss": "user-content-boss"
+    },
+    {
+      "id": "other-companies",
+      "title": "Plugging In Other Companies",
+      "description": "Webhooks, connected accounts, widgets and messages: trust that crosses a company border.",
+      "icon": "🔌",
+      "lessons": [
+        "receive-webhooks",
+        "connect-accounts",
+        "add-a-widget",
+        "send-messages"
+      ],
+      "boss": "other-companies-boss"
+    },
+    {
+      "id": "data-on-the-move",
+      "title": "Data on the Move",
+      "description": "Exports, PDFs, share links and scheduled jobs: data that leaves the page it was safe on.",
+      "icon": "📦",
+      "lessons": [
+        "csv-in-and-out",
+        "make-a-pdf",
+        "share-a-link",
+        "jobs-and-reminders"
+      ],
+      "boss": "data-moves-boss"
+    },
+    {
+      "id": "growth-and-ai",
+      "title": "Growth and AI Extras",
+      "description": "Referrals, free trials, a chatbot and company-wide AI search: generous features with fine print.",
+      "icon": "🎁",
+      "lessons": [
+        "coupons-and-referrals",
+        "free-trials",
+        "support-chatbot",
+        "ai-search"
+      ],
+      "boss": "growth-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Bearer link",
+      "definition": "A link that works for whoever holds it, like a train ticket without a name."
+    },
+    {
+      "term": "Account pre-hijacking",
+      "definition": "Preparing an account with somebody else's address before they sign up, to keep a way in later."
+    },
+    {
+      "term": "Account linking",
+      "definition": "Connecting a new login method to an existing account. Safe only when both are proven."
+    },
+    {
+      "term": "Identity provider (IdP)",
+      "definition": "The company or system that tells your app who a user is, such as Google or a school's login system."
+    },
+    {
+      "term": "Issuer and subject",
+      "definition": "The two token values that together identify a user for good: who says so, and their permanent ID there. Written iss and sub."
+    },
+    {
+      "term": "nOAuth",
+      "definition": "Taking over accounts in apps that identify people by email, a claim that another organisation's admin can change."
+    },
+    {
+      "term": "Account recovery",
+      "definition": "Every way to regain an account without the normal login. In effect, a second login."
+    },
+    {
+      "term": "Account enumeration",
+      "definition": "Learning who has an account from differences in an app's replies or timing."
+    },
+    {
+      "term": "Privilege escalation",
+      "definition": "Gaining more rights than you were given, for example by assigning yourself a higher role."
+    },
+    {
+      "term": "Membership",
+      "definition": "The link between one person and one team. The right place to store a role."
+    },
+    {
+      "term": "Role explosion",
+      "definition": "Ending up with so many special-case roles that nobody knows what each one allows."
+    },
+    {
+      "term": "Orphaned team",
+      "definition": "A team or workspace with no owner left who can manage it."
+    },
+    {
+      "term": "Stored XSS",
+      "definition": "User content saved by an app that later runs as script in the browser of whoever views it."
+    },
+    {
+      "term": "Sanitiser",
+      "definition": "A library that parses HTML and keeps only allowed parts. Should be the last step before display."
+    },
+    {
+      "term": "Content spoofing",
+      "definition": "User content that imitates the app's own interface to mislead people. Needs no script."
+    },
+    {
+      "term": "Metadata",
+      "definition": "Data about a file that travels inside it, such as time, device and GPS position in a photo."
+    },
+    {
+      "term": "Quarantine",
+      "definition": "A holding area for files that have arrived but haven't been checked or rebuilt yet."
+    },
+    {
+      "term": "Signed URL",
+      "definition": "A temporary web address that carries permission to read or write one file. Works for whoever has it."
+    },
+    {
+      "term": "Decompression bomb",
+      "definition": "A small file that becomes enormous when opened, exhausting memory or disk."
+    },
+    {
+      "term": "Server-side request forgery (SSRF)",
+      "definition": "Getting a server to make a request to a place its owner didn't intend, often inside its own network."
+    },
+    {
+      "term": "Egress control",
+      "definition": "Limiting which addresses a server may connect to, at the network level."
+    },
+    {
+      "term": "Safe method",
+      "definition": "A web request, such as GET, that should only read and never change anything."
+    },
+    {
+      "term": "Inference",
+      "definition": "Working out hidden data from permitted answers, such as filter results, counts or sort order."
+    },
+    {
+      "term": "Oracle",
+      "definition": "A feature that never shows a secret but answers questions about it."
+    },
+    {
+      "term": "Index drift",
+      "definition": "A search index that no longer matches the database, for example by keeping deleted records."
+    },
+    {
+      "term": "Scraping",
+      "definition": "Copying a large set of data by automating normal, permitted page views."
+    },
+    {
+      "term": "Data minimisation",
+      "definition": "Not collecting or keeping data you don't need, so it can't leak."
+    },
+    {
+      "term": "Tenant binding",
+      "definition": "Making sure a message or job can only touch the customer it belongs to."
+    },
+    {
+      "term": "Idempotent",
+      "definition": "Safe to run more than once: the second run changes nothing extra."
+    },
+    {
+      "term": "Thin event",
+      "definition": "A webhook that says only what changed, so that you fetch the current state yourself."
+    },
+    {
+      "term": "Reconciliation",
+      "definition": "Regularly comparing your records with another system's to find missed or wrong updates."
+    },
+    {
+      "term": "Refresh token",
+      "definition": "A long-lived credential an app stores to keep getting new access to a user's account."
+    },
+    {
+      "term": "state and PKCE",
+      "definition": "Two ways to tie the reply of an \"allow access\" screen to the browser session that asked for it."
+    },
+    {
+      "term": "Incremental authorisation",
+      "definition": "Asking for each permission at the moment a feature needs it, not all at the start."
+    },
+    {
+      "term": "Session replay",
+      "definition": "Tools that record what visitors see, type and click, to play it back later."
+    },
+    {
+      "term": "Tag manager",
+      "definition": "A tool that lets people add scripts to a website without a software release."
+    },
+    {
+      "term": "Subresource Integrity (SRI)",
+      "definition": "A browser check that a loaded script matches an expected fingerprint, or doesn't run."
+    },
+    {
+      "term": "SMS pumping",
+      "definition": "Using a public form to send texts to numbers where the fraudster earns part of the fee. The text-message cousin of toll fraud."
+    },
+    {
+      "term": "SPF and DKIM",
+      "definition": "Two checks on where an email came from: allowed sending servers, and a signature by a domain."
+    },
+    {
+      "term": "DMARC",
+      "definition": "An email standard that ties sender checks to the visible From domain and tells receivers what you want done with failures."
+    },
+    {
+      "term": "DMARC alignment",
+      "definition": "How closely the checked domain must match the visible one. Relaxed accepts a subdomain, strict wants the same domain."
+    },
+    {
+      "term": "CSV injection",
+      "definition": "Data in an exported file that a spreadsheet runs as a formula. Also called formula injection."
+    },
+    {
+      "term": "Mass assignment",
+      "definition": "Copying all submitted fields onto a record, including ones the sender shouldn't set."
+    },
+    {
+      "term": "Redaction",
+      "definition": "Removing data from a document for real, not covering it."
+    },
+    {
+      "term": "Capability URL",
+      "definition": "An address where knowing it is the permission. Share links are the common example."
+    },
+    {
+      "term": "Excessive data exposure",
+      "definition": "An API response that holds more than the screen shows, or than the viewer may have."
+    },
+    {
+      "term": "Time-of-check to time-of-use (TOCTOU)",
+      "definition": "A gap between checking something and acting on it, in which the answer can change."
+    },
+    {
+      "term": "At-least-once delivery",
+      "definition": "A queue's promise that a message will arrive, though possibly more than once."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "A powerful program that uses its own rights on behalf of someone who doesn't have them."
+    },
+    {
+      "term": "Sybil",
+      "definition": "One person using many made-up identities to get rewards or influence meant for many people."
+    },
+    {
+      "term": "Sensitive business flow",
+      "definition": "A normal feature that causes harm when automated or used in bulk, such as referrals or ticket sales."
+    },
+    {
+      "term": "Race condition",
+      "definition": "A wrong result because two actions happen at nearly the same time."
+    },
+    {
+      "term": "Invariant",
+      "definition": "A statement that must stay true whatever happens, such as \"nobody pays less than zero\"."
+    },
+    {
+      "term": "Denial of wallet",
+      "definition": "Running up a victim's bill for metered resources instead of taking the service down."
+    },
+    {
+      "term": "Entitlement",
+      "definition": "What a customer's plan allows them to use. Should be checked on every route, not only on screens."
+    },
+    {
+      "term": "Progressive trust",
+      "definition": "Starting accounts with small limits and raising them as they prove themselves."
+    },
+    {
+      "term": "Oversharing",
+      "definition": "Files that are open to far more people than anyone intended. AI search makes them easy to find."
+    },
+    {
+      "term": "Citation",
+      "definition": "A link from an AI answer to the source it used, so that people can check it."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How much is affected when one thing fails or is taken over."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Google: OpenID Connect",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    },
+    {
+      "title": "Microsoft: Validate claims in tokens",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation"
+    },
+    {
+      "title": "Microsoft Security Response Center: Risk of privilege escalation in Azure AD applications",
+      "url": "https://www.microsoft.com/en-us/msrc/blog/2023/06/potential-risk-of-privilege-escalation-in-azure-ad-applications/"
+    },
+    {
+      "title": "Sudhodanan and Paverd: Pre-hijacked accounts (2022)",
+      "url": "https://arxiv.org/abs/2205.10174"
+    },
+    {
+      "title": "NIST SP 800-63B-4: Authenticator events and account recovery",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b/events/"
+    },
+    {
+      "title": "OWASP: Forgot Password Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    },
+    {
+      "title": "GitLab: Critical security release 16.7.2 (CVE-2023-7028)",
+      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-16-7-2-released/"
+    },
+    {
+      "title": "Supabase: Email templates and link prefetching",
+      "url": "https://supabase.com/docs/guides/auth/auth-email-templates"
+    },
+    {
+      "title": "OWASP: Multi-Tenant Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "DOMPurify README",
+      "url": "https://github.com/cure53/DOMPurify"
+    },
+    {
+      "title": "OWASP: File Upload Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+    },
+    {
+      "title": "AWS: Presigned URLs for Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+    },
+    {
+      "title": "OWASP: Server-Side Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "Elastic: Security limitations",
+      "url": "https://www.elastic.co/docs/deploy-manage/security/limitations"
+    },
+    {
+      "title": "Stripe: Receive events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "title": "RFC 9700: Best current practice for OAuth 2.0 security",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700.html"
+    },
+    {
+      "title": "Google: Choose Drive API scopes",
+      "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "title": "Google: Choose Calendar API scopes",
+      "url": "https://developers.google.com/workspace/calendar/api/auth"
+    },
+    {
+      "title": "Slack: Security best practices",
+      "url": "https://docs.slack.dev/security"
+    },
+    {
+      "title": "Google Threat Intelligence: Data theft via Salesloft Drift (2025)",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift"
+    },
+    {
+      "title": "OWASP: Third Party JavaScript Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "MDN: Subresource Integrity",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity"
+    },
+    {
+      "title": "FTC: Action against BetterHelp (2023)",
+      "url": "https://www.ftc.gov/news-events/news/press-releases/2023/03/ftc-ban-betterhelp-revealing-consumers-data-including-sensitive-mental-health-information-facebook"
+    },
+    {
+      "title": "Twilio: Preventing toll fraud",
+      "url": "https://www.twilio.com/docs/verify/preventing-toll-fraud"
+    },
+    {
+      "title": "RFC 9989: DMARC",
+      "url": "https://www.rfc-editor.org/rfc/rfc9989.html"
+    },
+    {
+      "title": "ICO: Police Service of Northern Ireland fine (2024)",
+      "url": "https://cy.ico.org.uk/about-the-ico/media-centre/news-and-blogs/2024/10/what-price-privacy-poor-psni-procedures-culminate-in-750k-fine"
+    },
+    {
+      "title": "OWASP: CSV Injection",
+      "url": "https://community.owasp.org/attacks/CSV_Injection"
+    },
+    {
+      "title": "OWASP: Server Side Document and Media Rendering Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Document_and_Media_Rendering_Cheat_Sheet.html"
+    },
+    {
+      "title": "W3C TAG: Good practices for capability URLs (draft)",
+      "url": "https://www.w3.org/TR/capability-urls/"
+    },
+    {
+      "title": "Microsoft Security Response Center: Overly permissive SAS token (2023)",
+      "url": "https://www.microsoft.com/en-us/msrc/blog/2023/09/microsoft-mitigated-exposure-of-internal-information-in-a-storage-account-due-to-overly-permissive-sas-token/"
+    },
+    {
+      "title": "MDN: Referrer-Policy",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy"
+    },
+    {
+      "title": "ICO: HIV Scotland penalty notice (2021)",
+      "url": "https://ico.org.uk/media/action-weve-taken/mpns/4018736/mpn-hiv-scotland-20211018.pdf"
+    },
+    {
+      "title": "AWS: Amazon SQS at-least-once delivery",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+    },
+    {
+      "title": "PostgreSQL: Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "OWASP API6:2023: Unrestricted access to sensitive business flows",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows"
+    },
+    {
+      "title": "GitLab: How to prevent crypto mining abuse (2021)",
+      "url": "https://about.gitlab.com/blog/prevent-crypto-mining-abuse"
+    },
+    {
+      "title": "Civil Resolution Tribunal: Moffatt v. Air Canada, 2024 BCCRT 149",
+      "url": "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do"
+    },
+    {
+      "title": "American Bar Association: Summary of Moffatt v. Air Canada",
+      "url": "https://businesslawtoday.org/2024/02/bc-tribunal-confirms-companies-remain-liable-for-information-provided-by-ai-chatbot/"
+    },
+    {
+      "title": "Microsoft: Data, privacy and security for Copilot",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy"
+    },
+    {
+      "title": "Microsoft: Get ready for Copilot with SharePoint Advanced Management",
+      "url": "https://learn.microsoft.com/en-us/sharepoint/get-ready-copilot-sharepoint-advanced-management"
+    },
+    {
+      "title": "OWASP: Vector and embedding weaknesses",
+      "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+    },
+    {
+      "title": "Capital One: Facts about the 2019 cyber incident",
+      "url": "https://www.capitalone.com/digital/facts2019/"
+    },
+    {
+      "title": "Krebs on Security: What we can learn from the Capital One hack (2019)",
+      "url": "https://krebsonsecurity.com/2019/08/what-we-can-learn-from-the-capital-one-hack/"
+    },
+    {
+      "title": "OCC: Penalty against Capital One (2020)",
+      "url": "https://www.occ.gov/news-issuances/news-releases/2020/nr-occ-2020-101.html"
+    },
+    {
+      "title": "Android: Access media files, photo location",
+      "url": "https://developer.android.com/training/data-storage/shared/media"
+    }
+  ]
+}

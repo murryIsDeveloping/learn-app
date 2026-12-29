@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "id": "revoked-not-gone",
+  "kind": "lesson",
+  "title": "Access removed. Copy intact.",
+  "goal": "You'll be able to say what really happens after access is removed or data is deleted.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "hiding-places",
+      "type": "explore",
+      "title": "Where else is it?",
+      "body": "On **Keyring**, letting agents build apps on tenant files. Bo has just been removed from the Elm Road file. Tap the places that didn't get the news.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Cache",
+          "icon": "⚡",
+          "detail": "Saved for speed. If its key leaves out *who asked*, Bo may get what was fetched for someone else."
+        },
+        {
+          "id": "b",
+          "label": "Export",
+          "icon": "📄",
+          "detail": "A CSV on a laptop. No permission system in the world can reach it."
+        },
+        {
+          "id": "c",
+          "label": "Log",
+          "icon": "📜",
+          "detail": "Someone logged the whole request to debug it. More people read logs than tenant files."
+        },
+        {
+          "id": "d",
+          "label": "Search index",
+          "icon": "🔎",
+          "detail": "Text or embeddings, copied so it could be searched. It needs its own filter and its own deletes."
+        },
+        {
+          "id": "e",
+          "label": "Backup",
+          "icon": "💾",
+          "detail": "Restoring last week's backup can bring back a deleted file, and Bo's old access too."
+        }
+      ]
+    },
+    {
+      "id": "log-leak",
+      "type": "spot",
+      "prompt": "Only two agents may open this tenant file, but the whole tech team reads the logs. Tap the line that hands the file to all of them.",
+      "language": "typescript",
+      "code": [
+        "async function sync(tenantId: string, user: User) {",
+        "  const file = await keyring.get(tenantId, { as: user })",
+        "  log.info('sync start', { tenantId, user: user.id })",
+        "  const score = riskScore(file)",
+        "  if (score > 80) {",
+        "    log.warn('high risk', { file, score })",
+        "  }",
+        "  await app.db.put('scores', { tenantId, score })",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "Logging `file` copies everything into a system with its own, wider audience. IDs are enough to investigate. The score on the last line is derived data and deserves a thought too, but it isn't the file, and the tech team isn't reading that table."
+    },
+    {
+      "id": "new-enemy",
+      "type": "concept",
+      "title": "The new enemy problem",
+      "body": "Permission checks are often slightly out of date, for speed. Google's Zanzibar paper names what can go wrong: Bo is removed, *then* new content is added, but the check still uses the old list. Bo sees something written after he left.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "10:00",
+            "detail": "Bo is removed from the file",
+            "icon": "🚪"
+          },
+          {
+            "label": "10:01",
+            "detail": "A colleague adds a note: 'Don't tell Bo'",
+            "icon": "📝"
+          },
+          {
+            "label": "10:02",
+            "detail": "Bo opens it. The check uses a copy of the list from 09:59",
+            "icon": "👀"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zookie",
+      "type": "choice",
+      "prompt": "A permission service may use data that is a minute old. How do you stop a removed user from seeing notes that were added *after* his removal, without making every check slow?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Delay every new note by one minute before it is shown",
+          "correct": false,
+          "feedback": "It covers a minute of lag. The day the lag is two minutes, it fails silently."
+        },
+        {
+          "id": "c",
+          "text": "Ask users to wait before they add anything sensitive",
+          "correct": false,
+          "feedback": "A rule in a handbook, competing with a deadline."
+        },
+        {
+          "id": "d",
+          "text": "Clear his browser cache when he is removed",
+          "correct": false,
+          "feedback": "The stale copy is in the permission service, not his browser."
+        },
+        {
+          "id": "a",
+          "text": "Store a version with each note, and never check with older data",
+          "correct": true
+        }
+      ],
+      "explanation": "Zanzibar calls that version token a *zookie*. The check must be at least as fresh as the content. Old content can use fast, slightly old data. New content forces a fresher look."
+    },
+    {
+      "id": "bo-lab",
+      "type": "simulate",
+      "prompt": "Bo loses access at 10:00. Make sure he gets nothing at 10:05.",
+      "intro": "Bo used the app at 09:30, so it has already fetched the Elm Road file for him once.",
+      "controls": [
+        {
+          "id": "keep",
+          "label": "The app keeps",
+          "options": [
+            {
+              "id": "linked",
+              "label": "A copy linked to its source"
+            },
+            {
+              "id": "ref",
+              "label": "Only a reference"
+            },
+            {
+              "id": "copy",
+              "label": "A plain copy"
+            }
+          ]
+        },
+        {
+          "id": "cache",
+          "label": "Answers are reused for",
+          "options": [
+            {
+              "id": "day",
+              "label": "A day, per user"
+            },
+            {
+              "id": "none",
+              "label": "No time, always checked"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "keep": "copy",
+            "cache": "day"
+          },
+          "output": "Bo sees the file.\nThe 09:30 yes is still being served. The careful storage underneath was never asked.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "09:30",
+                "detail": "Bo may see the file. The app fetches it",
+                "icon": "✅"
+              },
+              {
+                "label": "10:00",
+                "detail": "Bo is removed at the source",
+                "icon": "🚪"
+              },
+              {
+                "label": "10:05",
+                "detail": "Bo still reads it",
+                "icon": "👀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "keep": "copy",
+            "cache": "none"
+          },
+          "output": "Bo sees the file.\nThe app asks its own table, and that table has never heard of Elm Road's rules.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "09:30",
+                "detail": "Bo may see the file. The app fetches it",
+                "icon": "✅"
+              },
+              {
+                "label": "10:00",
+                "detail": "Bo is removed at the source",
+                "icon": "🚪"
+              },
+              {
+                "label": "10:05",
+                "detail": "Bo still reads it",
+                "icon": "👀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "keep": "linked",
+            "cache": "day"
+          },
+          "output": "Bo sees the file.\nThe 09:30 yes is still being served. The careful storage underneath was never asked.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "09:30",
+                "detail": "Bo may see the file. The app fetches it",
+                "icon": "✅"
+              },
+              {
+                "label": "10:00",
+                "detail": "Bo is removed at the source",
+                "icon": "🚪"
+              },
+              {
+                "label": "10:05",
+                "detail": "Bo still reads it",
+                "icon": "👀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "keep": "linked",
+            "cache": "none"
+          },
+          "output": "Refused.\nThe app asked the source first: may Bo still see this? No.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "09:30",
+                "detail": "Bo may see the file. The app fetches it",
+                "icon": "✅"
+              },
+              {
+                "label": "10:00",
+                "detail": "Bo is removed at the source",
+                "icon": "🚪"
+              },
+              {
+                "label": "10:05",
+                "detail": "Bo is refused",
+                "icon": "⛔",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "keep": "ref",
+            "cache": "day"
+          },
+          "output": "Bo sees the file.\nThe 09:30 yes is still being served. The careful storage underneath was never asked.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "09:30",
+                "detail": "Bo may see the file. The app fetches it",
+                "icon": "✅"
+              },
+              {
+                "label": "10:00",
+                "detail": "Bo is removed at the source",
+                "icon": "🚪"
+              },
+              {
+                "label": "10:05",
+                "detail": "Bo still reads it",
+                "icon": "👀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "keep": "ref",
+            "cache": "none"
+          },
+          "output": "Refused.\nThere was nothing to show without asking the source.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "09:30",
+                "detail": "Bo may see the file. The app fetches it",
+                "icon": "✅"
+              },
+              {
+                "label": "10:00",
+                "detail": "Bo is removed at the source",
+                "icon": "🚪"
+              },
+              {
+                "label": "10:05",
+                "detail": "Bo is refused",
+                "icon": "⛔",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two designs work, but only without the day-long cache on top. Every cached \"yes\" is a small promise about the future. Decide how long you can live with it, and write that number down."
+    },
+    {
+      "id": "reach",
+      "type": "swipe",
+      "prompt": "Bo is removed at the source at 10:00. Does that alone stop him using this at 10:01?",
+      "leftLabel": "Stops him",
+      "rightLabel": "Still works",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A page that asks the source each time",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A share link where the source checks who is clicking",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A CSV he exported last week",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A signed token valid until 10:30",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A summary in an app's shared table",
+          "side": "right"
+        }
+      ],
+      "explanation": "Revocation reaches only what still asks. A self-contained token is a copy of a decision, and it lives until it expires unless somebody checks a list. The CSV is simply gone."
+    },
+    {
+      "id": "delete-me",
+      "type": "choice",
+      "prompt": "A tenant asks Keyring, a letting platform, to delete her file. The record is deleted at the source. What does the platform need in order to finish the job in 60 user-built apps?",
+      "options": [
+        {
+          "id": "c",
+          "text": "A database cascade that deletes the linked rows",
+          "correct": false,
+          "feedback": "Cascades follow foreign keys in one database. Apps copy text, not keys."
+        },
+        {
+          "id": "d",
+          "text": "A shorter backup period for all of the apps",
+          "correct": false,
+          "feedback": "Good practice, and it cleans up backups only."
+        },
+        {
+          "id": "a",
+          "text": "A record of which apps copied or derived data from it",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A message asking every builder to check their app",
+          "correct": false,
+          "feedback": "Some will. Some have left. You can't tell which."
+        }
+      ],
+      "explanation": "You can't delete what you can't find. That record is **data lineage**, and it has to be written when data is *read*, not when someone asks. We'll use it again when an app goes bad."
+    }
+  ],
+  "takeaway": "For any cached or copied permission, ask: \"How long after we remove someone does this still say yes?\" Get a number."
+}

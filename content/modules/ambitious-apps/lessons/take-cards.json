@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "id": "take-cards",
+  "kind": "lesson",
+  "title": "\"Let's build our own checkout\"",
+  "goal": "You'll be able to judge how much card risk a checkout design takes on.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A garden centre wants its own card form instead of its payment provider's page. Its shop page also loads a chat widget and two marketing scripts. Who can read a card number as it is typed?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Only the server that gets the form",
+          "correct": false,
+          "feedback": "It reads it too, but the page sees it first."
+        },
+        {
+          "id": "o2",
+          "text": "Only the shop's own JavaScript",
+          "correct": false,
+          "feedback": "The browser doesn't know which script is \"yours\". Same page, same powers."
+        },
+        {
+          "id": "o1",
+          "text": "Every script running on that page",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Nobody, because the page uses HTTPS",
+          "correct": false,
+          "feedback": "HTTPS protects the trip. The typing happens before the trip."
+        }
+      ],
+      "explanation": "Scripts included in a page share it. A chat widget can read a card field as easily as your own code can. Build the form yourself and every one of those suppliers joins your payment system.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Shopper",
+            "icon": "🧑‍🌾"
+          },
+          {
+            "id": "n2",
+            "label": "Your page",
+            "icon": "🪴"
+          },
+          {
+            "id": "n3",
+            "label": "Chat and ads",
+            "icon": "📣"
+          },
+          {
+            "id": "n4",
+            "label": "Your server",
+            "icon": "🖥️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "types card",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "loads scripts",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n4",
+            "label": "sends form",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "skim",
+      "type": "concept",
+      "title": "A card skimmer made of JavaScript",
+      "body": "Criminals clip readers onto cash machines. Online they slip a few lines into a script your page loads, and copy cards as people type. It's called **e-skimming**, or a **Magecart** attack. The order still works, so nobody complains.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Shopper",
+            "icon": "🧑‍🌾"
+          },
+          {
+            "id": "n2",
+            "label": "Checkout",
+            "icon": "🪴",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Skimmer",
+            "icon": "🕷️",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "4242 4242…",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "silent copy",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "scope",
+      "type": "explore",
+      "title": "What did we just sign up for?",
+      "body": "**PCI DSS** is the card industry's security standard. Its first question is always: what is **in scope**? Tap each design.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Send them away",
+          "icon": "↗️",
+          "detail": "The shopper goes to the provider's own page. Card numbers never touch yours. Smallest scope."
+        },
+        {
+          "id": "h2",
+          "label": "Embedded form",
+          "icon": "🖼️",
+          "detail": "The provider's form sits in an iframe on your page. Your scripts can't read inside it, but a bad one could cover it with a fake."
+        },
+        {
+          "id": "h3",
+          "label": "Your own form",
+          "icon": "⌨️",
+          "detail": "Card numbers pass through your page or servers. Far more of the standard now applies to you."
+        },
+        {
+          "id": "h4",
+          "label": "The token",
+          "icon": "🎟️",
+          "detail": "In all three, store the provider's **token** and not the card number. A stolen token is little use outside your account."
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Keep card numbers out of a skimmer's hands on the garden centre's checkout.",
+      "intro": "Next month an attacker will poison one of the page's third-party scripts. Choose the design now.",
+      "controls": [
+        {
+          "id": "form",
+          "label": "Card form",
+          "options": [
+            {
+              "id": "own",
+              "label": "Our own fields"
+            },
+            {
+              "id": "frame",
+              "label": "Provider's iframe"
+            }
+          ]
+        },
+        {
+          "id": "scripts",
+          "label": "Scripts on that page",
+          "options": [
+            {
+              "id": "list",
+              "label": "Short list, alerts on change"
+            },
+            {
+              "id": "any",
+              "label": "Whatever marketing adds"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "form": "own",
+            "scripts": "any"
+          },
+          "output": "Cards stolen for 7 weeks.\nThe bank noticed before you did.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shopper",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "Card form",
+                "icon": "⌨️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Skimmer",
+                "icon": "🕷️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "types card",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads fields",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "form": "own",
+            "scripts": "list"
+          },
+          "output": "Alert after 1 hour. Cards from that hour are gone.\nAnd your servers still handle every card number.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shopper",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "Card form",
+                "icon": "⌨️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Skimmer",
+                "icon": "🕷️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "types card",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "one hour",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "form": "frame",
+            "scripts": "any"
+          },
+          "output": "It can't read inside the iframe.\nSo it drew a fake form on top. Shoppers used that one.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shopper",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "Fake overlay",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Skimmer",
+                "icon": "🕷️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "types card",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "reads fake",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "form": "frame",
+            "scripts": "list"
+          },
+          "output": "The marketing script was never allowed here.\nThe card goes straight to the provider.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Shopper",
+                "icon": "🧑‍🌾"
+              },
+              {
+                "id": "n2",
+                "label": "Provider iframe",
+                "icon": "🖼️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Skimmer",
+                "icon": "🕷️"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "types card",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "blocked",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The iframe keeps honest scripts away from the card. It doesn't stop a hostile one from painting a fake form. You need both: someone else's form, and tight control of what runs around it. The price: less say in how the form looks, and marketing loses its tracking on that page."
+    },
+    {
+      "id": "words",
+      "type": "blank",
+      "prompt": "A team is planning a checkout. Finish the note so a payments person would nod.",
+      "template": "Card data in our page brings it into {{1}}. We store a {{2}} instead of the number. A poisoned script on that page is called {{3}}.",
+      "answers": [
+        "PCI scope",
+        "token",
+        "e-skimming"
+      ],
+      "distractors": [
+        "card stuffing",
+        "hash"
+      ],
+      "code": false,
+      "explanation": "A hash sounds safe, but card numbers are short and predictable enough to guess and compare. A token is a stand-in that only the provider can turn back into a card."
+    },
+    {
+      "id": "scope-swipe",
+      "type": "swipe",
+      "prompt": "Does this decision shrink or grow a shop's exposure to card data?",
+      "leftLabel": "Shrinks it",
+      "rightLabel": "Grows it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Redirecting to the provider's payment page",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Taking card details over live chat",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Removing the ad tracker from checkout",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Logging full request bodies at checkout",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Keeping only the last four digits for receipts",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A box where staff type cards read out by phone",
+          "side": "right"
+        }
+      ],
+      "explanation": "Card numbers sneak in through side doors: logs, chats, recordings and helpful staff tools. Ask \"where else could someone put a card number?\" before you draw the scope."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "Your team is about to design a checkout. Which question changes the design most if you ask it on day one?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "How often should we scan the card servers?",
+          "correct": false,
+          "feedback": "Worth asking, once you've failed to avoid having them."
+        },
+        {
+          "id": "o2",
+          "text": "Which cipher should encrypt the card column?",
+          "correct": false,
+          "feedback": "That assumes a card column. Try not to have one."
+        },
+        {
+          "id": "o1",
+          "text": "Can card numbers avoid our systems completely?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Who signs the yearly compliance form?",
+          "correct": false,
+          "feedback": "Someone will. The design decides how long that form is."
+        }
+      ],
+      "explanation": "The other three all assume you hold card data. The cheapest control is not having the thing. It is easy to choose on day one and painful to reverse once five systems read the card table."
+    }
+  ],
+  "takeaway": "Before any checkout work, ask two things: \"can card numbers avoid us completely?\" and \"who can add a script to that page?\""
+}

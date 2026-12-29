@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "id": "popular-boss",
+  "kind": "boss",
+  "title": "Boss: The Gavel Gremlin",
+  "goal": "You'll be able to find the risks that success brings to an app where people compete.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "first-look",
+      "type": "multi",
+      "prompt": "Read the plan for Gavel, an auction app for vintage synthesizers. Nobody has listed the risks yet. Which ones does *this* plan bring?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Two winners for the same synthesizer",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "500 free accounts that all praise one seller",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A stranger who ends up inside a dealer's account",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Support bids that nobody can trace to a person",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A bot that always bids in the last instant",
+          "correct": true
+        }
+      ],
+      "explanation": "Only buyers who paid can rate, so free accounts have no stars to give. Support actions carry both names, so they can be traced. Traced is not *prevented*, though. Two regions, an exact closing time and a merge by email are all open doors.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Live auctions",
+            "icon": "🎹",
+            "detail": "The highest bid at 20:00:00 wins"
+          },
+          {
+            "label": "Top sellers",
+            "icon": "🏆",
+            "detail": "Ranked by ratings from buyers who paid"
+          },
+          {
+            "label": "Two regions",
+            "icon": "🌏",
+            "detail": "Dublin and Tokyo share changes a second later"
+          },
+          {
+            "label": "SynthSwap",
+            "icon": "🤝",
+            "detail": "A rival, bought in May. Accounts matched by email"
+          },
+          {
+            "label": "Support",
+            "icon": "🎧",
+            "detail": "Acts for members. Both names are logged"
+          }
+        ]
+      }
+    },
+    {
+      "id": "snipe",
+      "type": "choice",
+      "prompt": "On an auction site, a bot bids one euro more in the last 200 milliseconds, every time. Sellers complain that prices stay low. Which change takes away the bot's advantage?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The end time is shown to bidders without seconds",
+          "correct": false,
+          "feedback": "The server's clock still has them. Bots will find out."
+        },
+        {
+          "id": "o1",
+          "text": "Each late bid extends the auction by two minutes",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Bidders must solve a puzzle before each bid they make",
+          "correct": false,
+          "feedback": "The bot pays someone to solve it at 19:58."
+        },
+        {
+          "id": "o3",
+          "text": "Bids in the last second are thrown away unseen",
+          "correct": false,
+          "feedback": "Now the last second is one second earlier."
+        }
+      ],
+      "explanation": "If a late bid extends the time, there is no last moment to own. People can answer, and sellers get a real price. As with the campsite draw, the *rule* was the weakness.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "19:59:40",
+            "detail": "Ana bids 900",
+            "icon": "🎹"
+          },
+          {
+            "label": "19:59:59.8",
+            "detail": "A bot bids 901",
+            "icon": "🤖"
+          },
+          {
+            "label": "20:00:00",
+            "detail": "Closed",
+            "icon": "🔔"
+          }
+        ]
+      }
+    },
+    {
+      "id": "split",
+      "type": "simulate",
+      "prompt": "Two members bid 1,000 at the same moment, one in Dublin and one in Tokyo. Make sure that exactly one of them wins.",
+      "intro": "The regions exchange changes about a second later.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "Bids are decided by",
+          "options": [
+            {
+              "id": "near",
+              "label": "The nearest region"
+            },
+            {
+              "id": "one",
+              "label": "One home region for each auction"
+            }
+          ]
+        },
+        {
+          "id": "down",
+          "label": "If the link is down",
+          "options": [
+            {
+              "id": "stop",
+              "label": "Pause that auction"
+            },
+            {
+              "id": "go",
+              "label": "Keep taking bids"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "near",
+            "down": "go"
+          },
+          "output": "Dublin: \"You won!\"\nTokyo: \"You won!\"\nOne synthesizer.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Dublin",
+                "icon": "🇮🇪",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Auction",
+                "icon": "🎹",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Tokyo",
+                "icon": "🇯🇵",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "winner",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "winner",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "near",
+            "down": "stop"
+          },
+          "output": "Better during outages. But on a normal day\nthere is still one second with two winners.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Dublin",
+                "icon": "🇮🇪",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Auction",
+                "icon": "🎹",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Tokyo",
+                "icon": "🇯🇵",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "winner",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "winner",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "one",
+            "down": "go"
+          },
+          "output": "Fine until the link failed. Then Tokyo\ntook over, and Dublin never stopped.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Dublin",
+                "icon": "🇮🇪",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Auction",
+                "icon": "🎹",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Tokyo",
+                "icon": "🇯🇵",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "winner",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "took over",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "one",
+            "down": "stop"
+          },
+          "output": "Dublin decides this one. Tokyo's bid arrived\n90 ms later and lost. An outage means a pause.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Dublin",
+                "icon": "🇮🇪",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Auction",
+                "icon": "🎹",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Tokyo",
+                "icon": "🇯🇵"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "decides",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n1",
+                "label": "asks",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two regions that both believe they are in charge: that's a **split brain**. The cure is one decider for each auction, and the courage to stop when it can't be reached. A paused auction is an apology. Two winners is a lawyer."
+    },
+    {
+      "id": "shill",
+      "type": "multi",
+      "prompt": "A seller on an auction site wants a higher price for his own synthesizer. Which signs would suggest **shill bidding**, meaning fake rivals who push up the price?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A bidder who bids often and never wins",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A bidder who only appears at one seller's auctions",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Two accounts that share a payment card",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A bidder who bids once, very late, and wins",
+          "correct": false
+        }
+      ],
+      "explanation": "The late winner is a sniper: he wants the item. A shill must *not* win, or the seller pays fees to buy his own keyboard. Ask what each cheat needs to happen, then look for that."
+    },
+    {
+      "id": "assist",
+      "type": "spot",
+      "prompt": "At an auction site, support can act for a member. Tap the line that lets a bribed support person bid for a member.",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/support/act\", staffOnly, async (req, res) => {",
+        "  const { memberId, action, ticketId } = req.body;",
+        "  if (!(await tickets.isOpen(ticketId, memberId))) {",
+        "    return res.sendStatus(403);",
+        "  }",
+        "  const ctx = { user: memberId, actor: req.staff.id };",
+        "  await audit.log(ctx, action.name, ticketId);",
+        "  const result = await actions.run(action.name, ctx);",
+        "  await notify.member(memberId, action.name);",
+        "  res.json(result);",
+        "});"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "Any action by name, bidding included. Support should have its own short list: resend an email, unlock an account. Line 6 is good, both names are kept. And the member is told. But an honest log of a rigged auction is still a rigged auction."
+    },
+    {
+      "id": "combine",
+      "type": "choice",
+      "prompt": "An auction site bought its rival SynthSwap and merges accounts when emails match. \"Top sellers\" ranks by ratings, which come along. SynthSwap never verified emails. What could a crook gain by joining it before the merge?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Read the bids of other people in an auction",
+          "correct": false,
+          "feedback": "A merge moves accounts. It doesn't open bids."
+        },
+        {
+          "id": "o3",
+          "text": "Slow down the auctions in the second region",
+          "correct": false,
+          "feedback": "Merging happens once, and far from the live bids."
+        },
+        {
+          "id": "o4",
+          "text": "Change the end time of auctions that are running",
+          "correct": false,
+          "feedback": "Nothing in the merge touches the clock."
+        },
+        {
+          "id": "o1",
+          "text": "Wear a trusted seller's name, praise included",
+          "correct": true
+        }
+      ],
+      "explanation": "He opens a SynthSwap account with a respected dealer's email. After the merge he shares her account, her stars and her spot on the home page. Weak sign-up plus automatic trust plus a ranking: three small things, one big fraud.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Crook",
+            "icon": "🎭"
+          },
+          {
+            "id": "n2",
+            "label": "SynthSwap",
+            "icon": "🤝"
+          },
+          {
+            "id": "n3",
+            "label": "Merge",
+            "icon": "🔀"
+          },
+          {
+            "id": "n4",
+            "label": "Top sellers",
+            "icon": "🏆"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "dealer's email",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "ratings come along",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "still-applies",
+      "type": "swipe",
+      "prompt": "An auction site: only members who paid can rate, bids need a login, and two regions share changes a second later. It bought a rival and shut down that rival's network. Which worries still apply?",
+      "leftLabel": "Ruled out",
+      "rightLabel": "Still applies",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A bid from someone with no account",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "An old rival engineer on the old network",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "500 empty accounts giving five stars",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A banned bidder still active in Tokyo",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Two sellers who buy from each other for stars",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Winners who never pay, to block a sale",
+          "side": "right"
+        }
+      ],
+      "explanation": "\"Paid buyers only\" stops empty accounts, but not a **review ring** that trades real sales. The winner who never pays is denial of inventory again, with a hammer. A good review says \"not here, because…\" out loud, so nobody wonders later."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "An auction site doubles in size every month. All four are good questions for its founder. Which one finds the most trouble?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "What is winning worth, and what does cheating cost?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Do all support staff use a phishing-resistant login?",
+          "correct": false,
+          "feedback": "They should. A bribed one logs in properly."
+        },
+        {
+          "id": "o3",
+          "text": "Can anyone change the bid history without a trace?",
+          "correct": false,
+          "feedback": "Valuable in a dispute. It records a rigged auction faithfully."
+        },
+        {
+          "id": "o4",
+          "text": "How well does our bot detection score on real traffic?",
+          "correct": false,
+          "feedback": "An arms race. It measures the tool and not the prize."
+        }
+      ],
+      "explanation": "Snipers, shills, fake stars and a bribe to support are all the same event: winning became worth more than cheating costs. Growth raises the prize every month. The defences you had at 1,000 members were sized for a smaller prize."
+    }
+  ],
+  "takeaway": "Each time an app grows, ask again what winning is worth. Yesterday's \"nobody would bother\" has an expiry date.",
+  "mission": {
+    "title": "Cheat at something harmless",
+    "brief": "Thinking as a cheat is a skill, and board games are a safe place to train it.",
+    "minutes": 15,
+    "steps": [
+      "Pick a contest with rules: a school raffle, an office step challenge, a cake competition vote.",
+      "Write three ways to win without deserving it: many identities, timing, inside help.",
+      "For each, change one *rule* so that the cheat stops paying off.",
+      "Check whether your new rule could be abused against an honest player."
+    ],
+    "done": "Three cheats, three rule changes, and one honest player you would have hurt by accident.",
+    "caution": "On paper only. Don't try it on a real contest."
+  }
+}

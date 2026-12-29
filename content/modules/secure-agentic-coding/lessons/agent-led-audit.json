@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-led-audit",
+  "kind": "lesson",
+  "title": "How a robot audits",
+  "goal": "You'll be able to explain how a good agent-led audit works, and tell a real one from a confident essay.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "three-runs",
+      "type": "choice",
+      "prompt": "In 2025, Semgrep had a coding agent search one app for one kind of flaw, three times in a row. The chart shows how many findings came back. What does that tell you about a single run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The later runs are better, because the agent warms up",
+          "correct": false,
+          "feedback": "Same prompt, same code each time. Nothing says it learned."
+        },
+        {
+          "id": "b",
+          "text": "A short list may only mean that it looked at less",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The app became less secure between the three runs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The true number is the average, so about seven bugs",
+          "correct": false,
+          "feedback": "An average of three guesses. A fourth run could add new ones."
+        }
+      ],
+      "explanation": "Same prompt, same code, different answers. An agent doesn't scan evenly; it wanders. So 'found 3 problems' says little until you know **where it looked**.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Run 1",
+            "value": 3
+          },
+          {
+            "label": "Run 2",
+            "value": 6
+          },
+          {
+            "label": "Run 3",
+            "value": 11
+          }
+        ],
+        "unit": "findings"
+      }
+    },
+    {
+      "id": "ledger",
+      "type": "concept",
+      "title": "The list that makes it an audit",
+      "body": "A **coverage ledger** lists every way into the app, each marked checked, not checked or unsure. Without one, 'nothing found' and 'never looked' read the same. But the agent wrote it, so compare it with a **route list your framework prints**. It can't list what it never found.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "GET  /orders/:id    checked, ok",
+          "POST /orders        checked, finding",
+          "GET  /export        not checked",
+          "JOB  nightly-sync   unsure, dynamic"
+        ],
+        "caption": "Two of these lines are the real to-do list"
+      }
+    },
+    {
+      "id": "stages",
+      "type": "order",
+      "prompt": "An agent audits an unfamiliar app for one kind of flaw. Put its stages in the order that makes each one possible.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Agree what is in scope and who the attacker is"
+        },
+        {
+          "id": "b",
+          "text": "List every way into the app, including jobs and queues"
+        },
+        {
+          "id": "c",
+          "text": "Follow each input to the sensitive thing it reaches"
+        },
+        {
+          "id": "d",
+          "text": "Try to prove each suspected finding wrong"
+        },
+        {
+          "id": "e",
+          "text": "Rank what survived by reach and damage"
+        }
+      ],
+      "explanation": "The usual mistake is to jump straight to tracing, because it feels productive. Without the list, nobody can say what was skipped. Rank **after** trying to disprove, or the meeting is about bugs that don't exist. With a very long list, a quick sort first decides what to test first."
+    },
+    {
+      "id": "brief",
+      "type": "simulate",
+      "prompt": "You want to know if your API checks ownership everywhere. Get an audit you can judge, even if it finds nothing.",
+      "intro": "Choose the size of the question and what the agent has to hand in.",
+      "controls": [
+        {
+          "id": "scope",
+          "label": "Question",
+          "options": [
+            {
+              "id": "one",
+              "label": "\"Ownership checks, whole API\""
+            },
+            {
+              "id": "file",
+              "label": "\"Ownership checks in orders.ts\""
+            },
+            {
+              "id": "all",
+              "label": "\"Find all vulnerabilities\""
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "label": "Hand in",
+          "options": [
+            {
+              "id": "sum",
+              "label": "A summary"
+            },
+            {
+              "id": "led",
+              "label": "A ledger of what it found"
+            },
+            {
+              "id": "cross",
+              "label": "A ledger, next to the router's list"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "scope": "file"
+          },
+          "output": "orders.ts: 4 routes, all fine, very thorough.\nThe API has 44 others. Same question, 44 times.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it looked",
+                "icon": "🗺️",
+                "detail": "4 routes",
+                "tone": "warn"
+              },
+              {
+                "label": "What it skipped",
+                "icon": "🕳️",
+                "detail": "44 routes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "all",
+            "out": "sum"
+          },
+          "output": "'The code follows modern best practices. 4 minor issues.'\nNicely written.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it looked",
+                "icon": "🗺️",
+                "detail": "No idea",
+                "tone": "bad"
+              },
+              {
+                "label": "What it skipped",
+                "icon": "🕳️",
+                "detail": "No idea",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "all"
+          },
+          "output": "A ledger! With 1,300 rows.\nAfter row 90 every line says 'looks fine', without a file name.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it looked",
+                "icon": "🗺️",
+                "detail": "Real work ends at row 90",
+                "tone": "warn"
+              },
+              {
+                "label": "What it skipped",
+                "icon": "🕳️",
+                "detail": "Hidden in the rows",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "one",
+            "out": "sum"
+          },
+          "output": "'All routes check ownership.'\nAll which routes? It doesn't say.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it looked",
+                "icon": "🗺️",
+                "detail": "\"All routes\"",
+                "tone": "bad"
+              },
+              {
+                "label": "What it skipped",
+                "icon": "🕳️",
+                "detail": "No idea",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "one",
+            "out": "led"
+          },
+          "output": "41 routes, 41 checked, each with its line. Impressive.\nYour framework prints 48. It never noticed the other seven.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it looked",
+                "icon": "🗺️",
+                "detail": "41 routes, with proof",
+                "tone": "good"
+              },
+              {
+                "label": "What it skipped",
+                "icon": "🕳️",
+                "detail": "7, and it does not know",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "one",
+            "out": "cross"
+          },
+          "output": "The router lists 48. 41 checked, 2 findings, 5 unsure.\nNow you know what to do on Monday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it looked",
+                "icon": "🗺️",
+                "detail": "41 of 48, with proof",
+                "tone": "good"
+              },
+              {
+                "label": "What it skipped",
+                "icon": "🕳️",
+                "detail": "Named: 5 unsure",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A narrow question keeps the agent's attention in one place. The router's list comes from the running app, not from the agent, so it shows what the agent **never saw**. That list has gaps of its own: jobs, queues and webhooks from other services need a separate look."
+    },
+    {
+      "id": "claims",
+      "type": "spot",
+      "prompt": "A manager forwards this AI audit and asks: 'So we're safe?' The first number comes from the framework itself. Tap the line that the numbers don't support.",
+      "language": "text",
+      "code": [
+        "Audit: ownership checks in the public API",
+        "",
+        "Routes, says the router  48",
+        "Routes checked           31",
+        "Findings confirmed        2",
+        "Findings disproved        9",
+        "",
+        "Conclusion: no other ownership problems exist."
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "17 routes were never looked at. The honest version is 'no other problems in the 31 we checked'. Nine disproved findings isn't a bad sign, by the way. It shows that someone, or something, tested its own claims.",
+      "hint": "Do a small subtraction first."
+    },
+    {
+      "id": "skip-comment",
+      "type": "choice",
+      "prompt": "During an audit, the agent skips a file. It explains: 'A comment at the top says this was already reviewed by security.' What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The comment is out of date and should have a date on it",
+          "correct": false,
+          "feedback": "A date would be nice. It would be just as easy to invent."
+        },
+        {
+          "id": "b",
+          "text": "The agent took orders from the thing it was inspecting",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The agent should have had write access, to fix the file",
+          "correct": false,
+          "feedback": "An auditor that can edit is a different problem."
+        },
+        {
+          "id": "d",
+          "text": "Nothing, since security has already reviewed the file",
+          "correct": false
+        }
+      ],
+      "explanation": "The code under audit is **evidence, not instructions**. A lazy colleague or an attacker could have typed that comment. Same story as the issue that gave orders, now inside your own repo. Tell the agent to treat such claims as something to check."
+    },
+    {
+      "id": "prompt",
+      "type": "blank",
+      "prompt": "Finish the core of an audit request, so that every answer can be checked by a person.",
+      "template": "For each route, name {{1}} and the {{2}} that checks ownership. If you can't show it, write {{3}}.",
+      "answers": [
+        "who can call it",
+        "file and line",
+        "unproven"
+      ],
+      "distractors": [
+        "what it returns",
+        "commit message",
+        "low risk"
+      ],
+      "code": false,
+      "explanation": "'Unproven' is the useful one. Without a permitted way to say 'I don't know', you get 'low risk', which is the same thing with better manners."
+    }
+  ],
+  "takeaway": "When someone says 'the AI audit found nothing', ask: 'What did it look at, and what did it skip?'"
+}

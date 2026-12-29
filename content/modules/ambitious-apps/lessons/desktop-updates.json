@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "id": "desktop-updates",
+  "kind": "lesson",
+  "title": "\"Let's ship a desktop app\"",
+  "goal": "You'll be able to explain why an auto-updater is the most powerful thing you will ever ship.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A screen-recorder app on 200,000 computers checks for updates every night and installs what it finds. Which part of your company can now run any program on all 200,000 computers?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Only the team that supports customers",
+          "correct": false,
+          "feedback": "They might by accident, one screen-share at a time."
+        },
+        {
+          "id": "o2",
+          "text": "Only the engineers who write the app",
+          "correct": false,
+          "feedback": "They must go through the update channel too."
+        },
+        {
+          "id": "o4",
+          "text": "Nobody, because users approve installs",
+          "correct": false,
+          "feedback": "You removed the question to make updates painless."
+        },
+        {
+          "id": "o1",
+          "text": "Whatever controls the update files",
+          "correct": true
+        }
+      ],
+      "explanation": "An auto-updater is remote code execution as a feature: yours, on purpose. So the build server, the storage bucket and the person with the store login are worth more to an attacker than your database.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Your company",
+            "icon": "🏢"
+          },
+          {
+            "id": "n2",
+            "label": "Update server",
+            "icon": "📦"
+          },
+          {
+            "id": "n3",
+            "label": "Updater",
+            "icon": "⬇️"
+          },
+          {
+            "id": "n4",
+            "label": "200,000 PCs",
+            "icon": "🖥️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "publishes",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "nightly",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "installs",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "https",
+      "type": "choice",
+      "prompt": "A desktop app downloads updates over HTTPS from the right server. An attacker gets into the storage bucket and swaps the file. Will the updater notice?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "No, unless the file's signature is checked too",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Yes, because the server's certificate changes",
+          "correct": false,
+          "feedback": "The server is the same. So is its certificate."
+        },
+        {
+          "id": "o2",
+          "text": "Yes, because HTTPS detects changed files",
+          "correct": false,
+          "feedback": "It detects changes on the way. This file was changed at home."
+        },
+        {
+          "id": "o4",
+          "text": "No, and there is no practical way to detect it",
+          "correct": false,
+          "feedback": "There is. It just isn't HTTPS."
+        }
+      ],
+      "explanation": "HTTPS says \"this came from our server\". A **code signature** says \"our release team made this\". Keep the signing key away from the server, and a hacked bucket can only serve files that the updater refuses.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Release team",
+            "icon": "🔏"
+          },
+          {
+            "id": "n2",
+            "label": "Bucket",
+            "icon": "🪣"
+          },
+          {
+            "id": "n3",
+            "label": "Updater",
+            "icon": "⬇️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "uploads",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "HTTPS",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollback",
+      "type": "concept",
+      "title": "The attack with a perfectly valid signature",
+      "body": "Version 4.1 had a nasty hole. You fixed it in 4.2. An attacker offers 4.1 again: genuine file, genuine signature. That's a **rollback attack**. Or they say \"no news today\", forever: a **freeze attack**. Sign the version list too, with an expiry date.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "File signed",
+          "tone": "warn",
+          "lines": [
+            "Real file? Yes",
+            "Newest file? No idea"
+          ]
+        },
+        "right": {
+          "title": "List signed as well",
+          "tone": "good",
+          "lines": [
+            "Real file? Yes",
+            "Newest: 4.2, valid until Friday"
+          ]
+        }
+      }
+    },
+    {
+      "id": "updater",
+      "type": "spot",
+      "prompt": "A desktop app's updater. Tap the line that would happily install an older, vulnerable version.",
+      "language": "typescript",
+      "code": [
+        "export async function checkForUpdate() {",
+        "  const res = await fetch(FEED_URL);",
+        "  const feed = await res.json();",
+        "  if (!verify(feed.body, feed.sig, PUBLIC_KEY)) return;",
+        "  const next = JSON.parse(feed.body);",
+        "  if (Date.parse(next.expires) < Date.now()) return;",
+        "  if (next.version === app.version) return;",
+        "  const file = await download(next.url);",
+        "  if (sha256(file) !== next.sha256) return;",
+        "  await install(file);",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "\"Different\" isn't \"newer\". It must refuse any version *lower* than the one installed. The signature, the expiry and the hash are all checked, which makes the hole easy to miss. But an older list that hasn't expired yet passes all three."
+    },
+    {
+      "id": "stops",
+      "type": "match",
+      "prompt": "Match each attack on a desktop app's updates to the defence that stops it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The file in the bucket is swapped",
+          "right": "A signature made away from the server"
+        },
+        {
+          "id": "p2",
+          "left": "An old version is offered as new",
+          "right": "Refuse anything below the installed version"
+        },
+        {
+          "id": "p3",
+          "left": "\"No news today\", forever",
+          "right": "A version list that expires"
+        },
+        {
+          "id": "p4",
+          "left": "One stolen laptop signs a bad release",
+          "right": "Two people must approve a release"
+        }
+      ],
+      "explanation": "The swapped file and the old version get confused. A signature catches the first and waves the second through, because you signed that file yourself. Signing has a price: *lose* the key, and no installed copy accepts your next update. Plan a guarded spare."
+    },
+    {
+      "id": "extension",
+      "type": "concept",
+      "title": "Same story, smaller package",
+      "body": "Browser extensions update themselves too. In December 2024, Cyberhaven, a security company, had an employee **phished** into approving an app that could publish to the store. A bad version went out to its users for about a day. Nobody had to click \"install\".",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "24 December",
+            "detail": "A fake store warning arrives by email",
+            "icon": "🎣",
+            "tone": "warn"
+          },
+          {
+            "label": "25 December",
+            "detail": "The bad version reaches users by itself",
+            "icon": "⬆️",
+            "tone": "bad"
+          },
+          {
+            "label": "26 December",
+            "detail": "It is removed and a clean one is published",
+            "icon": "🧯",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell",
+      "type": "choice",
+      "prompt": "A notes app is moved from the web to a desktop shell that shows web pages, with access to the computer's files switched on for them. An old, minor script injection in a shared note is still there. What has changed?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Nothing, since it is the same code as before",
+          "correct": false,
+          "feedback": "Same code, much bigger room."
+        },
+        {
+          "id": "o4",
+          "text": "The script now needs the user's permission",
+          "correct": false,
+          "feedback": "You switched that on for every page."
+        },
+        {
+          "id": "o3",
+          "text": "The injection no longer works outside a browser",
+          "correct": false,
+          "feedback": "A desktop shell is a browser, in a nice coat."
+        },
+        {
+          "id": "o1",
+          "text": "The injected script can now touch the computer",
+          "correct": true
+        }
+      ],
+      "explanation": "On the web, a script is locked into the page. In a shell such as Electron, the page can be connected to the operating system. So keep web pages isolated, and pass them a few narrow functions. Small bugs get promoted when they move house."
+    }
+  ],
+  "takeaway": "Before you ship an updater, ask: \"who can publish, what do they need, and would one stolen laptop be enough?\"",
+  "mission": {
+    "title": "Trace one update",
+    "brief": "Publishing rights are often held by more people than anyone thinks. Following one update from commit to user makes it visible.",
+    "minutes": 15,
+    "steps": [
+      "Pick an app, extension or package that you or a team you know publishes. An imaginary one is fine.",
+      "Draw each step from commit to a user's machine.",
+      "At each step, write who or what could swap the file.",
+      "Mark the steps where a signature would catch the swap."
+    ],
+    "done": "A drawing with at least one unmarked step, and a sentence on how to close it.",
+    "caution": "If the drawing shows a real weakness at work, keep it in your team's own tracker."
+  }
+}

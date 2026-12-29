@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "id": "buy-a-company",
+  "kind": "lesson",
+  "title": "\"Let's buy them and merge the apps\"",
+  "goal": "You'll be able to ask the questions that keep you from buying somebody's break-in.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A gym software company buys a small yoga-booking app and connects the two networks in week one, \"so that everyone can work together\". All of these are possible. Which one makes that connection most dangerous?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "An attacker who is already inside",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A server that has missed its updates",
+          "correct": false,
+          "feedback": "A hole somebody *may* use. Worse is somebody who already has."
+        },
+        {
+          "id": "o3",
+          "text": "Staff who use weak passwords",
+          "correct": false,
+          "feedback": "Common, and quickly fixed with your own login."
+        },
+        {
+          "id": "o4",
+          "text": "Customer data kept for too long",
+          "correct": false,
+          "feedback": "A legal headache. It was there before the cable, too."
+        }
+      ],
+      "explanation": "You can't see a break-in on a balance sheet. Attackers got into **Starwood** hotels' systems in 2014. Marriott bought Starwood in 2016. It was discovered in 2018, and the buyer had to answer for it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "2014",
+            "detail": "Attackers enter Starwood's reservation system",
+            "icon": "🏨"
+          },
+          {
+            "label": "2016",
+            "detail": "Marriott completes the purchase",
+            "icon": "🤝"
+          },
+          {
+            "label": "2018",
+            "detail": "The break-in is discovered",
+            "icon": "🚨"
+          },
+          {
+            "label": "2024",
+            "detail": "The US regulator orders a security programme",
+            "icon": "⚖️"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sequence",
+      "type": "order",
+      "prompt": "A company has bought a yoga-booking app and wants to connect it to its own systems safely. Put the steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "List what the new company runs and who has access"
+        },
+        {
+          "id": "i2",
+          "text": "Look for signs of an existing break-in"
+        },
+        {
+          "id": "i3",
+          "text": "Fix or shut down the worst of it"
+        },
+        {
+          "id": "i4",
+          "text": "Open one narrow, monitored connection"
+        },
+        {
+          "id": "i5",
+          "text": "Move customers across"
+        }
+      ],
+      "explanation": "You can't search systems you don't know about, so the list comes first. And connecting before you've looked is how a small company's problem becomes yours. The pressure will be to do the fourth step on day one."
+    },
+    {
+      "id": "merge",
+      "type": "choice",
+      "prompt": "Both apps have an account for `sam@mail.example`. The yoga app never checked that sign-up emails were real. The plan: \"same email, same person, merge them.\" Who profits?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Sam, who only needs one password from now on",
+          "correct": false,
+          "feedback": "If both accounts are his. One might not be."
+        },
+        {
+          "id": "o1",
+          "text": "Someone who signed up there with Sam's address",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Support, which gets fewer questions about logins",
+          "correct": false,
+          "feedback": "For a week. Then the interesting ones start."
+        },
+        {
+          "id": "o3",
+          "text": "Nobody, since both of the accounts are Sam's",
+          "correct": false,
+          "feedback": "That's the assumption. Who checked it?"
+        }
+      ],
+      "explanation": "An attacker opens a yoga account as Sam before the merge, and wakes up inside Sam's gym account, card and all. A merge trusts the *weaker* of the two sign-ups. Ask each person to prove that they control both accounts first.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Yoga account",
+            "icon": "🧘"
+          },
+          {
+            "id": "n2",
+            "label": "Merge job",
+            "icon": "🔀"
+          },
+          {
+            "id": "n3",
+            "label": "Gym account",
+            "icon": "🏋️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "sam@mail.example",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "sam@mail.example",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "merge-code",
+      "type": "spot",
+      "prompt": "This job merges accounts after a takeover of a yoga app. Tap the line that lets a stranger become Sam.",
+      "language": "typescript",
+      "code": [
+        "for await (const old of yoga.users()) {",
+        "  const email = normalise(old.email);",
+        "  if (await blocked.has(email)) continue;",
+        "  const mine = await gym.users.findByEmail(email);",
+        "  if (!mine) {",
+        "    await invites.send(email);",
+        "    continue;",
+        "  }",
+        "  await gym.logins.add(mine.id, old.passwordHash);",
+        "  await bookings.move(old.id, mine.id);",
+        "  await audit.log(\"merge\", old.id, mine.id);",
+        "}"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "It adds the yoga password as a second way into the gym account. Whoever chose that password is now Sam. Moving the bookings only gives Sam extra yoga. New people are invited by email, which proves that they own it. That branch is right."
+    },
+    {
+      "id": "dd",
+      "type": "swipe",
+      "prompt": "You get one hour with the sellers' engineers before the deal is signed. Which questions could change the deal, and which can wait until you own it?",
+      "leftLabel": "Can wait",
+      "rightLabel": "Ask before signing",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"Which security scanner runs in your build?\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"How long does a login session last?\"",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "\"What are your password rules?\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"When did you last look for intruders?\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"Who has left but still has access?\"",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "\"What did you promise users about their data?\"",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "\"Which servers does nobody dare to touch?\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "This is **due diligence**. Settings can wait, because you'll replace them. The promise to users is easy to miss: in the EU and UK, a new purpose must fit the original one or have its own justification, such as consent. So yoga data may not simply sell gym contracts. Not legal advice."
+    },
+    {
+      "id": "inherit",
+      "type": "match",
+      "prompt": "Match what you inherit with a purchase to how it surprises you later.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "An old marketing domain",
+          "right": "It expires, and a stranger buys it"
+        },
+        {
+          "id": "p2",
+          "left": "A contractor's cloud login",
+          "right": "Nobody is left who remembers him"
+        },
+        {
+          "id": "p3",
+          "left": "A signing key on a laptop",
+          "right": "Its owner took a new job"
+        },
+        {
+          "id": "p4",
+          "left": "A partner's open connection",
+          "right": "It bypasses your front door"
+        }
+      ],
+      "explanation": "The contractor and the partner look alike: both are outsiders with access. The contractor is a forgotten *person*. The partner connection is a *system* that works as agreed with a company that no longer exists. You need a list of each."
+    }
+  ],
+  "takeaway": "Before two systems are connected, ask: \"has anyone looked for intruders in theirs, and who says that same email means same person?\""
+}

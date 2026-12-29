@@ -1,0 +1,634 @@
+{
+  "schemaVersion": 1,
+  "id": "find-and-stop",
+  "kind": "lesson",
+  "title": "Where did it all go?",
+  "goal": "You'll be able to stop a bad app fast and find out who saw what.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "log-fields",
+      "type": "multi",
+      "prompt": "**Inkeeper** lets hotels build apps on guest data. An app called Guest Whisper has shown passport numbers to the wrong staff. Which facts must have been logged *earlier* to find out who was affected?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The full content of each passport record",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "How long each page took to load",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "Which records it read, and for which viewer",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "What it wrote, and where",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Who opened those places afterwards",
+          "correct": true
+        }
+      ],
+      "explanation": "Three links in one chain: read, write, read again. That's **data lineage** plus an access log. Logging the contents would just make one more copy of the passports, with a bigger audience."
+    },
+    {
+      "id": "lineage",
+      "type": "concept",
+      "title": "Follow the arrows",
+      "body": "**Lineage** answers two questions. *Backwards*: where did this value come from? *Forwards*: where did this record go? A platform is in luck here. If all reads and writes pass through its API, it can write the arrows down by itself.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Guest record",
+            "icon": "🛂"
+          },
+          {
+            "id": "n2",
+            "label": "Guest Whisper",
+            "icon": "🧩"
+          },
+          {
+            "id": "n3",
+            "label": "Shared notes",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n4",
+            "label": "Shift report app",
+            "icon": "📋"
+          },
+          {
+            "id": "n5",
+            "label": "All staff",
+            "icon": "👥"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "read",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "write",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "read",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "shown",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-hop",
+      "type": "choice",
+      "prompt": "A hotel platform deletes everything the leaking app stored. Two days later the passport numbers show up again, in a different app. What was missed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A second app had copied from the first one",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The deletion takes about two days to finish",
+          "correct": false,
+          "feedback": "Then the first app would still show them. It's empty."
+        },
+        {
+          "id": "c",
+          "text": "The nightly job of the first app ran once more",
+          "correct": false,
+          "feedback": "It would fill the *first* app's table. That one is still empty."
+        },
+        {
+          "id": "d",
+          "text": "An old backup of the first app had been restored",
+          "correct": false,
+          "feedback": "Then the numbers would be back in the first app, not in a new one."
+        }
+      ],
+      "explanation": "Lineage has to be followed to the end, not just one step. Apps read other apps' tables, and each hop looks harmless on its own. If two apps share a table, treat it as an export with an audience of its own."
+    },
+    {
+      "id": "kill-lab",
+      "type": "simulate",
+      "prompt": "Stop Guest Whisper for good within minutes, and keep the hotels running.",
+      "intro": "It is still leaking. It has a page, a nightly job, and a token for the guest API that is valid for 12 more hours.",
+      "controls": [
+        {
+          "id": "stop",
+          "label": "You stop",
+          "options": [
+            {
+              "id": "page",
+              "label": "The app's page"
+            },
+            {
+              "id": "app",
+              "label": "The app: page, jobs and code"
+            },
+            {
+              "id": "all",
+              "label": "The whole platform"
+            }
+          ]
+        },
+        {
+          "id": "token",
+          "label": "Its token",
+          "options": [
+            {
+              "id": "left",
+              "label": "Is left to expire"
+            },
+            {
+              "id": "gone",
+              "label": "Is revoked, and checked on use"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "stop": "all",
+            "token": "left"
+          },
+          "output": "340 hotels can't check anyone in.\nThe token still works from outside. Impressive.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Token",
+                "icon": "🎟️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Guest data",
+                "icon": "🛂",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Hotels",
+                "icon": "🏨",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "stopped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "still accepted",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "all down",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stop": "all",
+            "token": "gone"
+          },
+          "output": "340 hotels can't check anyone in.\nThe leak has stopped. So has everything else.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Token",
+                "icon": "🎟️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Guest data",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Hotels",
+                "icon": "🏨",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "stopped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "all down",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stop": "page",
+            "token": "left"
+          },
+          "output": "The page is gone. At 03:00 the nightly job sends the next batch.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "🧩",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Token",
+                "icon": "🎟️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Guest data",
+                "icon": "🛂",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Hotels",
+                "icon": "🏨",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "job still runs",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "still accepted",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "as usual",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stop": "page",
+            "token": "gone"
+          },
+          "output": "The page is gone. The nightly job runs, and fails at the API.\nIt still has everything it stored earlier.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "🧩",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Token",
+                "icon": "🎟️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Guest data",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Hotels",
+                "icon": "🏨",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "job still runs",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "as usual",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stop": "app",
+            "token": "left"
+          },
+          "output": "The app is off. Somebody copied the token last week.\nIt works for 12 more hours, from anywhere.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Token",
+                "icon": "🎟️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Guest data",
+                "icon": "🛂",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Hotels",
+                "icon": "🏨",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "stopped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "still accepted",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "as usual",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stop": "app",
+            "token": "gone"
+          },
+          "output": "Page, jobs and token: dead at 14:06.\nThe other 90 apps never noticed.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad app",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Token",
+                "icon": "🎟️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Guest data",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Hotels",
+                "icon": "🏨",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "stopped",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "as usual",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "A **kill switch** must cover everything the app is: pages, jobs, webhooks, tokens. And it must be small enough that you dare to use it. If the only switch is the big one, people will spend an hour discussing whether to press it."
+    },
+    {
+      "id": "incident",
+      "type": "order",
+      "prompt": "A user-built hotel app is leaking right now. Put the response in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Pause the app and revoke its access"
+        },
+        {
+          "id": "b",
+          "text": "Copy its logs, code and stored data somewhere safe"
+        },
+        {
+          "id": "c",
+          "text": "List which records went where, and who could see them"
+        },
+        {
+          "id": "d",
+          "text": "Remove the copies and tell the people responsible for that data"
+        },
+        {
+          "id": "e",
+          "text": "Fix the platform gap that let it happen, then allow it back"
+        }
+      ],
+      "explanation": "Stopping comes first because the leak is live. Then evidence, *before* anyone cleans up: the usual mistake is deleting the bad app in a panic, and the only record of who saw what goes with it. Depending on the country, legal deadlines may start running when you notice, so tell them early."
+    },
+    {
+      "id": "delete-app",
+      "type": "choice",
+      "prompt": "An hour after a leak, a helpful admin deletes the guilty app \"so it can't do any more harm\". What has the team just lost?",
+      "options": [
+        {
+          "id": "b",
+          "text": "The option to go back to the last good version",
+          "correct": false,
+          "feedback": "Useful later. First you need to know what happened."
+        },
+        {
+          "id": "c",
+          "text": "The chance to put the same app back online",
+          "correct": false,
+          "feedback": "You'd want a fixed one anyway."
+        },
+        {
+          "id": "d",
+          "text": "The ability to revoke the tokens it was using",
+          "correct": false,
+          "feedback": "Tokens are managed by the platform, and can still be revoked."
+        },
+        {
+          "id": "a",
+          "text": "The best evidence of what it copied and showed",
+          "correct": true
+        }
+      ],
+      "explanation": "Make **pause** and **delete** two different buttons, and make pause the easy one. A paused app harms nobody and still answers questions."
+    },
+    {
+      "id": "practise",
+      "type": "swipe",
+      "prompt": "A platform team says it can stop any app quickly. Does this show that it works, or is it only a hope?",
+      "leftLabel": "Shows it",
+      "rightLabel": "A hope",
+      "cards": [
+        {
+          "id": "e",
+          "text": "The person who knows how is usually online",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "Last month they paused a test app in 4 minutes",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A paused app's token was refused in a drill",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The runbook has a page about it",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "The admin screen has a red button",
+          "side": "right"
+        }
+      ],
+      "explanation": "A switch nobody has ever pressed is decoration. Drill it on a test app: page, job, token. Time it. The first drill almost always finds a job that kept running."
+    }
+  ],
+  "takeaway": "Know the switch before you need it: how do we stop one app, its jobs and its tokens, without stopping the others?"
+}

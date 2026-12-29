@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-search",
+  "kind": "lesson",
+  "title": "\"Ask our documents anything\"",
+  "goal": "You'll be able to check who can see the sources before AI makes them easy to find.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Brickwork builds houses. It adds AI search over all company files. Each time, the search checks which files the person may open. On day one a trainee asks \"what do site managers earn?\" and gets a correct answer. How?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The salary file was open to everyone all along",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The search index kept an old set of permissions",
+          "correct": false,
+          "feedback": "A real risk in many tools. This one checks at the moment of asking."
+        },
+        {
+          "id": "o2",
+          "text": "The AI model was trained on the salary files",
+          "correct": false,
+          "feedback": "Not needed. The search handed it over."
+        },
+        {
+          "id": "o4",
+          "text": "The AI worked it out from public job adverts",
+          "correct": false,
+          "feedback": "It named the file."
+        }
+      ],
+      "explanation": "It's called **oversharing**. The file sat in a badly chosen folder for years, and nobody knew. Bad permissions used to be hidden by bad search. AI search removes the second problem and shows you the first.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Trainee",
+            "icon": "👷"
+          },
+          {
+            "id": "n2",
+            "label": "AI search",
+            "icon": "🔎"
+          },
+          {
+            "id": "n3",
+            "label": "Company files",
+            "icon": "📂"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "asks",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "checks permissions",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n1",
+            "label": "correct answer",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean",
+      "type": "concept",
+      "title": "Tidy up before you switch it on",
+      "body": "Microsoft says that its Copilot only shows data the user already has permission to view. In 2026 its rollout guidance therefore starts by looking for trouble: sites open to everyone, sites without an owner, and links that anyone can use. The AI project turns out to be a permissions project.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "AI answers",
+            "icon": "💬",
+            "detail": "What everyone asked for"
+          },
+          {
+            "label": "Search with permissions",
+            "icon": "🔎",
+            "detail": "Shows what each person may see"
+          },
+          {
+            "label": "The permissions",
+            "icon": "🔐",
+            "detail": "Are they what anyone intended?",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "type": "choice",
+      "prompt": "A builder's AI writes a weekly project summary for 60 people. It reads all project files, including a legal dispute that only three may see. What is the safest fix that keeps the summary useful?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Check the project permission before showing it",
+          "correct": false,
+          "feedback": "That passes for all 60. It's the *sources* that differ."
+        },
+        {
+          "id": "o3",
+          "text": "Show a warning that the summary may be sensitive",
+          "correct": false,
+          "feedback": "Read by 60 people, after they have read the summary."
+        },
+        {
+          "id": "o2",
+          "text": "Tell the AI to leave out anything confidential",
+          "correct": false,
+          "feedback": "It has to recognise it, each week, without a mistake."
+        },
+        {
+          "id": "o1",
+          "text": "Write it only from what all 60 readers may see",
+          "correct": true
+        }
+      ],
+      "explanation": "A summary is a new document made from old ones, and it forgets where each sentence came from. For a shared page, use only sources that **every reader** can open. Or write one per reader: more private, and more expensive."
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Give each colleague an answer that uses only what they may read right now, for at most £400 a month.",
+      "intro": "Ines was moved off the \"Harbour\" project this morning. She asks the AI about it. A fresh answer costs 5p, and there are 1,000 questions a day. Three in four repeat something that same person asked before. Choose how it works.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "Permissions are checked",
+          "options": [
+            {
+              "id": "index",
+              "label": "When files are indexed, nightly"
+            },
+            {
+              "id": "ask",
+              "label": "When the question is asked"
+            }
+          ]
+        },
+        {
+          "id": "cache",
+          "label": "Answers are reused",
+          "options": [
+            {
+              "id": "all",
+              "label": "For anyone with the same question"
+            },
+            {
+              "id": "never",
+              "label": "Never. Every answer is fresh"
+            },
+            {
+              "id": "me",
+              "label": "For the same person, while their rights are unchanged"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "index",
+            "cache": "all"
+          },
+          "output": "Last night's permissions, and a colleague's cached answer.\nInes learns more about Harbour than before she left.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines",
+                "icon": "👷"
+              },
+              {
+                "id": "n2",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Answer",
+                "icon": "💬",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "yesterday's rights",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "somebody else's",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "index",
+            "cache": "me"
+          },
+          "output": "Her own answer, with yesterday's rights.\nHarbour stays open to her until the night job has run.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines",
+                "icon": "👷"
+              },
+              {
+                "id": "n2",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Answer",
+                "icon": "💬",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "yesterday's rights",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "her own",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "ask",
+            "cache": "all"
+          },
+          "output": "The search says no. The cache says \"I know this one!\"\nand answers with what Tom was allowed to see.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines",
+                "icon": "👷"
+              },
+              {
+                "id": "n2",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Answer",
+                "icon": "💬",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "today's rights",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "Tom's answer",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "ask",
+            "cache": "me"
+          },
+          "output": "\"I found nothing about Harbour that you can open.\"\nA dull and correct answer. 250 fresh ones a day: £375 a month.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines",
+                "icon": "👷"
+              },
+              {
+                "id": "n2",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Answer",
+                "icon": "💬",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "today's rights",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "her own",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "index",
+            "cache": "never"
+          },
+          "output": "A fresh answer, every time, with yesterday's rights.\n£1,500 a month to be wrong about Ines.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines",
+                "icon": "👷"
+              },
+              {
+                "id": "n2",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Answer",
+                "icon": "💬",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "yesterday's rights",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fresh, £1,500",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "ask",
+            "cache": "never"
+          },
+          "output": "Correct every time, at £50 a day.\nFinance switches it off on the ninth.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines",
+                "icon": "👷"
+              },
+              {
+                "id": "n2",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Answer",
+                "icon": "💬",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "today's rights",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fresh, £1,500",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Caches cause the surprise: the check was right and got skipped. A cache key has to contain everything the answer depends on. Here that is *who is asking* and *what they may read now*, so moving Ines empties her cache."
+    },
+    {
+      "id": "sources",
+      "type": "swipe",
+      "prompt": "A building firm is choosing what its AI search may read. Which source is a reasonable start, and which needs a decision first?",
+      "leftLabel": "Reasonable start",
+      "rightLabel": "Decide first",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Finished how-to guides",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Published product sheets",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "The HR team's shared folder",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "The safety manual",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Recordings of one-to-one meetings",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Everyone's mailboxes",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "Emails received from outside the company",
+          "side": "right"
+        }
+      ],
+      "explanation": "Emails from outside are the odd one. They aren't secret, they are **untrusted**. \"What's our supplier's bank account?\" could be answered from a stranger's email, and the next invoice is paid there. Start with content that is meant to be read, and grow from there."
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "This builds an AI answer from company files. Tap the line that loads file content without a permission check.",
+      "language": "typescript",
+      "code": [
+        "async function answer(user: User, question: string) {",
+        "  const groups = await directory.groupsOf(user.id);",
+        "  const hits = await index.search(question, { groups });",
+        "  const files = hits.map((hit) => hit.fileId);",
+        "  const linked = await graph.relatedFiles(files);",
+        "  const text = await store.readAll([...files, ...linked]);",
+        "  const reply = await model.answer(question, text);",
+        "  await log.sources(user.id, files.concat(linked));",
+        "  return { reply, sources: files.concat(linked) };",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The search is filtered by the user's groups. Then line 5 finds *related* file IDs without that filter, and line 6 reads their content for the model with the app's own rights. Check every file just before reading. \"Helpful extras\" added after the check are a classic gap."
+    },
+    {
+      "id": "ask",
+      "type": "multi",
+      "prompt": "A company switches on AI search next month. The contract bars the supplier from training on its files, and permissions are checked at each question. Which questions still need an answer before launch?",
+      "options": [
+        {
+          "id": "o6",
+          "text": "Can someone moved off a project still ask about it?",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Will each answer name the files it used?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Can outsiders' text end up as a source?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Will our files turn up in the supplier's next model?",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "How do deleted files leave the index?",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Which files are open to everyone today?",
+          "correct": true
+        }
+      ],
+      "explanation": "Checking at each question handles people who moved. It can't handle files that were open all along. **Citations** do double duty: people can check the answer, and a source they can't open is a visible sign that a permission check went wrong."
+    }
+  ],
+  "takeaway": "AI search doesn't create bad permissions. It finds them for everybody at once. Look for open folders before you launch.",
+  "mission": {
+    "title": "Three awkward questions",
+    "brief": "AI search makes old sharing mistakes easy to find. Planning for that is a good conversation to have before anyone buys a tool.",
+    "minutes": 15,
+    "steps": [
+      "Imagine a company of 200 people that switches on AI search tomorrow.",
+      "Write three questions a curious employee might ask, whose answers would embarrass somebody.",
+      "For each, name the kind of file that would answer it, and how it could have ended up open to all.",
+      "Write the one check you would run before launch to find such files."
+    ],
+    "done": "Three questions, three likely files, and one check that would have found them.",
+    "caution": "Keep it imaginary. Don't go looking for salaries in your employer's real files."
+  }
+}

@@ -1,0 +1,677 @@
+{
+  "schemaVersion": 1,
+  "id": "quiet-updates",
+  "kind": "lesson",
+  "title": "It updated itself",
+  "goal": "You'll be able to decide which updates may flow by themselves and which need a new yes.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "cyberhaven",
+      "type": "concept",
+      "title": "Christmas Eve, 2024",
+      "body": "Cyberhaven, a security company, made a browser extension. A developer got a mail about a policy problem and clicked through Google's real consent page. The \"app\" could now publish extensions. A malicious version passed the store's review and went out as an update.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Lure",
+            "detail": "A mail says the extension breaks the rules",
+            "icon": "✉️"
+          },
+          {
+            "label": "Consent",
+            "detail": "Google's real page. MFA was on, and never asked",
+            "icon": "🖱️"
+          },
+          {
+            "label": "Upload",
+            "detail": "Version 24.10.4, with extra code",
+            "icon": "📦"
+          },
+          {
+            "label": "Review",
+            "detail": "Approved by the store",
+            "icon": "✅"
+          },
+          {
+            "label": "Update",
+            "detail": "Installed browsers fetch it",
+            "icon": "🔄"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain",
+      "type": "multi",
+      "prompt": "In December 2024 an attacker got a developer to approve a malicious OAuth app, used it to publish a poisoned browser extension, and the store's review let it through. What does this show?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One consent can equal the right to publish",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A review can pass a malicious update",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Users who did nothing new were affected",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Strong MFA would have stopped it",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The developer's password was stolen",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "Every step used a feature that worked as built",
+          "correct": true
+        }
+      ],
+      "explanation": "The account had MFA and Google's Advanced Protection, and Cyberhaven reports there was no MFA prompt at all. Consent phishing from unit 1, a review, an automatic update: three trusted steps in a row, and each one worked as built."
+    },
+    {
+      "id": "capdiff",
+      "type": "concept",
+      "title": "Compare what it *can do*",
+      "body": "Reading every update is hopeless. Comparing **abilities** isn't: new data, new hosts, wider audience, new owner. Call it a **capability diff** (our plain name). No new ability: let it flow. A new one: ask again. That's **re-consent**.",
+      "visual": {
+        "kind": "code",
+        "language": "diff",
+        "lines": [
+          "  app: herd-notes  1.4 -> 1.5",
+          "  reads: animals",
+          "+ reads: owners.phone",
+          "  hosts: maps.example",
+          "+ hosts: cdn.quickstats.example",
+          "  audience: vets"
+        ],
+        "caption": "Two small lines, two new decisions"
+      }
+    },
+    {
+      "id": "flow-or-ask",
+      "type": "swipe",
+      "prompt": "An app update for a pharmacy platform arrives. May it flow by itself, or does somebody need to say yes again?",
+      "leftLabel": "Flows",
+      "rightLabel": "New yes",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Fixes a crash, same access",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "New colours, same access",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Asks for *less* access than before",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Adds one more host to send data to",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Is published by a new owner",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Goes from one team to all staff",
+          "side": "right"
+        }
+      ],
+      "explanation": "Real platforms do parts of this. By default, Atlassian's Forge sends minor versions out automatically and needs an admin's approval for changes such as new scopes. Chrome disables an extension when an update brings new permission *warnings*, until the user accepts. The owner is the one most often forgotten."
+    },
+    {
+      "id": "slip",
+      "type": "simulate",
+      "prompt": "Find the update that gets past even the most sensible policy.",
+      "intro": "You are the attacker today. The app may already read orders and call `maps.example`. Choose your update and see what each policy does.",
+      "controls": [
+        {
+          "id": "policy",
+          "label": "Update policy",
+          "options": [
+            {
+              "id": "auto",
+              "label": "Everything flows"
+            },
+            {
+              "id": "diff",
+              "label": "Flows unless abilities change"
+            },
+            {
+              "id": "pin",
+              "label": "Nothing without review"
+            }
+          ]
+        },
+        {
+          "id": "update",
+          "label": "Your update",
+          "options": [
+            {
+              "id": "fix",
+              "label": "A harmless fix"
+            },
+            {
+              "id": "host",
+              "label": "Sends orders to a new host"
+            },
+            {
+              "id": "logic",
+              "label": "Shows orders to the wrong staff"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "policy": "auto",
+            "update": "fix"
+          },
+          "output": "Live within the hour. Nobody minds.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "flows",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "auto",
+            "update": "host"
+          },
+          "output": "Live in all 60 pharmacies within the hour.\nToo easy. Try a policy that fights back.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "flows",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "auto",
+            "update": "logic"
+          },
+          "output": "Live in all 60 pharmacies within the hour.\nToo easy. Try a policy that fights back.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "flows",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "pin",
+            "update": "fix"
+          },
+          "output": "A harmless fix waits three weeks.\nThe bug it fixes doesn't.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "info"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "pin",
+            "update": "host"
+          },
+          "output": "Waiting for review, in place 41 of the queue.\nIt may be caught. So may the urgent security fix behind it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "info"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "pin",
+            "update": "logic"
+          },
+          "output": "Waiting for review, in place 41 of the queue.\nIt may be caught. So may the urgent security fix behind it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "info"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "diff",
+            "update": "fix"
+          },
+          "output": "No new ability. Live within the hour.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "flows",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "diff",
+            "update": "host"
+          },
+          "output": "New host: stats.example. Held.\nSomebody asks what it is for. You have no good answer.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "info"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "info"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "held",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "diff",
+            "update": "logic"
+          },
+          "output": "No new ability: same data, same hosts, same audience.\nLive within the hour. And wrong.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your update",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Policy",
+                "icon": "🚦",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "60 pharmacies",
+                "icon": "💊",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "submitted",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "flows",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Comparing abilities catches new powers. It can't catch *misuse of old ones*. So pair it with rails that limit old powers, a fast way back to the last version, and a gradual rollout that hurts few people first."
+    },
+    {
+      "id": "pin-all",
+      "type": "choice",
+      "prompt": "After an incident, a manager says: \"From now on no update goes live without a full human review.\" Which cost would leave users open to an attack for longer?",
+      "options": [
+        {
+          "id": "b",
+          "text": "Builders will put many changes into one big update",
+          "correct": false,
+          "feedback": "Likely, and it makes reviews harder. It doesn't by itself keep a known hole open."
+        },
+        {
+          "id": "c",
+          "text": "Some bad updates will still get past the reviewers",
+          "correct": false,
+          "feedback": "True, but that's a limit of the plan, not its cost."
+        },
+        {
+          "id": "d",
+          "text": "New features will take longer to reach the users",
+          "correct": false,
+          "feedback": "They'll cope. They won't cope as well with an open hole."
+        },
+        {
+          "id": "a",
+          "text": "Security fixes will wait in the same queue",
+          "correct": true
+        }
+      ],
+      "explanation": "Pinning everything swaps the risk of bad updates for the risk of old code. Both are real. Let small ones flow, hold those that gain ability, and keep a fast lane for urgent fixes with a review *afterwards*."
+    },
+    {
+      "id": "update-words",
+      "type": "match",
+      "prompt": "Match each update control to the thing it is good at.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Capability diff",
+          "right": "Noticing that an app wants more"
+        },
+        {
+          "id": "b",
+          "left": "Gradual rollout",
+          "right": "Hurting few people when it goes wrong"
+        },
+        {
+          "id": "c",
+          "left": "One-click rollback",
+          "right": "Getting back quickly to what worked"
+        },
+        {
+          "id": "d",
+          "left": "Fixed, signed package",
+          "right": "Making sure that what was reviewed is what runs"
+        }
+      ],
+      "explanation": "None of them judges whether an update is *good*. A signed malicious update is still malicious, just reliably delivered. Each one shrinks a different part of the problem: before, during, after, and in between."
+    }
+  ],
+  "takeaway": "For each thing that updates itself, find out what it could gain without anyone being asked.",
+  "mission": {
+    "title": "Read the write-up like a designer",
+    "brief": "Cyberhaven published its analysis. It's short, honest, and every step maps to a control you now have a name for.",
+    "minutes": 20,
+    "steps": [
+      "Search for \"Cyberhaven preliminary analysis malicious Chrome extension\". Use an archived copy if the page has moved.",
+      "List the steps from the first mail to the affected browsers.",
+      "Next to each step, write one control that could have stopped or slowed it.",
+      "Mark the one you would build first, and why."
+    ],
+    "done": "A list of about five steps, each with a control, and one marked as first.",
+    "caution": "Just read. Do not download or open any sample or address named in the report."
+  }
+}

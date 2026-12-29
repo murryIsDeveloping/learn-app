@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "id": "send-webhooks",
+  "kind": "lesson",
+  "title": "\"Notify our customers' systems\"",
+  "goal": "You'll be able to send webhooks without letting customers aim your servers.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "multi",
+      "prompt": "Warehouse software will send an HTTP request to a URL each customer types in, whenever stock changes. The settings page shows the reply, to help with debugging. What could a hostile customer do?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Read the stock events of other customers",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Answer very slowly, to tie up your senders",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Point the URL at a server inside your network",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Read internal replies on the settings page",
+          "correct": true
+        }
+      ],
+      "explanation": "You've built a button that says \"make our server fetch this\". That's **SSRF** as a product feature. The debugging view turns a blind poke into a window. Other customers' events go to other URLs, so that one needs a different bug.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Customer",
+            "icon": "🏭"
+          },
+          {
+            "id": "n2",
+            "label": "Settings",
+            "icon": "⚙️"
+          },
+          {
+            "id": "n3",
+            "label": "Your sender",
+            "icon": "📮"
+          },
+          {
+            "id": "n4",
+            "label": "Their URL",
+            "icon": "❓"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "types a URL",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "saved",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "POST",
+            "animated": true
+          },
+          {
+            "from": "n4",
+            "to": "n2",
+            "label": "reply shown",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "recheck",
+      "type": "choice",
+      "prompt": "A warehouse app checks each webhook URL when the customer saves it: public address, fine. A week later its sender connects to an internal server through that same URL, with no redirect. How?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The name now points to an internal address",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The webhook signature had expired by then",
+          "correct": false,
+          "feedback": "Signatures protect the receiver. This hurts the sender."
+        },
+        {
+          "id": "o2",
+          "text": "The customer guessed the internal password",
+          "correct": false,
+          "feedback": "No login was involved. Just an address."
+        },
+        {
+          "id": "o3",
+          "text": "The check was skipped for older customers",
+          "correct": false,
+          "feedback": "Possible, but this works without a bug in your code."
+        }
+      ],
+      "explanation": "The customer owns the name, so the customer decides where it leads, and can change it after your check. Flipping it at just the right moment is called **DNS rebinding**. Check the address you really connect to, on every send.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Monday",
+            "detail": "`hooks.shop.example` is 203.0.113.9. Saved.",
+            "icon": "✅"
+          },
+          {
+            "label": "Next Monday",
+            "detail": "The sender looks the name up again",
+            "icon": "🔎"
+          },
+          {
+            "label": "A moment later",
+            "detail": "It connects",
+            "icon": "🔌"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sender",
+      "type": "simulate",
+      "prompt": "Send warehouse webhooks to any URL, so that no single mistake is enough to let one into your own network.",
+      "intro": "A hostile customer saves a public URL. It answers with a redirect to `http://10.0.0.5/admin`.",
+      "controls": [
+        {
+          "id": "check",
+          "label": "Check addresses",
+          "options": [
+            {
+              "id": "save",
+              "label": "When the URL is saved"
+            },
+            {
+              "id": "connect",
+              "label": "At every connection"
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "label": "Senders run",
+          "options": [
+            {
+              "id": "fence",
+              "label": "In a fenced-off network"
+            },
+            {
+              "id": "main",
+              "label": "Next to the databases"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "check": "save",
+            "where": "main"
+          },
+          "output": "302 -> 10.0.0.5/admin\n200 OK. Welcome, internal service!",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sender",
+                "icon": "📮"
+              },
+              {
+                "id": "n2",
+                "label": "Their URL",
+                "icon": "🌍"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "POST",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "redirect",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "save",
+            "where": "fence"
+          },
+          "output": "302 -> 10.0.0.5/admin\nTimed out. The fence held, the check did not.\nOne firewall mistake away from trouble.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sender",
+                "icon": "📮"
+              },
+              {
+                "id": "n2",
+                "label": "Their URL",
+                "icon": "🌍"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "POST",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fence only",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "connect",
+            "where": "main"
+          },
+          "output": "302 -> 10.0.0.5: refused by the check.\nOne bug in that check, and nothing else is in the way.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sender",
+                "icon": "📮"
+              },
+              {
+                "id": "n2",
+                "label": "Their URL",
+                "icon": "🌍"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "POST",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "check only",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "check": "connect",
+            "where": "fence"
+          },
+          "output": "302 -> 10.0.0.5: refused.\nAnd there was nothing there to reach.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sender",
+                "icon": "📮",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Their URL",
+                "icon": "🌍"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "POST",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused twice",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Redirects and changed names both beat a check made at save time. Many teams send everything through an **egress proxy**: one guarded exit that refuses internal addresses. Two walls, because address checks are easy to get slightly wrong."
+    },
+    {
+      "id": "sign",
+      "type": "concept",
+      "title": "Now protect the person receiving it",
+      "body": "A webhook URL is just a public address. Anyone who learns it can send fake stock events. So you **sign** each message, and include the time and a unique ID in what's signed. Then a copied message can't be **replayed** next month.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "webhook-id: msg_7f3a",
+          "webhook-timestamp: 1767052800",
+          "webhook-signature: v1,K5oZfz...",
+          "",
+          "{\"type\":\"stock.changed\",\"sku\":\"B-12\"}"
+        ],
+        "caption": "Header names from the Standard Webhooks spec"
+      }
+    },
+    {
+      "id": "signed",
+      "type": "blank",
+      "prompt": "Finish the promise your webhook docs make to receivers.",
+      "template": "Check the {{1}} to know we sent it. Check the {{2}} to reject an old copy. Store the {{3}} so that a retry isn't handled twice.",
+      "answers": [
+        "signature",
+        "timestamp",
+        "message ID"
+      ],
+      "distractors": [
+        "IP address",
+        "file size"
+      ],
+      "code": false,
+      "explanation": "Timestamp and message ID look like the same job. The timestamp shuts out old copies. The ID catches a duplicate that arrives within minutes, which is normal, because senders retry."
+    },
+    {
+      "id": "thin",
+      "type": "choice",
+      "prompt": "A hospital warehouse wants webhooks. Its security team worries about the contents: events end up in logs, queues and retry tables at both ends. Which design helps most?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Send everything, and sign it twice",
+          "correct": false,
+          "feedback": "That proves who sent it. It hides nothing."
+        },
+        {
+          "id": "o2",
+          "text": "Send everything, but only over HTTPS",
+          "correct": false,
+          "feedback": "Safe on the road. The logs are at the destination."
+        },
+        {
+          "id": "o3",
+          "text": "Send everything, in a compressed form",
+          "correct": false,
+          "feedback": "Smaller, and exactly as readable."
+        },
+        {
+          "id": "o1",
+          "text": "Send an ID, and let them fetch the details",
+          "correct": true
+        }
+      ],
+      "explanation": "A **thin event** says \"order 88 changed\". The receiver asks your API for the rest, and there you can check permissions at that moment. The price is an extra call. Choose early: receivers build around your format."
+    }
+  ],
+  "takeaway": "Before you send requests to URLs that customers choose, ask \"where do these requests leave from, and what else can that place reach?\""
+}

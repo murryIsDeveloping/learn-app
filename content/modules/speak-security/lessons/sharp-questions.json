@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "id": "sharp-questions",
+  "kind": "lesson",
+  "title": "Questions that can't be answered \"yes\"",
+  "goal": "You'll be able to ask suppliers and colleagues questions that show how things really work.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "seat-map",
+      "type": "choice",
+      "prompt": "A theatre wants to buy an online seat map that stores its audience's details. Which question tells you most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How do you keep theatres apart, and how is that tested?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Do you take the security of our audience data seriously?",
+          "correct": false,
+          "feedback": "Nobody has ever said no to this one."
+        },
+        {
+          "id": "c",
+          "text": "Is your system protected against hackers and data leaks?",
+          "correct": false,
+          "feedback": "\"Yes.\" And now?"
+        },
+        {
+          "id": "d",
+          "text": "Are you compliant with all of the relevant regulations?",
+          "correct": false,
+          "feedback": "\"Fully.\" Which ones? They don't say."
+        }
+      ],
+      "explanation": "If the honest and the dishonest answer are both \"yes\", the question is wasted. \"How\" makes them describe a mechanism, and \"how is it tested\" asks for proof. A vague reply to a precise question is information as well."
+    },
+    {
+      "id": "four",
+      "type": "concept",
+      "title": "Four openers",
+      "body": "Security people sound sharp because they reuse a few openers. Ask about the *mechanism*, then the *evidence*, then the *bad day*. Stay curious, not hostile: the best answer you can get is \"good question, we don't know\".",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "How does...?",
+            "icon": "⚙️",
+            "detail": "...one customer's data stay apart?"
+          },
+          {
+            "label": "Who can...?",
+            "icon": "👥",
+            "detail": "...read it, including your staff?"
+          },
+          {
+            "label": "Show me...",
+            "icon": "🔎",
+            "detail": "...the test, the log, the report"
+          },
+          {
+            "label": "What if...?",
+            "icon": "🌧️",
+            "detail": "...this key leaks on a Friday?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dodge",
+      "type": "spot",
+      "prompt": "A theatre sent a supplier three questions. One answer doesn't answer. Tap it.",
+      "language": "text",
+      "code": [
+        "Q1 Who at your company can see our data?",
+        "A1 Four support staff. Logged, checked monthly",
+        "Q2 How do you keep our data apart from others?",
+        "A2 All data has bank-grade AES-256 encryption",
+        "Q3 How soon would you tell us about a breach?",
+        "A3 Within 48 hours, by phone and by email"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Encryption stops outsiders with a stolen disk. It does nothing when the app itself shows theatre A the data of theatre B. A reply about a *different* threat is the most common dodge, and often an innocent one. Ask Q2 again, with an example."
+    },
+    {
+      "id": "papers-scope",
+      "type": "concept",
+      "title": "Every paper has an edge",
+      "body": "**SOC 2** is an auditor's report on a company's controls: Type 1 on one date, Type 2 over a period. **ISO 27001** certifies how an organisation *manages* security. An **SBOM** lists components. Each is true inside its scope and silent outside it.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "SOC 2 Type 1",
+            "icon": "📷",
+            "detail": "A photo: designed well, on one date"
+          },
+          {
+            "label": "SOC 2 Type 2",
+            "icon": "🎞️",
+            "detail": "A film: worked, over months"
+          },
+          {
+            "label": "ISO 27001",
+            "icon": "🏛️",
+            "detail": "A managed system, in a stated scope"
+          },
+          {
+            "label": "SBOM",
+            "icon": "🧾",
+            "detail": "The list of ingredients"
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-paper",
+      "type": "match",
+      "prompt": "A theatre has questions for its seat-map supplier. Match each to the paper most likely to answer it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Did they really review staff access, all year long?",
+          "right": "SOC 2 Type 2"
+        },
+        {
+          "id": "p2",
+          "left": "Were their controls well designed when they started in March?",
+          "right": "SOC 2 Type 1"
+        },
+        {
+          "id": "p3",
+          "left": "Is today's flawed library somewhere in the product?",
+          "right": "SBOM"
+        },
+        {
+          "id": "p4",
+          "left": "Does head office run security as a managed process?",
+          "right": "ISO 27001 certificate"
+        },
+        {
+          "id": "p5",
+          "left": "Has anybody tried to break in and move between customers?",
+          "right": "Pentest summary"
+        }
+      ],
+      "explanation": "\"All year\" needs Type 2, because Type 1 looks at a single date. ISO 27001 is the one people stretch too far: it's about management, for the scope on the certificate. None of these papers says \"the product has no flaws\"."
+    },
+    {
+      "id": "soc2",
+      "type": "multi",
+      "prompt": "A supplier sends a SOC 2 Type 2 report. What do you look up before you rely on it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether the product you're buying is in scope",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Which months the auditor looked at",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The exceptions that the auditor wrote down",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Which controls are left for you to run",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Whether the total score is above 80%",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "Whether the report has the word \"passed\"",
+          "correct": false
+        }
+      ],
+      "explanation": "It's an auditor's opinion, which can be clean or qualified, plus test results. No score, no \"passed\". People often miss the controls left to *you*, called **complementary user entity controls**. If those say \"customers must review their own accounts\", you just got homework."
+    },
+    {
+      "id": "review",
+      "type": "scenario",
+      "prompt": "You're in a design review for a theatre group. A colleague presents a new integration.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "\"All our theatres will send ticket buyers to the newsletter company, using one shared API key.\" You ask:",
+          "choices": [
+            {
+              "text": "\"If that key leaked, what could someone do?\"",
+              "next": "leak",
+              "quality": "good",
+              "feedback": "One specific bad day. They have to think it through."
+            },
+            {
+              "text": "\"Is the key stored securely, and who has access to it?\"",
+              "next": "yes",
+              "quality": "ok",
+              "feedback": "Fair, but it only covers one way to lose the key."
+            },
+            {
+              "text": "\"Can we replace the key every 90 days, so a leak has a short life?\"",
+              "next": "missed",
+              "quality": "bad",
+              "feedback": "Good hygiene. Until then, the thief has 89 days with everybody's buyers."
+            }
+          ]
+        },
+        {
+          "id": "yes",
+          "text": "\"In the vault. Three people.\" Everyone looks at the clock.",
+          "choices": [
+            {
+              "text": "\"And if it leaked anyway?\"",
+              "next": "leak",
+              "quality": "good",
+              "feedback": "That's the question you wanted."
+            },
+            {
+              "text": "\"Good. Then let's also check the vault's access log every quarter.\"",
+              "next": "missed",
+              "quality": "bad",
+              "feedback": "Sensible, and about the vault again."
+            }
+          ]
+        },
+        {
+          "id": "leak",
+          "text": "A pause. \"They'd have everyone. All 14 theatres. And they could delete them, I think.\"",
+          "choices": [
+            {
+              "text": "\"Could each theatre have its own key, which can only add people to its own list?\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "A question that brings the fix along."
+            },
+            {
+              "text": "\"Should we encrypt the lists before we send them over?\"",
+              "next": "missed",
+              "quality": "bad",
+              "feedback": "The newsletter company must read them, so the key would open them again."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Fourteen small keys",
+          "text": "They change the plan before anything is built. Your colleague starts asking \"what if it leaked?\" themselves.",
+          "success": true
+        },
+        {
+          "id": "missed",
+          "title": "The vault was fine",
+          "text": "The key leaked from a theatre's laptop. All 14 lists went with it.",
+          "success": false
+        }
+      ],
+      "explanation": "\"What could somebody do with it?\" is the best question in security. It works for keys, accounts, links and services. The term is **blast radius**, and the usual answer is **least privilege**: smaller scope, less power, shorter life.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "t",
+            "label": "14 theatres",
+            "icon": "🎭"
+          },
+          {
+            "id": "k",
+            "label": "One key",
+            "icon": "🔑"
+          },
+          {
+            "id": "n",
+            "label": "Newsletter",
+            "icon": "✉️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "t",
+            "to": "k",
+            "animated": true
+          },
+          {
+            "from": "k",
+            "to": "n",
+            "label": "all buyers",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Before your next supplier call, delete every question they could answer with \"yes\"."
+}

@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "id": "trust-boss",
+  "kind": "boss",
+  "title": "Boss: The Long Harvest",
+  "goal": "You'll be able to judge an app store's trust, from the first review to the last goodbye.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "tillage-diff",
+      "type": "spot",
+      "prompt": "An update for a farm app arrives, described as \"small fixes\". Tap the line in its change list that most needs a new yes from the farms.",
+      "language": "diff",
+      "code": [
+        "  app: soil-buddy   2.8 -> 2.9",
+        "  publisher: greenfield-dealers",
+        "- icon: old.png",
+        "+ icon: new.png",
+        "  reads: soil, weather",
+        "+ can: machine.start",
+        "  hosts: weather.example",
+        "- timeout: 30",
+        "+ timeout: 60"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "It used to read numbers. Now it can start a machine that weighs nine tonnes. Reading and *acting* are different kinds of trust, and this deserves a separate question that names the machine. The publisher hasn't changed, which is worth checking and fine here."
+    },
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "**Tillage** is an app store for connected farm machines. Dealers and farmers publish apps. Read how it works. Which of these can happen under this design?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An update gains new powers and nobody is asked",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "One farm sees another farm's yields in an app",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Nobody can tell what a removed app did",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "An app sends yields to a host it never declared",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "One app reads another app's table",
+          "correct": false
+        }
+      ],
+      "explanation": "Reviewed *once*, updated without comparing abilities, and deleted together with the evidence. Inside an app all farms share a table. Between apps they don't, and the proxy keeps hosts to what was declared.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Review",
+            "icon": "🔍",
+            "detail": "By hand, when an app is first published"
+          },
+          {
+            "label": "Updates",
+            "icon": "🔄",
+            "detail": "Go to all farms within a day, unless a machine model is missing"
+          },
+          {
+            "label": "Data",
+            "icon": "🌾",
+            "detail": "Each app has its own table, which other apps cannot open. All its farms share it"
+          },
+          {
+            "label": "Network",
+            "icon": "🌐",
+            "detail": "A proxy refuses every host that the app did not declare"
+          },
+          {
+            "label": "Removal",
+            "icon": "🗑️",
+            "detail": "Deletes the app and its logs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-table",
+      "type": "choice",
+      "prompt": "In a farm app store, an app reads yields with each farmer's own access and keeps them in one table for all farms, \"to show regional averages\". What should worry the reviewer most?",
+      "options": [
+        {
+          "id": "d",
+          "text": "The publisher could sell the averages to grain traders",
+          "correct": false,
+          "feedback": "A matter for the contract. The raw yields sit right next to them."
+        },
+        {
+          "id": "a",
+          "text": "A bug or a query can show one farm's yield to its rival",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The averages are wrong if only a few farms take part",
+          "correct": false,
+          "feedback": "A question of quality, and a hint: with few farms, averages also give people away."
+        },
+        {
+          "id": "c",
+          "text": "The app might read more fields than it really needs",
+          "correct": false,
+          "feedback": "Worth asking. It still reads each farmer's own data, with their access."
+        }
+      ],
+      "explanation": "Read as each user, stored for all: the shape from the very first lesson. Averages with few farms leak through subtraction too. Ask for storage per farm, and let the *platform* publish averages with a minimum group and fixed regions."
+    },
+    {
+      "id": "who-catches",
+      "type": "swipe",
+      "prompt": "For a farm app store: would a review on publishing day catch this, or do you need something that keeps working afterwards?",
+      "leftLabel": "Review",
+      "rightLabel": "Something later",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The app asks for location without a reason",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "The app sends yields to a grain trader's server",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The dealer goes out of business",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "The app is sold to a stranger",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A library in it turns malicious in May",
+          "side": "right"
+        }
+      ],
+      "explanation": "Review answers \"is it acceptable today?\" Ownership, expiry, update rules and monitoring answer \"is it still?\" A store with only a review is a very thorough doorman at a house with no back wall."
+    },
+    {
+      "id": "tillage-lab",
+      "type": "simulate",
+      "prompt": "Greenfield's publishing account is hijacked in the middle of the harvest. Keep the damage small, without stopping honest updates.",
+      "intro": "The attacker pushes an update that sends start commands to machines. The app already had permission to do that.",
+      "controls": [
+        {
+          "id": "policy",
+          "label": "Updates go",
+          "options": [
+            {
+              "id": "all",
+              "label": "To all farms at once"
+            },
+            {
+              "id": "slow",
+              "label": "To 2% first, then everyone"
+            },
+            {
+              "id": "diff",
+              "label": "To all, unless abilities change"
+            }
+          ]
+        },
+        {
+          "id": "react",
+          "label": "The store can",
+          "options": [
+            {
+              "id": "mail",
+              "label": "Email the publisher"
+            },
+            {
+              "id": "pull",
+              "label": "Recall a version and block its commands"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "policy": "all",
+            "react": "mail"
+          },
+          "output": "Farms hit: 2000.\nYour email reaches the publisher's inbox. The attacker reads it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Farms using it",
+                "value": 2000
+              },
+              {
+                "label": "Farms hit",
+                "value": 2000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "farms"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "all",
+            "react": "pull"
+          },
+          "output": "Farms hit: 2000. Recalled after 20 minutes.\nQuick work. 2,000 farms still had a machine move by itself.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Farms using it",
+                "value": 2000
+              },
+              {
+                "label": "Farms hit",
+                "value": 2000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "farms"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "diff",
+            "react": "mail"
+          },
+          "output": "The app could already start machines, so there is no new ability. It flows.\nFarms hit: 2000.\nYour email reaches the publisher's inbox. The attacker reads it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Farms using it",
+                "value": 2000
+              },
+              {
+                "label": "Farms hit",
+                "value": 2000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "farms"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "diff",
+            "react": "pull"
+          },
+          "output": "The app could already start machines, so there is no new ability. It flows.\nFarms hit: 2000. Recalled after 20 minutes.\nQuick work. 2,000 farms still had a machine move by itself.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Farms using it",
+                "value": 2000
+              },
+              {
+                "label": "Farms hit",
+                "value": 2000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "farms"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "slow",
+            "react": "mail"
+          },
+          "output": "Farms hit: 40, then 2,000 on Thursday.\nYour email reaches the publisher's inbox. The attacker reads it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Farms using it",
+                "value": 2000
+              },
+              {
+                "label": "Farms hit",
+                "value": 2000,
+                "tone": "bad"
+              }
+            ],
+            "unit": "farms"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "policy": "slow",
+            "react": "pull"
+          },
+          "output": "Farms hit: 40. Recalled after 20 minutes.\nAnnoying, contained, and explainable.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Farms using it",
+                "value": 2000
+              },
+              {
+                "label": "Farms hit",
+                "value": 40,
+                "tone": "good"
+              }
+            ],
+            "unit": "farms"
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The comparison of abilities doesn't help here: the power was granted long ago. What's left is to be slow going out and quick coming back. Slow only helps if somebody watches the first 2%, and has a button."
+    },
+    {
+      "id": "recall",
+      "type": "choice",
+      "prompt": "A farm app store recalls a malicious version. The app and its logs are deleted, as designed. Farms ask: \"What did it do on our machines?\" What should the store change first?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Keep deleted apps and their logs in the bin for 30 days",
+          "correct": false,
+          "feedback": "Closer. But logs inside the app are logs the attacker could edit."
+        },
+        {
+          "id": "a",
+          "text": "Keep logs outside the app, and pause before deleting",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Ask each publisher to keep good logs of their own app",
+          "correct": false,
+          "feedback": "This publisher was the attacker. Their logs would be delightful."
+        },
+        {
+          "id": "c",
+          "text": "Log everything inside the app's own data store",
+          "correct": false,
+          "feedback": "It is deleted with the app, and the app can write to it."
+        }
+      ],
+      "explanation": "Evidence must sit where the suspect can't edit it, and it must outlive the suspect. Both are platform decisions, and both are cheap before the incident."
+    },
+    {
+      "id": "quiet-combo",
+      "type": "choice",
+      "prompt": "A farm app store lists some facts about its apps. Which pair lets a stranger reach every farm at once, with nobody asked and nobody noticing?",
+      "options": [
+        {
+          "id": "b",
+          "text": "An unused owner account, and a human review of each update",
+          "correct": false,
+          "feedback": "The stranger gets in, and then has to explain the update to a person."
+        },
+        {
+          "id": "c",
+          "text": "Updates that install by themselves, and two active owners",
+          "correct": false,
+          "feedback": "Nothing here lets the stranger in. And two people who are still around can notice a release they didn't make."
+        },
+        {
+          "id": "a",
+          "text": "An unused owner account, and updates that install by themselves",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "An unused owner account, and an app no farm has installed",
+          "correct": false,
+          "feedback": "A perfect break-in to an empty barn."
+        }
+      ],
+      "explanation": "The forgotten account gives a stranger the *name* people trust. Automatic updates give that name a road to every machine. Fix either half: owners who must confirm they're still there, or updates that pause when an owner has been silent for months."
+    },
+    {
+      "id": "trust-match",
+      "type": "match",
+      "prompt": "Match each moment in the life of an app to the control that fits it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A dealer wants to hand the app to somebody else",
+          "right": "Ask the users again"
+        },
+        {
+          "id": "b",
+          "left": "Nobody has opened it for a year",
+          "right": "Access expires"
+        },
+        {
+          "id": "c",
+          "left": "It starts misbehaving at 3 am",
+          "right": "Kill switch for one app"
+        },
+        {
+          "id": "d",
+          "left": "An auditor asks where a farm's data went",
+          "right": "Lineage"
+        }
+      ],
+      "explanation": "Four moments, and none of them is publishing day. If a platform team lists its controls and all of them sit at the start, you know where the next incident will come from."
+    },
+    {
+      "id": "owner-gone",
+      "type": "scenario",
+      "prompt": "A much-loved app on a farm app store shows an owner who left the business in spring. Decide what happens to it. It is harvest time.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Field Planner: 900 farms use it daily. It has no owner and can start machines. You:",
+          "choices": [
+            {
+              "text": "Keep it on, without the right to start machines.",
+              "next": "half",
+              "quality": "good",
+              "feedback": "You removed the dangerous part and kept the useful one. No tractor stops."
+            },
+            {
+              "text": "Pause it until it has an owner.",
+              "next": "off",
+              "quality": "bad",
+              "feedback": "Right about the risk. But it is harvest, and 900 farms find out at 5 am."
+            },
+            {
+              "text": "Leave it as it is, but add monitoring and put it on the agenda for winter.",
+              "next": "drift",
+              "quality": "bad",
+              "feedback": "Monitoring sees a machine start. It does not un-start it."
+            }
+          ]
+        },
+        {
+          "id": "half",
+          "text": "A company offers to take it over \"as is, today, all permissions included\". You:",
+          "choices": [
+            {
+              "text": "Fine. We treat it as a new app, and farms get asked.",
+              "next": "adopted",
+              "quality": "good",
+              "feedback": "They're probably honest. An honest company will understand."
+            },
+            {
+              "text": "Agree. They have a good name, and they will sign our terms for publishers.",
+              "next": "drift",
+              "quality": "bad",
+              "feedback": "Good name, signed terms, and 900 farms whose machines now obey someone they never chose."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "adopted",
+          "title": "New owner, old friends",
+          "text": "After a review the farms are asked. 850 say yes. The right to start machines comes back per farm, for those who want it.",
+          "success": true
+        },
+        {
+          "id": "off",
+          "title": "Pitchforks",
+          "text": "By noon the store has put it back, with more rights than before, \"temporarily\".",
+          "success": false
+        },
+        {
+          "id": "drift",
+          "title": "The app that wasn't yours",
+          "text": "It works well until it doesn't. Then nobody can say who changed it.",
+          "success": false
+        }
+      ],
+      "explanation": "Between \"off\" and \"as it was\" there's nearly always a middle way: fewer powers. Then treat the handover as what it is, a new decision about trust."
+    }
+  ],
+  "takeaway": "Draw the life of an app as a line. Put each of your controls on it. The empty stretches are where trust goes bad.",
+  "mission": {
+    "title": "Be the store for one evening",
+    "brief": "You already live with an app store: your browser or your phone. Reviewing your own trust takes minutes.",
+    "minutes": 15,
+    "steps": [
+      "Open the list of extensions in your own browser.",
+      "For each one, answer: do I still use it, who owns it, what may it read?",
+      "Look up one that you could not answer, and see whether its owner has changed.",
+      "Remove what you no longer use."
+    ],
+    "done": "A shorter list, and you can say what each extension left on it may read.",
+    "caution": "Your own browser only. On a work machine, ask before removing anything your company installed."
+  }
+}

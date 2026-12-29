@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "id": "receive-webhooks",
+  "kind": "lesson",
+  "title": "\"They'll call us when it's done\"",
+  "goal": "You'll be able to handle webhooks that are genuine but late, doubled, or about someone else.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "want",
+      "type": "concept",
+      "title": "A phone call from another company",
+      "body": "Cragbook runs climbing gyms. New climbers sign a safety waiver with an e-signature company, which then calls Cragbook's **webhook**: \"signed!\" The basics you may know: check the signature on the raw body, and refuse old copies. Now assume all of that is done. What can a *genuine* message still get wrong?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Climber",
+            "icon": "🧗"
+          },
+          {
+            "id": "n2",
+            "label": "Signing company",
+            "icon": "✍️"
+          },
+          {
+            "id": "n3",
+            "label": "Webhook",
+            "icon": "📮"
+          },
+          {
+            "id": "n4",
+            "label": "Gym entry",
+            "icon": "🚪"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "signs",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "\"signed!\"",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "opens",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A gym app gets two genuine, correctly signed messages about one climber: \"waiver signed\" and \"waiver withdrawn\". \"Withdrawn\" arrives first. The code applies each message as it comes. What is the climber's status?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Withdrawn, as the signature shows the order",
+          "correct": false,
+          "feedback": "A signature shows who sent it, not where it fits in the story."
+        },
+        {
+          "id": "o3",
+          "text": "Withdrawn, because it was sent more recently",
+          "correct": false,
+          "feedback": "True at the sender. Your code saw the other order."
+        },
+        {
+          "id": "o1",
+          "text": "Signed, although the waiver was withdrawn",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Neither, since the two cancel each other out",
+          "correct": false,
+          "feedback": "Code isn't that philosophical."
+        }
+      ],
+      "explanation": "Providers often don't promise **ordering**. Stripe says so in its docs, for example. So a message is best read as \"something changed, go and look\". Then a late message does no harm.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "09:02",
+            "detail": "Climber withdraws. The message arrives",
+            "icon": "📮"
+          },
+          {
+            "label": "09:03",
+            "detail": "The older \"signed\" message arrives, after a retry",
+            "icon": "📮"
+          },
+          {
+            "label": "09:04",
+            "detail": "The gym door asks: may they climb?",
+            "icon": "🚪"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Keep the gym's record right when messages arrive twice and out of order, even on a Monday when 4,000 arrive at once.",
+      "intro": "The provider retries for days and promises no order. Choose how the handler reacts.",
+      "controls": [
+        {
+          "id": "truth",
+          "label": "On a message",
+          "options": [
+            {
+              "id": "apply",
+              "label": "Apply what it says"
+            },
+            {
+              "id": "fetch",
+              "label": "Ask the provider for the current state"
+            },
+            {
+              "id": "fresh",
+              "label": "Apply it, unless the event is over 5 minutes old"
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Do the slow work",
+          "options": [
+            {
+              "id": "inline",
+              "label": "Before replying"
+            },
+            {
+              "id": "queue",
+              "label": "Reply first, then from a queue"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "truth": "apply",
+            "work": "inline"
+          },
+          "output": "Slow reply, so the provider sends it again. And again.\nEach copy overwrites something newer.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Provider",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Handler",
+                "icon": "📮",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Waiver record",
+                "icon": "📋",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "retries",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "old news",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "truth": "apply",
+            "work": "queue"
+          },
+          "output": "Fast replies and no more retries.\nThe older message still arrived last, and still won.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Provider",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Handler",
+                "icon": "📮",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Waiver record",
+                "icon": "📋",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one delivery",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "old news",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "truth": "fetch",
+            "work": "inline"
+          },
+          "output": "Right on a quiet day. On Monday 4,000 arrive, replies time out,\nand a withdrawal waits for hours behind the retries.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Provider",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Handler",
+                "icon": "📮",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Waiver record",
+                "icon": "📋",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "retries",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "hours late",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "truth": "fetch",
+            "work": "queue"
+          },
+          "output": "Doubles and stragglers all lead to the same question,\nand the record is as fresh as your last look.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Provider",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Handler",
+                "icon": "📮",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Waiver record",
+                "icon": "📋",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one delivery",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "current state",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "truth": "fresh",
+            "work": "inline"
+          },
+          "output": "A slow Monday, so the provider retries an hour later.\n\"Too old\", says the handler. It was the withdrawal.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Provider",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Handler",
+                "icon": "📮",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Waiver record",
+                "icon": "📋",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "retries",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "withdrawal lost",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "truth": "fresh",
+            "work": "queue"
+          },
+          "output": "After last night's outage, a retry arrives. Too old, so ignored.\nIt was the withdrawal.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Provider",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Handler",
+                "icon": "📮",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Waiver record",
+                "icon": "📋",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one delivery",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "withdrawal lost",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Asking for the current state makes the handler **idempotent**: running it twice changes nothing extra. Handle one waiver at a time, or two answers can be saved in the wrong order. Some providers send small **thin events** designed for this. The price: extra API calls, and depending on their API being up."
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "A gym platform serves many gyms, each with its own signing account. The signature was checked with gym A's secret. Tap the line that lets gym A's message change gym B's data.",
+      "language": "typescript",
+      "code": [
+        "async function onEvent(gym: Gym, event: SignedEvent) {",
+        "  if (await seen.has(gym.id, event.id)) return;",
+        "  const waiverId = event.data.waiverId;",
+        "  const waiver = await waivers.findById(waiverId);",
+        "  if (!waiver) return;",
+        "  const now = await signing.status(gym, waiverId);",
+        "  await waivers.setStatus(waiver.id, now);",
+        "  await seen.add(gym.id, event.id);",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The signature proves the message came from *gym A's* account. Line 4 then looks through everybody's waivers. Search with both `gym.id` and `waiverId`. It's called **tenant binding**. Line 6 may save you by accident, if A's account doesn't know B's waiver. Don't rely on it."
+    },
+    {
+      "id": "silent",
+      "type": "concept",
+      "title": "The call that never came",
+      "body": "Webhooks fail quietly. If your endpoint is down for a long weekend, the provider may give up: Stripe, for one, retries for up to three days. Nobody sends a message saying \"we stopped sending messages\". So run a **reconciliation** job that compares both sides, say every night.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Friday",
+            "detail": "A deploy breaks the endpoint",
+            "icon": "🚢",
+            "tone": "warn"
+          },
+          {
+            "label": "Monday",
+            "detail": "The provider stops trying",
+            "icon": "🔇",
+            "tone": "bad"
+          },
+          {
+            "label": "Wednesday",
+            "detail": "A gym asks why 60 climbers have no waiver",
+            "icon": "🧗",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "type": "match",
+      "prompt": "A team lists what could go wrong with webhooks from a signing company. Match each problem to the design that handles it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The same message comes twice",
+          "right": "Remember event IDs"
+        },
+        {
+          "id": "p2",
+          "left": "Messages come in the wrong order",
+          "right": "Fetch the current state"
+        },
+        {
+          "id": "p3",
+          "left": "Messages never come",
+          "right": "Compare records nightly"
+        },
+        {
+          "id": "p4",
+          "left": "The signing secret has leaked",
+          "right": "Accept two secrets while changing over"
+        }
+      ],
+      "explanation": "Copies and wrong order get confused. Remembering IDs stops a *copy*. It does nothing about two different messages in the wrong order. And plan the overlap for secrets before you need it, or a leak means choosing between safety and downtime."
+    },
+    {
+      "id": "ask",
+      "type": "multi",
+      "prompt": "A team will depend on another company's webhooks. It knows they are signed, may arrive late, and come in no particular order. Which questions should it still ask?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "How long do you retry, and then what?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Can we count on the newest message arriving last?",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Does a retry carry the same event ID?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Can we ask for the current state ourselves?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Will you sign your messages, so we can check them?",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Can we change the secret without an outage?",
+          "correct": true
+        }
+      ],
+      "explanation": "Their answers become your design. No way to fetch the state means you must survive on messages alone. No stable event ID means you can't recognise a copy. Better to learn that before the contract. Order and signing were already answered."
+    }
+  ],
+  "takeaway": "Treat a webhook as \"something changed, go and look\". And only let it touch the customer whose secret signed it."
+}

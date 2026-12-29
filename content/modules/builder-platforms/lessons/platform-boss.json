@@ -1,0 +1,1532 @@
+{
+  "schemaVersion": 1,
+  "id": "platform-boss",
+  "kind": "boss",
+  "title": "Boss: The Lantern Keeper",
+  "goal": "You'll be able to design a whole builder platform and defend what you gave up.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "Aid workers build apps on **Lanternfield**, over data on families, stock and donors. Read the plan. Which risks does it really bring?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A partner reads family data in an app's table",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A planted note steers an AI feature",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A worker who left can still open records",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Stolen password hashes unlock accounts",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The weather app leaks a shelter address",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "A family deleted at the source lives on in apps",
+          "correct": true
+        }
+      ],
+      "explanation": "Shared tables, copies with no link back, AI over notes that others write, and phones offline for days. Password hashes are out: sign-in is through the partners' own systems. The weather app is out too, since it was only ever given public data.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Users",
+            "icon": "👥",
+            "detail": "900 field workers build. Partner groups in 12 countries use the apps"
+          },
+          {
+            "label": "Sign-in",
+            "icon": "🔐",
+            "detail": "Through each group's own identity provider. We store no passwords"
+          },
+          {
+            "label": "AI features",
+            "icon": "🤖",
+            "detail": "May summarise family notes, which all partners can add to"
+          },
+          {
+            "label": "Storage",
+            "icon": "🗄️",
+            "detail": "Each app has one table, shared by its users. Copies keep no link to the source"
+          },
+          {
+            "label": "Field",
+            "icon": "📴",
+            "detail": "Records stay on the phone, offline for days"
+          },
+          {
+            "label": "Weather app",
+            "icon": "🌦️",
+            "detail": "Granted one public forecast feed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threats",
+      "type": "swipe",
+      "prompt": "An aid platform: sign-in through each partner's own system, apps in microVMs, one shared table per app. Builders approve what outside apps may access. Is this a main risk, or covered by those facts?",
+      "leftLabel": "Main risk",
+      "rightLabel": "Covered",
+      "cards": [
+        {
+          "id": "d",
+          "text": "A kernel bug in one app exposes the others",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Password guessing against our login page",
+          "side": "right"
+        },
+        {
+          "id": "a",
+          "text": "A summary of family notes is read by a partner",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A builder approves a malicious app that asks for access",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "An app copies a record, and the source is later deleted",
+          "side": "left"
+        }
+      ],
+      "explanation": "The microVM gives each app its own kernel, and there's no password of ours to guess. The identity provider still matters: consent phishing works *through* a perfect sign-in. The two about copies are what the facts don't touch at all."
+    },
+    {
+      "id": "full-lab",
+      "type": "simulate",
+      "prompt": "Design for red data. A shelter address must not reach Per or anyone outside. The app gets only what it was approved for, and Amina's team can still share notes.",
+      "intro": "Amina may see family 31, and so may her team. She uses an app. Then Per, from a partner group without access, opens it. The builder may be hostile.",
+      "controls": [
+        {
+          "id": "id",
+          "label": "Apps read as",
+          "options": [
+            {
+              "id": "owner",
+              "label": "Their builder"
+            },
+            {
+              "id": "viewer",
+              "label": "Viewer"
+            },
+            {
+              "id": "both",
+              "label": "App grant and viewer"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "label": "Apps save to",
+          "options": [
+            {
+              "id": "shared",
+              "label": "A shared table"
+            },
+            {
+              "id": "label",
+              "label": "Strictest-label storage"
+            },
+            {
+              "id": "own",
+              "label": "Per-viewer storage"
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "label": "Network",
+          "options": [
+            {
+              "id": "open",
+              "label": "Open"
+            },
+            {
+              "id": "list",
+              "label": "Declared hosts"
+            },
+            {
+              "id": "none",
+              "label": "None for red data"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "id": "owner",
+            "store": "shared",
+            "out": "open"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   SEES IT in the shared table\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "shared",
+            "out": "list"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   SEES IT in the shared table\nOutside:     possible, through a declared host",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "shared",
+            "out": "none"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   SEES IT in the shared table\nOutside:     no way out for red data",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "own",
+            "out": "open"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   nothing, it's Amina's own copy\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "own",
+            "out": "list"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   nothing, it's Amina's own copy\nOutside:     possible, through a declared host",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "own",
+            "out": "none"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   nothing, it's Amina's own copy\nOutside:     no way out for red data",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "label",
+            "out": "open"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   nothing, he may not see the source\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "label",
+            "out": "list"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   nothing, he may not see the source\nOutside:     possible, through a declared host",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "owner",
+            "store": "label",
+            "out": "none"
+          },
+          "output": "Per, live:   SEES IT, with the builder's rights\nPer, copy:   nothing, he may not see the source\nOutside:     no way out for red data",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Reads as the builder",
+                "tone": "bad"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "shared",
+            "out": "open"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   SEES IT in the shared table\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "shared",
+            "out": "list"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   SEES IT in the shared table\nOutside:     possible, through a declared host",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "shared",
+            "out": "none"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   SEES IT in the shared table\nOutside:     no way out for red data",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "own",
+            "out": "open"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, it's Amina's own copy\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "own",
+            "out": "list"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, it's Amina's own copy\nOutside:     possible, through a declared host\nClose. But this app can use everything Amina may see, whatever it was approved for.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "own",
+            "out": "none"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, it's Amina's own copy\nOutside:     no way out for red data\nClose. But this app can use everything Amina may see, whatever it was approved for.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "label",
+            "out": "open"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, he may not see the source\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "label",
+            "out": "list"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, he may not see the source\nOutside:     possible, through a declared host\nClose. But this app can use everything Amina may see, whatever it was approved for.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "viewer",
+            "store": "label",
+            "out": "none"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, he may not see the source\nOutside:     no way out for red data\nClose. But this app can use everything Amina may see, whatever it was approved for.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "shared",
+            "out": "open"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   SEES IT in the shared table\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "shared",
+            "out": "list"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   SEES IT in the shared table\nOutside:     possible, through a declared host",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "shared",
+            "out": "none"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   SEES IT in the shared table\nOutside:     no way out for red data",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Shared with him",
+                "tone": "bad"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "own",
+            "out": "open"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, it's Amina's own copy\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "own",
+            "out": "list"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, it's Amina's own copy\nOutside:     possible, through a declared host\nClose. The declared map host receives an address that means something.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "own",
+            "out": "none"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, it's Amina's own copy\nOutside:     no way out for red data\nSafe. But Amina's own team can't see her note either.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can't share",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "label",
+            "out": "open"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, he may not see the source\nOutside:     SENT, network is open",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Open",
+                "tone": "bad"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "label",
+            "out": "list"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, he may not see the source\nOutside:     possible, through a declared host\nClose. The declared map host receives an address that means something.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Declared hosts",
+                "tone": "warn"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "both",
+            "store": "label",
+            "out": "none"
+          },
+          "output": "Per, live:   refused at the source\nPer, copy:   nothing, he may not see the source\nOutside:     no way out for red data\nAmina's team can still work together. Now ask who keeps the labels right.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Per, live",
+                "icon": "👤",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Per, via the copy",
+                "icon": "🗄️",
+                "detail": "Out of reach",
+                "tone": "good"
+              },
+              {
+                "label": "Outside",
+                "icon": "🌐",
+                "detail": "Closed",
+                "tone": "good"
+              },
+              {
+                "label": "Amina's team",
+                "icon": "🤝",
+                "detail": "Can work together",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Each setting closes one line and leaves the others alone, which is why one strong control never adds up to a design. The winning set is heavy. For weather apps, open sharing and declared hosts are fine. That's what tiers are for."
+    },
+    {
+      "id": "offline",
+      "type": "choice",
+      "prompt": "Aid workers are offline for days, so live checks against the source are impossible. An app must show family records in the field. Which design is the most honest compromise?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Names and needs only, for the whole region",
+          "correct": false,
+          "feedback": "Less detail, thousands of people. Who is where is the dangerous part."
+        },
+        {
+          "id": "a",
+          "text": "Assigned families only, encrypted, gone after three days",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The whole region, encrypted, unlocked by fingerprint",
+          "correct": false,
+          "feedback": "Good protection for a lost phone. It does nothing about a worker who changed teams on Monday."
+        },
+        {
+          "id": "c",
+          "text": "Assigned families only, wiped when rights change",
+          "correct": false,
+          "feedback": "The phone hears about the change when it's back online. Without an end date, that may be never."
+        }
+      ],
+      "explanation": "You accept that revocation can be up to three days late, and shrink what that means: few records, one person, an end date. Write \"up to three days\" down, and have the right person accept it. An honest number beats a perfect promise."
+    },
+    {
+      "id": "lantern-combo",
+      "type": "choice",
+      "prompt": "A partner's planted note says family 31 has moved. It's deleted within an hour. Which pair of choices keeps the false address in use for days, as if the platform had said it?",
+      "options": [
+        {
+          "id": "b",
+          "text": "AI summaries of partner notes, and strictest-label storage",
+          "correct": false,
+          "feedback": "The label limits who reads the summary. In the office, it can be corrected within the hour too."
+        },
+        {
+          "id": "c",
+          "text": "Strictest-label storage, and no outside network for red data",
+          "correct": false,
+          "feedback": "Neither puts the partner's words in the platform's mouth, and neither delays the deletion."
+        },
+        {
+          "id": "a",
+          "text": "AI summaries of partner notes, and records kept on phones",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "AI summaries of partner notes, and two owners for each app",
+          "correct": false,
+          "feedback": "The owners can fix the summary at once. Nothing in this pair delays the fix."
+        }
+      ],
+      "explanation": "One choice lets a stranger's words in, looking official. The other makes sure a correction arrives late. Flow has a second direction: not only \"who may read this?\" but \"**who could have written it?**\", which is **integrity**. Show the source of a summary, and don't store AI text on phones as fact."
+    },
+    {
+      "id": "lantern-config",
+      "type": "spot",
+      "prompt": "The platform team of an aid group wrote this default for apps on family records. Tap the line that lets people read what the storage rule keeps from them.",
+      "language": "yaml",
+      "code": [
+        "tier: red",
+        "identity: app_and_viewer",
+        "storage: strictest_label",
+        "readers: checked_on_read",
+        "search_index: one_for_all_apps",
+        "network: none",
+        "updates: hold_on_new_ability",
+        "owners_required: 2",
+        "kill_switch: app_and_tokens"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "The index holds the same text as the storage, for every app, with no labels. Copies hide in infrastructure: indexes, caches, logs. Everything that holds the data needs the rule. `readers: checked_on_read` is what keeps the labels honest."
+    },
+    {
+      "id": "tradeoff",
+      "type": "match",
+      "prompt": "Each choice for an aid platform buys something and gives something up. Match the choice to what is given up.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "No shared writes after reading family data",
+          "right": "Some honest teamwork features"
+        },
+        {
+          "id": "b",
+          "left": "Human review for red apps",
+          "right": "Speed in an emergency"
+        },
+        {
+          "id": "c",
+          "left": "Three days of offline records",
+          "right": "Quick revocation"
+        },
+        {
+          "id": "d",
+          "left": "Two named owners per app",
+          "right": "Easy one-person experiments"
+        }
+      ],
+      "explanation": "If you can't say what a control gives up, someone else will find out for you. Review and two owners both slow people down, but only review stands in the way on the day of a flood. Plan a fast lane for emergencies, reviewed afterwards."
+    },
+    {
+      "id": "build-order",
+      "type": "order",
+      "prompt": "A small team builds an aid platform in stages. Each stage depends on the one before. Put them in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Name the data owners and label the red data"
+        },
+        {
+          "id": "b",
+          "text": "Send all data access through one API that knows app and viewer"
+        },
+        {
+          "id": "c",
+          "text": "Give apps storage that uses the labels"
+        },
+        {
+          "id": "d",
+          "text": "Open the AI builder to 20 people, then drill the kill switch"
+        },
+        {
+          "id": "e",
+          "text": "Open it to all 900 builders"
+        }
+      ],
+      "explanation": "Without labels the API can't decide, and without the API the storage doesn't know what an app has read. The tempting order is the builder first, since it demos so well. Then you add rules to 300 apps that already work without them."
+    },
+    {
+      "id": "hostile-insider",
+      "type": "choice",
+      "prompt": "A builder on an aid platform secretly works for the people some families fled from. Apps need both an app grant and the viewer's rights, storage is strict, and red data has no network. Which path is still open?",
+      "options": [
+        {
+          "id": "d",
+          "text": "An app that runs at night with the rights of a manager",
+          "correct": false,
+          "feedback": "Apps act for the person using them. At night there's nobody to borrow from."
+        },
+        {
+          "id": "a",
+          "text": "Reading every record that builder may see, one by one",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "An app that collects what other viewers read into one table",
+          "correct": false,
+          "feedback": "Strict storage checks each record's source again, so this builder reads back only what they could see anyway."
+        },
+        {
+          "id": "c",
+          "text": "An app that puts addresses in the names of image requests",
+          "correct": false,
+          "feedback": "No network for red data, and that has to include the page itself."
+        }
+      ],
+      "explanation": "Platform controls hold people to *their own* access, and that's a lot. Narrow covert channels remain, but reading what you may already see is far easier. The rest is how much each person needs, and who notices 400 records in one night."
+    },
+    {
+      "id": "defend",
+      "type": "scenario",
+      "prompt": "You present the Lanternfield design to the board. They have a budget, a deadline and strong opinions. Get a platform approved that you can stand behind.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "The director says: \"Field teams need this in eight weeks. What can we have?\" You say:",
+          "choices": [
+            {
+              "text": "Stock and weather for everyone. Family data for one pilot.",
+              "next": "pilot",
+              "quality": "good",
+              "feedback": "Real value on time, and the red part starts small."
+            },
+            {
+              "text": "All of it, as long as each app runs with its user's rights.",
+              "next": "fire",
+              "quality": "bad",
+              "feedback": "It sounds like a control, and it is one. For the read. 900 builders, shared tables, week nine."
+            },
+            {
+              "text": "Family data needs a full risk assessment before any app can use it.",
+              "next": "shadow",
+              "quality": "ok",
+              "feedback": "Proper, and it answers a different question from the one she asked."
+            }
+          ]
+        },
+        {
+          "id": "shadow",
+          "text": "\"They send spreadsheets by email today,\" she says. \"Is that safer while we wait?\" You say:",
+          "choices": [
+            {
+              "text": "No. Let's start with stock and a small family pilot.",
+              "next": "pilot",
+              "quality": "good",
+              "feedback": "You compared it with today, not with perfection. That's the right comparison."
+            },
+            {
+              "text": "No. So let's ban the spreadsheets.",
+              "next": "mail",
+              "quality": "bad",
+              "feedback": "Logical, and the families still need tents tomorrow. The spreadsheets move to private accounts."
+            }
+          ]
+        },
+        {
+          "id": "pilot",
+          "text": "A board member: \"And the AI builder? Is it safe?\" You say:",
+          "choices": [
+            {
+              "text": "It makes mistakes, so the limits sit outside its reach.",
+              "next": "left",
+              "quality": "good",
+              "feedback": "You didn't defend the model. You made it matter less."
+            },
+            {
+              "text": "We tested it with 200 security prompts, and it wrote a correct access check every time.",
+              "next": "fire",
+              "quality": "bad",
+              "feedback": "An impressive number, about code any builder can change the next day."
+            }
+          ]
+        },
+        {
+          "id": "left",
+          "text": "\"So what is left that could still go wrong?\" You say:",
+          "choices": [
+            {
+              "text": "Someone misusing their own access. And three days offline.",
+              "next": "signed",
+              "quality": "good",
+              "feedback": "Specific, true, and now their decision too."
+            },
+            {
+              "text": "Some risk always remains, but we follow best practice.",
+              "next": "fire",
+              "quality": "bad",
+              "feedback": "Nobody can accept a risk you didn't name. They'll remember that you didn't."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "signed",
+          "title": "Approved, with eyes open",
+          "text": "The pilot starts. Two leftover risks are on paper, with a name next to each. In week six the kill switch drill finds a job that kept running.",
+          "success": true
+        },
+        {
+          "id": "fire",
+          "title": "A very fast success",
+          "text": "In month three an address turns up where it never should. Every check on the way said yes.",
+          "success": false
+        },
+        {
+          "id": "mail",
+          "title": "Reply all",
+          "text": "The platform was never built. The family list went to 60 inboxes instead.",
+          "success": false
+        }
+      ],
+      "explanation": "Compare with what people do today, start red data small, put the limits outside the generated code, and say what's left. Boards can handle risk. What they can't handle is finding out later that you knew."
+    },
+    {
+      "id": "last-one",
+      "type": "choice",
+      "prompt": "You join the kickoff of another platform where users build apps. A colleague says: \"Don't worry, no app can read anything its user isn't allowed to see.\" What do you ask first?",
+      "options": [
+        {
+          "id": "d",
+          "text": "\"What do nightly jobs run as, with no user there?\"",
+          "correct": false,
+          "feedback": "The best of the others, and worth asking next. But it covers one kind of app, not all of them."
+        },
+        {
+          "id": "a",
+          "text": "\"Who can read what the app does with it afterwards?\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"Is that enforced on the server, or inside the app?\"",
+          "correct": false,
+          "feedback": "Good instinct. Say it's the server. The gap is still there."
+        },
+        {
+          "id": "c",
+          "text": "\"Do you take the overlap of app and user rights?\"",
+          "correct": false,
+          "feedback": "A real improvement, and still a statement about the read."
+        }
+      ],
+      "explanation": "Five polite checks, five times yes, and Tom reads the note. Their sentence is about the *read*. Yours is about everything after it. Now you have words for that gap, controls for it, and an honest idea of what they can't do."
+    }
+  ],
+  "takeaway": "Whenever someone says \"users only see what they may see\", ask who sees what the app does with it afterwards.",
+  "mission": {
+    "title": "One page, one platform",
+    "brief": "Designing for something invented lets you make real decisions without real politics. Keep the page: it's a checklist in your own words.",
+    "minutes": 45,
+    "steps": [
+      "Invent a platform: who builds, on which data, for whom. A zoo, a law school, a shipping port.",
+      "Write one line each for: identity, storage, exits, updates, owners, stopping an app.",
+      "Sort its data into three tiers. Say which of your six lines change for red.",
+      "For each line, write what it does **not** stop.",
+      "End with two leftover risks, and who would have to accept them."
+    ],
+    "done": "One page with six decisions, three tiers and two named leftover risks. A friend can read it without your help.",
+    "caution": "Keep it fictional. Notes about a real system at work belong in your team's own tools."
+  }
+}

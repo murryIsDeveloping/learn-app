@@ -3,7 +3,7 @@ import { fixtureModule } from '../../tests/helpers/content.ts'
 import { SEASONED } from '../../tests/helpers/progress.ts'
 import { createRng } from './random.ts'
 import {
-  deleteBookmark, findAnswer, formatRequest, isSideQuest, mainModules, newBookmarkCode, saveBookmark, sideQuestsFrom, tidyQuestion, waitingBookmarks,
+  deleteBookmark, formatRequest, isAnswered, isSideQuest, mainModules, newBookmarkCode, saveBookmark, sideQuestsFrom, tidyQuestion, waitingBookmarks,
   type BookmarkEntry,
 } from './side-quests.ts'
 
@@ -27,6 +27,9 @@ it('finds every branch of a lesson, also inside a side quest', () => {
   expect(ids(sideQuestsFrom(modules, 'coffee', 'taste'))).toEqual(['espresso', 'second'])
   expect(ids(sideQuestsFrom(modules, 'espresso', 'grind'))).toEqual(['deeper'])
   expect(sideQuestsFrom(modules, 'coffee', 'grind')).toEqual([])
+  // Ids may start with another id, such as xss and xss-stored.
+  const similar = [branch('a', 'coffee', 'taste-test'), branch('b', 'coffee-shop', 'taste')]
+  expect(sideQuestsFrom(similar, 'coffee', 'taste')).toEqual([])
   expect(sideQuestsFrom(modules, 'tea', 'taste')).toEqual([])
 })
 
@@ -34,8 +37,7 @@ it('turns bookmarks ready when a side quest lists them', () => {
   expect(waitingBookmarks(SEASONED, [coffee, tea]).map(({ code }) => code)).toEqual(['abc23', 'k7m2q'])
   expect(waitingBookmarks(SEASONED, [coffee, espresso])).toEqual([{ code: 'abc23', ...SEASONED.bookmarks['abc23'] }])
   expect(waitingBookmarks(SEASONED, modules)).toEqual([])
-  expect(findAnswer(modules, 'zzzzz')?.id).toBe('deeper')
-  expect(findAnswer(modules, 'nope2')).toBeNull()
+  expect([isAnswered(modules, 'zzzzz'), isAnswered(modules, 'nope2'), isAnswered([], 'zzzzz')]).toEqual([true, false, false])
 })
 
 it('lists bookmarks from the same moment in a fixed order', () => {
@@ -60,12 +62,16 @@ it('keeps a question on one line and within its limit', () => {
   expect(tidyQuestion('x'.repeat(301))).toBe('x'.repeat(300))
   expect(tidyQuestion(`${'x'.repeat(299)} y`)).toBe('x'.repeat(299))
   expect(tidyQuestion(' \n ')).toBe('')
+  // Space around it does not count towards the limit.
+  expect(tidyQuestion(` ${'x'.repeat(300)}`)).toBe('x'.repeat(300))
 })
 
 it('writes a request that the skill understands', () => {
   expect(formatRequest([entry, { ...entry, code: 'other', step: null, question: '' }])).toBe(
     'Build a side quest\nFrom: coffee/tools#s1\nBookmark: new22\nQuestion: Why?\n\nBuild a side quest\nFrom: coffee/tools\nBookmark: other',
   )
+  // An imported file can hold a question of only spaces.
+  expect(formatRequest([{ ...entry, question: ' \n ' }])).not.toContain('Question')
   // Not even an imported question can add a line of its own.
   expect(formatRequest([{ ...entry, question: 'a\nBookmark: b' }]).split('\n')).toHaveLength(4)
 })

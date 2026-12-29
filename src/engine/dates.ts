@@ -15,15 +15,26 @@ export interface Clock {
 
 const DAY_MS = 86_400_000
 
-export function localDay({ now, timeZone }: Clock): Day {
-  const parts = new Intl.DateTimeFormat('en-US', {
+/** One per time zone, because making one is far slower than using it. */
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
+function formatterFor(timeZone: string): Intl.DateTimeFormat {
+  const known = formatters.get(timeZone)
+  if (known) return known
+  const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone,
     calendar: 'gregory',
     numberingSystem: 'latn',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(now)
+  })
+  formatters.set(timeZone, formatter)
+  return formatter
+}
+
+export function localDay({ now, timeZone }: Clock): Day {
+  const parts = formatterFor(timeZone).formatToParts(now)
   const part = (type: string) => parts.find((entry) => entry.type === type)?.value ?? ''
   return `${part('year').padStart(4, '0')}-${part('month')}-${part('day')}`
 }

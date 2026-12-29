@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "id": "tokens-in-the-browser",
+  "kind": "lesson",
+  "title": "Where Tokens Sleep",
+  "goal": "You'll be able to choose where a browser app keeps its tokens, and name the risk you keep.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "only-in-memory",
+      "type": "choice",
+      "prompt": "Murmur is a birdwatching web app. Its tokens live only in a JavaScript variable, never in `localStorage`. An attacker gets a script onto the page (XSS). What is the worst it can do about tokens?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Start a silent login and collect fresh ones",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Nothing, as variables are private to the app",
+          "correct": false,
+          "feedback": "It does not need your variable, however well you hide it."
+        },
+        {
+          "id": "o3",
+          "text": "Read the old ones after they have expired",
+          "correct": false,
+          "feedback": "It does not need the old ones."
+        },
+        {
+          "id": "o4",
+          "text": "Wait until the user types a password again",
+          "correct": false,
+          "feedback": "The user is already logged in at the provider."
+        }
+      ],
+      "explanation": "The script runs *as your app*. It can start the login flow in a hidden frame, and the provider may answer because the user is still signed in. Hiding the existing token does not help. RFC 10017, the browser-app guide, calls this the most dangerous scenario."
+    },
+    {
+      "id": "three-homes",
+      "type": "explore",
+      "title": "Three places to keep tokens",
+      "body": "RFC 10017 (2026) describes three designs. Tap each one.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Browser only",
+          "icon": "🌐",
+          "detail": "The page runs OAuth itself and holds every token. No extra server. A script on the page can walk away with tokens and use them elsewhere."
+        },
+        {
+          "id": "h2",
+          "label": "Token-mediating backend",
+          "icon": "🤝",
+          "detail": "A server runs OAuth and keeps the refresh token. The page gets access tokens and calls APIs directly. A script can steal only those."
+        },
+        {
+          "id": "h3",
+          "label": "Backend for Frontend",
+          "icon": "🛡️",
+          "detail": "The **BFF** keeps *all* tokens. The page has only a cookie that scripts cannot read, and every API call goes through the BFF. More to run, least to steal."
+        }
+      ]
+    },
+    {
+      "id": "tab-closed",
+      "type": "simulate",
+      "prompt": "An attacker's script ran in Ines's Murmur tab. Find the design where closing the tab really ends the attack.",
+      "intro": "Choose a design, then look before and after she closes the tab.",
+      "controls": [
+        {
+          "id": "home",
+          "label": "Design",
+          "options": [
+            {
+              "id": "tmb",
+              "label": "Token-mediating backend"
+            },
+            {
+              "id": "bff",
+              "label": "Backend for Frontend"
+            },
+            {
+              "id": "browser",
+              "label": "Browser only"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "label": "Look",
+          "options": [
+            {
+              "id": "open",
+              "label": "While the tab is open"
+            },
+            {
+              "id": "closed",
+              "label": "After she closes it"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "home": "browser",
+            "when": "open"
+          },
+          "output": "The script copied an access token and a refresh token to its own server.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines's tab",
+                "icon": "🐦",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Attacker",
+                "icon": "🥷",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Her data",
+                "icon": "🗂️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "both tokens",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "direct calls",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "home": "browser",
+            "when": "closed"
+          },
+          "output": "Tab closed. The attacker keeps refreshing from home until the refresh token is revoked or expires.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tab closed",
+                "icon": "🌙"
+              },
+              {
+                "id": "n2",
+                "label": "Attacker",
+                "icon": "🥷",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Her data",
+                "icon": "🗂️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "still refreshing",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "home": "tmb",
+            "when": "open"
+          },
+          "output": "The script copied an access token. The refresh token never came to the browser.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines's tab",
+                "icon": "🐦",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Attacker",
+                "icon": "🥷",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Her data",
+                "icon": "🗂️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "access token",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "direct calls",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "home": "tmb",
+            "when": "closed"
+          },
+          "output": "Tab closed. The copied access token works for a few more minutes, then stops.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tab closed",
+                "icon": "🌙"
+              },
+              {
+                "id": "n2",
+                "label": "Attacker",
+                "icon": "🥷",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Her data",
+                "icon": "🗂️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "minutes left",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "home": "bff",
+            "when": "open"
+          },
+          "output": "No tokens here. But the script can send requests from her tab, as her, right now.\nThis is client hijacking. No storage choice stops it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Ines's tab",
+                "icon": "🐦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "BFF",
+                "icon": "🛡️"
+              },
+              {
+                "id": "n3",
+                "label": "Her data",
+                "icon": "🗂️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "her cookie",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "API calls",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "home": "bff",
+            "when": "closed"
+          },
+          "output": "Tab closed. The attacker has no token and no cookie. It is over.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Tab closed",
+                "icon": "🌙"
+              },
+              {
+                "id": "n2",
+                "label": "Attacker",
+                "icon": "🥷"
+              },
+              {
+                "id": "n3",
+                "label": "Her data",
+                "icon": "🗂️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "nothing left",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "With XSS, the attacker always gets to act *while the page is open*. What you choose is what they keep afterwards. So a BFF limits XSS. It does not replace preventing it."
+    },
+    {
+      "id": "bff-price",
+      "type": "choice",
+      "prompt": "Murmur moves to a Backend for Frontend, so the browser now sends a session cookie. Which old problem comes back with it?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Other sites can trigger requests as the user",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Scripts on the page can read the session",
+          "correct": false,
+          "feedback": "Not when the cookie is `HttpOnly`."
+        },
+        {
+          "id": "o3",
+          "text": "Tokens can leak through the browser history",
+          "correct": false,
+          "feedback": "The browser no longer sees any tokens."
+        },
+        {
+          "id": "o4",
+          "text": "Access tokens must now live for a full day",
+          "correct": false,
+          "feedback": "The BFF refreshes them, so they can stay short."
+        }
+      ],
+      "explanation": "Cookies are sent automatically, so **CSRF** is back. Use `SameSite=Strict` and require a custom header on every call. The other cost is running the BFF: all traffic goes through it, and if it is down, so are you."
+    },
+    {
+      "id": "bff-cookie",
+      "type": "blank",
+      "prompt": "Finish the BFF's session cookie the way RFC 10017 suggests. The name prefix makes browsers insist that a server set it, for this exact host.",
+      "template": "Set-Cookie: {{1}}session=8f2c...;\n  Path=/; Secure; {{2}};\n  SameSite={{3}}",
+      "answers": [
+        "__Host-Http-",
+        "HttpOnly",
+        "Strict"
+      ],
+      "distractors": [
+        "None",
+        "Domain",
+        "Partitioned"
+      ],
+      "code": true,
+      "explanation": "`HttpOnly` keeps scripts out. `Strict` keeps the cookie off requests from other sites. The prefix stops a sibling subdomain from planting its own. It is still new in 2026, but browsers that only know `__Host-` still apply that part."
+    },
+    {
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Bearer",
+          "tone": "warn",
+          "lines": [
+            "Token alone is enough",
+            "Found in a log? Usable"
+          ]
+        },
+        "right": {
+          "title": "DPoP",
+          "tone": "good",
+          "lines": [
+            "Token + signed proof",
+            "Found in a log? Useless"
+          ]
+        }
+      },
+      "id": "dpop",
+      "type": "concept",
+      "title": "Cash, or a ticket with your name on it",
+      "body": "A normal token is cash: whoever holds it can spend it. A **sender-constrained** token is tied to a key. Each request must also prove it holds that key.\n\nBrowsers and apps can use **DPoP**, a signed proof per request. Between servers, **mTLS** does it with certificates."
+    },
+    {
+      "id": "dpop-stops",
+      "type": "swipe",
+      "prompt": "Murmur's tokens now use DPoP. The key sits in the browser and cannot be exported, and the server does *not* use DPoP nonces. Does DPoP stop this?",
+      "leftLabel": "Stops it",
+      "rightLabel": "Does not",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A token is copied out of a proxy's debug log",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A crooked API reuses the token it was sent at another API",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A script sends requests from the open page",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A script signs proofs for later and steals them too",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A support tool shows an engineer a customer's token",
+          "side": "left"
+        }
+      ],
+      "explanation": "DPoP makes a *leaked* token useless. A script on the page is not stopped: it can use the key, or sign proofs with future dates unless the server hands out a fresh **nonce**. Worse, it can start a *new* silent login and tie those tokens to its own key. No nonce helps there."
+    }
+  ],
+  "takeaway": "Ask of any browser app: \"if a script ran on this page for one minute, what would the attacker still have tomorrow?\" That one question compares the designs."
+}

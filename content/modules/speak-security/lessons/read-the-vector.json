@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "id": "read-the-vector",
+  "kind": "lesson",
+  "title": "Eleven letters and a number",
+  "goal": "You'll be able to read a CVSS vector and say what the attacker needs and gets.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "groups",
+      "type": "explore",
+      "title": "The score is a summary. This is the story.",
+      "body": "A CVSS v4.0 vector has eleven base metrics. Here they are, sorted by the question they answer. Tap each.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "How they get in",
+          "icon": "🚪",
+          "detail": "`AV` where from (network, adjacent, local, physical). `AC` defences they must beat. `AT` conditions they need but don't control."
+        },
+        {
+          "id": "h2",
+          "label": "What they need",
+          "icon": "🎟️",
+          "detail": "`PR` which level of access they need first. `UI` whether a victim must do something."
+        },
+        {
+          "id": "h3",
+          "label": "What breaks",
+          "icon": "💥",
+          "detail": "`VC` `VI` `VA`: confidentiality, integrity and availability of the vulnerable system itself. High, low or none."
+        },
+        {
+          "id": "h4",
+          "label": "What breaks next",
+          "icon": "🧨",
+          "detail": "`SC` `SI` `SA`: the same three for *other* systems behind it."
+        }
+      ]
+    },
+    {
+      "id": "laundry",
+      "type": "choice",
+      "prompt": "A laundrette chain's booking screen uses a library with this flaw. What does a successful attack do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It stops the service, without reading data",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It reads bookings, without stopping them",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It changes bookings, but needs an account",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It stops the service, but needs an account",
+          "correct": false,
+          "feedback": "`PR:N` means no privileges required."
+        }
+      ],
+      "explanation": "`VA:H` is the only impact, so availability is hit and data isn't. `PR:N` and `UI:N`: no account, no victim. Two flaws can share the score 8.7 and mean \"site down\" or \"every record stolen\". Read the letters before you react.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "CVSS:4.0",
+          "AV:N / AC:L / AT:N",
+          "PR:N / UI:N",
+          "VC:N / VI:N / VA:H",
+          "SC:N / SI:N / SA:N",
+          "",
+          "Base score 8.7"
+        ]
+      }
+    },
+    {
+      "id": "letters",
+      "type": "match",
+      "prompt": "Match each piece of a CVSS v4.0 vector to plain words.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "AV:A",
+          "right": "Same local network, or in radio range"
+        },
+        {
+          "id": "p2",
+          "left": "AT:P",
+          "right": "Needs a condition they can't control"
+        },
+        {
+          "id": "p3",
+          "left": "PR:L",
+          "right": "Needs an ordinary account first"
+        },
+        {
+          "id": "p4",
+          "left": "UI:P",
+          "right": "Victim only has to view something"
+        },
+        {
+          "id": "p5",
+          "left": "SC:H",
+          "right": "Exposes secrets of another system"
+        }
+      ],
+      "explanation": "`AC` and `AT` get mixed up. `AC:H` means the attacker must beat a *defence*. `AT:P` means the target must be in a certain *state*, such as a race they have to win. And \"adjacent\" is a limited network: the same subnet, or radio range such as Bluetooth."
+    },
+    {
+      "id": "versions",
+      "type": "concept",
+      "title": "Same flaw, two numbers",
+      "body": "\"Anyone can read everything, nothing else\" scores 7.5 in v3.1 and 8.7 in v4.0. Never compare across versions. Good reports also say what went in: **CVSS-B** is base only, **-BT** adds threat, **-BE** adds your environment, **-BTE** has both.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "CVSS v3.1",
+            "value": 7.5
+          },
+          {
+            "label": "CVSS v4.0",
+            "value": 8.7
+          }
+        ],
+        "caption": "One flaw: no login, full read, no other impact"
+      }
+    },
+    {
+      "id": "rescore",
+      "type": "simulate",
+      "prompt": "A supplier scores a flaw in your laundrette controller 9.3. Read your own evidence and work out the score that fits.",
+      "intro": "Base vector: AV:N/AC:L/AT:N/PR:N/UI:N, with VC, VI and VA all high.\nYour evidence, checked today: the only \"exploit\" video online shows a different flaw. The security news has no attacks. The controller's port answers devices on the shop's own subnet, and nothing is forwarded from outside.",
+      "controls": [
+        {
+          "id": "e",
+          "label": "Attacks or exploit code?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It is being used"
+            },
+            {
+              "id": "p",
+              "label": "Exploit code exists, no attacks"
+            },
+            {
+              "id": "u",
+              "label": "Neither is known"
+            }
+          ]
+        },
+        {
+          "id": "m",
+          "label": "Who can reach it?",
+          "options": [
+            {
+              "id": "n",
+              "label": "The internet"
+            },
+            {
+              "id": "a",
+              "label": "The same local network"
+            },
+            {
+              "id": "l",
+              "label": "The machine itself"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "e": "u",
+            "m": "a"
+          },
+          "output": "CVSS-BTE 6.3, Medium.\nThe video was about another flaw, so no exploit code is known. Write both inputs down with the date: this number expires when exploit code appears.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 6.3,
+                "tone": "good"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "e": "a",
+            "m": "n"
+          },
+          "output": "CVSS-BTE 9.3, Critical.\nThe same as the supplier's. When nobody fills in the threat part, CVSS assumes that attacks are happening.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 9.3,
+                "tone": "bad"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "a",
+            "m": "a"
+          },
+          "output": "CVSS-BTE 8.7, High.\nRight about the network. But the news has no attacks.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 8.7,
+                "tone": "warn"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "a",
+            "m": "l"
+          },
+          "output": "CVSS-BTE 8.6, High.\nNo attacks are known, and you don't need to be on the machine to reach it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 8.6,
+                "tone": "warn"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "p",
+            "m": "n"
+          },
+          "output": "CVSS-BTE 8.9, High.\nWatch the video again: it's a different flaw. And nothing is forwarded from outside.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 8.9,
+                "tone": "warn"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "p",
+            "m": "a"
+          },
+          "output": "CVSS-BTE 7.4, High.\nRight about the network. The video looks convincing, but it shows a different flaw.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 7.4,
+                "tone": "warn"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "p",
+            "m": "l"
+          },
+          "output": "CVSS-BTE 7.3, High.\nThe video shows a different flaw, and the port answers the whole subnet.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 7.3,
+                "tone": "warn"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "u",
+            "m": "n"
+          },
+          "output": "CVSS-BTE 8.1, High.\nRight about exploit code. But nothing is forwarded from the internet to this port.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 8.1,
+                "tone": "warn"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "e": "u",
+            "m": "l"
+          },
+          "output": "CVSS-BTE 6.1, Medium.\nThe lowest number on offer, and it's wrong: any device on the shop's subnet gets an answer. Scores aren't a limbo contest.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Supplier's score",
+                "value": 9.3
+              },
+              {
+                "label": "Your score",
+                "value": 6.1,
+                "tone": "bad"
+              },
+              {
+                "label": "\"High\" starts at",
+                "value": 7
+              }
+            ],
+            "caption": "CVSS v4.0, out of 10"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The base score is the supplier's worst case for everybody. You add the threat and your environment. The aim is a number you can *defend*, which isn't always the lowest. Here, `E:U` and `MAV:A` match the facts."
+    },
+    {
+      "id": "table",
+      "type": "spot",
+      "prompt": "Four lines from a report about laundrette software. One severity can't be checked or compared by anybody. Tap it.",
+      "language": "text",
+      "code": [
+        "1  8.7 High      CVSS-B v4.0, vector on page 4",
+        "2  6.3 Medium    CVSS-BTE v4.0, vector on page 6",
+        "3  7.5 High      CVSS v3.1, vector on page 7",
+        "4  9.1 Critical  our own risk score, see summary"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "With a version and a vector, you can redo the sum and argue about the inputs. \"Our own score\" gives you a feeling with a decimal point. Line 3 uses an older version, which is fine as long as it says so."
+    }
+  ],
+  "takeaway": "Open any advisory and read only the vector. Say what the attacker needs and what they get, then look at the number."
+}

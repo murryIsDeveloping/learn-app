@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-accounts",
+  "kind": "lesson",
+  "title": "\"Connect your Google Calendar\"",
+  "goal": "You'll be able to judge what holding other people's access tokens commits you to.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Tutti helps music teachers plan lessons. It wants to know when a teacher is busy. The quickest option asks for full access to all of their Google calendars. What has the team really agreed to?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "To follow the Google rules and nothing more",
+          "correct": false,
+          "feedback": "Google's rules are the easy part."
+        },
+        {
+          "id": "o1",
+          "text": "To guard every teacher's calendar, for years",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "To see only the times when the teacher is busy",
+          "correct": false,
+          "feedback": "That's the plan. The permission says otherwise."
+        },
+        {
+          "id": "o2",
+          "text": "To read the calendars once, during set-up",
+          "correct": false,
+          "feedback": "The access continues until someone ends it."
+        }
+      ],
+      "explanation": "You are judged by what you **can** do, not what you meant to do. If Tutti is breached, the intruder gets the permission you asked for: every appointment, every clinic visit, with write access.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Teacher",
+            "icon": "🎻"
+          },
+          {
+            "id": "n2",
+            "label": "Google",
+            "icon": "📅"
+          },
+          {
+            "id": "n3",
+            "label": "Tutti",
+            "icon": "🎵"
+          },
+          {
+            "id": "n4",
+            "label": "Stored token",
+            "icon": "🔑"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "says yes",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "issues token",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "keeps for years",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift",
+      "type": "concept",
+      "title": "What a chat tool cost its customers",
+      "body": "In August 2025 attackers got hold of tokens held by Drift, a sales chat tool from Salesloft. With those they exported data from many customers' Salesforce systems, and went through it for passwords and cloud keys. The customers' own logins weren't broken. They had once clicked \"connect\".",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "8 August",
+            "detail": "Exports using Drift's tokens begin",
+            "icon": "🔑",
+            "tone": "bad"
+          },
+          {
+            "label": "18 August",
+            "detail": "Exports continue until at least this day",
+            "icon": "📤",
+            "tone": "bad"
+          },
+          {
+            "label": "20 August",
+            "detail": "The tokens are revoked",
+            "icon": "🚫",
+            "tone": "good"
+          },
+          {
+            "label": "28 August",
+            "detail": "Google says other Drift connections were hit too",
+            "icon": "📢",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scope",
+      "type": "swipe",
+      "prompt": "A tutoring app only needs to know when a teacher is free, and to save lesson notes as files. Is this permission a fit, or more than it needs?",
+      "leftLabel": "A fit",
+      "rightLabel": "Too much",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Read all files in the drive",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "See when I'm busy, without details",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "See and edit every calendar",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Only files this app created or was handed",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Send email in my name",
+          "side": "right"
+        }
+      ],
+      "explanation": "Google really has narrow versions: a free/busy scope for calendars, and `drive.file` for only the files your app creates or the user picks. The broad Drive scopes are **restricted**, which can bring a security assessment. Narrow is safer, and for Drive it is also less paperwork."
+    },
+    {
+      "id": "vault",
+      "type": "explore",
+      "title": "Living with other people's keys",
+      "body": "A saved **refresh token** gets you new access again and again. Tap each stage of its life.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Connecting",
+          "icon": "🤝",
+          "detail": "Tie the reply to the browser session that started it, with `state` or PKCE. Otherwise someone's calendar can be attached to the wrong account."
+        },
+        {
+          "id": "h2",
+          "label": "Storing",
+          "icon": "🔐",
+          "detail": "Encrypt tokens, keep them out of logs, and let one small service use them. The web app never needs to see one."
+        },
+        {
+          "id": "h3",
+          "label": "Using",
+          "icon": "📈",
+          "detail": "Record each use. A token that reads 40 events a day and suddenly 40,000 should wake somebody."
+        },
+        {
+          "id": "h4",
+          "label": "Ending",
+          "icon": "✂️",
+          "detail": "\"Disconnect\" must revoke the token at the provider. Deleting your own row only means *you* forgot it."
+        }
+      ]
+    },
+    {
+      "id": "mixed-up",
+      "type": "choice",
+      "prompt": "A tutoring app writes lessons into the calendar you connect. It never checks that a connection belongs to the browser session that asked for it, so Rosa can end up linked to a stranger's calendar. The likely harm?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The stranger can log in to her Google account",
+          "correct": false,
+          "feedback": "Google's login did its job. Two accounts were joined wrongly in *your* app."
+        },
+        {
+          "id": "o1",
+          "text": "Her pupils' lessons are saved where he can read them",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "None, as the connection fails and she tries again",
+          "correct": false,
+          "feedback": "It succeeds. The screen even says \"Connected\"."
+        },
+        {
+          "id": "o3",
+          "text": "He receives the token for her own calendar",
+          "correct": false,
+          "feedback": "Hers was never connected. The danger is what flows *out*, into his."
+        }
+      ],
+      "explanation": "Children's names and lesson times flow into a calendar that somebody else opens, and nothing looks broken. `state` or **PKCE** ties each reply to the session that asked. RFC 9700, today's OAuth advice, requires a protection like this. A good library does it, unless someone switched it off."
+    },
+    {
+      "id": "leaver",
+      "type": "scenario",
+      "prompt": "A shared connection meets a leaver.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "At a music school, the manager Bea connected *her* Google account, so everyone's lessons sync. She leaves on Friday. Her account is closed. What will happen?",
+          "choices": [
+            {
+              "text": "Lessons stop syncing for the whole school.",
+              "next": "broken",
+              "quality": "good",
+              "feedback": "The school's feature was running on one person's permission."
+            },
+            {
+              "text": "Nothing, the token belongs to the school now.",
+              "next": "broken",
+              "quality": "bad",
+              "feedback": "It belongs to Bea's account. It ends with it."
+            },
+            {
+              "text": "Google moves the access to the next manager.",
+              "next": "broken",
+              "quality": "bad",
+              "feedback": "It has no idea who that is."
+            }
+          ]
+        },
+        {
+          "id": "broken",
+          "text": "You fix it by asking the new manager to connect. How do you stop this next time?",
+          "choices": [
+            {
+              "text": "Offer a connection owned by the organisation.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "Many providers have an admin-approved or service-account route."
+            },
+            {
+              "text": "Create one shared login for all connections.",
+              "next": "shared",
+              "quality": "bad",
+              "feedback": "Now nobody knows who did what, and everyone has the password."
+            },
+            {
+              "text": "Show who owns each connection, and warn early.",
+              "next": "done",
+              "quality": "ok",
+              "feedback": "Not as sturdy, but nobody is surprised on a Monday."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "A connection with an owner",
+          "text": "The screen says whose permission this is, and what stops when they go.",
+          "success": true
+        },
+        {
+          "id": "shared",
+          "title": "calendar@school, password on a sticky note",
+          "text": "It works perfectly for everyone. Including Bea.",
+          "success": false
+        }
+      ],
+      "explanation": "A user connection carries one person's rights *and* their future. Ask which you need: the user's own data (their connection) or the organisation's (an organisation-level one, with narrow rights)."
+    },
+    {
+      "id": "disconnect",
+      "type": "order",
+      "prompt": "A teacher clicks \"Disconnect calendar\". Put the clean-up in an order that never syncs with a dead token, and really ends the access.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Stop the sync job that uses the token"
+        },
+        {
+          "id": "i2",
+          "text": "Ask the provider to revoke the token"
+        },
+        {
+          "id": "i3",
+          "text": "Check that the provider confirmed it"
+        },
+        {
+          "id": "i4",
+          "text": "Delete our stored copy of the token"
+        },
+        {
+          "id": "i5",
+          "text": "Show \"Disconnected\" to the teacher"
+        }
+      ],
+      "explanation": "Many apps only delete their own copy. Then the token still works at the provider, for anyone who finds it in a backup or a log, and you no longer have what you need to revoke it. If the provider doesn't answer, keep trying and say so on the screen."
+    },
+    {
+      "id": "ask",
+      "type": "choice",
+      "prompt": "A product manager asks for full mailbox access \"because we may need it later\". What is the strongest reason to wait?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Later you can ask for it when people see why",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Broad permissions make every API call slower",
+          "correct": false,
+          "feedback": "They don't. It's only the risk that grows."
+        },
+        {
+          "id": "o4",
+          "text": "Users never read the permission screen anyway",
+          "correct": false,
+          "feedback": "Some do. And then they leave."
+        },
+        {
+          "id": "o2",
+          "text": "The token becomes much larger with more scopes",
+          "correct": false,
+          "feedback": "A few characters. Not the reason."
+        }
+      ],
+      "explanation": "Asking at the moment of need is called **incremental authorisation**. People say yes more often when the reason is on the screen. Meanwhile you're not guarding a mailbox you don't use."
+    }
+  ],
+  "takeaway": "Before you ask for a permission, imagine your token store leaked. Ask only for what you could bear to explain.",
+  "mission": {
+    "title": "Spring-clean your connections",
+    "brief": "Every \"connect\" you ever clicked is a key that somebody else is holding. Seeing your own list makes the design problem real.",
+    "minutes": 10,
+    "steps": [
+      "Open the security page of an account you use a lot, such as Google, Microsoft, Slack or GitHub.",
+      "Find the list of connected apps.",
+      "For each, read what it may do and when it was last used, if shown.",
+      "Remove the ones you no longer use."
+    ],
+    "done": "You have looked at the full list and removed at least one, or confirmed that you need them all.",
+    "caution": "Stick to your personal account. On a work account, ask IT before removing anything."
+  }
+}

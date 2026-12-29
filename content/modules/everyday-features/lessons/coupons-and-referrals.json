@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "id": "coupons-and-referrals",
+  "kind": "lesson",
+  "title": "\"Give £10, get £10\"",
+  "goal": "You'll be able to spot when a reward pays for behaviour nobody wanted.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Pedalpath sells cycling tours. Invite a friend and you both get £10 when they sign up with an email address. In month one, 4,000 friends join and 30 book a tour. What did the campaign mostly pay for?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "New accounts, which cost nothing to make",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Slow bookers, who will come back in spring",
+          "correct": false,
+          "feedback": "A hopeful reading. Tours or not, the credit is already out."
+        },
+        {
+          "id": "o3",
+          "text": "A faulty booking page that loses customers",
+          "correct": false,
+          "feedback": "Possible, but look at what the £10 is tied to."
+        },
+        {
+          "id": "o4",
+          "text": "Stolen accounts belonging to real cyclists",
+          "correct": false,
+          "feedback": "Why steal accounts when new ones are free?"
+        }
+      ],
+      "explanation": "You get what you pay for, literally. One person with many made-up identities is called a **Sybil** problem. OWASP lists a referral scheme just like this under **unrestricted access to sensitive business flows**. No bug was needed: every request was valid.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Friends joined",
+            "value": 4000
+          },
+          {
+            "label": "Tours booked",
+            "value": 30,
+            "tone": "info"
+          }
+        ],
+        "unit": "people",
+        "caption": "Pedalpath, month one"
+      }
+    },
+    {
+      "id": "event",
+      "type": "concept",
+      "title": "Pay for the thing you want",
+      "body": "The strongest control isn't a CAPTCHA. It's *when* the reward arrives. Pay after the friend's tour has taken place, and a fake friend has to buy a real tour. The trade-off: honest customers wait, and marketing likes \"instantly\" much better than \"in June\".",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Sign-up",
+            "detail": "Free to fake",
+            "icon": "👤",
+            "tone": "bad"
+          },
+          {
+            "label": "Booking",
+            "detail": "Can still be cancelled",
+            "icon": "🧾",
+            "tone": "warn"
+          },
+          {
+            "label": "Tour completed",
+            "detail": "Expensive to fake",
+            "icon": "🚴",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "type": "simulate",
+      "prompt": "Reward real friends, give people a reason to invite, and make sure that inventing a friend costs more than it earns.",
+      "intro": "Both sides get £10, so one person with two accounts earns £20. A fake account costs about 1p. The cheapest tour is £60, and can be cancelled for free until the day before. Choose the rule.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "Credit arrives",
+          "options": [
+            {
+              "id": "signup",
+              "label": "When the friend signs up"
+            },
+            {
+              "id": "book",
+              "label": "When the friend books"
+            },
+            {
+              "id": "ride",
+              "label": "After the tour"
+            },
+            {
+              "id": "third",
+              "label": "After the friend's third tour"
+            }
+          ]
+        },
+        {
+          "id": "cap",
+          "label": "Per customer",
+          "options": [
+            {
+              "id": "none",
+              "label": "No limit"
+            },
+            {
+              "id": "ten",
+              "label": "At most 10 rewards"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "signup",
+            "cap": "none"
+          },
+          "output": "1p in, £20 out, repeat.\nSomebody has written a loop.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 0.01,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "signup",
+            "cap": "ten"
+          },
+          "output": "10 rewards per customer. So they also make\nmore customers. The loop has a loop now.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 0.01,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "book",
+            "cap": "none"
+          },
+          "output": "Book, collect, cancel. The booking was free after all.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 0.01,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "book",
+            "cap": "ten"
+          },
+          "output": "Book, collect, cancel, ten times.\nTidier, still free money.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 0.01,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "bad"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "ride",
+            "cap": "none"
+          },
+          "output": "A fake friend now costs a £60 tour, for £20 back. The loop is dead.\nA real customer can still refer themselves once or twice.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 60,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "good"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "ride",
+            "cap": "ten"
+          },
+          "output": "A fake friend costs a £60 tour, for £20 back. And whoever refers\nthemselves on real tours hits a ceiling. Finance sends you a card.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 60,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "good"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "third"
+          },
+          "output": "No fakes at all. No friends either: most people book one tour a year,\nso the first £10 is two years away.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Cost of a fake",
+                "value": 180,
+                "tone": "neutral"
+              },
+              {
+                "label": "Reward (both sides)",
+                "value": 20,
+                "tone": "warn"
+              }
+            ],
+            "unit": "£"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Compare two numbers: what a fake costs, and what it earns. While the reward is bigger, limits only slow things down. A limit is still wise: it caps self-referrals, and next year someone will raise the reward."
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "A tour company's coupon should work 100 times in total. On a busy morning it works 103 times. Tap the line that decides on a value which may already be out of date.",
+      "language": "typescript",
+      "code": [
+        "async function useCoupon(code: string, order: Order) {",
+        "  const coupon = await coupons.byCode(code);",
+        "  if (!coupon || coupon.endsAt < new Date()) return no();",
+        "  if (coupon.used >= coupon.maxUses) return no();",
+        "  if (order.total < coupon.minimum) return no();",
+        "  await redemptions.add(coupon.id, order.id);",
+        "  await coupons.increment(coupon.id, \"used\");",
+        "  return discount(order, coupon);",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "It reads a count that others are changing at the same moment: a **race condition**. Let the database decide with one conditional update: add one *where* `used` is below the maximum, then check that a row changed. In PostgreSQL the condition is checked again after waiting for the other update."
+    },
+    {
+      "id": "stack",
+      "type": "multi",
+      "prompt": "A tour shop has coupons, referral credit and a \"first tour\" discount. Each was tested alone and works. Which questions do the *combinations* raise?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Is it still a \"first tour\" after a cancellation?",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Can they add up to more than the price?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Does each coupon code have enough random characters?",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Does a refund return the credit, the cash, or both?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Is the coupon check done on the server?",
+          "correct": false
+        }
+      ],
+      "explanation": "Random codes and server checks matter, but for a single coupon. Money features need an **invariant**: a sentence that must stay true whatever is combined, like \"nobody pays less than zero\" or \"we never return more cash than we received\". Test the sentence, not each feature."
+    },
+    {
+      "id": "live",
+      "type": "scenario",
+      "prompt": "A campaign meets the internet.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "A code meant for 50 newsletter readers, 40% off, is on a deals forum. There have been 900 uses in two hours, mostly from real new customers. What do you do first?",
+          "choices": [
+            {
+              "text": "Pause the code and honour orders already placed.",
+              "next": "after",
+              "quality": "good",
+              "feedback": "It stops the loss, and keeps the promise you made."
+            },
+            {
+              "text": "Cancel the 850 orders that weren't meant to qualify.",
+              "next": "angry",
+              "quality": "bad",
+              "feedback": "They entered a code that you accepted. Now it's a story about you."
+            },
+            {
+              "text": "Add a CAPTCHA to the checkout page.",
+              "next": "bleed",
+              "quality": "ok",
+              "feedback": "It would stop bots. These are people."
+            }
+          ]
+        },
+        {
+          "id": "bleed",
+          "text": "The CAPTCHA is live, and another 300 people have solved it. What next?",
+          "choices": [
+            {
+              "text": "Pause the code and honour orders already placed.",
+              "next": "after",
+              "quality": "good",
+              "feedback": "Later and more expensive, but it ends here."
+            },
+            {
+              "text": "Limit the code to one use per household.",
+              "next": "angry",
+              "quality": "bad",
+              "feedback": "Sensible for repeat use. Each of these used it once."
+            }
+          ]
+        },
+        {
+          "id": "after",
+          "text": "How should the next newsletter code work?",
+          "choices": [
+            {
+              "text": "One personal code per reader, each usable once.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "A shared personal code is worth one discount."
+            },
+            {
+              "text": "One longer code that nobody could guess.",
+              "next": "angry",
+              "quality": "bad",
+              "feedback": "Nobody guessed this one. Somebody posted it."
+            },
+            {
+              "text": "The same code, but valid for a single day.",
+              "next": "angry",
+              "quality": "ok",
+              "feedback": "The forum needed two hours."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Fifty codes, fifty readers",
+          "text": "And a maximum loss that you can say out loud before launch.",
+          "success": true
+        },
+        {
+          "id": "angry",
+          "title": "Still on the front page",
+          "text": "Of the deals forum, and now also of the complaints forum.",
+          "success": false
+        }
+      ],
+      "explanation": "A shared code is a **bearer** token for money off: whoever has it, gets it. Decide the largest loss you could live with, set that as the limit, and have a pause button ready."
+    },
+    {
+      "id": "friction",
+      "type": "choice",
+      "prompt": "Pedalpath can add one check to referrals. Which stops the most fake friends while bothering honest people the least?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pay only when the friend has finished a tour",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Ask every new account for a phone number",
+          "correct": false,
+          "feedback": "Everyone pays with their privacy, and numbers can be rented."
+        },
+        {
+          "id": "o3",
+          "text": "Allow just one new account for each home network",
+          "correct": false,
+          "feedback": "Student houses and offices share a network. Fakes use many."
+        },
+        {
+          "id": "o4",
+          "text": "Review each referral by hand before paying",
+          "correct": false,
+          "feedback": "Accurate at 30 a month. Not at 4,000."
+        }
+      ],
+      "explanation": "Checks at sign-up tax everybody, including the honest majority. Moving the reward taxes only the person who wanted something for nothing. When a control hurts honest users, look for a rule change that does the same job."
+    }
+  ],
+  "takeaway": "For every reward, compare what a fake costs with what it earns. If the reward is bigger, move the moment you pay."
+}

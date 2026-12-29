@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "id": "severity-to-risk",
+  "kind": "lesson",
+  "title": "High for whom?",
+  "goal": "You'll be able to turn a severity score into a risk statement people can decide on.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "bod",
+      "type": "simulate",
+      "prompt": "Find a flaw that hands over **total control** and may still wait for the next system upgrade.",
+      "intro": "This is CISA's 2026 rule for US government agencies (BOD 26-04). For every flaw here, attackers can't automate the attack.",
+      "controls": [
+        {
+          "id": "x",
+          "label": "Reachable from the internet?",
+          "options": [
+            {
+              "id": "y",
+              "label": "Yes"
+            },
+            {
+              "id": "n",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "id": "k",
+          "label": "Known attacks (in KEV)?",
+          "options": [
+            {
+              "id": "y",
+              "label": "Yes"
+            },
+            {
+              "id": "n",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "id": "i",
+          "label": "What the attacker gains",
+          "options": [
+            {
+              "id": "t",
+              "label": "Total control"
+            },
+            {
+              "id": "p",
+              "label": "Partial control"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "x": "y",
+            "k": "y",
+            "i": "t"
+          },
+          "output": "3 days, plus \"forensic triage\": check whether somebody is already inside.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "Yes"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "Yes"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Total control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "3 days, and look for intruders",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "x": "y",
+            "k": "y",
+            "i": "p"
+          },
+          "output": "14 days.\nKnown attacks, but less to gain.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "Yes"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "Yes"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Partial control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "14 days",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "x": "y",
+            "k": "n",
+            "i": "t"
+          },
+          "output": "14 days.\nTotal control, on the internet, but no known attacks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "Yes"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "No"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Total control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "14 days",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "x": "y",
+            "k": "n",
+            "i": "p"
+          },
+          "output": "60 days.\nExposed, but with little to gain and no known attacks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "Yes"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "No"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Partial control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "60 days",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "x": "n",
+            "k": "y",
+            "i": "t"
+          },
+          "output": "14 days.\nTaking it off the internet bought eleven days. It didn't make the attackers forget.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "No"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "Yes"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Total control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "14 days",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "x": "n",
+            "k": "y",
+            "i": "p"
+          },
+          "output": "14 days.\nKnown attacks keep the clock running, even inside.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "No"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "Yes"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Partial control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "14 days",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "x": "n",
+            "k": "n",
+            "i": "t"
+          },
+          "output": "Fix on system upgrade.\nTotal control, and it can still wait: nobody outside can reach it, and nobody is known to use it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "No"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "No"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Total control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "At the next upgrade",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "x": "n",
+            "k": "n",
+            "i": "p"
+          },
+          "output": "Fix on system upgrade.\nTrue, but this one doesn't give total control. Aim higher.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "On the internet?",
+                "icon": "🌐",
+                "detail": "No"
+              },
+              {
+                "label": "Known attacks (KEV)?",
+                "icon": "🔥",
+                "detail": "No"
+              },
+              {
+                "label": "What they gain",
+                "icon": "🎯",
+                "detail": "Partial control"
+              },
+              {
+                "label": "Deadline",
+                "icon": "📅",
+                "detail": "At the next upgrade",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The worst *severity* got the most relaxed deadline, because exposure and attacks count as well. A CVSS score isn't an input at all. The rule binds US federal agencies only, but its questions are good ones for anybody."
+    },
+    {
+      "id": "sentence",
+      "type": "concept",
+      "title": "Severity plus your facts",
+      "body": "**Severity**: how bad is this flaw, in general? **Risk**: how likely is harm *here*, and how much would it hurt? **Priority**: what do we do first, given the cost? Three words, three meetings. Most arguments about scores are people answering different ones.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Severity",
+          "tone": "info",
+          "lines": [
+            "Belongs to the flaw",
+            "CVSS base score",
+            "Same for everyone"
+          ]
+        },
+        "right": {
+          "title": "Risk",
+          "tone": "warn",
+          "lines": [
+            "Belongs to you",
+            "Likelihood and harm",
+            "Changes when you change"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-half",
+      "type": "swipe",
+      "prompt": "A cable car company sizes a flaw in its ticket gates. Which half of the risk does each fact change?",
+      "leftLabel": "How likely",
+      "rightLabel": "How bad",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Exploit code is public",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The same database holds passport scans",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "It can only be reached over the staff VPN",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "One key opens the gates at all nine stations",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Anyone can create an account for free",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Staff can switch to paper tickets in minutes",
+          "side": "right"
+        }
+      ],
+      "explanation": "\"One key for nine stations\" is about **blast radius**: how far the damage spreads. Paper tickets reduce the harm without touching the flaw, so they count as a safeguard too."
+    },
+    {
+      "id": "statement",
+      "type": "blank",
+      "prompt": "Write a risk statement about a cable car's ticket gates that a director could act on.",
+      "template": "{{1}} could {{2}}, because {{3}}. That would {{4}}.",
+      "answers": [
+        "A visitor",
+        "ride for free all season",
+        "used tickets still work",
+        "cost about 40,000 a year"
+      ],
+      "distractors": [
+        "CVSS 7.1",
+        "CWE-294"
+      ],
+      "code": false,
+      "explanation": "Who, what, why, and what it costs. Scores and CWE numbers belong in the appendix: they help engineers check your work, but no director ever approved a budget to reduce a CWE."
+    },
+    {
+      "id": "unscored",
+      "type": "choice",
+      "prompt": "An alert about a chess club's booking widget says: \"NVD score: none.\" What should you read into that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nobody there has scored it, so judge it yourself",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It scored zero, so it can go to the bottom",
+          "correct": false,
+          "feedback": "Zero and blank are different answers."
+        },
+        {
+          "id": "c",
+          "text": "It's a duplicate, so wait for the real entry",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It's disputed, so there probably is no flaw",
+          "correct": false
+        }
+      ],
+      "explanation": "Since April 2026, the US database NVD adds its own details mainly for flaws in KEV, software used by the US government and critical software. Many others stay unscored there. Look for the score from whoever published the CVE, then read what the flaw does."
+    },
+    {
+      "id": "words",
+      "type": "match",
+      "prompt": "A theatre can't patch its old stage-lift controller. Match each phrase to the term.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The danger left after everything we did",
+          "right": "Residual risk"
+        },
+        {
+          "id": "p2",
+          "left": "A guard and a separate network, instead of the patch",
+          "right": "Compensating control"
+        },
+        {
+          "id": "p3",
+          "left": "How much danger the board will live with",
+          "right": "Risk appetite"
+        },
+        {
+          "id": "p4",
+          "left": "The board signs, and will look again in June",
+          "right": "Risk acceptance"
+        }
+      ],
+      "explanation": "Residual risk is what's *left*. Acceptance is the *decision* to live with it. A **compensating control** must give comparable protection, so \"we told people to be careful\" doesn't qualify."
+    },
+    {
+      "id": "house-sitting",
+      "type": "choice",
+      "prompt": "A house-sitting site has two flaws. **A** scores 8.7, on a demo server with invented data. **B** scores 5.3 (`VC:L`, little is leaked) and shows any approved member when homes stand empty. Which comes first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "B, because those dates are a gift to burglars",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A, because high severity comes before medium",
+          "correct": false,
+          "feedback": "Severity of the flaw, not the risk to anybody."
+        },
+        {
+          "id": "c",
+          "text": "A, because demo servers are easier to break into",
+          "correct": false,
+          "feedback": "Into what? There's nothing there to take."
+        },
+        {
+          "id": "d",
+          "text": "Both together, because each is a confirmed flaw",
+          "correct": false
+        }
+      ],
+      "explanation": "`VC:L` says that the leak looked limited and not directly serious. Whoever scored it may not have known that these dates tell people which house to rob. That's *your* knowledge, and a reason to question the letter too. Do check that the demo server really can't reach anything else."
+    }
+  ],
+  "takeaway": "Take one score someone quotes this week and finish the sentence: who could do what, because of what, and what would it cost?"
+}

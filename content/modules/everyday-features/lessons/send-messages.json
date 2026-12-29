@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "id": "send-messages",
+  "kind": "lesson",
+  "title": "\"Send them a text and an email\"",
+  "goal": "You'll be able to keep your messages from costing money, trust or both.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Lockerby runs parcel lockers. \"Enter your number and we'll text you a code\" is open to everyone. On Monday the bill shows 90,000 texts to a country with no lockers. Almost nobody entered their code. What happened?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Somebody is trying to take the website offline",
+          "correct": false,
+          "feedback": "The site is fine. The invoice isn't."
+        },
+        {
+          "id": "o2",
+          "text": "Somebody is trying to guess the locker codes",
+          "correct": false,
+          "feedback": "Then they would be *entering* codes. Nobody did."
+        },
+        {
+          "id": "o4",
+          "text": "Somebody has stolen the texting account key",
+          "correct": false,
+          "feedback": "Then they wouldn't need your form."
+        },
+        {
+          "id": "o1",
+          "text": "Somebody earns money from each text you send",
+          "correct": true
+        }
+      ],
+      "explanation": "It's called **SMS pumping**: fraudsters use your form to send texts to numbers where they get a share of the fee. Toll fraud is its cousin, which does the same with phone calls. Your code works perfectly throughout.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Codes sent",
+            "value": 90000
+          },
+          {
+            "label": "Codes entered",
+            "value": 210
+          }
+        ],
+        "unit": "texts",
+        "caption": "One weekend at Lockerby"
+      }
+    },
+    {
+      "id": "defences",
+      "type": "match",
+      "prompt": "A public \"text me a code\" form attracts SMS pumping. Match each measure to how it helps.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Allow only countries you serve",
+          "right": "Makes most paying numbers useless"
+        },
+        {
+          "id": "p2",
+          "left": "Watch codes entered against sent",
+          "right": "Tells you it has started"
+        },
+        {
+          "id": "p3",
+          "left": "A daily spending cap",
+          "right": "Limits the worst possible bill"
+        },
+        {
+          "id": "p4",
+          "left": "Ask for a confirmed email first",
+          "right": "Makes each attempt more work"
+        }
+      ],
+      "explanation": "The cap and the alert get swapped. The alert *notices*, the cap *stops*. Decide who gets hurt when the cap is reached, because real customers won't get codes either. Apps and passkeys avoid the per-message fee completely."
+    },
+    {
+      "id": "relay",
+      "type": "concept",
+      "title": "Your name on their words",
+      "body": "\"Send a note with your parcel!\" Now a stranger can write text that leaves from *your* domain, with your logo and good reputation. That's ideal for phishing. Fixed templates are safe. Every free-text field in a message is a small loudspeaker you are lending out.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "A stranger",
+            "icon": "🕵️"
+          },
+          {
+            "id": "n2",
+            "label": "Lockerby's form",
+            "icon": "📦"
+          },
+          {
+            "id": "n3",
+            "label": "Your domain",
+            "icon": "📧",
+            "tone": "warn"
+          },
+          {
+            "id": "n4",
+            "label": "Any inbox",
+            "icon": "📥"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "writes the note",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "wraps in logo",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "trusted sender",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "A parcel app builds a \"you have a delivery\" email. The sender fills in the form. Tap the line that lets the sender write the most convincing part of the message.",
+      "language": "typescript",
+      "code": [
+        "async function notify(form: ParcelForm, user: User) {",
+        "  await limits.check(user.id, \"parcel-email\");",
+        "  const parcel = await parcels.create(form, user.id);",
+        "  await mail.send({",
+        "    template: \"parcel-waiting\",",
+        "    to: form.recipientEmail,",
+        "    subject: form.subject,",
+        "    fields: { code: parcel.pickupCode },",
+        "  });",
+        "  await audit.log(user.id, \"parcel.notified\");",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The subject is what people see and believe first, and here a stranger writes it under your name. Fix it in the template. The recipient on line 6 also comes from the form, but that's the feature: it has a rate limit and can only receive your fixed text."
+    },
+    {
+      "id": "dmarc",
+      "type": "concept",
+      "title": "Who may write as you?",
+      "body": "**SPF** and **DKIM** check where a message came from. **DMARC** checks that this matches the domain people *see*, and lets you ask receivers to reject the rest. What it can't do: stop a lookalike domain, or a fake display name. Its current standard, RFC 9989 from May 2026, says so plainly.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "DMARC helps against",
+          "tone": "good",
+          "lines": [
+            "Mail that claims to be from your exact domain"
+          ]
+        },
+        "right": {
+          "title": "DMARC doesn't cover",
+          "tone": "warn",
+          "lines": [
+            "`lockerby-parcels.example`",
+            "A display name saying \"Lockerby\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "dmarc-sort",
+      "type": "swipe",
+      "prompt": "A parcel company owns `lockerby.example`, and its DMARC policy asks receivers to reject failures. Does DMARC help against this message?",
+      "leftLabel": "DMARC helps",
+      "rightLabel": "Doesn't help",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "A refund offer from `lockerby-refunds.example`",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "A fake receipt from `billing@lockerby.example`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A scam note typed into Lockerby's own parcel form",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A private address with the name \"Lockerby Support\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A fake job offer from `hr@lockerby.example`",
+          "side": "left"
+        }
+      ],
+      "explanation": "DMARC protects one thing: your exact domain in the From line. The scam note is the painful one. It is *real* Lockerby mail, so it passes every check with honours. Only a fixed template stops that. For lookalike domains you need monitoring and quick takedowns."
+    },
+    {
+      "id": "subdomain",
+      "type": "swipe",
+      "prompt": "A parcel company sends receipts, password resets and a weekly newsletter. Which mail should be kept apart on its own subdomain, away from the critical mail?",
+      "leftLabel": "Critical mail",
+      "rightLabel": "Keep it apart",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "A win-back discount",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The weekly newsletter",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Password reset links",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"Your friend sent you a parcel note\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Your email address was changed\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Pickup codes",
+          "side": "left"
+        }
+      ],
+      "explanation": "Receivers score senders by **reputation**. When people mark the newsletter as spam, the reset links shouldn't suffer. The marketing tool then doesn't need your main domain either. To *enforce* that, set DMARC to strict **alignment**: by default a subdomain's sender can still pass as the main one."
+    },
+    {
+      "id": "content",
+      "type": "choice",
+      "prompt": "A parcel text could say: \"Your parcel from Bright Pharmacy is in locker 14, code 8841.\" What is the best change?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Add a link, so people can log in and see the rest",
+          "correct": false,
+          "feedback": "The pharmacy and the code are still there. And links in texts teach people to trust links in texts."
+        },
+        {
+          "id": "o4",
+          "text": "Keep it, and send it only to numbers already confirmed",
+          "correct": false,
+          "feedback": "Right phone, and still anybody's eyes on the lock screen."
+        },
+        {
+          "id": "o3",
+          "text": "Shorten it to the locker and the code, nothing else",
+          "correct": false,
+          "feedback": "The pharmacy is gone. Whoever sees the phone can now open the locker."
+        },
+        {
+          "id": "o1",
+          "text": "Leave out the pharmacy, send the code when they ask",
+          "correct": true
+        }
+      ],
+      "explanation": "Messages show up on lock screens, shared tablets and old phone numbers. Assume somebody else reads them. Say that something is waiting, and keep *what*, and the power to take it, in the app."
+    }
+  ],
+  "takeaway": "Any form that sends a message spends your money and your name. Cap the first, and don't lend out the second."
+}

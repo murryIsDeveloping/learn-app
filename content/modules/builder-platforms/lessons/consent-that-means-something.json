@@ -1,0 +1,756 @@
+{
+  "schemaVersion": 1,
+  "id": "consent-that-means-something",
+  "kind": "lesson",
+  "title": "This app wants everything",
+  "goal": "You'll be able to judge what an app asks for and limit it, whatever people click.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "scope-greed",
+      "type": "multi",
+      "prompt": "On **Pixelyard**, a platform for game studios, an app called Bug Counter shows open bugs per level. Which requests on its consent screen should worry you?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Keep access when you are not using it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "See your name and studio",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Read bug reports",
+          "correct": false
+        },
+        {
+          "id": "a",
+          "text": "Read all messages in every channel",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Send messages as you",
+          "correct": true
+        }
+      ],
+      "explanation": "Counting bugs needs bug reports. Each request it asks for is called a **scope**. Lasting access is worth a question too: this app counts while you look at it. If it needs a nightly job, it should say so.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Bug Counter wants to:",
+          " - See your name and studio",
+          " - Read bug reports",
+          " - Read all messages in every channel",
+          " - Send messages as you",
+          " - Keep access when you are not using it",
+          "",
+          "          [ Cancel ]  [ Allow ]"
+        ]
+      }
+    },
+    {
+      "id": "intersection",
+      "type": "concept",
+      "title": "Both have to say yes",
+      "body": "Good platforms take the **intersection**: a request passes only if the *app* was granted it **and** the *viewer* may do it. A powerful viewer can't make a small app powerful, and a powerful app can't make a small viewer powerful.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "App was granted",
+          "tone": "info",
+          "lines": [
+            "Bug reports",
+            "Channel messages"
+          ]
+        },
+        "right": {
+          "title": "Viewer may read",
+          "tone": "info",
+          "lines": [
+            "Bug reports",
+            "Payroll"
+          ]
+        }
+      }
+    },
+    {
+      "id": "intersect-lab",
+      "type": "simulate",
+      "prompt": "Set it up so the studio lead can use Bug Counter, but the app can never reach payroll through her.",
+      "intro": "The lead may read bugs **and** payroll. A sneaky update makes Bug Counter ask for both.",
+      "controls": [
+        {
+          "id": "grant",
+          "label": "Bug Counter is granted",
+          "options": [
+            {
+              "id": "all",
+              "label": "Everything"
+            },
+            {
+              "id": "bugs",
+              "label": "Bug reports only"
+            },
+            {
+              "id": "none",
+              "label": "Nothing yet"
+            }
+          ]
+        },
+        {
+          "id": "rule",
+          "label": "A request is allowed if",
+          "options": [
+            {
+              "id": "either",
+              "label": "The app or the viewer may"
+            },
+            {
+              "id": "viewer",
+              "label": "The viewer may"
+            },
+            {
+              "id": "both",
+              "label": "The app and the viewer may"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "grant": "all",
+            "rule": "either"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe app's grant never mattered. The lead's access was enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "all",
+            "rule": "viewer"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe app's grant never mattered. The lead's access was enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "all",
+            "rule": "both"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe grant was too wide, so the lead's own access let payroll through.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "bugs",
+            "rule": "either"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe app's grant never mattered. The lead's access was enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "bugs",
+            "rule": "viewer"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe app's grant never mattered. The lead's access was enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "bugs",
+            "rule": "both"
+          },
+          "output": "GET /bugs     200\nGET /payroll  403\nThe lead sees her bugs. Payroll fails on the app side.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "grant": "none",
+            "rule": "either"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe app's grant never mattered. The lead's access was enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "none",
+            "rule": "viewer"
+          },
+          "output": "GET /bugs     200\nGET /payroll  200\nThe app's grant never mattered. The lead's access was enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "allowed",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "allowed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grant": "none",
+            "rule": "both"
+          },
+          "output": "GET /bugs     403\nGET /payroll  403\nVery safe. Also not an app.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Lead",
+                "icon": "👩‍💼"
+              },
+              {
+                "id": "n2",
+                "label": "Bug Counter",
+                "icon": "🧩",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Bugs",
+                "icon": "🐛",
+                "tone": "warn"
+              },
+              {
+                "id": "n4",
+                "label": "Payroll",
+                "icon": "💰",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "opens",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "refused",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "\"Run as viewer\" alone gives any app everything its most powerful viewer has. The intersection needs both halves: a rule that checks both, and a grant narrow enough to be worth checking."
+    },
+    {
+      "id": "consent-phish",
+      "type": "concept",
+      "title": "The honest-looking Allow button",
+      "body": "In **consent phishing**, nobody steals your password. You get a real sign-in page from a real provider, asking you to allow a malicious app. You click Allow. The app now has its own token to your data.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Lure",
+            "detail": "An urgent email links to a \"policy\" app",
+            "icon": "✉️"
+          },
+          {
+            "label": "Consent",
+            "detail": "The genuine provider page asks for access",
+            "icon": "🖱️"
+          },
+          {
+            "label": "Token",
+            "detail": "The app reads data by itself, from anywhere",
+            "icon": "🔑"
+          }
+        ]
+      }
+    },
+    {
+      "id": "phish-cleanup",
+      "type": "choice",
+      "prompt": "Raj at a game studio clicked Allow on a fake app that reads his mail. He then changed his password and turned on MFA. Why is that not enough?",
+      "options": [
+        {
+          "id": "b",
+          "text": "The attacker saw the new password arrive by mail",
+          "correct": false,
+          "feedback": "They don't need a password at all."
+        },
+        {
+          "id": "c",
+          "text": "MFA only protects accounts created after it is on",
+          "correct": false,
+          "feedback": "It covers his logins fine. The app isn't logging in as him."
+        },
+        {
+          "id": "d",
+          "text": "The consent page was fake and kept his details",
+          "correct": false,
+          "feedback": "It was the provider's real page. That's what makes this work."
+        },
+        {
+          "id": "a",
+          "text": "The app has its own grant, which must be revoked",
+          "correct": true
+        }
+      ],
+      "explanation": "Microsoft's guidance says password resets and MFA aren't effective here. Revoke the app's grant. To prevent it, let users consent only to low-risk scopes from verified publishers, and send the rest to an admin."
+    },
+    {
+      "id": "exchange",
+      "type": "blank",
+      "prompt": "A platform gateway swaps tokens using OAuth token exchange (RFC 8693), so the bug API knows both parties. Fill in the parameters (token types left out).",
+      "template": "grant_type=...:token-exchange\n{{1}}=<token for the lead>\n{{2}}=<token for Bug Counter>\nscope=bugs:read\naudience=bug-api",
+      "answers": [
+        "subject_token",
+        "actor_token"
+      ],
+      "distractors": [
+        "refresh_token",
+        "client_secret"
+      ],
+      "code": true,
+      "explanation": "The **subject** is the person the request is for. The **actor** is who acts. Out comes a token for one API with one scope. That beats passing the lead's full token to the app, which could then use it anywhere."
+    },
+    {
+      "id": "consent-limit",
+      "type": "choice",
+      "prompt": "Vera, a counsellor, clicks Allow so an app can read notes she may see. The app saves them where volunteers can read them. Did her consent cover that?",
+      "options": [
+        {
+          "id": "c",
+          "text": "Yes, as long as the scope name was accurate",
+          "correct": false,
+          "feedback": "\"Read notes\" was accurate. It still says nothing about storage."
+        },
+        {
+          "id": "d",
+          "text": "No, because consent has to be renewed every session",
+          "correct": false,
+          "feedback": "Asking more often doesn't change what the question was."
+        },
+        {
+          "id": "a",
+          "text": "No, she allowed a read, not every future reader",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Yes, she clicked Allow, so it is her decision now",
+          "correct": false,
+          "feedback": "The screen never showed her where the data would go, and it isn't only hers to give away."
+        }
+      ],
+      "explanation": "Consent screens describe what an app may *read*. Hardly any describe where it will *put* it. And the pupil the note is about was never asked. That gap is what the next unit is about."
+    }
+  ],
+  "takeaway": "Read a consent screen like a job advert: does the app need each power to do the thing on the label? Unexplained ones are your first question."
+}

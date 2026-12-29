@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "id": "csv-in-and-out",
+  "kind": "lesson",
+  "title": "\"Can we have an Excel export?\"",
+  "goal": "You'll be able to ship imports and exports that keep the rules your screens have.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "psni",
+      "type": "concept",
+      "title": "The tab nobody saw",
+      "body": "In August 2023 the Police Service of Northern Ireland published a spreadsheet to answer an information request. A hidden sheet listed 9,483 officers and staff: surname, initials, rank and role. For some, that is a safety risk at home. The regulator fined the force £750,000.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "The answer",
+            "icon": "📊",
+            "detail": "The table that was asked for"
+          },
+          {
+            "label": "Tabs removed",
+            "icon": "🗂️",
+            "detail": "The visible extras were deleted"
+          },
+          {
+            "label": "A hidden sheet",
+            "icon": "👻",
+            "detail": "The original staff data",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Kindling helps charities manage donors. Staff see donors on a screen with permission checks. Now they want \"Export to Excel\". What changes at the moment of the download?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The data keeps its rules until it is edited",
+          "correct": false,
+          "feedback": "The rules lived in your app. They never boarded."
+        },
+        {
+          "id": "o4",
+          "text": "The data becomes the regulator's concern",
+          "correct": false,
+          "feedback": "It already was."
+        },
+        {
+          "id": "o2",
+          "text": "The data gets a second set of permissions",
+          "correct": false,
+          "feedback": "It gets none. A file belongs to whoever has it."
+        },
+        {
+          "id": "o1",
+          "text": "The data leaves every rule the screen had",
+          "correct": true
+        }
+      ],
+      "explanation": "On screen: 25 rows at a time, checked, logged. In a file: 80,000 rows on a laptop, then in an email, then in a former volunteer's downloads folder. An export isn't a view of the data. It is a **copy with no owner**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Database",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n2",
+            "label": "Screen",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n3",
+            "label": "File",
+            "icon": "📊"
+          },
+          {
+            "id": "n4",
+            "label": "Anywhere",
+            "icon": "🌍"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "25 rows, checked",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "80,000 rows",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "forwarded",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "export",
+      "type": "multi",
+      "prompt": "A charity's donor tool is getting an export button. Which design choices make careless exports rarer, smaller, shorter-lived or traceable?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A download link that ends after an hour",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Encrypting the database at rest",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Only the columns that were picked",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A separate permission for exporting",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "Building the file in a background job",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "A log of who exported what",
+          "correct": true
+        }
+      ],
+      "explanation": "\"May view\" and \"may take a copy of everything\" are different powers, so give them different permissions. Build the file from *chosen* columns, and let its link end. Encryption at rest ends at the query, and a background job makes big exports faster, not smaller."
+    },
+    {
+      "id": "formula",
+      "type": "concept",
+      "title": "A cell that calculates",
+      "body": "Spreadsheets treat a cell starting with `=` as a formula. So a donor's *name* that starts that way may run when a colleague opens your export. This is **CSV injection**, or formula injection. The donor list can end up with a stranger, or a total changes and the wrong sum gets paid. Your app was only the delivery van.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Public donor form",
+            "icon": "📝"
+          },
+          {
+            "id": "n2",
+            "label": "Your export",
+            "icon": "📤"
+          },
+          {
+            "id": "n3",
+            "label": "Staff member's Excel",
+            "icon": "📊",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "odd \"name\"",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "opened with trust",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "universal",
+      "type": "choice",
+      "prompt": "A developer wants one function that makes a CSV file safe for every spreadsheet program and every other tool that reads it. What does OWASP say about that?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Strip the characters that can start a formula",
+          "correct": false,
+          "feedback": "That turns -20 into 20, and mangles phone numbers that start with a plus."
+        },
+        {
+          "id": "o4",
+          "text": "Put an apostrophe in front of every risky value",
+          "correct": false,
+          "feedback": "Decent for people. A program reads a wrong value, and re-saving can drop it."
+        },
+        {
+          "id": "o2",
+          "text": "Quote every value, since that keeps the cells apart",
+          "correct": false,
+          "feedback": "Quotes keep a value in one cell. The formula still works in there."
+        },
+        {
+          "id": "o1",
+          "text": "Nothing works for all, so decide per reader",
+          "correct": true
+        }
+      ],
+      "explanation": "For people: write real `.xlsx` files with text cells (safe until somebody saves them as CSV), or prefix risky values. For machines: leave values untouched, because a prefix would corrupt them. One button for both is where it goes wrong."
+    },
+    {
+      "id": "import",
+      "type": "spot",
+      "prompt": "Kindling can also import donors from a CSV file. The web form for a single donor checks everything. Tap the line where the import skips the form's rules.",
+      "language": "typescript",
+      "code": [
+        "async function importRow(row: Row, user: User) {",
+        "  const team = await members.team(user.id);",
+        "  if (!team.can(\"donor.import\")) throw forbidden();",
+        "  const email = parseEmail(row.email);",
+        "  if (!email) return report(row, \"bad email\");",
+        "  const donor = await donors.findByEmail(team.id, email);",
+        "  if (donor?.locked) return report(row, \"locked\");",
+        "  await donors.upsert({ ...row, email, teamId: team.id });",
+        "  return report(row, \"ok\");",
+        "}"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "`...row` copies *every column in the file* onto the donor: a consent flag, a credit, whatever the header says. It's **mass assignment** through a side door. Name the columns you accept. The email is checked and the team is the server's own, so those are fine."
+    },
+    {
+      "id": "side-door",
+      "type": "swipe",
+      "prompt": "A charity tool has a careful form for one donor and an importer for 10,000. Should the importer follow this rule of the form too?",
+      "leftLabel": "Handle differently",
+      "rightLabel": "Same rule",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Sending each new donor a welcome email",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Refusing fields that staff can't edit",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Checking that the donor gave consent",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Limiting how long a note can be",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Recording who made the change",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Showing an error next to each field",
+          "side": "left"
+        }
+      ],
+      "explanation": "The business rules must match, or the importer becomes the way around them. The *experience* must differ: 10,000 welcome emails by accident is an incident of its own. Put the rules in one place that both of them call."
+    }
+  ],
+  "takeaway": "An export is a copy without an owner, and an import is a second front door. Give both their own permission and log."
+}

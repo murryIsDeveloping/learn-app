@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 1,
+  "id": "identity-boss",
+  "kind": "boss",
+  "title": "Boss: Three Hundred Harbours",
+  "goal": "You'll be able to read a brief with several login features and name the risks they create together.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "what-applies",
+      "type": "multi",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "300 clubs sign in",
+            "detail": "With Google, Microsoft or the club's own single sign-on, and nothing else",
+            "icon": "🔑"
+          },
+          {
+            "label": "Every club gets a site",
+            "detail": "At `name.halyard.example`, served by us, with the club's own HTML and scripts",
+            "icon": "⛵"
+          },
+          {
+            "label": "One browser app",
+            "detail": "It runs OAuth itself and has no client secret",
+            "icon": "🌐"
+          },
+          {
+            "label": "Members connect a weather station",
+            "detail": "Through OAuth. We ask only to read the weather",
+            "icon": "🌬️"
+          }
+        ]
+      },
+      "prompt": "This is the plan for Halyard, an app for sailing clubs. Which risks does it bring in?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A club admin signs in as another club's member",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The app confuses which provider answered",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A callback links the wrong weather station",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A club's page shows visitors a fake Halyard login",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A leaked client secret lets a stranger redeem codes",
+          "correct": false
+        }
+      ],
+      "explanation": "Clubs vouch for people, so a club can vouch for the wrong one. Several providers make a **mix-up** possible. A \"connect\" button needs protection against CSRF. And a page with a trusted address is a fine place for a fake login. There is no client secret, so nobody can leak it."
+    },
+    {
+      "id": "ruled-out",
+      "type": "match",
+      "prompt": "Halyard is an app for 300 sailing clubs. Somebody raised these three risks, and none of them applies. Match each to the fact that rules it out.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A stolen database reveals passwords",
+          "right": "Every login happens at some provider"
+        },
+        {
+          "id": "p2",
+          "left": "A stranger takes over a club's abandoned site",
+          "right": "Halyard itself serves all club addresses"
+        },
+        {
+          "id": "p3",
+          "left": "A stolen token changes a weather station's settings",
+          "right": "Halyard asks for read access only"
+        }
+      ],
+      "explanation": "\"That does not apply, *because*...\" is worth writing down. When a fact changes, the risk comes back: one club that hosts its own site, or one feature that writes to a station, and this list needs another look."
+    },
+    {
+      "id": "pkce-will-save-us",
+      "type": "simulate",
+      "prompt": "A stranger edits a Halyard login link and sends it to Ines. Halyard is a public client, so it has no secret. Find a setup where her code gets the stranger in, *with PKCE switched on*.",
+      "intro": "The stranger started this login himself, on his own laptop, before sending the link.",
+      "controls": [
+        {
+          "id": "redirect",
+          "label": "Codes may go to",
+          "options": [
+            {
+              "id": "exact",
+              "label": "app.halyard.example/cb only"
+            },
+            {
+              "id": "any",
+              "label": "Any *.halyard.example page"
+            }
+          ]
+        },
+        {
+          "id": "html",
+          "label": "Club pages allow",
+          "options": [
+            {
+              "id": "template",
+              "label": "Text and photos only"
+            },
+            {
+              "id": "script",
+              "label": "Their own scripts"
+            }
+          ]
+        },
+        {
+          "id": "pkce",
+          "label": "PKCE",
+          "options": [
+            {
+              "id": "on",
+              "label": "On"
+            },
+            {
+              "id": "off",
+              "label": "Off"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "redirect": "exact"
+          },
+          "output": "The return address is not the registered one.\nThe login server refuses the link.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "Login server",
+                "icon": "🏛️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "redirect": "any",
+            "html": "template"
+          },
+          "output": "The code lands on a club page, but no script there can read it.\nSafe today. One new page feature from trouble.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "Club page",
+                "icon": "⛵",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Nobody reads it",
+                "icon": "😅",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "redirect": "any",
+            "html": "script",
+            "pkce": "off"
+          },
+          "output": "The club page's script reads the code and sends it on. He is in.\nBut PKCE was off. Can you do it with PKCE on?",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "Club script",
+                "icon": "⛵",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "In as Ines",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "swapped",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "redirect": "any",
+            "html": "script",
+            "pkce": "on"
+          },
+          "output": "He started the login, so the link carries HIS hash.\nHe has the matching verifier. PKCE says: all in order.\n\nHe is in as Ines.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "Club script",
+                "icon": "⛵",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "In as Ines",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "his verifier",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "PKCE ties a code to *whoever started the login*. Here the attacker started it. That is why exact redirects and PKCE are both required: each covers a case the other cannot."
+    },
+    {
+      "id": "shared-pcs",
+      "type": "choice",
+      "prompt": "Halyard's volunteers leave the app open on clubhouse PCs, and one day a bad script may run in it. The team wants stolen access to end when the tab does. Which design fits best?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A backend that holds all the tokens",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Tokens in memory, renewed in silence",
+          "correct": false,
+          "feedback": "A script can run its own silent renewal and keep the result."
+        },
+        {
+          "id": "o3",
+          "text": "Tokens in `localStorage`, encrypted",
+          "correct": false,
+          "feedback": "The page needs the key, so a script on the page has it too."
+        },
+        {
+          "id": "o4",
+          "text": "Tokens that are refreshed every minute",
+          "correct": false,
+          "feedback": "The refresh token itself is still there to steal."
+        }
+      ],
+      "explanation": "A Backend for Frontend leaves nothing in the browser to carry away. The price is a server on the path of every call, and CSRF defences for its cookie. While the tab is open, a script can still act as the user."
+    },
+    {
+      "id": "callback-review",
+      "type": "spot",
+      "prompt": "Halyard may move login to a server. This is the proposed callback for Google and Microsoft. `verifyIdToken` checks signature, issuer, audience and expiry. Tap the **two** lines you would block.",
+      "language": "typescript",
+      "code": [
+        "async function callback(req: Req, res: Res) {",
+        "  const login = req.session.login",
+        "  const { code, state, next } = req.query",
+        "  if (!login || state !== login.state) return deny(res)",
+        "  const provider = providers[login.providerId]",
+        "  const tokens = await provider.swap(code, login.verifier)",
+        "  const id = await verifyIdToken(tokens.id, provider)",
+        "  if (id.nonce !== login.nonce) return deny(res)",
+        "  const user = await users.findByEmail(id.email)",
+        "  await req.session.regenerate()",
+        "  req.session.userId = user.id",
+        "  res.redirect(next ?? '/')",
+        "}"
+      ],
+      "targets": [
+        9,
+        12
+      ],
+      "explanation": "`findByEmail` matches people on an email, not on issuer and subject. The last redirect goes to any address in the URL: an **open redirect** on a host that receives login codes. State, nonce and PKCE are all fine. Careful code can still have two holes."
+    },
+    {
+      "id": "subdomain-cookie",
+      "type": "choice",
+      "prompt": "Halyard plans a server login for `app.halyard.example`. Clubs keep pages at `name.halyard.example`. Which pair brings a visitor's app session cookie to a club's page?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Clubs' own scripts + a cookie for every subdomain",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Clubs' own scripts + login codes sent to one exact address",
+          "correct": false,
+          "feedback": "The exact address keeps codes away from club pages."
+        },
+        {
+          "id": "o3",
+          "text": "Weather stations + a callback that ignores `state`",
+          "correct": false,
+          "feedback": "A real bug. It links the wrong station, and no session changes hands."
+        },
+        {
+          "id": "o4",
+          "text": "Shared clubhouse PCs + app sessions that last a month",
+          "correct": false,
+          "feedback": "Real too, but it needs someone at that PC. A club's script plays no part."
+        }
+      ],
+      "explanation": "Such a cookie travels to every club's site, and `SameSite` does not help: these are all the *same site*. Pin it to one host with the `__Host-` prefix. A club's script can still *send* requests to the app, so refuse those too. Safer still, at the price of a second domain: move club pages there."
+    },
+    {
+      "id": "name-it",
+      "type": "match",
+      "prompt": "Match each login problem to the name a security colleague would use.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A forgotten club site's DNS name is claimed by a stranger",
+          "right": "Subdomain takeover"
+        },
+        {
+          "id": "p2",
+          "left": "A genuine token from another app is accepted",
+          "right": "Token substitution"
+        },
+        {
+          "id": "p3",
+          "left": "An unconfirmed sign-up waits for its real owner",
+          "right": "Account pre-hijacking"
+        },
+        {
+          "id": "p4",
+          "left": "A code goes to the wrong provider's token endpoint",
+          "right": "Mix-up attack"
+        }
+      ],
+      "explanation": "Token substitution and mix-up sound alike. In a substitution, a token made for app A is shown to app B. In a mix-up, one app is confused about which *provider* it is talking to."
+    },
+    {
+      "id": "kickoff",
+      "type": "scenario",
+      "prompt": "Kickoff meeting for Halyard, an app for 300 sailing clubs. You have two questions before everybody runs to lunch.",
+      "start": "first",
+      "nodes": [
+        {
+          "id": "first",
+          "text": "The product lead: \"Clubs bring their own login. It's standard SAML, so security is handled.\" You ask:",
+          "choices": [
+            {
+              "text": "\"Do we check signature, audience and expiry?\"",
+              "next": "trivia",
+              "quality": "bad",
+              "feedback": "Needed, so check that the library does it. But a genuine note from club A about club B's member passes all three."
+            },
+            {
+              "text": "\"Which people may each club's login speak for?\"",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "This is the trust decision that nobody has made yet."
+            },
+            {
+              "text": "\"Could we launch with Google and Microsoft, and add SSO later?\"",
+              "next": "push",
+              "quality": "ok",
+              "feedback": "Fewer providers is safer, but SSO is what the clubs are paying for."
+            }
+          ]
+        },
+        {
+          "id": "push",
+          "text": "\"No. The big clubs signed because of SSO.\" Fair. So you ask:",
+          "choices": [
+            {
+              "text": "\"Then where does one club's word stop counting?\"",
+              "next": "scope",
+              "quality": "good",
+              "feedback": "Back to the real decision."
+            },
+            {
+              "text": "\"Then can we require two-factor login at each club?\"",
+              "next": "trivia",
+              "quality": "bad",
+              "feedback": "Good for members. A club admin who edits an email still gets through."
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "text": "\"Their own members, I suppose? Most use private email.\" Good. What do you ask for in the ticket?",
+          "choices": [
+            {
+              "text": "\"Match on the club plus its own ID for the person.\"",
+              "next": "won",
+              "quality": "good",
+              "feedback": "Testable, and small enough to build this week."
+            },
+            {
+              "text": "\"Each club proves it owns its email domain, and we accept only that.\"",
+              "next": "domain",
+              "quality": "bad",
+              "feedback": "A sound rule for companies. These members use private email, so it will be loosened by Friday."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "won",
+          "title": "Lunch, earned",
+          "text": "One sentence in the ticket, and a whole class of takeover is gone. The test: club A sends club B's email and gets a new, empty account.",
+          "success": true
+        },
+        {
+          "id": "domain",
+          "title": "Loosened by Friday",
+          "text": "The rule was fragile, so somebody removed it. Matching is still on email.",
+          "success": false
+        },
+        {
+          "id": "trivia",
+          "title": "Everybody nods",
+          "text": "The answer is a truthful yes, and it goes into the notes. A club admin can still sign in as anybody.",
+          "success": false
+        }
+      ],
+      "explanation": "\"It's standard, so security is handled\" is the cue. Standards define the message. *You* decide what the sender may claim. Ask who may speak for whom, then turn the answer into a rule that a test can break."
+    }
+  ],
+  "takeaway": "With several ways to sign in, write one rule per provider: whom it may vouch for, and which ID you match. Whatever it claims beyond that is just text.",
+  "mission": {
+    "title": "Sketch the sign-in for an imaginary app",
+    "brief": "Drawing the trust lines shows gaps that a feature list hides. Any made-up app will do: a pottery studio network, a chain of climbing gyms.",
+    "minutes": 25,
+    "steps": [
+      "Give the app two social logins, one customer-run login and one \"connect your account\" feature.",
+      "Draw a box for each party. Draw an arrow for each token or code, and write who it is meant for.",
+      "Mark each place where somebody outside your team controls a value your app believes.",
+      "Beside each mark, write what you check, or the question you would ask."
+    ],
+    "done": "A one-page sketch where every arrow has a \"meant for\" label and every mark has a check or a question."
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "id": "health-insights",
+  "kind": "lesson",
+  "title": "\"Let's share anonymous insights\"",
+  "goal": "You'll be able to tell when \"anonymous\" statistics still point at a person.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "A sleep app shows a company the average sleep of each team, no names. A team of 6 averages 6.0 hours. Lea joins. The others sleep as before, and the 7 of them average 5.7. How long does Lea sleep?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "5.7 hours",
+          "correct": false,
+          "feedback": "That's the new average. Work out the two totals."
+        },
+        {
+          "id": "o3",
+          "text": "5.4 hours",
+          "correct": false,
+          "feedback": "Close to a guess. 7 × 5.7 minus 6 × 6.0."
+        },
+        {
+          "id": "o1",
+          "text": "3.9 hours",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Nobody can tell from this",
+          "correct": false,
+          "feedback": "Two averages and a joining date can."
+        }
+      ],
+      "explanation": "6 × 6.0 is 36. 7 × 5.7 is 39.9. The difference is Lea. This is a **differencing attack**: two harmless numbers, one private fact. And her manager knows exactly who joined in May.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "April",
+          "tone": "neutral",
+          "lines": [
+            "Team: 6 people",
+            "Average: 6.0 h"
+          ]
+        },
+        "right": {
+          "title": "May",
+          "tone": "neutral",
+          "lines": [
+            "Team: 7 people",
+            "Average: 5.7 h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "reid",
+      "type": "concept",
+      "title": "Take off the names. Still you.",
+      "body": "**Re-identification** means matching \"anonymous\" records back to people. In phone data from 1.5 million people, **four** points of place and time singled out 95% of them. The opposite is **k-anonymity**: in the data you look the same as at least k-1 others.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Singled out by 4 points",
+            "value": 95,
+            "tone": "bad"
+          },
+          {
+            "label": "Not singled out",
+            "value": 5
+          }
+        ],
+        "unit": "% of people",
+        "caption": "de Montjoye and others, 2013"
+      }
+    },
+    {
+      "id": "stats-lab",
+      "type": "simulate",
+      "prompt": "Give an employer sleep figures it can compare between groups, without exposing Lea or any other employee.",
+      "intro": "Teams have 4 to 60 people. Managers know who joined and left.",
+      "controls": [
+        {
+          "id": "min",
+          "label": "Smallest group shown",
+          "options": [
+            {
+              "id": "any",
+              "label": "Any size"
+            },
+            {
+              "id": "ten",
+              "label": "10 people or more"
+            },
+            {
+              "id": "huge",
+              "label": "All staff together, only"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "label": "Updated",
+          "options": [
+            {
+              "id": "live",
+              "label": "Live, any dates you like"
+            },
+            {
+              "id": "fixed",
+              "label": "Once a quarter, fixed groups"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "min": "any",
+            "when": "live"
+          },
+          "output": "Team of 6: 6.0 h. Team of 7: 5.7 h.\nHello, Lea.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Before Lea",
+              "tone": "neutral",
+              "lines": [
+                "6 people",
+                "6.0 h"
+              ]
+            },
+            "right": {
+              "title": "After Lea",
+              "tone": "bad",
+              "lines": [
+                "7 people",
+                "5.7 h"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "min": "any",
+            "when": "fixed"
+          },
+          "output": "A team of 4 is shown. Three of them compare notes\nat lunch, and the fourth is worked out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Last quarter",
+              "tone": "neutral",
+              "lines": [
+                "4 people",
+                "6.8 h"
+              ]
+            },
+            "right": {
+              "title": "This quarter",
+              "tone": "bad",
+              "lines": [
+                "4 people",
+                "5.9 h"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "min": "ten",
+            "when": "live"
+          },
+          "output": "\"All staff\" minus \"all but Lea's team\" is her team of 7.\nDo that for two dates, and Lea drops out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Group one",
+              "tone": "neutral",
+              "lines": [
+                "212 people",
+                "6.71 h"
+              ]
+            },
+            "right": {
+              "title": "Group two",
+              "tone": "bad",
+              "lines": [
+                "205 people",
+                "6.74 h"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "min": "ten",
+            "when": "fixed"
+          },
+          "output": "Same groups each quarter, none smaller than 10.\nMuch less to subtract. Still useful for planning.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Last quarter",
+              "tone": "good",
+              "lines": [
+                "48 people",
+                "6.6 h"
+              ]
+            },
+            "right": {
+              "title": "This quarter",
+              "tone": "good",
+              "lines": [
+                "48 people",
+                "6.5 h"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "min": "huge",
+            "when": "live"
+          },
+          "output": "Any dates you like: all staff on Monday, all staff\non Tuesday. One person joined in between.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Before Lea",
+              "tone": "neutral",
+              "lines": [
+                "211 people",
+                "6.72 h"
+              ]
+            },
+            "right": {
+              "title": "After Lea",
+              "tone": "bad",
+              "lines": [
+                "212 people",
+                "6.71 h"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "min": "huge",
+            "when": "fixed"
+          },
+          "output": "One number for 212 people. Safe,\nand there's nothing to compare it with.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Last quarter",
+              "tone": "warn",
+              "lines": [
+                "212 people",
+                "6.7 h"
+              ]
+            },
+            "right": {
+              "title": "This quarter",
+              "tone": "warn",
+              "lines": [
+                "212 people",
+                "6.7 h"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A minimum group size alone isn't enough, because overlapping groups can be subtracted. Limiting the *questions* matters as much as the answers. **Differential privacy** goes further: it adds measured noise, so no single person visibly changes a result."
+    },
+    {
+      "id": "infer",
+      "type": "choice",
+      "prompt": "An app stores no health data, \"only\" shopping lists. It learns that people who switch to unscented lotion and buy certain vitamins are often pregnant, and shows them prams. What has it created?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "A bug, since it stores no health data at all",
+          "correct": false,
+          "feedback": "It works perfectly. That's the uncomfortable bit."
+        },
+        {
+          "id": "o2",
+          "text": "A better recommendation, and nothing else",
+          "correct": false,
+          "feedback": "Ask the person whose mother saw the prams."
+        },
+        {
+          "id": "o1",
+          "text": "Sensitive data that nobody typed in",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Anonymous data, since it's a statistical guess",
+          "correct": false,
+          "feedback": "The guess is attached to a named account."
+        }
+      ],
+      "explanation": "It's a **sensitive inference**. In Europe, health data has extra protection as a \"special category\", and a guess about someone's health can count. The app didn't collect a secret, it *made* one. Ask what a feature can conclude, not only what it stores."
+    },
+    {
+      "id": "terms",
+      "type": "match",
+      "prompt": "Match each term to what it does for a person in a dataset.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Pseudonymised",
+          "right": "Name replaced, but someone holds the list"
+        },
+        {
+          "id": "p2",
+          "left": "Aggregated",
+          "right": "Counted together with others"
+        },
+        {
+          "id": "p3",
+          "left": "k-anonymity",
+          "right": "Looks like at least k-1 others"
+        },
+        {
+          "id": "p4",
+          "left": "Differential privacy",
+          "right": "Hides whether you were in it at all"
+        }
+      ],
+      "explanation": "Pseudonymised is the one people call \"anonymous\" by mistake. Swap Lea for `user_8812` and the row is still about one person, whose habits can give her away. For the company that can link the code back to Lea, it's still personal data under GDPR."
+    },
+    {
+      "id": "share",
+      "type": "swipe",
+      "prompt": "A period-tracking app makes extra money with its data. Which sentences in the plan should stop the meeting?",
+      "leftLabel": "Carry on",
+      "rightLabel": "Stop the meeting",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "\"It isn't health data, just dates\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Reports leave out groups under 50\"",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"Advertisers get a hashed email to match\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"Users choose to join a named study\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"We remove names and sell the rows\"",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "\"We publish one national average each year\"",
+          "side": "left"
+        }
+      ],
+      "explanation": "A hashed email is a nickname that everyone can compute, so matching is the whole point of it. In the US, the FTC has acted against health apps that shared data with advertisers. Laws vary, so ask someone who knows yours."
+    }
+  ],
+  "takeaway": "When you hear \"it's anonymous\", ask: \"could someone who knows this person find them in it, or work them out from two reports?\""
+}

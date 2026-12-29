@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "id": "signed-by-whom",
+  "kind": "lesson",
+  "title": "Signed by Whom, for What?",
+  "goal": "You'll be able to say what a signature really covers, and spot genuine signatures used wrongly.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "forty-clubs",
+      "type": "choice",
+      "prompt": "Rosette issues digital prize certificates for dog shows. Forty kennel clubs must be able to *check* them. The plan: sign with HMAC, and give each club the shared key. What goes wrong?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Any club can make its own certificates",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Clubs cannot check certificates offline",
+          "correct": false,
+          "feedback": "With the key they can. That is the trouble."
+        },
+        {
+          "id": "o3",
+          "text": "HMAC is too weak to use for certificates",
+          "correct": false,
+          "feedback": "HMAC is strong. It fits a different situation."
+        },
+        {
+          "id": "o4",
+          "text": "Each certificate can be checked only once",
+          "correct": false,
+          "feedback": "It can be checked as often as you like."
+        }
+      ],
+      "explanation": "With HMAC, the key that checks is the key that signs. Fine for *checking your own* links. Once outsiders must check, as with tickets, webhooks or certificates, use an **asymmetric** signature: a private key signs, a public one checks. The price: more computing, and public keys to publish and keep."
+    },
+    {
+      "id": "right-tool",
+      "type": "match",
+      "prompt": "Match each need to the right tool.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Only our own servers check it",
+          "right": "HMAC with one secret key"
+        },
+        {
+          "id": "p2",
+          "left": "Strangers must check it",
+          "right": "A signature with a private key"
+        },
+        {
+          "id": "p3",
+          "left": "Nobody else may read it",
+          "right": "Encryption"
+        },
+        {
+          "id": "p4",
+          "left": "Prove that it existed in May",
+          "right": "A trusted timestamp"
+        }
+      ],
+      "explanation": "Signing and encrypting get mixed up all the time. A signature hides nothing: everyone can read a signed certificate. And a signature alone does not say *when*, because the signer can type any date."
+    },
+    {
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Consumer key",
+            "icon": "🔑",
+            "tone": "warn"
+          },
+          {
+            "id": "n2",
+            "label": "Company token",
+            "icon": "🎫",
+            "tone": "bad"
+          },
+          {
+            "id": "n3",
+            "label": "Email system",
+            "icon": "📬",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "signs",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "\"valid!\"",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      },
+      "id": "who-what-why",
+      "type": "concept",
+      "title": "A valid signature answers three questions",
+      "body": "**Who** may sign this kind of thing? **Which bytes** are covered? **For what purpose?** Most signature bugs get the maths right and one of these wrong.\n\nIn 2023, intruders read government email with tokens signed by a stolen Microsoft key. That key was for *consumer* accounts. The email system took it for company ones."
+    },
+    {
+      "id": "wrapping",
+      "type": "simulate",
+      "prompt": "A company login arrives as signed XML (SAML). You own this test system. Get in as the director, using a genuine login note for *Marlowe*.",
+      "intro": "You cannot forge the signature. You can add things around the signed part.",
+      "controls": [
+        {
+          "id": "send",
+          "label": "You send",
+          "options": [
+            {
+              "id": "edit",
+              "label": "The note, name changed"
+            },
+            {
+              "id": "extra",
+              "label": "The real note, plus a fake one in front"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "label": "The app reads the name from",
+          "options": [
+            {
+              "id": "first",
+              "label": "The first note in the file"
+            },
+            {
+              "id": "signed",
+              "label": "The exact part that was checked"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "send": "edit"
+          },
+          "output": "The signature covers the name, and the name changed.\nRefused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited note",
+                "icon": "✏️"
+              },
+              {
+                "id": "n2",
+                "label": "Check",
+                "icon": "🔏",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "does not match",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "extra",
+            "read": "first"
+          },
+          "output": "Check: \"Marlowe's note is genuine.\" True.\nRead: the first note says \"Director\".\n\nWelcome, Director.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fake + real note",
+                "icon": "📑",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Check: real one",
+                "icon": "🔏",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Read: fake one",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "genuine",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "then reads",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "send": "extra",
+            "read": "signed"
+          },
+          "output": "The app uses only what was checked. It says \"Marlowe\".\nThe fake note is ignored.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fake + real note",
+                "icon": "📑"
+              },
+              {
+                "id": "n2",
+                "label": "Check: real one",
+                "icon": "🔏",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Read: same one",
+                "icon": "👤",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "genuine",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "then reads",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "This is **XML signature wrapping**. The signature was real and covered something else. The rule holds for every format: *use only what you verified*, and take it from the checker's result, not from the original message."
+    },
+    {
+      "id": "two-parsers",
+      "type": "spot",
+      "prompt": "This checks a SAML login and then reads the user's name. The signed part cannot change without breaking the signature, yet this was beaten. Tap the line that opens the gap.",
+      "language": "typescript",
+      "code": [
+        "function readLogin(xml: string, idpKey: Key) {",
+        "  const checked = parserA.parse(xml)",
+        "",
+        "  if (!hasValidSignature(checked, idpKey)) {",
+        "    throw new Error('bad signature')",
+        "  }",
+        "",
+        "  const login = parserB.parse(xml)",
+        "  return login.find('//Assertion/Subject/NameID')",
+        "}"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "Two parsers read one text, and attackers look for text they read *differently*. That is a **parser differential**. It broke the `ruby-saml` library in 2025. Parse once, and read only from the element whose signature was checked. Searching the whole document again would let a fake note back in."
+    },
+    {
+      "id": "purpose",
+      "type": "choice",
+      "prompt": "A site signs links with one key. The email-confirmation link holds `{ user: 7, exp }`. The password-reset link holds `{ user: 7, exp }` too, at a different address. What can go wrong?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A confirmation link can be used as a reset link",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The two links together reveal the signing key",
+          "correct": false,
+          "feedback": "Signatures do not leak the key like that."
+        },
+        {
+          "id": "o3",
+          "text": "A reset link will expire sooner than it should",
+          "correct": false,
+          "feedback": "Each has its own `exp`."
+        },
+        {
+          "id": "o4",
+          "text": "User 7 can change the link to work for user 8",
+          "correct": false,
+          "feedback": "Changing the user breaks the signature."
+        }
+      ],
+      "explanation": "The signed text does not say what it is *for*. Add a purpose, `{ use: \"reset\", ... }`, and check it, or use a key per purpose. The idea is called **domain separation**. Ask it of every signed thing: \"where else would this be accepted?\""
+    }
+  ],
+  "takeaway": "A valid signature says who signed and which bytes, never what for. Put the purpose inside, read only the part you checked, and give outsiders a public key."
+}

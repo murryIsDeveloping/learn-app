@@ -1,0 +1,657 @@
+{
+  "schemaVersion": 1,
+  "id": "ambitious-apps",
+  "title": "Before You Build It",
+  "tagline": "Every big idea brings its own trouble",
+  "description": "\"Let's hold balances.\" \"Make it work offline.\" \"Let an agent book it.\" Hear a big product idea, predict what it brings, learn the proper names, and know what to ask before anyone writes code.",
+  "icon": "🚀",
+  "color": "violet",
+  "category": "Cybersecurity",
+  "order": 66,
+  "prerequisites": [
+    "security-foundations",
+    "api-server-security"
+  ],
+  "units": [
+    {
+      "id": "money",
+      "title": "Money and Trust",
+      "description": "Checkouts, wallets, sellers and cash-outs: what changes when your app touches money.",
+      "icon": "💷",
+      "lessons": [
+        "take-cards",
+        "hold-balances",
+        "pay-sellers",
+        "sell-gift-cards",
+        "let-them-cash-out"
+      ],
+      "boss": "money-boss"
+    },
+    {
+      "id": "opening-up",
+      "title": "Opening Up",
+      "description": "Partner apps, plugins, webhooks, custom domains and company logins: letting strangers in on purpose.",
+      "icon": "🔌",
+      "lessons": [
+        "open-the-api",
+        "user-plugins",
+        "send-webhooks",
+        "white-label",
+        "company-login",
+        "trust-a-directory"
+      ],
+      "boss": "opening-boss"
+    },
+    {
+      "id": "live-everywhere",
+      "title": "Live and Everywhere",
+      "description": "Shared editing, offline mode, media, desktop apps and gadgets: software that leaves your server.",
+      "icon": "🛰️",
+      "lessons": [
+        "edit-together",
+        "work-offline",
+        "process-media",
+        "desktop-updates",
+        "connected-things"
+      ],
+      "boss": "everywhere-boss"
+    },
+    {
+      "id": "popular",
+      "title": "When It Gets Popular",
+      "description": "Rankings, scarce drops, more regions, support staff and buying a rival: the problems success brings.",
+      "icon": "📈",
+      "lessons": [
+        "rank-things",
+        "limited-drop",
+        "more-regions",
+        "support-superpowers",
+        "buy-a-company"
+      ],
+      "boss": "popular-boss"
+    },
+    {
+      "id": "sensitive",
+      "title": "Sensitive Ground",
+      "description": "Health, location, children, unreadable data and agents that spend: where mistakes hurt people.",
+      "icon": "🫀",
+      "lessons": [
+        "health-insights",
+        "who-is-nearby",
+        "kids-abroad",
+        "new-country",
+        "nobody-can-read-it",
+        "agent-that-buys"
+      ],
+      "boss": "project-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "PCI DSS",
+      "definition": "The card industry's security standard for anyone who stores, processes or transmits card data, or can affect its security."
+    },
+    {
+      "term": "PCI scope",
+      "definition": "The systems and people that PCI DSS applies to in your design. The best way to shrink it is to keep card numbers away from you."
+    },
+    {
+      "term": "E-skimming (Magecart)",
+      "definition": "A malicious script on a payment page that copies card details as people type them."
+    },
+    {
+      "term": "Token (payments)",
+      "definition": "A stand-in for a card number that only the payment provider can turn back into the card."
+    },
+    {
+      "term": "Double-entry ledger",
+      "definition": "A record in which every movement of value is written as entries that add up to zero, so money can't appear or vanish unnoticed."
+    },
+    {
+      "term": "Append-only",
+      "definition": "Data that is only ever added to. Mistakes are fixed with a new, opposite entry and not by editing."
+    },
+    {
+      "term": "Idempotency key",
+      "definition": "A unique ID sent with a request and all its retries, so that the server handles it only once."
+    },
+    {
+      "term": "Reconciliation",
+      "definition": "Comparing your own records with someone else's, such as the bank's, and explaining every difference."
+    },
+    {
+      "term": "Chargeback",
+      "definition": "A card payment that is reversed through the cardholder's bank after a dispute, often weeks later."
+    },
+    {
+      "term": "Reserve",
+      "definition": "Part of a seller's payout that a platform holds back for a while to cover refunds and chargebacks."
+    },
+    {
+      "term": "KYC / KYB",
+      "definition": "Know your customer, or know your business: checking who you are paying, and that you are allowed to."
+    },
+    {
+      "term": "Bust-out",
+      "definition": "Fraud in which someone builds a good record first, then takes as much as possible and disappears."
+    },
+    {
+      "term": "Bearer instrument",
+      "definition": "Something that belongs to whoever holds it, such as cash or a gift card code."
+    },
+    {
+      "term": "Token cracking",
+      "definition": "Guessing coupon, voucher or gift card codes in bulk until some of them work. An OWASP automated threat."
+    },
+    {
+      "term": "Cashing out",
+      "definition": "Turning stolen cards or accounts into goods, codes or money."
+    },
+    {
+      "term": "Account takeover (ATO)",
+      "definition": "Someone else gains control of a real user's account and uses its normal features."
+    },
+    {
+      "term": "Step-up authentication",
+      "definition": "Asking for a fresh, stronger identity check just before a risky action, even when the user is logged in."
+    },
+    {
+      "term": "Dynamic linking",
+      "definition": "Tying an approval to one exact amount and payee, so that changing either makes it invalid. Required for many online payments in the EU and UK."
+    },
+    {
+      "term": "Cooling-off period",
+      "definition": "A deliberate delay after a sensitive change, so that the real owner has time to object."
+    },
+    {
+      "term": "SIM swap",
+      "definition": "Moving a victim's phone number to the attacker's SIM card in order to receive their codes and calls."
+    },
+    {
+      "term": "Third-party integration risk",
+      "definition": "The damage an outside app or supplier can do with the access that you or your customers gave it."
+    },
+    {
+      "term": "Consent phishing",
+      "definition": "Tricking someone into approving a hostile app, so that no password needs to be stolen."
+    },
+    {
+      "term": "Exact return address",
+      "definition": "The one full address where a login may send a user back to an app. OAuth calls it a redirect URI. No wildcards."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "A program with real power that uses it for someone who isn't allowed to have it."
+    },
+    {
+      "term": "Kill switch",
+      "definition": "A prepared way to cut off one partner, feature or agent quickly without stopping everything else."
+    },
+    {
+      "term": "Ambient authority",
+      "definition": "Power that code has simply because of where it runs, without being handed it for a purpose."
+    },
+    {
+      "term": "Capability",
+      "definition": "An object or token that is both the permission and the means to do one specific thing."
+    },
+    {
+      "term": "Sandbox escape",
+      "definition": "Breaking out of the environment that was meant to contain untrusted code."
+    },
+    {
+      "term": "Egress proxy",
+      "definition": "A single guarded exit for outgoing requests that can refuse internal or unwanted addresses."
+    },
+    {
+      "term": "DNS rebinding",
+      "definition": "Changing where a name points between the moment it is checked and the moment it is used."
+    },
+    {
+      "term": "Replay",
+      "definition": "Sending a genuine, signed message again later. Signed timestamps and message IDs prevent it."
+    },
+    {
+      "term": "Thin event",
+      "definition": "A notification that says only what changed. The receiver asks for the details, and permissions are checked then."
+    },
+    {
+      "term": "Dangling DNS",
+      "definition": "A DNS record that still points to a service its owner no longer controls."
+    },
+    {
+      "term": "Subdomain takeover",
+      "definition": "Claiming the service that a dangling DNS record points to, and so controlling a page on someone else's name."
+    },
+    {
+      "term": "Public Suffix List",
+      "definition": "A shared list that tells browsers under which domains different people can register names, so that cookies don't cross between them."
+    },
+    {
+      "term": "SSO",
+      "definition": "Single sign-on. Staff log in to your app through their company's login."
+    },
+    {
+      "term": "SCIM",
+      "definition": "A standard for a company's directory to create, change and disable accounts in other apps."
+    },
+    {
+      "term": "Deprovisioning gap",
+      "definition": "The access that is left after someone's account is disabled elsewhere, such as open sessions, API keys and share links."
+    },
+    {
+      "term": "nOAuth",
+      "definition": "A nickname for account takeover in apps that identify Microsoft Entra users by an email claim that others can set."
+    },
+    {
+      "term": "Domain claim",
+      "definition": "A customer's statement that everyone with a certain email domain must use its login. It needs proof that the customer controls the domain."
+    },
+    {
+      "term": "Break-glass account",
+      "definition": "An emergency login for when the normal way in is down. Closely guarded, and loud when used."
+    },
+    {
+      "term": "CAEP",
+      "definition": "An OpenID standard for sending live security news between systems, such as 'this session was revoked'."
+    },
+    {
+      "term": "CRDT",
+      "definition": "Conflict-free replicated data type. Copies can be edited separately and always merge to the same result, with no server deciding."
+    },
+    {
+      "term": "Concurrent revocation",
+      "definition": "Removing someone's access while they are making changes elsewhere, with no agreed order of events."
+    },
+    {
+      "term": "Lease",
+      "definition": "Permission or data that stops working at a set time unless it is renewed."
+    },
+    {
+      "term": "Tombstone",
+      "definition": "A marker that says a record was deleted, so that an old copy can't bring it back."
+    },
+    {
+      "term": "Last writer wins",
+      "definition": "A conflict rule that keeps the latest write and silently drops the other one."
+    },
+    {
+      "term": "Decompression bomb",
+      "definition": "A small file that unpacks to an enormous size and exhausts memory or disk."
+    },
+    {
+      "term": "Code signature",
+      "definition": "Proof that a file was approved by the holder of a signing key and hasn't changed since."
+    },
+    {
+      "term": "Rollback attack",
+      "definition": "Offering an old, genuinely signed version that has known holes."
+    },
+    {
+      "term": "Freeze attack",
+      "definition": "Hiding the existence of updates, so that a device stays on an old version."
+    },
+    {
+      "term": "Device identity",
+      "definition": "A key that is unique to one physical device, so that one opened device doesn't expose the others."
+    },
+    {
+      "term": "Support period",
+      "definition": "The time for which a manufacturer promises security updates. UK law makes makers of consumer smart products publish it. EU law sets a minimum from December 2027."
+    },
+    {
+      "term": "Goodhart's law",
+      "definition": "When a measure becomes a target, it stops being a good measure."
+    },
+    {
+      "term": "Sybil attack",
+      "definition": "One person posing as many, to gain influence in a system that counts identities."
+    },
+    {
+      "term": "Review ring",
+      "definition": "A group of real accounts that praise each other in turn."
+    },
+    {
+      "term": "Data poisoning",
+      "definition": "Feeding false examples to a system that learns, in order to steer what it does."
+    },
+    {
+      "term": "Denial of inventory",
+      "definition": "Holding stock without buying it, so that nobody else can."
+    },
+    {
+      "term": "Scalping",
+      "definition": "Buying scarce goods, usually with bots, to resell them at a higher price."
+    },
+    {
+      "term": "Sniping",
+      "definition": "Acting at the last possible moment so that others can't respond."
+    },
+    {
+      "term": "Shill bidding",
+      "definition": "Fake bids that push up the price of an auction."
+    },
+    {
+      "term": "Waiting room",
+      "definition": "A queue that lets visitors in at a controlled rate. Its pass must be checked by the server that sells."
+    },
+    {
+      "term": "Replication lag",
+      "definition": "The time between a write in one place and its arrival in a copy elsewhere."
+    },
+    {
+      "term": "Split brain",
+      "definition": "Two parts of a system both believe they are in charge and make decisions that conflict."
+    },
+    {
+      "term": "Fail closed",
+      "definition": "Refusing an action when the check that should allow it can't be made."
+    },
+    {
+      "term": "Data residency",
+      "definition": "Where data is stored. Backups, logs and access from other countries count too when you make promises about it."
+    },
+    {
+      "term": "Impersonation",
+      "definition": "Acting as another user in a way the system can't tell from the real one."
+    },
+    {
+      "term": "Delegation",
+      "definition": "Acting on behalf of another user, with both identities recorded."
+    },
+    {
+      "term": "Insider risk",
+      "definition": "Harm by someone who has legitimate access, such as a curious or bribed employee."
+    },
+    {
+      "term": "Due diligence",
+      "definition": "Checking what you are really buying before a deal is signed, including past break-ins and promises to users."
+    },
+    {
+      "term": "Re-identification",
+      "definition": "Matching data without names back to the people it came from."
+    },
+    {
+      "term": "Differencing attack",
+      "definition": "Subtracting two harmless statistics to reveal one person's value."
+    },
+    {
+      "term": "k-anonymity",
+      "definition": "A property of a dataset in which each person looks the same as at least k-1 others."
+    },
+    {
+      "term": "Differential privacy",
+      "definition": "Adding measured noise to results so that nobody can tell whether one person's data was included."
+    },
+    {
+      "term": "Pseudonymised data",
+      "definition": "Data with names replaced by codes. For whoever can link the codes back to people, it is still personal data under GDPR."
+    },
+    {
+      "term": "Sensitive inference",
+      "definition": "A private fact, such as a pregnancy, that a system works out from harmless data."
+    },
+    {
+      "term": "Trilateration",
+      "definition": "Finding a position from the distances to several known points."
+    },
+    {
+      "term": "Intimate threat",
+      "definition": "An attacker who is close to the victim, such as a partner or relative, and may know their passwords and habits."
+    },
+    {
+      "term": "Age assurance",
+      "definition": "Methods to estimate or verify a user's age. The aim is a yes or no, not a pile of identity documents."
+    },
+    {
+      "term": "Privacy by default",
+      "definition": "The most private settings apply unless the user chooses otherwise."
+    },
+    {
+      "term": "DPIA",
+      "definition": "Data protection impact assessment. A written look at what you collect, why, and who could be harmed."
+    },
+    {
+      "term": "End-to-end encryption (E2EE)",
+      "definition": "Only the people communicating hold the keys. The service in between can't read the content."
+    },
+    {
+      "term": "Recovery key",
+      "definition": "A spare key for encrypted data. Whoever holds it can get in."
+    },
+    {
+      "term": "Key transparency",
+      "definition": "A public, checkable record of users' keys, so that a server can't secretly swap one."
+    },
+    {
+      "term": "Metadata",
+      "definition": "Data about data: who, when, where, how much. Often revealing without any content."
+    },
+    {
+      "term": "Mandate",
+      "definition": "A clear, limited permission for an agent to act: what, how much, until when."
+    },
+    {
+      "term": "Reversible action",
+      "definition": "An action that can be undone cheaply. Good agents prefer them."
+    }
+  ],
+  "sources": [
+    {
+      "title": "PCI Security Standards Council: FAQ on SAQ A eligibility for e-commerce",
+      "url": "https://blog.pcisecuritystandards.org/faq-clarifies-new-saq-a-eligibility-criteria-for-e-commerce-merchants"
+    },
+    {
+      "title": "OWASP: Automated Threats to Web Applications",
+      "url": "https://owasp.org/www-project-automated-threats-to-web-applications/"
+    },
+    {
+      "title": "Stripe Docs: Risk and liability management with Connect",
+      "url": "https://docs.stripe.com/connect/risk-management"
+    },
+    {
+      "title": "Stripe: Chargeback time limits in the UK",
+      "url": "https://stripe.com/resources/more/chargeback-time-limits-in-the-uk"
+    },
+    {
+      "title": "Modern Treasury: Enforcing immutability in a double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    },
+    {
+      "title": "NBC News: Synapse trustee reports $85 million shortfall",
+      "url": "https://www.nbcnews.com/business/business-news/synapse-bankruptcy-trustee-says-85-million-customer-savings-missing-fi-rcna156108"
+    },
+    {
+      "title": "European Banking Authority Q&A on dynamic linking",
+      "url": "https://www.eba.europa.eu/single-rule-book-qa/qna/view/publicId/2018_4435"
+    },
+    {
+      "title": "NIST SP 800-63B-4: Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html"
+    },
+    {
+      "title": "Google Threat Intelligence: Data theft from Salesforce via Salesloft Drift",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift"
+    },
+    {
+      "title": "Node.js documentation: vm",
+      "url": "https://nodejs.org/api/vm.html"
+    },
+    {
+      "title": "Figma: How to build a plugin system on the web",
+      "url": "https://www.figma.com/blog/how-we-built-the-figma-plugin-system/"
+    },
+    {
+      "title": "OWASP: Server-Side Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "Standard Webhooks specification",
+      "url": "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
+    },
+    {
+      "title": "Microsoft: Prevent dangling DNS entries and subdomain takeover",
+      "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover"
+    },
+    {
+      "title": "Public Suffix List: Learn more",
+      "url": "https://publicsuffix.org/learn/"
+    },
+    {
+      "title": "IETF RFC 7644: SCIM Protocol",
+      "url": "https://datatracker.ietf.org/doc/html/rfc7644"
+    },
+    {
+      "title": "Microsoft: Secure applications by validating claims",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation"
+    },
+    {
+      "title": "OpenID Foundation: CAEP 1.0",
+      "url": "https://openid.net/specs/openid-caep-1_0.html"
+    },
+    {
+      "title": "Yjs documentation: FAQ",
+      "url": "https://docs.yjs.dev/api/faq"
+    },
+    {
+      "title": "Ink & Switch: Keyhive, access control for local-first software",
+      "url": "https://www.inkandswitch.com/project/keyhive/"
+    },
+    {
+      "title": "OWASP: WebSocket Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "Red Hat: CVE-2023-4863 (libwebp)",
+      "url": "https://access.redhat.com/security/cve/cve-2023-4863"
+    },
+    {
+      "title": "The Update Framework: Security",
+      "url": "https://theupdateframework.io/docs/security/"
+    },
+    {
+      "title": "Electron documentation: Security",
+      "url": "https://www.electronjs.org/docs/latest/tutorial/security"
+    },
+    {
+      "title": "UK Product Security Regulations 2023, Schedule 1",
+      "url": "https://www.legislation.gov.uk/uksi/2023/1007/schedule/1/made"
+    },
+    {
+      "title": "European Commission: Cyber Resilience Act reporting",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting"
+    },
+    {
+      "title": "FTC: Rule on consumer reviews and testimonials, questions and answers",
+      "url": "https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers"
+    },
+    {
+      "title": "AWS: How DynamoDB global tables work",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
+    },
+    {
+      "title": "ICO: International transfers, quick reference FAQs",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/quick-reference-faqs"
+    },
+    {
+      "title": "IETF RFC 8693: OAuth 2.0 Token Exchange",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8693"
+    },
+    {
+      "title": "Okta: Root cause of the support system breach",
+      "url": "https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/"
+    },
+    {
+      "title": "New York DFS: Report on the 2020 Twitter incident",
+      "url": "https://www.dfs.ny.gov/reports_and_publications/press_releases/pr202010141"
+    },
+    {
+      "title": "FTC: Complaint against Marriott and Starwood",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/1923022marriottcomplaint_0.pdf"
+    },
+    {
+      "title": "de Montjoye and others: Unique in the Crowd (2013)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3607247"
+    },
+    {
+      "title": "NIST SP 800-226: Evaluating Differential Privacy Guarantees",
+      "url": "https://csrc.nist.gov/pubs/sp/800/226/final"
+    },
+    {
+      "title": "FTC: Updated Health Breach Notification Rule",
+      "url": "https://www.ftc.gov/business-guidance/blog/2024/04/updated-ftc-health-breach-notification-rule-puts-new-provisions-place-protect-users-health-apps"
+    },
+    {
+      "title": "TechCrunch: Dating apps allowed trilateration of users",
+      "url": "https://techcrunch.com/2024/07/31/bumble-and-hinge-allowed-stalkers-to-pinpoint-users-locations-down-to-2-meters-researchers-say"
+    },
+    {
+      "title": "NPR: Strava heatmap and military bases",
+      "url": "https://www.npr.org/sections/thetwo-way/2018/01/29/581597949/pentagon-reviews-gps-data-after-soldiers-strava-tracks-are-seemingly-exposed"
+    },
+    {
+      "title": "ICO: Children's Code standards",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/code-standards/"
+    },
+    {
+      "title": "US Federal Register: Children's Online Privacy Protection Rule",
+      "url": "https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule"
+    },
+    {
+      "title": "OAIC: Social media minimum age",
+      "url": "https://www.oaic.gov.au/privacy/privacy-legislation/related-legislation/social-media-minimum-age"
+    },
+    {
+      "title": "OAIC: Notifiable Data Breaches scheme",
+      "url": "https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/preventing-preparing-for-and-responding-to-data-breaches/data-breach-preparation-and-response/part-4-notifiable-data-breach-ndb-scheme"
+    },
+    {
+      "title": "Apple Platform Security: Advanced Data Protection",
+      "url": "https://support.apple.com/guide/security/sec973254c5f"
+    },
+    {
+      "title": "WhatsApp: Key transparency",
+      "url": "https://engineering.fb.com/2023/04/13/security/whatsapp-key-transparency/"
+    },
+    {
+      "title": "AP2: Agent Payments Protocol specification",
+      "url": "https://ap2-protocol.org/ap2/specification/"
+    },
+    {
+      "title": "Draft Online Safety (Restriction on Access to Services by Children Under 16) Regulations 2027",
+      "url": "https://www.legislation.gov.uk/ukdsi/2027/9780348289893"
+    },
+    {
+      "title": "EU Court of Justice: EDPS v SRB, C-413/23 P",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62023CJ0413"
+    },
+    {
+      "title": "EU Cyber Resilience Act, Regulation 2024/2847",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj"
+    },
+    {
+      "title": "UK GDPR, Article 33: telling the regulator about a breach",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+    },
+    {
+      "title": "UK GDPR, Article 8A: new purposes",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/8A"
+    },
+    {
+      "title": "IETF RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700.html"
+    },
+    {
+      "title": "NIST NVD: CVE-2023-6605 (FFmpeg playlists)",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-6605"
+    },
+    {
+      "title": "EDPB: Guidelines 05/2021 on international transfers",
+      "url": "https://www.edpb.europa.eu/documents/guideline/guidelines-052021-on-the-interplay-between-the-application-of-article-3-and-the_en"
+    },
+    {
+      "title": "UK GDPR, Article 35: data protection impact assessment",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/35"
+    }
+  ]
+}

@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "id": "power-boss",
+  "kind": "boss",
+  "title": "Boss: The Borrowed Crown",
+  "goal": "You'll be able to untangle whose power an unfamiliar platform is using.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "**Curio** lets museum staff build apps on shared collections data. An app called Loan Desk does what the brief says. Which questions does this brief raise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whose rights does the 02:00 job use, with nobody there?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Can visitors reach insurance values through her access?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Who decided where an export may be written?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Can a stolen visitor session open the staff pages?",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Can visitors change loan records through her access?",
+          "correct": false
+        }
+      ],
+      "explanation": "Three borrowed powers: a job with no viewer, a page that runs as a curator and takes any ID, and a service that writes where it's told. Visitors have no session to steal, and the page can only read.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Nightly job",
+            "icon": "🌙",
+            "detail": "02:00: gathers all loans and insurance values into the app's table"
+          },
+          {
+            "label": "Public page",
+            "icon": "🖼️",
+            "detail": "No sign-in. Shows the record whose ID is in the address. Runs as Ines, the curator who built it, read-only"
+          },
+          {
+            "label": "Export button",
+            "icon": "📤",
+            "detail": "Staff type a folder. The platform's export service writes a PDF there"
+          }
+        ]
+      }
+    },
+    {
+      "id": "job-identity",
+      "type": "choice",
+      "prompt": "A nightly job gathers loan data for a museum app. The team wants \"run as viewer everywhere\". What should the job run as?",
+      "options": [
+        {
+          "id": "c",
+          "text": "The last person who opened the app",
+          "correct": false,
+          "feedback": "A random person's rights, used while they sleep. Hard to explain in an audit."
+        },
+        {
+          "id": "d",
+          "text": "The platform, because no viewer is involved",
+          "correct": false,
+          "feedback": "The platform can reach everything. That's the biggest identity in the building."
+        },
+        {
+          "id": "a",
+          "text": "Its own identity, granted loans only",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The curator who wrote it, until she leaves",
+          "correct": false,
+          "feedback": "Then the job has all her access, and dies or lingers when she goes."
+        }
+      ],
+      "explanation": "No viewer means no viewer rights to borrow. Give the job a narrow identity of its own. And note the consequence: whatever it stores was never filtered for any reader, so the check must happen when people read."
+    },
+    {
+      "id": "loan-lab",
+      "type": "simulate",
+      "prompt": "Let any staff member use the loans list. Insurance values must reach the registrar here, reach nobody who may not see them, and not be stored needlessly.",
+      "intro": "The nightly job fills the table. Jo, a gallery assistant, may see loans but not values. The registrar may see both.",
+      "controls": [
+        {
+          "id": "job",
+          "label": "The nightly job may read",
+          "options": [
+            {
+              "id": "all",
+              "label": "Loans and values"
+            },
+            {
+              "id": "loans",
+              "label": "Loans only"
+            }
+          ]
+        },
+        {
+          "id": "values",
+          "label": "Values are shown",
+          "options": [
+            {
+              "id": "table",
+              "label": "From the app's table"
+            },
+            {
+              "id": "live",
+              "label": "Asked live, as the viewer"
+            },
+            {
+              "id": "never",
+              "label": "Never"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "job": "all",
+            "values": "table"
+          },
+          "output": "Jo sees: 'Sunflowers, on loan, insured for 9 million.'\nThe job had the right to read it. Jo doesn't.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Values",
+                "icon": "💎"
+              },
+              {
+                "id": "n2",
+                "label": "App's table",
+                "icon": "🗄️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Jo",
+                "icon": "🧑‍🎨",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Registrar",
+                "icon": "🗂️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "copied",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "sees values",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "via table",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "job": "all",
+            "values": "live"
+          },
+          "output": "Jo sees no values. The registrar does.\nBut nine thousand values still sit in a table nobody needs.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Values",
+                "icon": "💎"
+              },
+              {
+                "id": "n2",
+                "label": "App's table",
+                "icon": "🗄️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Jo",
+                "icon": "🧑‍🎨",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Registrar",
+                "icon": "🗂️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "copied",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "loans only",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "live, as herself",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "job": "all",
+            "values": "never"
+          },
+          "output": "Nobody sees values.\nThey still sit in the table, waiting for the next feature.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Values",
+                "icon": "💎"
+              },
+              {
+                "id": "n2",
+                "label": "App's table",
+                "icon": "🗄️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Jo",
+                "icon": "🧑‍🎨",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Registrar",
+                "icon": "🗂️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "copied",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "loans only",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "not available",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "job": "loans",
+            "values": "table"
+          },
+          "output": "The table has no values to show.\nJo is fine. The registrar is annoyed.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Values",
+                "icon": "💎"
+              },
+              {
+                "id": "n2",
+                "label": "App's table",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Jo",
+                "icon": "🧑‍🎨",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Registrar",
+                "icon": "🗂️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "not copied",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "loans only",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "not available",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "job": "loans",
+            "values": "live"
+          },
+          "output": "Jo sees the loans. The registrar also sees values, checked as she asks.\nNothing extra is stored.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Values",
+                "icon": "💎"
+              },
+              {
+                "id": "n2",
+                "label": "App's table",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Jo",
+                "icon": "🧑‍🎨",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Registrar",
+                "icon": "🗂️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "not copied",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "loans only",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "live, as herself",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "job": "loans",
+            "values": "never"
+          },
+          "output": "Jo sees the loans. The registrar has to look values up elsewhere.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Values",
+                "icon": "💎"
+              },
+              {
+                "id": "n2",
+                "label": "App's table",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Jo",
+                "icon": "🧑‍🎨",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Registrar",
+                "icon": "🗂️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "not copied",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "loans only",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n4",
+                "label": "not available",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Store what everyone may see. Ask live, as the viewer, for what only some may see. Hiding values while still copying them works until somebody adds a \"show all columns\" button."
+    },
+    {
+      "id": "curio-code",
+      "type": "spot",
+      "prompt": "This handler serves a museum's public page. Its data client runs as the curator who built it. Every field of a location is public. Tap the line that lets a visitor reach a kind of data the page was never meant to show.",
+      "language": "typescript",
+      "code": [
+        "// client runs as the app's owner",
+        "const db = platform.client({ runAs: 'owner' })",
+        "",
+        "app.get('/where', async (req, res) => {",
+        "  const table = req.query.table ?? 'locations'",
+        "  const id = Number(req.query.id)",
+        "  const row = await db.get(table, id)",
+        "  if (!row) return res.sendStatus(404)",
+        "  res.json(row)",
+        "})"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Running as owner is fine for a fixed question. Letting the caller choose the *table* turns it into any question. A free `id` is fine, since every location is public here. So is returning the whole row, *while* the table is `locations`. With a free table, it hands over insurance values. Hard-code the table."
+    },
+    {
+      "id": "crown-combo",
+      "type": "choice",
+      "prompt": "Four parts of a museum app, each fine on its own review sheet. Which pair makes a leak that neither part makes alone?",
+      "options": [
+        {
+          "id": "b",
+          "text": "The nightly job and the staff page",
+          "correct": false,
+          "feedback": "The staff page asks live, as the person looking. What the job stored never reaches it."
+        },
+        {
+          "id": "a",
+          "text": "The nightly job and the public page",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The public page and the export",
+          "correct": false,
+          "feedback": "The export holds loans only, and lands in a fixed staff folder. No public page looks there."
+        },
+        {
+          "id": "d",
+          "text": "The nightly job and the export",
+          "correct": false,
+          "feedback": "Both write to places only staff can open, and the export leaves the values out."
+        }
+      ],
+      "explanation": "The job stores values in a table \"only the app\" uses. The page shows rows of that table to anyone with an ID. Two teams, two sensible reviews, one leak. When you review a part, ask who else reads the place it writes to.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Nightly job",
+            "icon": "🌙",
+            "detail": "Copies loans and insurance values into the app's table"
+          },
+          {
+            "label": "Public page",
+            "icon": "🖼️",
+            "detail": "No sign-in. Shows any row of that table by its ID"
+          },
+          {
+            "label": "Staff page",
+            "icon": "🗂️",
+            "detail": "Asks for values live, as the person looking"
+          },
+          {
+            "label": "Export",
+            "icon": "📤",
+            "detail": "Fixed report of loans, without values, to a fixed staff folder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "name-it",
+      "type": "match",
+      "prompt": "Match what happened on a platform to its proper name.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A service writes to a path a caller chose, using its own rights",
+          "right": "Confused deputy"
+        },
+        {
+          "id": "b",
+          "left": "A server's role applies to every request it makes",
+          "right": "Ambient authority"
+        },
+        {
+          "id": "c",
+          "left": "A token says \"app X, for Dana\"",
+          "right": "Delegation"
+        },
+        {
+          "id": "d",
+          "left": "A user is tricked into clicking Allow for a bad app",
+          "right": "Consent phishing"
+        }
+      ],
+      "explanation": "Ambient authority is the condition, confused deputy is what goes wrong because of it. If a token named only Dana, that would be impersonation."
+    },
+    {
+      "id": "review",
+      "type": "scenario",
+      "prompt": "Steer a design review for a museum app. Ines, its curator, says: \"Run it as me. I've got access to everything, so nothing breaks.\"",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Ines wants the public page to run with her rights. You say:",
+          "choices": [
+            {
+              "text": "Let's list the facts the public page needs, and let it read exactly those.",
+              "next": "store",
+              "quality": "good",
+              "feedback": "You turned a permission debate into a list. The list has two items."
+            },
+            {
+              "text": "Fine. It only reads, so nobody can damage anything.",
+              "next": "readonly",
+              "quality": "ok",
+              "feedback": "True. It also puts everything she can read one address away."
+            },
+            {
+              "text": "No app should run as its owner. People sign in, or they don't use it.",
+              "next": "blocked",
+              "quality": "bad",
+              "feedback": "Too strict. Visitors have no account to run as, so the page dies, or moves somewhere you can't see."
+            }
+          ]
+        },
+        {
+          "id": "readonly",
+          "text": "She adds a search box \"so people can explore\". It runs as her, read-only. You say:",
+          "choices": [
+            {
+              "text": "Then visitors can read what you can. Fixed questions only.",
+              "next": "store",
+              "quality": "good",
+              "feedback": "That's the point she needed: steering, not writing, was the problem."
+            },
+            {
+              "text": "Good idea. We'll add a rate limit.",
+              "next": "leaked",
+              "quality": "bad",
+              "feedback": "Sensible against scraping. One search is enough for one lender's address."
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "text": "Good. Next, the nightly job copies lender contacts into the app's table \"in case we need them\". You say:",
+          "choices": [
+            {
+              "text": "Leave them out. Staff can look them up live.",
+              "next": "won",
+              "quality": "good",
+              "feedback": "Data you never copied can't lose its rules."
+            },
+            {
+              "text": "Keep them in a separate column that only the staff page is allowed to show.",
+              "next": "leaked",
+              "quality": "bad",
+              "feedback": "The rule now lives in one app's code. The table has the addresses, and the next page forgets the rule."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "won",
+          "title": "Two facts, no crown",
+          "text": "The page answers one fixed question. The job stores only what everyone may see.",
+          "success": true
+        },
+        {
+          "id": "leaked",
+          "title": "Full tour of the vault",
+          "text": "A visitor finds the lenders' home addresses within a week.",
+          "success": false
+        },
+        {
+          "id": "blocked",
+          "title": "Shadow museum",
+          "text": "Ines rebuilds it on a personal account, with an exported spreadsheet.",
+          "success": false
+        }
+      ],
+      "explanation": "Owner's rights are acceptable when what comes out is fixed and small. They're not when users can steer. A flat ban tends to push the work somewhere with no controls at all."
+    },
+    {
+      "id": "first-ask",
+      "type": "choice",
+      "prompt": "A team is about to build a platform where museum staff write apps on shared collections data. You get one question at the kickoff. Which finds the most risk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "When an app reads and saves, whose rights apply later?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Will every single request to the platform be authenticated?",
+          "correct": false,
+          "feedback": "It will be. The leaks in this unit all passed authentication."
+        },
+        {
+          "id": "c",
+          "text": "Which OAuth library will the platform team choose?",
+          "correct": false,
+          "feedback": "It matters, but a perfect library still carries whatever rights you decide on."
+        },
+        {
+          "id": "d",
+          "text": "Can we encrypt the collections database at rest?",
+          "correct": false,
+          "feedback": "Worth having. Apps read the decrypted data anyway."
+        }
+      ],
+      "explanation": "It forces an answer on identity *and* on storage. \"The viewer's, for the read\" is half an answer. The silence after \"and after it's saved?\" is the most useful part of the meeting."
+    }
+  ],
+  "takeaway": "Ask \"and after it's saved?\" whenever someone says an app runs with the user's own permissions.",
+  "mission": {
+    "title": "Find the switch in a real product",
+    "brief": "Real platforms had to answer the viewer or owner question. Seeing their wording helps you explain it to others.",
+    "minutes": 20,
+    "steps": [
+      "Open the public docs of one platform: Google Apps Script web apps, Power Apps connections, or PostgreSQL views (`security_invoker`).",
+      "Find who the code runs as by default, and how to change it.",
+      "Find any warning about what users get when an app or connection is shared.",
+      "Write two sentences: the default, and who could be surprised by it."
+    ],
+    "done": "Two sentences you could paste into a design discussion, with the link to the page."
+  }
+}

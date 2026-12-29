@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "id": "tests-as-spec",
+  "kind": "lesson",
+  "title": "The test that can't fail",
+  "goal": "You'll be able to demand security tests that really prove a rule, and spot ones that don't.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "wrong-url",
+      "type": "spot",
+      "prompt": "The app's route is `GET /invoices/:id`. This test stays green even with the permission check deleted. Tap the line that makes it worthless.",
+      "language": "typescript",
+      "code": [
+        "test(\"others can't read my invoice\", async () => {",
+        "  const mine = await seedInvoice({ owner: \"ana\" });",
+        "  const ben = await loginAs(\"ben\");",
+        "",
+        "  const res = await ben.get(\"/invoice/\" + mine.id);",
+        "",
+        "  expect(res.status).toBe(404);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`/invoice` isn't a route, so **everybody** gets a 404, Ana included. The assertion looks guilty but is right for the real URL. A test that passes for the wrong reason is called **vacuous**, and agents write them with great confidence.",
+      "hint": "Compare the test with the route in the question."
+    },
+    {
+      "id": "control",
+      "type": "concept",
+      "title": "Ask for the matching yes",
+      "body": "Every 'no' test needs a 'yes' test beside it: same URL, same record, right user, 200. That's a **positive control**. If the yes fails, the no proved nothing. Ask for both whenever an agent writes tests for its own code.",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "const url = \"/invoices/\" + mine.id;",
+          "",
+          "expect((await ana.get(url)).status)",
+          "  .toBe(200); // the control",
+          "expect((await ben.get(url)).status)",
+          "  .toBe(404); // the rule"
+        ],
+        "caption": "A typo in `url` now breaks the first check"
+      }
+    },
+    {
+      "id": "pick-tests",
+      "type": "simulate",
+      "prompt": "Pick tests that catch both broken versions of an invoice route: one with no ownership check, one that refuses everybody.",
+      "intro": "An agent might hand you either version. Choose who gets refused in the test, and what you check for the owner.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "The refused request",
+          "options": [
+            {
+              "id": "other",
+              "label": "A customer, for another's invoice"
+            },
+            {
+              "id": "anon",
+              "label": "Someone not signed in"
+            },
+            {
+              "id": "ghost",
+              "label": "A customer, for a made-up ID"
+            }
+          ]
+        },
+        {
+          "id": "control",
+          "label": "For the owner, check",
+          "options": [
+            {
+              "id": "no",
+              "label": "Nothing"
+            },
+            {
+              "id": "soft",
+              "label": "That nothing crashes"
+            },
+            {
+              "id": "yes",
+              "label": "Status 200 and the invoice"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "other",
+            "control": "yes"
+          },
+          "output": "Wrong customer refused, right customer served.\nNeither broken version survives.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test goes red",
+                "tone": "good"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test goes red",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "other",
+            "control": "soft"
+          },
+          "output": "Ownership is tested.\nThe owner gets a polite 403. Nothing crashed, so the test is happy.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test goes red",
+                "tone": "good"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test stays green",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "other"
+          },
+          "output": "Ownership is tested.\nBut a route that refuses the whole world also passes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test goes red",
+                "tone": "good"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test stays green",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "ghost",
+            "control": "yes"
+          },
+          "output": "The made-up invoice gives a 404. Of course it does: there's nothing there.\nBen can still open Ana's real one.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test stays green",
+                "tone": "bad"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test goes red",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "anon",
+            "control": "yes"
+          },
+          "output": "You'd notice a dead route.\nYou still wouldn't notice Ben reading Ana's invoice.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test stays green",
+                "tone": "bad"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test goes red",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "ghost"
+          },
+          "output": "A 404 for something that doesn't exist.\nBoth broken versions manage that.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test stays green",
+                "tone": "bad"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test stays green",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "anon"
+          },
+          "output": "Both broken versions pass.\nThe login stopped the visitor, so ownership was never tested.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Version with no owner check",
+                "icon": "🕳️",
+                "detail": "Test stays green",
+                "tone": "bad"
+              },
+              {
+                "label": "Version that refuses everyone",
+                "icon": "🧱",
+                "detail": "Test stays green",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The useful visitor is a real customer, asking for a real invoice that isn't theirs. A signed-out visitor tests the login. A made-up ID tests nothing much. And 'doesn't crash' is a very low bar for the owner, who would like to see the invoice."
+    },
+    {
+      "id": "red-first",
+      "type": "order",
+      "prompt": "An endpoint has no ownership check yet, and an agent is about to add one. Order the steps so that the test proves something.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Write the wrong-user test"
+        },
+        {
+          "id": "b",
+          "text": "Run it and watch it fail"
+        },
+        {
+          "id": "c",
+          "text": "Add the ownership check"
+        },
+        {
+          "id": "d",
+          "text": "Run the same test and watch it pass"
+        },
+        {
+          "id": "e",
+          "text": "Remove the check once, to see red again"
+        }
+      ],
+      "explanation": "Seeing it fail **before** the fix is the step people skip. Without it you don't know the test can fail. The last step proves that the check made it pass, and not something else that changed along the way."
+    },
+    {
+      "id": "side-effect",
+      "type": "choice",
+      "prompt": "A test expects 403 when Ben deletes Ana's photo. It passes. Ana's photo is gone anyway. What should the test also have done?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check that the photo is still there afterwards",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Check for 404 so that Ben learns nothing",
+          "correct": false,
+          "feedback": "A debate worth having, but the photo would be just as gone."
+        },
+        {
+          "id": "c",
+          "text": "Send the request again to check for repeats",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Run as Ana first, to check she can delete it",
+          "correct": false,
+          "feedback": "A good control, and it misses this bug."
+        }
+      ],
+      "explanation": "The code deleted first and checked second. The reply said no and the database said yes. For anything that **changes** data, test the state afterwards, not only the status code."
+    },
+    {
+      "id": "demand",
+      "type": "multi",
+      "prompt": "An agent is adding 'cancel my subscription'. Which tests check something you'd never notice by clicking through the feature yourself?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Another customer's ID: 404, and still subscribed",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Expired session: 401, and nothing is cancelled",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Cancel twice: one cancellation, one refund",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The owner cancels: 200, and the plan ends",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The owner reloads: the plan shows as cancelled",
+          "correct": false
+        }
+      ],
+      "explanation": "The good ones name a wrong situation **and** what must not have changed: **negative tests**. The two owner tests are worth having, as the matching yes. But they come for free, since agents test what you asked about. Nobody asks about the refund that happens twice."
+    }
+  ],
+  "takeaway": "Ask for it like this: 'Write the wrong-user test first and show me it failing. Pair it with a test where the right user succeeds.'"
+}

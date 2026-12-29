@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "share-a-link",
+  "kind": "lesson",
+  "title": "\"Anyone with the link can view\"",
+  "goal": "You'll be able to design share links that can end, and that show only what was meant.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "predict",
+      "type": "choice",
+      "prompt": "Planroom lets architects share drawings by link, without a login. The code in the link is long and random. A link goes to a client. Two years later, who can open it?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Only devices that opened it at the time",
+          "correct": false,
+          "feedback": "Nothing ties it to a device unless you build that."
+        },
+        {
+          "id": "o2",
+          "text": "Only the client, whose address is on record",
+          "correct": false,
+          "feedback": "The link doesn't ask who is holding it."
+        },
+        {
+          "id": "o1",
+          "text": "Anybody who has ever come across it",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Nobody, as random codes stop being valid",
+          "correct": false,
+          "feedback": "They don't rust, unless you build in rust."
+        }
+      ],
+      "explanation": "It's a **capability URL**: having the address *is* the permission. That's a perfectly good design, as long as you know what you chose. It gets passed on, ends up in chat logs and browser history, and stays valid until something ends it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Architect",
+            "icon": "📐"
+          },
+          {
+            "id": "n2",
+            "label": "Client",
+            "icon": "🏠"
+          },
+          {
+            "id": "n3",
+            "label": "Builder's chat",
+            "icon": "💬"
+          },
+          {
+            "id": "n4",
+            "label": "Browser history",
+            "icon": "🕰️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "sends",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "forwards",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "stays",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sas",
+      "type": "concept",
+      "title": "One link, a whole storage account",
+      "body": "In 2023 Microsoft described a link that an employee had put in a public GitHub repository, to share AI models. Its permission covered far more: an internal storage account, with backups of two former employees' computers. Microsoft says no customer data was exposed. Its advice: narrow, short-lived, easy to revoke.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Meant to share",
+          "tone": "good",
+          "lines": [
+            "A folder of AI models"
+          ]
+        },
+        "right": {
+          "title": "What the link opened",
+          "tone": "bad",
+          "lines": [
+            "The whole storage account",
+            "Computer backups",
+            "Internal chat messages"
+          ]
+        }
+      }
+    },
+    {
+      "id": "design",
+      "type": "match",
+      "prompt": "A share link needs a few properties. Match each to the moment you'll be glad you have it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "An end date",
+          "right": "The project finished last year"
+        },
+        {
+          "id": "p2",
+          "left": "An off switch",
+          "right": "It was sent to the wrong client an hour ago"
+        },
+        {
+          "id": "p3",
+          "left": "One link per recipient",
+          "right": "You want to stop the builder, not the client"
+        },
+        {
+          "id": "p4",
+          "left": "A narrow scope",
+          "right": "The folder gets a \"Salaries\" file in March"
+        }
+      ],
+      "explanation": "The end date and off switch get mixed up: one handles forgetting, the other handles mistakes. A narrow scope is easy to miss. If a link covers a *folder*, it also covers everything somebody adds later."
+    },
+    {
+      "id": "leak",
+      "type": "swipe",
+      "prompt": "A share page is open to anyone who has its address. Does this design choice help the address stay private, or help it spread?",
+      "leftLabel": "Stays private",
+      "rightLabel": "Spreads",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "Showing the full link in a public activity feed",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Telling search engines not to index it",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A \"short link\" of five characters",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Hiding the code in your own logs",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Sending `Referrer-Policy: no-referrer`",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "An analytics script on the shared page",
+          "side": "right"
+        }
+      ],
+      "explanation": "Modern browsers send only your site name to other sites by default, which helps. Scripts *in* the page still see the whole address. And a code short enough to type is short enough to guess."
+    },
+    {
+      "id": "choose",
+      "type": "scenario",
+      "prompt": "Pick the right kind of sharing.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "An architect wants to share plans for a women's refuge. The location is secret. The builder says logins slow his team down. What do you offer?",
+          "choices": [
+            {
+              "text": "A long random link that expires after seven days.",
+              "next": "out",
+              "quality": "bad",
+              "feedback": "Strong against guessing, and defenceless against forwarding for seven days."
+            },
+            {
+              "text": "A link, plus a code sent to his email.",
+              "next": "named",
+              "quality": "good",
+              "feedback": "Holding the link is no longer enough. It costs him a step, and it trusts his mailbox. For this address, worth it."
+            },
+            {
+              "text": "A password-protected PDF, sent by email.",
+              "next": "out",
+              "quality": "bad",
+              "feedback": "The password gets forwarded along with it, and a file has no off switch."
+            }
+          ]
+        },
+        {
+          "id": "named",
+          "text": "The builder needs to show the plumber. What should the design encourage?",
+          "choices": [
+            {
+              "text": "Let the builder add the plumber by email, and tell the architect.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "The right way is easy, she sees who was added, and she can undo it."
+            },
+            {
+              "text": "Watermark the drawings and disable downloads.",
+              "next": "fight",
+              "quality": "ok",
+              "feedback": "It makes people think twice. A second phone still takes the photo."
+            },
+            {
+              "text": "Ask the architect to approve each extra person.",
+              "next": "fight",
+              "quality": "ok",
+              "feedback": "Correct on paper. She is on site until four, and the plumber is here now."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Shared with three people",
+          "text": "You can see who they are, and end each one separately.",
+          "success": true
+        },
+        {
+          "id": "fight",
+          "title": "A photo of a screen",
+          "text": "The plumber has it on his phone. It is blurry, and it is out of your hands.",
+          "success": false
+        },
+        {
+          "id": "out",
+          "title": "Shared with somebody",
+          "text": "Nobody can say with whom. That's the problem.",
+          "success": false
+        }
+      ],
+      "explanation": "Match the link to the harm. For a holiday photo, \"anyone with the link\" is lovely. When being seen would hurt someone, check *who* opens it, and make adding the next person easy."
+    },
+    {
+      "id": "spot",
+      "type": "spot",
+      "prompt": "This page shows a shared drawing. Tap the line that sends visitors more than the architect meant to share.",
+      "language": "typescript",
+      "code": [
+        "async function sharedPage(req: Request) {",
+        "  const link = await links.byHash(hash(req.params.code));",
+        "  if (!link || link.revokedAt) throw notFound();",
+        "  if (link.expiresAt < new Date()) throw notFound();",
+        "  const drawing = await drawings.get(link.drawingId);",
+        "  await audit.log(\"link.opened\", link.id);",
+        "  return {",
+        "    title: drawing.title,",
+        "    image: signedUrl(drawing.fileKey, \"5m\"),",
+        "    project: await projects.get(drawing.projectId),",
+        "  };",
+        "}"
+      ],
+      "targets": [
+        10
+      ],
+      "explanation": "The whole project goes along: client, budget, other drawings. The page may show only a name, but the response has it all. This is **excessive data exposure**. The rest is good: hashed codes, revocation, an end date, a short-lived file address."
+    },
+    {
+      "id": "creator",
+      "type": "choice",
+      "prompt": "An architect makes a share link for a client and leaves the firm the next week. Her account is closed. What is the best rule for the link?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "It stays, but as a read-only version",
+          "correct": false,
+          "feedback": "It was read-only already."
+        },
+        {
+          "id": "o3",
+          "text": "It ends in the same minute as her account",
+          "correct": false,
+          "feedback": "Tidy. And 40 clients ring the office on Monday."
+        },
+        {
+          "id": "o1",
+          "text": "A colleague takes it over, or it ends",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "It keeps working until its end date",
+          "correct": false,
+          "feedback": "Common today. But nobody left can see it or switch it off."
+        }
+      ],
+      "explanation": "A link outlives the rights of the person who made it unless you connect the two. The usual answer: list a leaver's links in the hand-over, give each a new owner, and end those that nobody claims."
+    }
+  ],
+  "takeaway": "\"Anyone with the link\" is a real permission. Give it an end, an off switch and the smallest scope that works.",
+  "mission": {
+    "title": "Audit your own shared links",
+    "brief": "Shared links are easy to make and easier to forget. Your own list shows what an off switch and an end date are worth.",
+    "minutes": 15,
+    "steps": [
+      "Open a personal cloud drive or notes app where you have shared things.",
+      "Find the files that anyone with the link can open. Many drives have a \"Shared\" view.",
+      "For each, decide: still needed, or not?",
+      "Switch off what is no longer needed, and set an end date where the app allows it."
+    ],
+    "done": "You know how many of your links are still open, and the unneeded ones are closed.",
+    "caution": "Use your personal account. If other people rely on a shared file, tell them before you switch it off."
+  }
+}

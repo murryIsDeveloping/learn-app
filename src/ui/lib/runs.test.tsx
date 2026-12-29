@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as runs from './runs.ts'
 import type { SavedRun } from './runs.ts'
 
-type Module = typeof import('./runs.ts')
+type Module = typeof runs
 /** The module, with nothing counted unless a test says so. */
 type Runs = ReturnType<typeof withDefaults>
 const withDefaults = (runs: Module) => ({
@@ -18,7 +19,11 @@ const run = (id: string, place: string, savedAt = 1000): SavedRun => ({
   id, place, seed: 7, keys: ['m/l/a'], fingerprint: 42, moves: [{ type: 'choice', optionId: 'y' }, { type: 'continue' }], savedAt,
 })
 
-/** A separate copy of the module, as in another tab or after a restart. Only the storage is shared. */
+/**
+ * A separate copy of the module, as in another tab or after a restart. Only the storage is shared.
+ * Loading it is slow, so only for tests that need two: what the module itself remembers counts only
+ * when storage is blocked.
+ */
 async function openTab(): Promise<Runs> {
   vi.resetModules()
   return withDefaults(await import('./runs.ts'))
@@ -32,11 +37,8 @@ const blockStorage = () => {
   vi.stubGlobal('localStorage', { getItem: fail, setItem: fail })
 }
 
-let tab: Runs
-beforeEach(async () => {
-  localStorage.clear()
-  tab = await openTab()
-})
+const tab: Runs = withDefaults(runs)
+beforeEach(() => localStorage.clear())
 afterEach(() => {
   vi.unstubAllGlobals()
 })

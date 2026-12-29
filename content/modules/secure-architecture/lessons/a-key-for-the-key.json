@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "id": "a-key-for-the-key",
+  "kind": "lesson",
+  "title": "A Key for the Key",
+  "goal": "You'll be able to explain envelope encryption, and choose how much one leaked key can open.",
+  "minutes": 5,
+  "steps": [
+    {
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Letter",
+            "icon": "✉️"
+          },
+          {
+            "id": "n2",
+            "label": "Data key",
+            "icon": "🔑"
+          },
+          {
+            "id": "n3",
+            "label": "KMS key",
+            "icon": "🏦",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n2",
+            "to": "n1",
+            "label": "encrypts",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n2",
+            "label": "wraps",
+            "animated": true
+          }
+        ]
+      },
+      "id": "envelope",
+      "type": "concept",
+      "title": "Lock the box, then lock the key",
+      "body": "Vellum stores scanned letters for families. \"Encrypt the uploads\" sounds easy, until somebody asks where the key lives.\n\nEach file gets its own **data key**. A **key management service** (KMS) wraps that key with one it never hands out. This is **envelope encryption**."
+    },
+    {
+      "id": "write-then-read",
+      "type": "order",
+      "prompt": "Vellum saves a letter with envelope encryption, and shows it a year later. Put the steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Ask KMS for a data key: one plain copy, one wrapped"
+        },
+        {
+          "id": "i2",
+          "text": "Encrypt the letter with the plain copy"
+        },
+        {
+          "id": "i3",
+          "text": "Wipe the plain copy and store the wrapped one"
+        },
+        {
+          "id": "i4",
+          "text": "Later: send the wrapped key to KMS to unwrap"
+        },
+        {
+          "id": "i5",
+          "text": "Decrypt the letter with the unwrapped key"
+        }
+      ],
+      "explanation": "The plain key exists only for a moment, in memory. The wrapped key sits beside the letter, and that is fine: without KMS it is noise. The letter itself never goes to KMS, whose `Encrypt` call on AWS takes 4,096 bytes at most."
+    },
+    {
+      "id": "stored-in-plain",
+      "type": "spot",
+      "prompt": "This saves a letter, encrypted with a fresh data key from AWS KMS. All tests pass, and the letter opens fine. Tap the line that has to change.",
+      "language": "typescript",
+      "code": [
+        "const { Plaintext: dek, CiphertextBlob: wrapped } =",
+        "  await kms.send(new GenerateDataKeyCommand({",
+        "    KeyId: KEY_ARN, KeySpec: 'AES_256',",
+        "  }))",
+        "const iv = randomBytes(12)",
+        "const cipher = gcm(dek, iv)",
+        "const body = Buffer.concat([",
+        "  cipher.update(letter), cipher.final(),",
+        "])",
+        "await db.letters.insert({",
+        "  iv, body, tag: cipher.getAuthTag(),",
+        "  key: dek,",
+        "})",
+        "log.info({ keyId: KEY_ARN, size: wrapped.length })"
+      ],
+      "targets": [
+        12
+      ],
+      "explanation": "It stores the *plain* data key beside the letter it opens. It should be `wrapped`. Reading still works, so no test complains. The `iv` and `tag` are not secret, and the log line shows only a key's name and a length."
+    },
+    {
+      "id": "stolen-backup",
+      "type": "choice",
+      "prompt": "A thief copies a full backup of Vellum's database: encrypted letters and wrapped data keys. The thief has nothing else. What can be read?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Nothing, unless they can also call KMS",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Everything, because the keys are in the backup",
+          "correct": false,
+          "feedback": "They are there, but wrapped. The key that opens them is not."
+        },
+        {
+          "id": "o3",
+          "text": "Only letters written since the last key rotation",
+          "correct": false,
+          "feedback": "Rotation does not decide this."
+        },
+        {
+          "id": "o4",
+          "text": "Only the letters that share one data key",
+          "correct": false,
+          "feedback": "That matters if a *plain* data key leaks."
+        }
+      ],
+      "explanation": "Stealing data is no longer enough. The thief must also be *allowed to ask KMS*, which is a second lock with its own log. This is the real gain: you moved the question from \"who has the file?\" to \"who may call decrypt?\"."
+    },
+    {
+      "id": "how-many-keys",
+      "type": "simulate",
+      "prompt": "Vellum has 500 family archives and 1,000,000 letters, read a million times a day. Find a setup where one leaked data key opens *one archive at most*, with fewer than 200,000 KMS calls a day.",
+      "intro": "Unwrapped keys may be kept in memory for a while, so that KMS is asked less often.",
+      "controls": [
+        {
+          "id": "scope",
+          "label": "One data key for",
+          "options": [
+            {
+              "id": "app",
+              "label": "Everything"
+            },
+            {
+              "id": "archive",
+              "label": "Each archive"
+            },
+            {
+              "id": "letter",
+              "label": "Each letter"
+            }
+          ]
+        },
+        {
+          "id": "cache",
+          "label": "Keep it in memory",
+          "options": [
+            {
+              "id": "none",
+              "label": "No"
+            },
+            {
+              "id": "five",
+              "label": "5 minutes"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "scope": "app",
+            "cache": "none"
+          },
+          "output": "One key for all. And KMS is asked on every read.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "One key leaks",
+              "tone": "bad",
+              "lines": [
+                "1,000,000 letters"
+              ]
+            },
+            "right": {
+              "title": "KMS calls a day",
+              "tone": "bad",
+              "lines": [
+                "1,000,000"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "app",
+            "cache": "five"
+          },
+          "output": "Very cheap. One leak opens everything.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "One key leaks",
+              "tone": "bad",
+              "lines": [
+                "1,000,000 letters"
+              ]
+            },
+            "right": {
+              "title": "KMS calls a day",
+              "tone": "good",
+              "lines": [
+                "288 per server"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "archive",
+            "cache": "none"
+          },
+          "output": "The leak is contained. The bill is not.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "One key leaks",
+              "tone": "good",
+              "lines": [
+                "One archive, about 2,000 letters"
+              ]
+            },
+            "right": {
+              "title": "KMS calls a day",
+              "tone": "bad",
+              "lines": [
+                "1,000,000"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "archive",
+            "cache": "five"
+          },
+          "output": "At most 500 keys x 288 refreshes on one server.\nContained and affordable.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "One key leaks",
+              "tone": "good",
+              "lines": [
+                "One archive, about 2,000 letters"
+              ]
+            },
+            "right": {
+              "title": "KMS calls a day",
+              "tone": "good",
+              "lines": [
+                "144,000 at most"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "scope": "letter",
+            "cache": "none"
+          },
+          "output": "The smallest leak there is, at full price.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "One key leaks",
+              "tone": "good",
+              "lines": [
+                "1 letter"
+              ]
+            },
+            "right": {
+              "title": "KMS calls a day",
+              "tone": "bad",
+              "lines": [
+                "1,000,000"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "letter",
+            "cache": "five"
+          },
+          "output": "Few letters are read twice in 5 minutes, so remembering the key hardly helps.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "One key leaks",
+              "tone": "good",
+              "lines": [
+                "1 letter"
+              ]
+            },
+            "right": {
+              "title": "KMS calls a day",
+              "tone": "bad",
+              "lines": [
+                "Close to 1,000,000"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Both dials are trade-offs. A wider key saves calls and widens the **blast radius**. A longer memory saves calls and leaves plain keys lying around for longer. One key per customer is a common middle, and it matters again when a customer leaves."
+    },
+    {
+      "id": "key-words",
+      "type": "match",
+      "prompt": "People use these terms in design meetings about encryption. Match them.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Data key (DEK)",
+          "right": "Encrypts the content itself"
+        },
+        {
+          "id": "p2",
+          "left": "Key-encryption key (KEK)",
+          "right": "Encrypts only other keys"
+        },
+        {
+          "id": "p3",
+          "left": "Wrapping",
+          "right": "Encrypting a key with another key"
+        },
+        {
+          "id": "p4",
+          "left": "HSM",
+          "right": "Tamper-resistant hardware that holds keys"
+        }
+      ],
+      "explanation": "DEK and KEK get swapped most. The **D**EK touches the **d**ata. The KEK never sees a letter. A cloud KMS usually keeps its KEKs inside **hardware security modules** (HSMs) and never hands them out."
+    },
+    {
+      "id": "kms-is-down",
+      "type": "choice",
+      "prompt": "Vellum now asks KMS to unwrap a key on almost every read. What new risk has the team taken on, in exchange for better control over who can decrypt?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "If KMS is unreachable, letters cannot be read",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "If KMS is busy, letters are stored unencrypted",
+          "correct": false,
+          "feedback": "Only if someone writes that fallback. Please do not."
+        },
+        {
+          "id": "o3",
+          "text": "If KMS is updated, old letters stop decrypting",
+          "correct": false,
+          "feedback": "Old key versions are kept for exactly this."
+        },
+        {
+          "id": "o4",
+          "text": "If KMS is audited, letters become visible to it",
+          "correct": false,
+          "feedback": "KMS sees keys, not letters."
+        }
+      ],
+      "explanation": "KMS is now on the critical path. It is very reliable, and it has request limits that a busy day can hit. Decide in advance what users see when it says no. \"Skip the encryption\" must not be on the list."
+    }
+  ],
+  "takeaway": "When a design says \"we encrypt it\", ask three things: who can ask for it decrypted, how much does one key open, and is each request logged?"
+}

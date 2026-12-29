@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "brief-the-boss",
+  "kind": "lesson",
+  "title": "Two minutes with the boss",
+  "goal": "You'll be able to explain a risk to leadership so that they can make a decision.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "first-sentence",
+      "type": "choice",
+      "prompt": "A driving school page let anyone download licence scans. It was open from March until noon today. The logs go back 30 days and show no downloads. Your first sentence to the director?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Strangers could download learners' licences. We can't yet say if anyone did\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"Learners' licences were leaked. We need to report a data breach to the regulator\"",
+          "correct": false,
+          "feedback": "Maybe later. So far you know \"could\", not \"did\"."
+        },
+        {
+          "id": "c",
+          "text": "\"A page with licences had a flaw. It's fixed, and we saw no sign of any misuse\"",
+          "correct": false,
+          "feedback": "All true, and it hides the months that you can't see."
+        },
+        {
+          "id": "d",
+          "text": "\"Broken access control exposed licence files. It was patched at noon, before misuse\"",
+          "correct": false,
+          "feedback": "You can't know \"before misuse\" with 30 days of logs."
+        }
+      ],
+      "explanation": "Consequence, then confidence. The reassuring version is the dangerous one: every word is true, and the director will repeat it in public. When somebody asks about April, she'll find out what you left out."
+    },
+    {
+      "id": "shape",
+      "type": "concept",
+      "title": "Consequence, confidence, choice",
+      "body": "Leaders decide things with half the facts every day. Give them what they need for it: **what it means** for people and money, **how sure** we are, and **what they can choose**, with the cost of each. Scores go in the appendix.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Consequence",
+            "icon": "💥",
+            "detail": "What happens, and to whom"
+          },
+          {
+            "label": "Confidence",
+            "icon": "🌫️",
+            "detail": "What we know and don't know yet"
+          },
+          {
+            "label": "Choice",
+            "icon": "🔀",
+            "detail": "Options, costs, and our advice"
+          }
+        ]
+      }
+    },
+    {
+      "id": "more-than-we-know",
+      "type": "swipe",
+      "prompt": "Licence scans were open on a driving school site from March to today. Logs cover 30 days and show no downloads. Does the sentence claim more than you know?",
+      "leftLabel": "Claims too much",
+      "rightLabel": "Holds up",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"Nobody downloaded the files\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"We see no downloads in the last 30 days\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Only a skilled attacker could have found this\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"The addresses could be guessed by counting up\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"All other customer data is safe\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"This page is closed. We're checking two more like it\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "\"Nobody downloaded the files\" drops \"in the last 30 days\", and that's the whole story. \"Only a skilled attacker\" comforts people without evidence. And nobody has checked *all other* data. Sentences that hold up name their own limits."
+    },
+    {
+      "id": "events",
+      "type": "match",
+      "prompt": "A driving school chain has four kinds of bad day. Match each to the word you would use with the director.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "We found a hole. There's no sign that it was used",
+          "right": "Vulnerability"
+        },
+        {
+          "id": "p2",
+          "left": "Somebody got in. We're finding out what they did",
+          "right": "Security incident"
+        },
+        {
+          "id": "p3",
+          "left": "Learners' records were copied by an outsider",
+          "right": "Data breach"
+        },
+        {
+          "id": "p4",
+          "left": "There's news about a tool that we don't use",
+          "right": "Not affected"
+        }
+      ],
+      "explanation": "\"Breach\" is a heavy word: it can start legal duties and deadlines, so don't use it for a hole that nobody used, and don't avoid it when data is gone. What counts legally depends on the country, so ask your legal or privacy team early."
+    },
+    {
+      "id": "brief",
+      "type": "simulate",
+      "prompt": "Get a decision from the director of the driving school chain.",
+      "intro": "The flaw is closed. Old copies of the files may still be public. You have two minutes.",
+      "controls": [
+        {
+          "id": "l",
+          "label": "First sentence",
+          "options": [
+            {
+              "id": "t",
+              "label": "\"CVSS 8.7, CWE-306\""
+            },
+            {
+              "id": "c",
+              "label": "\"Learners' licences could be downloaded\""
+            }
+          ]
+        },
+        {
+          "id": "u",
+          "label": "What you don't know",
+          "options": [
+            {
+              "id": "s",
+              "label": "Say it"
+            },
+            {
+              "id": "h",
+              "label": "Leave it out"
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "label": "How you end",
+          "options": [
+            {
+              "id": "v",
+              "label": "\"We need your support\""
+            },
+            {
+              "id": "o",
+              "label": "Two options, with costs"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "l": "c",
+            "u": "s",
+            "a": "o"
+          },
+          "output": "\"Option B. Call the lawyers, and tell me at five about the logs.\"\nTwo minutes, one decision, and she knows what's still open.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "Learners' licence data"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Said openly"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "Two options, with costs"
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Decides on the spot",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "l": "c",
+            "u": "h",
+            "a": "o"
+          },
+          "output": "She decides. On Thursday she learns that the logs were incomplete, and that you knew.\nThe decision was fine. You're not getting the next two minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "Learners' licence data"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Left out"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "Two options, with costs"
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Decides, then finds out",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "l": "c",
+            "u": "s",
+            "a": "v"
+          },
+          "output": "\"Terrible. You have my full support.\"\nShe means it. Nothing happens, as nobody asked for anything.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "Learners' licence data"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Said openly"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "\"We need support\""
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Sympathetic",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "l": "c",
+            "u": "h",
+            "a": "v"
+          },
+          "output": "She's worried, and she doesn't know what about or what to do.\nShe calls a consultant.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "Learners' licence data"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Left out"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "\"We need support\""
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Worried",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "l": "t",
+            "u": "s",
+            "a": "o"
+          },
+          "output": "\"Sorry, eight point seven what?\"\nYour two minutes go into explaining CVSS. The options never come up.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "CVSS 8.7, CWE-306"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Said openly"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "Two options, with costs"
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Lost in sentence one",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "l": "t",
+            "u": "h",
+            "a": "o"
+          },
+          "output": "Two options for a problem that she didn't understand.\nShe picks the cheaper one.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "CVSS 8.7, CWE-306"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Left out"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "Two options, with costs"
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Picks the cheap one",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "l": "t",
+            "u": "s",
+            "a": "v"
+          },
+          "output": "\"Sounds technical. Work with IT on it?\"\nYou are IT.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "CVSS 8.7, CWE-306"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Said openly"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "\"We need support\""
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Nods",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "l": "t",
+            "u": "h",
+            "a": "v"
+          },
+          "output": "She heard two codes and a request for support.\nThe lift doors open.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "First sentence",
+                "icon": "🗣️",
+                "detail": "CVSS 8.7, CWE-306"
+              },
+              {
+                "label": "What we don't know",
+                "icon": "🌫️",
+                "detail": "Left out"
+              },
+              {
+                "label": "The ask",
+                "icon": "🙋",
+                "detail": "\"We need support\""
+              },
+              {
+                "label": "The director",
+                "icon": "👩‍💼",
+                "detail": "Checks her phone",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Consequence first, so that she cares. Uncertainty said aloud, so that she can trust you later. Two priced options, so that she can *decide*. \"We need support\" feels polite, and it leaves her with nothing to say yes to."
+    },
+    {
+      "id": "frameworks",
+      "type": "concept",
+      "title": "Two frameworks leaders ask about",
+      "body": "OWASP **SAMM** is a *mirror*: it rates 15 practices, so you see where you are and choose where to go. NIST **SSDF** (SP 800-218) is a *list*: practices for building software securely, which customers may ask you to show. It gives no rating.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "SAMM",
+            "icon": "🪞",
+            "detail": "How good are we, and where next?"
+          },
+          {
+            "label": "SSDF",
+            "icon": "📋",
+            "detail": "What should we do, and can we show it?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "samm-target",
+      "type": "choice",
+      "prompt": "A SAMM assessment rates a driving school chain's software practices, mostly at level 1 of 3. The director says, \"I want level 3 in all fifteen by summer.\" What do you advise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose a target for each practice, by our own risk",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Agree, and hire help, since a higher level is safer",
+          "correct": false,
+          "feedback": "Fifteen projects at once, for a chain of driving schools."
+        },
+        {
+          "id": "c",
+          "text": "Aim for level 2 in all fifteen, as a fair compromise",
+          "correct": false,
+          "feedback": "Reasonable tone, same mistake: one number for everything."
+        },
+        {
+          "id": "d",
+          "text": "Skip the levels, and only count the open findings",
+          "correct": false,
+          "feedback": "Then you'd see the leaks, never the tap."
+        }
+      ],
+      "explanation": "SAMM says itself that it doesn't expect everyone to reach the top level everywhere. This chain stores licence scans, so access checks and incident handling deserve more than, say, supplier training. \"Where does it hurt us most?\" is the question leaders are good at."
+    },
+    {
+      "id": "nist-reply",
+      "type": "choice",
+      "prompt": "A customer's purchasing team asks your software company, \"Are you NIST compliant?\" NIST has published hundreds of documents. Which reply helps both sides most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Do you mean SP 800-218? We can show you how we meet it\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"Yes, our development follows NIST guidance throughout\"",
+          "correct": false,
+          "feedback": "Yes to what? You may have to prove it later."
+        },
+        {
+          "id": "c",
+          "text": "\"No, because NIST doesn't certify software companies\"",
+          "correct": false,
+          "feedback": "Correct, and the conversation is over."
+        },
+        {
+          "id": "d",
+          "text": "\"We were assessed with SAMM, which covers the same ground\"",
+          "correct": false,
+          "feedback": "A different document with a different purpose."
+        }
+      ],
+      "explanation": "For how software gets *built*, the usual one is SSDF, SP 800-218. In December 2026, version 1.1 is final and 1.2 is still a draft, so name the version too. Then show evidence practice by practice. NIST says it isn't meant as a checklist."
+    }
+  ],
+  "takeaway": "Take one technical problem and say it in three sentences: what it means, how sure you are, and what you want decided."
+}

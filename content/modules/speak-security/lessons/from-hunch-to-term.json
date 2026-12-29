@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "from-hunch-to-term",
+  "kind": "lesson",
+  "title": "It feels risky. Now what?",
+  "goal": "You'll be able to turn an uneasy feeling about a feature into a term you can look up.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "photo-fetch",
+      "type": "choice",
+      "prompt": "A family tree site downloads photos from any address a member pastes. It looks up the host, refuses internal addresses, *then* downloads. That gap bothers you. Which search finds the known problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hostname resolves to a different IP after validation",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "How to block private IP ranges in a pasted web address",
+          "correct": false,
+          "feedback": "They already do that. The gap comes afterwards."
+        },
+        {
+          "id": "c",
+          "text": "Safest library for downloading an image from a URL",
+          "correct": false,
+          "feedback": "A product question. You have a mechanism."
+        },
+        {
+          "id": "d",
+          "text": "Regular expression that validates a public image URL",
+          "correct": false,
+          "feedback": "The text of the address isn't what changes."
+        }
+      ],
+      "explanation": "That leads to **DNS rebinding**: a way around protection against **server-side request forgery (SSRF)**, where outsiders make your server call addresses only it can reach. You didn't need the name. You described what *changes*, and between which two moments.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "m",
+            "label": "Member",
+            "icon": "🌳"
+          },
+          {
+            "id": "c",
+            "label": "Look up host",
+            "icon": "🔎"
+          },
+          {
+            "id": "d",
+            "label": "Download",
+            "icon": "⬇️"
+          },
+          {
+            "id": "u",
+            "label": "Some address",
+            "icon": "🌐"
+          }
+        ],
+        "edges": [
+          {
+            "from": "m",
+            "to": "c",
+            "label": "pastes address",
+            "animated": true
+          },
+          {
+            "from": "c",
+            "to": "d",
+            "animated": true
+          },
+          {
+            "from": "d",
+            "to": "u",
+            "label": "looks up again",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sentence",
+      "type": "concept",
+      "title": "The sentence that finds the word",
+      "body": "Ask: **who controls which value, and what do we trust it to do?** Answer in plain words and leave the product out. What remains is a *mechanism*. Mechanisms have names, names have write-ups, and write-ups have fixes.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "A hunch",
+          "tone": "warn",
+          "lines": [
+            "\"This import feels dodgy\"",
+            "Nobody can act on it"
+          ]
+        },
+        "right": {
+          "title": "A mechanism",
+          "tone": "good",
+          "lines": [
+            "An outsider picks the address",
+            "Our server fetches it",
+            "From inside our network"
+          ]
+        }
+      }
+    },
+    {
+      "id": "florist",
+      "type": "blank",
+      "prompt": "A florist's couriers send a delivery form. The server stores every field it receives, including a `fee` field that was never on the form. Describe the mechanism.",
+      "template": "The {{1}} controls extra fields, and the {{2}} trusts them enough to {{3}} them.",
+      "answers": [
+        "courier",
+        "server",
+        "store"
+      ],
+      "distractors": [
+        "florist",
+        "hide"
+      ],
+      "code": false,
+      "explanation": "That pattern is **mass assignment** (CWE-915): the request carries fields nobody meant to accept, and the code copies them all across. The fix is a list of allowed fields. Hiding the field in the form changes nothing."
+    },
+    {
+      "id": "hunches",
+      "type": "match",
+      "prompt": "Five hunches from design meetings. Match each to the name you would search for.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "It can change between our check and our use",
+          "right": "TOCTOU race condition"
+        },
+        {
+          "id": "p2",
+          "left": "A powerful helper acts for whoever asks",
+          "right": "Confused deputy"
+        },
+        {
+          "id": "p3",
+          "left": "An old, valid message still works when sent again",
+          "right": "Replay"
+        },
+        {
+          "id": "p4",
+          "left": "The file name they send picks the folder",
+          "right": "Path traversal"
+        },
+        {
+          "id": "p5",
+          "left": "Our link forwards people to any address given",
+          "right": "Open redirect"
+        }
+      ],
+      "explanation": "Two of these get mixed up. **TOCTOU** (time of check to time of use) is about *time*: the answer went stale. **Confused deputy** is about *authority*: a service uses its own power for someone who has none."
+    },
+    {
+      "id": "museum",
+      "type": "spot",
+      "prompt": "Visitors donate audio clips to a museum. Tap the line that gives the visitor's text power over *where on the disk* the file goes.",
+      "language": "python",
+      "code": [
+        "def save_clip(request, museum):",
+        "    clip = request.files[\"clip\"]",
+        "    name = request.form[\"name\"]",
+        "    if clip.size > MAX_BYTES:",
+        "        raise TooLarge()",
+        "    folder = ARCHIVE / museum.id",
+        "    target = folder / name",
+        "    target.write_bytes(clip.read())",
+        "    db.clips.add(path=str(target))"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "Send `../../site/index.html` as the name and the path climbs out of the folder: **path traversal** (CWE-22). Line 3 only reads the value. The trouble starts where it gets power. Generate your own file name and keep theirs as a label."
+    },
+    {
+      "id": "where",
+      "type": "explore",
+      "title": "Where to type it",
+      "body": "You have a phrase or a name. Tap each place.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "CWE",
+          "icon": "🗂️",
+          "detail": "A public catalogue of *kinds* of mistake, run by MITRE. Search it for a phrase and read the \"Alternate Terms\". Good for finding the official name."
+        },
+        {
+          "id": "h2",
+          "label": "OWASP Cheat Sheets",
+          "icon": "📋",
+          "detail": "Short pages on one topic each, such as SSRF or file upload. Good for \"what should the design look like?\""
+        },
+        {
+          "id": "h3",
+          "label": "Framework docs",
+          "icon": "📘",
+          "detail": "Search the name plus your framework. It may already have a safe way to do this, or a warning on the exact function."
+        },
+        {
+          "id": "h4",
+          "label": "Web Security Academy",
+          "icon": "🧪",
+          "detail": "Free lessons and legal practice labs from PortSwigger. Good for seeing how the attack really works."
+        }
+      ]
+    },
+    {
+      "id": "rule-out",
+      "type": "choice",
+      "prompt": "SSRF needs an outsider to influence where your server connects. Which design fact *rules it out*, instead of making it harder?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The server only calls one address, fixed in its settings",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The address must end in .jpg, .png or .webp to be used",
+          "correct": false,
+          "feedback": "An internal address can end in .jpg too."
+        },
+        {
+          "id": "c",
+          "text": "The server never shows the downloaded content to anyone",
+          "correct": false,
+          "feedback": "The request still goes out. That is called blind SSRF."
+        },
+        {
+          "id": "d",
+          "text": "Only members who are signed in may paste in an address",
+          "correct": false,
+          "feedback": "Then the attacker signs up."
+        }
+      ],
+      "explanation": "A name is a starting point, not a verdict. Hold its **preconditions** against the design. If one can't be true, say which and why: \"the destination never comes from outside\". The other three leave the precondition standing."
+    },
+    {
+      "id": "time-or-power",
+      "type": "swipe",
+      "prompt": "Two names that get mixed up. Is the problem a stale answer (TOCTOU), or borrowed power (confused deputy)?",
+      "leftLabel": "Stale answer",
+      "rightLabel": "Borrowed power",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Stock is checked, then two orders take the last chair",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A PDF service with access to all files opens any path it's sent",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "An order is edited after the manager approved it",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A build bot deploys whatever a stranger's comment asks for",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A backup job restores any folder a user names",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A seat is free when you look, and taken when you pay",
+          "side": "left"
+        }
+      ],
+      "explanation": "The edited order is the sneaky one: nobody borrowed the manager's power, the approval just went stale. Ask, \"Would it be fine if nothing changed in between?\" If yes, it's time. If it's wrong even in slow motion, it's power."
+    }
+  ],
+  "takeaway": "In your next design chat, when something feels off, finish this sentence: who controls what, and what do we trust it to do?",
+  "mission": {
+    "title": "Three hunches, three names",
+    "brief": "You get a small personal dictionary, and proof that a vague worry can become a real term in five minutes.",
+    "minutes": 20,
+    "steps": [
+      "Invent an app with three features, such as a pet-sitting site with photo upload, invite links and a calendar sync.",
+      "For each feature, write one sentence: who controls which value, and what does the system trust it to do?",
+      "Search CWE and the OWASP Cheat Sheets with those words until you have a name.",
+      "Under each name, write one thing that must be true for the attack to work."
+    ],
+    "done": "A note with three sentences, three names, and one precondition for each."
+  }
+}

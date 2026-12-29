@@ -1,0 +1,710 @@
+{
+  "schemaVersion": 1,
+  "id": "project-boss",
+  "kind": "boss",
+  "title": "Boss: The Unknown Project",
+  "goal": "You'll be able to choose the right questions before an unfamiliar project starts.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "match",
+      "prompt": "Lantern helps older people live at home for longer. Match each feature to the trouble it brings.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Family sees where Grandpa is",
+          "right": "A relative can become a stalker"
+        },
+        {
+          "id": "p2",
+          "left": "An AI orders his groceries",
+          "right": "\"I never agreed to that\""
+        },
+        {
+          "id": "p3",
+          "left": "A wristband detects falls",
+          "right": "Hardware that must be updated for years"
+        },
+        {
+          "id": "p4",
+          "left": "Care agencies log in with SSO",
+          "right": "A fired carer who still has a session"
+        },
+        {
+          "id": "p5",
+          "left": "Weekly reports for the council",
+          "right": "Small groups that point at one person"
+        }
+      ],
+      "explanation": "Family and carers are both insiders with a real reason to be there. The carer's access ends with a *contract*, which a directory knows. The nephew's should end with a *quarrel*, and no system will tell you about that.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Family view",
+            "icon": "👨‍👩‍👧",
+            "detail": "Live location and daily activity"
+          },
+          {
+            "label": "Shopping assistant",
+            "icon": "🤖",
+            "detail": "Orders food up to a weekly budget"
+          },
+          {
+            "label": "Wristband",
+            "icon": "⌚",
+            "detail": "Falls and heart rate"
+          },
+          {
+            "label": "Care agencies",
+            "icon": "🏢",
+            "detail": "Staff visit and add notes"
+          },
+          {
+            "label": "Council report",
+            "icon": "📊",
+            "detail": "Statistics for each district"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "type": "multi",
+      "prompt": "A care app has family location sharing, an AI grocery shopper, district reports, and wristbands with a key each. Only its own team writes code. Cards are typed on a payment provider's page. Which risks fit?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A web page that gives orders to the assistant",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A wristband resold with its old owner attached",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A district report with only three people in it",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A plugin that reads other people's notes",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "One opened wristband that unlocks all of them",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Card numbers stolen from the app's database",
+          "correct": false
+        }
+      ],
+      "explanation": "The three that don't fit are ruled out by facts: nobody else's code runs here, each wristband has its own key, and card numbers never arrive. It feels wrong to cross things off a security list, but it's how you find time for the ones that could hurt someone."
+    },
+    {
+      "id": "worst",
+      "type": "choice",
+      "prompt": "A care app for older people has four findings and time to fix one this week. Rank by harm to a person, and by what can't be undone. Which comes first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "An abusive relative can't be removed from the view",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A dismissed carer keeps her session until the evening",
+          "correct": false,
+          "feedback": "Serious, and it ends by itself tonight. You can also end it by hand."
+        },
+        {
+          "id": "o3",
+          "text": "The district report shows groups of four people",
+          "correct": false,
+          "feedback": "A real leak. Hold back Monday's report, and fix it calmly."
+        },
+        {
+          "id": "o4",
+          "text": "A web page can make the assistant order odd groceries",
+          "correct": false,
+          "feedback": "The cleverest attack here. The weekly budget caps it, and tins can go back."
+        }
+      ],
+      "explanation": "The other three have a stopgap: end a session, hold a report, return the tins. This one needs no hacking at all, happens every day, and what follows can't be undone. A clever attack isn't the same as a harmful one."
+    },
+    {
+      "id": "sharing",
+      "type": "simulate",
+      "prompt": "Let a daughter check on her father, and let him end it safely if things go wrong.",
+      "intro": "He's fit and forgetful. A year from now, he and one relative will fall out badly.",
+      "controls": [
+        {
+          "id": "control",
+          "label": "Who can stop the sharing",
+          "options": [
+            {
+              "id": "him",
+              "label": "He can, any time"
+            },
+            {
+              "id": "family",
+              "label": "The person who set it up"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "label": "When he stops it",
+          "options": [
+            {
+              "id": "tell",
+              "label": "\"He stopped sharing with you\""
+            },
+            {
+              "id": "soft",
+              "label": "Shows \"no recent location\""
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "control": "family",
+            "quiet": "tell"
+          },
+          "output": "He can't switch it off.\nThe relative set it up, and the relative says no.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Father",
+                "icon": "👴",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Location",
+                "icon": "📍",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Relative",
+                "icon": "👤",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can't stop",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "keeps watching",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "control": "family",
+            "quiet": "soft"
+          },
+          "output": "A kind message for a situation that never comes,\nbecause he can't stop it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Father",
+                "icon": "👴",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Location",
+                "icon": "📍",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Relative",
+                "icon": "👤",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can't stop",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "keeps watching",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "control": "him",
+            "quiet": "tell"
+          },
+          "output": "He stops it. The relative gets a message\nand is at the door 20 minutes later.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Father",
+                "icon": "👴",
+                "tone": "warn"
+              },
+              {
+                "id": "n2",
+                "label": "Location",
+                "icon": "📍",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Relative",
+                "icon": "👤",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "stops",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "\"He stopped it\"",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "control": "him",
+            "quiet": "soft"
+          },
+          "output": "It ends without drama. His daughter\nstill sees him, as he chose.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Father",
+                "icon": "👴",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "Location",
+                "icon": "📍",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Relative",
+                "icon": "👤"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "stops",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no news",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The person being watched must hold the switch, and using it mustn't set off an alarm for the wrong person. It has a price: a worried daughter may see \"no recent location\" and wonder. Discuss it with people who support victims."
+    },
+    {
+      "id": "order",
+      "type": "spot",
+      "prompt": "A care app's shopping assistant uses this function. Tap the line that lets a tricked assistant send the food to someone else.",
+      "language": "typescript",
+      "code": [
+        "export async function placeOrder(call: ToolCall, ctx: Ctx) {",
+        "  const plan = await mandates.active(ctx.personId);",
+        "  if (!plan) return refuse(\"no mandate\");",
+        "  const basket = await shop.price(call.items);",
+        "  const spent = await orders.sumThisWeek(ctx.personId);",
+        "  if (spent + basket.total > plan.weeklyLimit) {",
+        "    return refuse(\"over budget\");",
+        "  }",
+        "  const address = call.address ?? plan.address;",
+        "  const order = await shop.order(basket, address);",
+        "  await receipts.store(plan.id, ctx.agentId, order);",
+        "  return order;",
+        "}"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "The model may pick the address, and the model reads web pages. The address belongs in the mandate, along with the budget. The price comes from the shop and the weekly sum from the database, so the money is well guarded. Just not the dinner."
+    },
+    {
+      "id": "combine",
+      "type": "choice",
+      "prompt": "A care app reports falls for each district, and its carers and users all live nearby. One small district shows \"1 fall in a group of 4\". What makes this worse than the number alone?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The number may be wrong by one, or by even two",
+          "correct": false,
+          "feedback": "It's correct. That's the problem."
+        },
+        {
+          "id": "o4",
+          "text": "The wristband measures falls in both places",
+          "correct": false,
+          "feedback": "It does. Counting twice isn't the danger here."
+        },
+        {
+          "id": "o3",
+          "text": "The council might fund the wrong district",
+          "correct": false,
+          "feedback": "Possible, and somebody else's spreadsheet."
+        },
+        {
+          "id": "o1",
+          "text": "Neighbours can add what they know to the number",
+          "correct": true
+        }
+      ],
+      "explanation": "\"One in four fell\" plus \"I saw an ambulance at number 12\" makes a medical record. Statistics are read by people who already know something. So: larger groups, fixed reports, and nothing for districts this small.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Report: 1 of 4",
+            "icon": "📊"
+          },
+          {
+            "id": "n2",
+            "label": "Neighbour",
+            "icon": "🏘️"
+          },
+          {
+            "id": "n3",
+            "label": "Mr Okoro fell",
+            "icon": "👴"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "reads",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "works it out",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "grandkids",
+      "type": "choice",
+      "prompt": "A care app for adults lets family members join by invite link, and stores each member's own location too. Logs show that many of them are grandchildren. What has changed for the team?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "It now holds the locations of children",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Nothing, as an adult sent each of the invites",
+          "correct": false,
+          "feedback": "The adult chose for them. The data is still about a child."
+        },
+        {
+          "id": "o3",
+          "text": "It must check the passport of each family member",
+          "correct": false,
+          "feedback": "A much bigger pile of secrets. First ask why you store it."
+        },
+        {
+          "id": "o4",
+          "text": "Its terms need a line that says adults only",
+          "correct": false,
+          "feedback": "The children are already in. A line won't turn off their location."
+        }
+      ],
+      "explanation": "Two features meet: a link that anyone can open, and a record nobody needed. The cheapest fix isn't a check, it's to stop storing visitors' own positions. Then decide who may join. \"Not made for children\" describes the plan, not the people."
+    },
+    {
+      "id": "early",
+      "type": "swipe",
+      "prompt": "A care app's team has one design day before coding starts. Which decisions must be made that day, and which can wait?",
+      "leftLabel": "Can wait",
+      "rightLabel": "Decide that day",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "Whether the assistant acts under its own name",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "How long a carer's session lasts",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Whether each wristband has its own key",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "How large the weekly food budget may be",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "How often the family map refreshes",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Whether we can read the carers' notes",
+          "side": "right"
+        }
+      ],
+      "explanation": "Dials can wait, shapes can't. A key in every wristband, an actor in every record and encryption of every note are poured into the foundation. You can turn a dial on any Tuesday."
+    },
+    {
+      "id": "meeting",
+      "type": "scenario",
+      "prompt": "Your first meeting about an unfamiliar project: a care app for older people.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "The founder is glowing: \"Location, falls, shopping by AI, all in one app! We launch in three months. Any concerns?\" You have her attention for about a minute.",
+          "choices": [
+            {
+              "text": "\"Lots. Let me read you my list of 40 risks.\"",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "She stops listening at risk number four. They all do."
+            },
+            {
+              "text": "\"Who could be hurt if it works exactly as planned?\"",
+              "next": "people",
+              "quality": "good",
+              "feedback": "No jargon, and she can't answer it with \"we use encryption\"."
+            },
+            {
+              "text": "\"None, if we use a secure cloud provider.\"",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "The cloud will faithfully run whatever you design."
+            }
+          ]
+        },
+        {
+          "id": "people",
+          "text": "She pauses. \"Well... a bad relative, I suppose. And someone who can't say no to us.\" Good. She wants to know what to do about it.",
+          "choices": [
+            {
+              "text": "\"Let's list what we can't change after launch.\"",
+              "next": "plan",
+              "quality": "good",
+              "feedback": "It turns a worry into an agenda for one afternoon."
+            },
+            {
+              "text": "\"Let's add a security phase just before the launch.\"",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "By then the wristbands are on a ship."
+            },
+            {
+              "text": "\"Let's hire a tester, who will find everything.\"",
+              "next": "late",
+              "quality": "ok",
+              "feedback": "Useful later. A tester finds holes, not a wrong foundation."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "plan",
+          "title": "An afternoon well spent",
+          "text": "Three decisions, two people to ask, one feature moved to version two.",
+          "success": true
+        },
+        {
+          "id": "late",
+          "title": "A thorough report",
+          "text": "It's excellent. Point 1 says: \"Redesign the sharing model.\"",
+          "success": false
+        },
+        {
+          "id": "lost",
+          "title": "Launched on time",
+          "text": "You'll hear about it.",
+          "success": false
+        }
+      ],
+      "explanation": "Two questions open nearly any project: \"who could be hurt if this works as designed?\" and \"what can't we change later?\" The first finds the risks that scanners miss. The second tells you what to talk about today."
+    },
+    {
+      "id": "questions",
+      "type": "multi",
+      "prompt": "A friend starts a project in an industry you know nothing about: software for beekeepers' cooperatives. You may give her questions, not answers. Which ones work for *any* project?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "What happens on the day somebody leaves?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "What leaves our servers, and how does it end?",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Whose word do we take, and can they fake it?",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "Do we need a web application firewall?",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "What can someone gain by cheating here?",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Which cipher does the database use?",
+          "correct": false
+        }
+      ],
+      "explanation": "The four are about motives, copies, trust and endings, and you've met each of them in this module many times. The other two are fine questions about tools, but you can't tell whether a tool helps until you know what you're afraid of.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Motive",
+            "icon": "🎯",
+            "detail": "Who wins if they cheat?"
+          },
+          {
+            "label": "Copies",
+            "icon": "📦",
+            "detail": "What can't be called back?"
+          },
+          {
+            "label": "Trust",
+            "icon": "🪪",
+            "detail": "What do we merely believe?"
+          },
+          {
+            "label": "Endings",
+            "icon": "👋",
+            "detail": "What stays behind?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "type": "choice",
+      "prompt": "A beekeepers' cooperative wants hive sensors, pay by weight of honey, a public \"best honey\" list and a partner app for shops. All four questions are good. Which one reaches the most features?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Where does each number come from, and who gains if it's wrong?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Does each hive sensor have a key of its own, or one for all?",
+          "correct": false,
+          "feedback": "Stops a fake sensor. A real one next to a heater still lies."
+        },
+        {
+          "id": "o3",
+          "text": "Can we cut off the partner app without stopping the shops?",
+          "correct": false,
+          "feedback": "Wise, and it covers one feature of the four."
+        },
+        {
+          "id": "o4",
+          "text": "Do members need a fresh check before they change bank details?",
+          "correct": false,
+          "feedback": "They do. The thumb on the scales belongs to the right member, though."
+        }
+      ],
+      "explanation": "A sensor in a warm hive, a thumb on the scales, a friend's five stars, a shop that orders from itself. Four features, one weakness: numbers with a motive. You've never worked with bees, and you just found the main risk. That's the skill."
+    }
+  ],
+  "takeaway": "Open every new project with two questions: \"who could be hurt if it works as designed?\" and \"what can't we change later?\"",
+  "mission": {
+    "title": "Before you build it",
+    "brief": "This is the skill the module was about: meeting a strange idea and knowing what to ask. An imaginary project is the safest place to practise.",
+    "minutes": 25,
+    "steps": [
+      "Invent an app that combines three features from different units, in an industry you don't know.",
+      "Write one line for each feature: \"this brings...\", with the proper name of the risk.",
+      "Cross out one worry that sounds clever but doesn't apply, and say why.",
+      "Find one risk that exists only because two features meet.",
+      "Choose the three questions you'd ask before anyone writes code."
+    ],
+    "done": "One page: three features, their risks by name, one combination and three questions. Bonus if a colleague can follow it."
+  }
+}
