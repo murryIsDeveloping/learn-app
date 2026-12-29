@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "id": "token-lifetimes",
+  "kind": "lesson",
+  "title": "Stolen Token, Short Party",
+  "goal": "You'll be able to limit the damage when a token leaks.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "bearer",
+      "type": "concept",
+      "title": "Whoever holds it, wins",
+      "body": "A **bearer** token works like cash. The API doesn't ask how you got it.\n\nSo plan for theft. Make tokens expire quickly, do little, and be easy to cancel. That's least privilege, with a clock on it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "09:00",
+            "detail": "Token issued to Maya",
+            "icon": "🎟️",
+            "tone": "neutral"
+          },
+          {
+            "label": "09:04",
+            "detail": "Leaks in a debug log",
+            "icon": "💧",
+            "tone": "bad"
+          },
+          {
+            "label": "09:15",
+            "detail": "Token expires",
+            "icon": "⌛",
+            "tone": "good"
+          },
+          {
+            "label": "09:20",
+            "detail": "Thief tries it: 401",
+            "icon": "🚫",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "steal-it",
+      "type": "simulate",
+      "prompt": "A token leaks. Find the settings that hurt the thief most without nagging Maya to log in.",
+      "intro": "Pick the access token lifetime and how the app gets new ones.",
+      "controls": [
+        {
+          "id": "life",
+          "label": "Access token",
+          "options": [
+            {
+              "id": "year",
+              "label": "1 year"
+            },
+            {
+              "id": "short",
+              "label": "10 minutes"
+            }
+          ]
+        },
+        {
+          "id": "renew",
+          "label": "Renewal",
+          "options": [
+            {
+              "id": "login",
+              "label": "Type password again"
+            },
+            {
+              "id": "static",
+              "label": "Same refresh token"
+            },
+            {
+              "id": "rotate",
+              "label": "New refresh token each use"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "life": "year"
+          },
+          "output": "The token never needs renewing, so the renewal setting hardly matters. Not for Maya, and not for the thief.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Stolen",
+                "detail": "The thief gets in",
+                "icon": "💧",
+                "tone": "bad"
+              },
+              {
+                "label": "Minutes later",
+                "detail": "Thief still in",
+                "icon": "🕵️",
+                "tone": "bad"
+              },
+              {
+                "label": "A month later",
+                "detail": "Thief still in",
+                "icon": "🕵️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "renew": "login"
+          },
+          "output": "Safe, but Maya types her password six times an hour.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Stolen",
+                "detail": "The thief gets in",
+                "icon": "💧",
+                "tone": "bad"
+              },
+              {
+                "label": "Minutes later",
+                "detail": "Thief out. Maya types her password. Again",
+                "icon": "⌨️",
+                "tone": "warn"
+              },
+              {
+                "label": "A month later",
+                "detail": "Thief out. So is Maya: she deleted the app",
+                "icon": "🗑️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "renew": "static"
+          },
+          "output": "A stolen access token dies in 10 minutes.\n\nBut a stolen refresh token keeps working, silently, for as long as it is valid.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Stolen",
+                "detail": "The thief gets in",
+                "icon": "💧",
+                "tone": "bad"
+              },
+              {
+                "label": "Minutes later",
+                "detail": "Access token dead. A stolen refresh token gets another",
+                "icon": "🔁",
+                "tone": "bad"
+              },
+              {
+                "label": "A month later",
+                "detail": "Still in, while the refresh token is valid",
+                "icon": "🕵️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "renew": "rotate"
+          },
+          "output": "A stolen access token dies in 10 minutes.\n\nA stolen refresh token gets used by both sides. The server spots the repeat and cancels the lot.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Stolen",
+                "detail": "The thief gets in",
+                "icon": "💧",
+                "tone": "bad"
+              },
+              {
+                "label": "Minutes later",
+                "detail": "One refresh token, used twice. Login cancelled",
+                "icon": "🚨",
+                "tone": "good"
+              },
+              {
+                "label": "A month later",
+                "detail": "Thief out. Maya logged in once",
+                "icon": "🙋",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Short access tokens limit the damage. **Rotation** swaps the refresh token on every use, so a repeat suggests two people hold it. The server can then cancel that whole login. Mobile and browser apps need this, or refresh tokens locked to one app install."
+    },
+    {
+      "id": "two-tokens",
+      "type": "match",
+      "prompt": "Match each item to its job.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Access token",
+          "right": "Sent with each API call"
+        },
+        {
+          "id": "p2",
+          "left": "Refresh token",
+          "right": "Swapped for a new access token"
+        },
+        {
+          "id": "p3",
+          "left": "Scope",
+          "right": "Limits what a token can do"
+        },
+        {
+          "id": "p4",
+          "left": "Revocation",
+          "right": "Cancels access early"
+        }
+      ],
+      "explanation": "The refresh token is the valuable one, so it goes only to the login server, never to every API. Scopes keep a leaked read-only token read-only."
+    },
+    {
+      "id": "logout-lie",
+      "type": "choice",
+      "prompt": "Maya taps Log out. The app deletes its tokens, and the server does nothing. Someone copied her refresh token yesterday. What happens?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The copy stops, as tokens are tied to one device",
+          "correct": false,
+          "feedback": "Plain bearer tokens are not tied to anything."
+        },
+        {
+          "id": "o4",
+          "text": "The copy works, but only for reading her orders",
+          "correct": false,
+          "feedback": "It carries whatever scope it was issued with."
+        },
+        {
+          "id": "o1",
+          "text": "The copy keeps working until it expires",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The copy stops, since logging out ends the session",
+          "correct": false,
+          "feedback": "Only if the server is told. Here, it was not."
+        }
+      ],
+      "explanation": "Deleting your copy of a key does not change the lock. Logout should also tell the server to revoke the refresh token.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Yesterday",
+            "detail": "Refresh token copied",
+            "icon": "📋"
+          },
+          {
+            "label": "Today",
+            "detail": "App deletes its own tokens",
+            "icon": "📱"
+          },
+          {
+            "label": "Server",
+            "detail": "Hears nothing about it",
+            "icon": "🖥️"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kill-switch",
+      "type": "multi",
+      "prompt": "Which events should cancel a user's existing refresh tokens?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A refresh token is used a second time",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The access token expires on schedule",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "The user picks \"log out everywhere\"",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The account is reported as taken over",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The user opens the app on a new phone",
+          "correct": false
+        }
+      ],
+      "explanation": "Reuse, takeover and an explicit request all mean \"someone who shouldn't be here might be\". A new phone is a new session, and expiry is normal life."
+    },
+    {
+      "id": "scope-it",
+      "type": "swipe",
+      "prompt": "A shop's printer needs to print new orders. Good token or too much?",
+      "leftLabel": "Too much",
+      "rightLabel": "Good fit",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "Its own token that you can cancel alone",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "`orders:read`, this shop only",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "`admin:*`, never expires",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "`orders:write`, one token shared by all shops",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The shop owner's own login token",
+          "side": "left"
+        }
+      ],
+      "explanation": "A printer reads orders for one shop, so that is all its token should do. And if each device has its own, you can cancel one without unplugging everybody."
+    }
+  ],
+  "takeaway": "Look up your access token lifetime, and find out what \"log out\" really cancels. The answer is often a surprise."
+}

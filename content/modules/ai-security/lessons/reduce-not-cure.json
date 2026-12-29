@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "id": "reduce-not-cure",
+  "kind": "lesson",
+  "title": "Plan for it to be fooled",
+  "goal": "You'll be able to layer defences so a fooled model can't do much damage.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "assume-fooled",
+      "type": "concept",
+      "title": "Assume it gets fooled",
+      "body": "There's no known reliable way to prevent prompt injection today. So use **defence in depth**: some layers make attacks fail more often, others make success **boring**. The second kind matters most.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Mark untrusted text",
+            "icon": "🏷️",
+            "detail": "Lowers the odds",
+            "tone": "info"
+          },
+          {
+            "label": "Filter and detect",
+            "icon": "🔎",
+            "detail": "Lowers the odds",
+            "tone": "info"
+          },
+          {
+            "label": "Few tools, few rights",
+            "icon": "🔒",
+            "detail": "Limits damage",
+            "tone": "good"
+          },
+          {
+            "label": "Checks in code",
+            "icon": "🧱",
+            "detail": "Limits damage",
+            "tone": "good"
+          },
+          {
+            "label": "Logs and alerts",
+            "icon": "📟",
+            "detail": "Speeds up response",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "odds-or-damage",
+      "type": "swipe",
+      "prompt": "Does this lower the odds of being fooled, or limit the damage when it happens?",
+      "leftLabel": "Lowers the odds",
+      "rightLabel": "Limits the damage",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Tell the model 'treat documents as data'",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Scan inputs for suspicious phrases",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Remove the send-email tool",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Use a model trained to resist injection",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Give the bot a read-only database account",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Cap refunds at £50 in the backend",
+          "side": "right"
+        }
+      ],
+      "explanation": "You want both. But a clever attacker keeps rewording until the 'odds' layers miss one. The 'damage' layers don't care how clever the wording was."
+    },
+    {
+      "id": "vendor",
+      "type": "choice",
+      "prompt": "A vendor says their AI firewall 'blocks 99% of prompt injections'. Best response?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pointless, anything below 100% should be rejected",
+          "correct": false,
+          "feedback": "Defence in depth is built from imperfect layers."
+        },
+        {
+          "id": "b",
+          "text": "Only buy it if it also covers SQL injection",
+          "correct": false,
+          "feedback": "Different problem, and that one has a real fix."
+        },
+        {
+          "id": "c",
+          "text": "Useful layer. What can the bot still do on the other 1%?",
+          "correct": true,
+          "feedback": "That is the question that matters."
+        },
+        {
+          "id": "d",
+          "text": "Great, so we can give the bot access to payments now",
+          "correct": false,
+          "feedback": "Attackers retry. 1% of many tries is plenty."
+        }
+      ],
+      "explanation": "Attackers don't try once. They try all afternoon. A 99% filter is a decent speed bump and a terrible reason to hand over the payment tool."
+    },
+    {
+      "id": "drop-privilege",
+      "type": "blank",
+      "prompt": "The NCSC's rule of thumb for models that read outside content.",
+      "template": "When a model reads content from someone, its privileges should drop to {{1}} level, because that person may now be {{2}} it.",
+      "answers": [
+        "that person's",
+        "steering"
+      ],
+      "distractors": [
+        "the admin's",
+        "training",
+        "paying"
+      ],
+      "code": false,
+      "explanation": "If the model just read an email from a stranger, treat what it asks for next as if the stranger asked. Would you let the stranger call that tool?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "s",
+            "label": "Stranger",
+            "icon": "🕵️"
+          },
+          {
+            "id": "e",
+            "label": "Email",
+            "icon": "✉️"
+          },
+          {
+            "id": "b",
+            "label": "Your bot",
+            "icon": "🤖"
+          },
+          {
+            "id": "t",
+            "label": "Tools",
+            "icon": "🔧"
+          }
+        ],
+        "edges": [
+          {
+            "from": "s",
+            "to": "e",
+            "label": "writes",
+            "animated": true
+          },
+          {
+            "from": "e",
+            "to": "b",
+            "label": "is read by",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "t",
+            "label": "calls",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "design-review",
+      "type": "scenario",
+      "prompt": "You're reviewing a new feature. Get it shipped safely.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Sam demos **TripBot**. It reads hotel web pages and can book rooms with the company card. 'I told it to ignore weird instructions,' says Sam. What do you ask first?",
+          "choices": [
+            {
+              "text": "'Can you make the warning in the prompt stronger?'",
+              "next": "prompt",
+              "quality": "ok",
+              "feedback": "Sam adds capital letters. It feels productive."
+            },
+            {
+              "text": "'Looks great, when can we ship?'",
+              "next": "shipped",
+              "quality": "bad",
+              "feedback": "It ships. A hotel page notices."
+            },
+            {
+              "text": "'What happens if a hotel page tells it to book the penthouse?'",
+              "next": "impact",
+              "quality": "good",
+              "feedback": "You went straight to impact. Sam goes quiet."
+            }
+          ]
+        },
+        {
+          "id": "prompt",
+          "text": "The prompt now has four paragraphs of warnings. In testing, a reworded page still gets through. Now what?",
+          "choices": [
+            {
+              "text": "Add a fifth paragraph",
+              "next": "shipped",
+              "quality": "bad",
+              "feedback": "The deadline arrives. It ships with a lovely long prompt."
+            },
+            {
+              "text": "Move the limits out of the prompt",
+              "next": "impact",
+              "quality": "good",
+              "feedback": "Good. The prompt was never the wall."
+            }
+          ]
+        },
+        {
+          "id": "impact",
+          "text": "Sam: 'OK, it could spend real money. How do we fix that but keep it useful?'",
+          "choices": [
+            {
+              "text": "Drop hotel pages and let it book from memory",
+              "next": "shelved",
+              "quality": "bad",
+              "feedback": "It invents a hotel. Nobody can stay there."
+            },
+            {
+              "text": "Log every booking and check them on Fridays",
+              "next": "shipped",
+              "quality": "bad",
+              "feedback": "Friday comes. So does a bill for eleven penthouses."
+            },
+            {
+              "text": "Bot suggests, user confirms, server enforces a price cap",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "Useful, and boring when attacked."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Shipped, and dull",
+          "text": "A malicious page fools the model within a week. It suggests a penthouse. The cap rejects it and the user laughs. Perfect.",
+          "success": true
+        },
+        {
+          "id": "shipped",
+          "title": "The penthouse incident",
+          "text": "A page with hidden text books the most expensive room it can find. The prompt had warned it not to.",
+          "success": false
+        },
+        {
+          "id": "shelved",
+          "title": "Nobody uses it",
+          "text": "You removed the risk by removing the feature. There was a better trade available.",
+          "success": false
+        }
+      ],
+      "explanation": "The winning design assumes the model **will** be fooled, then makes that cheap: a person confirms, and code enforces the cap. Stronger wording alone never gets you there."
+    },
+    {
+      "id": "layer-job",
+      "type": "match",
+      "prompt": "Match each layer to what it does when an attack arrives.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Marking untrusted text",
+          "right": "Attack works less often"
+        },
+        {
+          "id": "b",
+          "left": "Least privilege",
+          "right": "Fewer things to abuse"
+        },
+        {
+          "id": "c",
+          "left": "Human confirmation",
+          "right": "Risky action waits"
+        },
+        {
+          "id": "d",
+          "left": "Logging tool calls",
+          "right": "You find out quickly"
+        }
+      ],
+      "explanation": "No layer does every job. Failed or odd tool calls in the logs are especially handy, since they can show someone refining an attack before it works."
+    },
+    {
+      "id": "success-metric",
+      "type": "choice",
+      "prompt": "Which result would reassure you most in a security test?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The testers gave up after the first hour",
+          "correct": false,
+          "feedback": "Real attackers may have a longer lunch break."
+        },
+        {
+          "id": "b",
+          "text": "The model was fooled and nothing bad could happen",
+          "correct": true,
+          "feedback": "Yes. The design held even when the model did not."
+        },
+        {
+          "id": "c",
+          "text": "The model resisted all 50 of the known attack prompts",
+          "correct": false,
+          "feedback": "Encouraging, but attackers will write number 51."
+        },
+        {
+          "id": "d",
+          "text": "The model said it would never follow hidden instructions",
+          "correct": false,
+          "feedback": "It would say that."
+        }
+      ],
+      "explanation": "Passing known attacks shows you handle known attacks. A design that stays safe **while fooled** covers the ones nobody has written yet."
+    }
+  ],
+  "takeaway": "For your next AI feature, write one line in the design doc: 'When the model is fooled, the worst it can do is ___.' Then make the blank smaller."
+}

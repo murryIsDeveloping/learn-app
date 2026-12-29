@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "id": "bending-the-rules",
+  "kind": "lesson",
+  "title": "Yes, but what if I don't?",
+  "goal": "You'll be able to spot business logic flaws that no scanner will find.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Valid requests, terrible ideas",
+      "body": "Some attacks have no odd characters at all. Buy *minus one* dog walk. Use a voucher twice. Skip the payment page. Each request looks normal. The **rules** behind it are missing. These are **business logic flaws**."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get Wagtime to pay *you*.",
+      "intro": "You're testing Wagtime's dog walk checkout, with permission. A walk costs £10. The server looks up the price itself, so you can't change that. What's left?",
+      "controls": [
+        {
+          "id": "qty",
+          "label": "Number of walks",
+          "options": [
+            {
+              "id": "one",
+              "label": "1"
+            },
+            {
+              "id": "many",
+              "label": "3"
+            },
+            {
+              "id": "neg",
+              "label": "-3"
+            }
+          ]
+        },
+        {
+          "id": "v",
+          "label": "Voucher WOOF5 (£5 off)",
+          "options": [
+            {
+              "id": "no",
+              "label": "Don't use it"
+            },
+            {
+              "id": "once",
+              "label": "Use it once"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "qty": "neg",
+            "v": "no"
+          },
+          "output": "Total: below zero. Refund on its way to your card.\nThe price was right. The quantity came from you.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "Walk £10 x -3     -£30.00",
+              "WOOF5                   -",
+              "TOTAL             -£30.00"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "qty": "neg"
+          },
+          "output": "Total: below zero. Refund on its way to your card.\nThe price was right. The quantity came from you.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "Walk £10 x -3     -£30.00",
+              "WOOF5              -£5.00",
+              "TOTAL             -£35.00"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "qty": "one",
+            "v": "once"
+          },
+          "output": "Total: £5.00. That's just a normal discount.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "Walk £10 x 1       £10.00",
+              "WOOF5              -£5.00",
+              "TOTAL               £5.00"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "qty": "many",
+            "v": "once"
+          },
+          "output": "Total: £25.00. Thrifty, but not a flaw.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "Walk £10 x 3       £30.00",
+              "WOOF5              -£5.00",
+              "TOTAL              £25.00"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "qty": "many",
+            "v": "no"
+          },
+          "output": "Total: £30.00.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "Walk £10 x 3       £30.00",
+              "WOOF5                   -",
+              "TOTAL              £30.00"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "qty": "one",
+            "v": "no"
+          },
+          "output": "Total: £10.00.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "Walk £10 x 1       £10.00",
+              "WOOF5                   -",
+              "TOTAL              £10.00"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Total: £10.00.",
+      "explanation": "The quantity really is the buyer's choice, but it still needs limits: a whole number, at least 1, not silly. Ask what happens at zero, below zero and enormous."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "The extra field",
+      "body": "Your form sends `name` and `town`. The server saves *everything* it receives onto the user. So someone adds `role: \"admin\"`. That's **mass assignment**: the form was a suggestion, and the server took the lot.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "{ \"name\": \"Sam\",",
+          "  \"town\": \"Leeds\",",
+          "  \"role\": \"admin\" }"
+        ],
+        "highlight": [
+          3
+        ],
+        "caption": "Nobody put a role box on the form"
+      }
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line that lets a user promote themselves.",
+      "language": "javascript",
+      "code": [
+        "app.patch('/me', requireLogin, async (req, res) => {",
+        "  const id = req.session.userId;",
+        "  const user = await db.users.get(id);",
+        "  Object.assign(user, req.body);",
+        "  await db.users.save(user);",
+        "  res.json({ name: user.name });",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "It copies every field the user sends, including ones like `role` or `credit`. Pick the allowed fields by name: `user.name = req.body.name`, and so on."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the cheeky question to the missing rule.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "What if I order -3?",
+          "right": "Limits on numbers"
+        },
+        {
+          "id": "p2",
+          "left": "What if I go straight to the receipt page?",
+          "right": "Check each step was done"
+        },
+        {
+          "id": "p3",
+          "left": "What if I click \"redeem\" 50 times at once?",
+          "right": "Make it work only once"
+        },
+        {
+          "id": "p4",
+          "left": "What if I send an extra field?",
+          "right": "List of allowed fields"
+        }
+      ],
+      "explanation": "The redeem trick is a **race condition**: 50 requests all check \"used yet?\" before any of them marks it used. The database has to enforce \"once\"."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Why do automated scanners usually miss these flaws?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They don't know what your rules should be",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "They can't send odd values like negative numbers",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "They only work on old websites",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "They stop at the login page",
+          "correct": false
+        }
+      ],
+      "explanation": "A scanner sees a request and a polite 200 OK. Only a person who knows that nobody should buy minus three walks can call it a bug."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "New feature: refer a friend, both get £5. Threat or normal use?",
+      "leftLabel": "Someone will try this",
+      "rightLabel": "Just normal use",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Referring a friend who never joins",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Making 500 fake friends with a script",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Referring yourself with a second email",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Sharing the link in a group chat",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Cancelling once the £5 has landed",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask \"how would I get free money from this?\" before launch. If you don't, a deals forum will ask it for you."
+    }
+  ],
+  "takeaway": "For each rule in your feature, ask \"what if I don't?\" Skip it, repeat it, reverse it, or make it negative."
+}

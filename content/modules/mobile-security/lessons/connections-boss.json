@@ -1,0 +1,491 @@
+{
+  "schemaVersion": 1,
+  "id": "connections-boss",
+  "kind": "boss",
+  "title": "Boss: The Stranger at the Door",
+  "goal": "You'll be able to protect every way into the app: network, links and web pages.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-verify",
+      "type": "choice",
+      "prompt": "An app encrypts its traffic but accepts any certificate. What can the owner of a bad Wi-Fi do?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "See which sites you use, and nothing more",
+          "correct": false,
+          "feedback": "That would be true with proper checks."
+        },
+        {
+          "id": "o1",
+          "text": "Pose as your server and read everything",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Slow the connection, but not read any of it",
+          "correct": false,
+          "feedback": "They can do much more than that."
+        },
+        {
+          "id": "o2",
+          "text": "Nothing, because the traffic is encrypted",
+          "correct": false,
+          "feedback": "It is encrypted to whoever answers."
+        }
+      ],
+      "explanation": "Encryption keeps out everyone but the other end. Without a certificate check, the attacker *is* the other end.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "App",
+            "icon": "📱"
+          },
+          {
+            "id": "f",
+            "label": "Bad Wi-Fi",
+            "icon": "📶",
+            "tone": "warn"
+          },
+          {
+            "id": "r",
+            "label": "Your server",
+            "icon": "🏠"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "f",
+            "label": "encrypted",
+            "animated": true
+          },
+          {
+            "from": "f",
+            "to": "r",
+            "label": "encrypted",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-config",
+      "type": "spot",
+      "prompt": "Android network settings for a release. Tap the two lines to fix.",
+      "language": "xml",
+      "code": [
+        "<network-security-config>",
+        "  <base-config cleartextTrafficPermitted=\"true\">",
+        "    <trust-anchors>",
+        "      <certificates src=\"system\" />",
+        "      <certificates src=\"user\" />",
+        "    </trust-anchors>",
+        "  </base-config>",
+        "</network-security-config>"
+      ],
+      "targets": [
+        2,
+        5
+      ],
+      "explanation": "One allows plain HTTP everywhere. The other trusts certificates a user was talked into installing. Put test certificates in `debug-overrides`."
+    },
+    {
+      "id": "b-link",
+      "type": "simulate",
+      "prompt": "Find the link that does harm in this test app. It uses verified https links only.",
+      "intro": "You can send Maya any link. She will tap it.",
+      "controls": [
+        {
+          "id": "path",
+          "label": "Link",
+          "options": [
+            {
+              "id": "walk",
+              "label": "/walk?id=7"
+            },
+            {
+              "id": "share",
+              "label": "/share-location?with=you"
+            },
+            {
+              "id": "theme",
+              "label": "/theme?set=dark"
+            }
+          ]
+        },
+        {
+          "id": "ver",
+          "label": "App version",
+          "options": [
+            {
+              "id": "v2",
+              "label": "2.0 asks first"
+            },
+            {
+              "id": "v1",
+              "label": "1.0 acts at once"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "path": "walk"
+          },
+          "output": "PawPal shows walk 7, but only because it is Maya's own.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "PawPal",
+                "icon": "🐾",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Walk details",
+                "icon": "🐕",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "show walk 7",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "it is hers",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "theme"
+          },
+          "output": "It is dark now. Maya is confused, but safe.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "PawPal",
+                "icon": "🐾"
+              },
+              {
+                "id": "n3",
+                "label": "Dark mode",
+                "icon": "🌙"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "go dark",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "done",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "share",
+            "ver": "v2"
+          },
+          "output": "\"Share your live location with you_99?\"\n\nMaya frowns and taps No.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "PawPal",
+                "icon": "🐾",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "She says no",
+                "icon": "🙅",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "share location",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "asks Maya",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "share",
+            "ver": "v1"
+          },
+          "output": "Location sharing started.\n\nMaya saw a flicker. You can now see where she is.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your link",
+                "icon": "🔗"
+              },
+              {
+                "id": "n2",
+                "label": "PawPal",
+                "icon": "🐾",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Shared",
+                "icon": "📍",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "share location",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no question",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "The link was verified, and it was still an attack. Verification says which *app* opens. What the link *asks for* always needs its own check."
+    },
+    {
+      "id": "b-pins",
+      "type": "swipe",
+      "prompt": "Pinning: fact or fiction?",
+      "leftLabel": "Fiction",
+      "rightLabel": "Fact",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Losing the pinned key can lock users out",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "It hides traffic from the phone's owner",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "One pin is safest, as there is less to steal",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "It replaces checks on the server",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "It rejects fake but trusted certificates",
+          "side": "right"
+        }
+      ],
+      "explanation": "It is a tool against attackers on the network. It has a real cost if you change keys, so it needs a backup pin and an owner."
+    },
+    {
+      "id": "b-host",
+      "type": "blank",
+      "prompt": "Allow only your own site, and nothing that looks like it.",
+      "template": "uri.scheme == \"{{1}}\" &&\nuri.{{2}} == \"pawpal.example\"",
+      "answers": [
+        "https",
+        "host"
+      ],
+      "distractors": [
+        "http",
+        "path",
+        "toString()"
+      ],
+      "code": true,
+      "explanation": "Parse first, then compare whole parts. Checks like \"contains\" and \"starts with\" are how `pawpal.example.evil.test` gets invited in."
+    },
+    {
+      "id": "b-match",
+      "type": "match",
+      "prompt": "Match the door to its lock.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Login link in an email",
+          "right": "Verified App or Universal Link"
+        },
+        {
+          "id": "p2",
+          "left": "WebView bridge",
+          "right": "Allowed origins only"
+        },
+        {
+          "id": "p3",
+          "left": "Test proxy",
+          "right": "Certificate in debug builds only"
+        },
+        {
+          "id": "p4",
+          "left": "Old partner on HTTP",
+          "right": "Exception for one domain"
+        }
+      ],
+      "explanation": "Every lock is narrow: this domain, this origin, this build. When a setting offers you \"all\", be suspicious."
+    },
+    {
+      "id": "b-hijack",
+      "type": "choice",
+      "prompt": "Another app has registered `pawpal://`. Which design survives?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A longer custom scheme that is much harder to guess",
+          "correct": false,
+          "feedback": "It is in your app package for anyone to read."
+        },
+        {
+          "id": "o3",
+          "text": "Checking at start-up whether other apps are installed",
+          "correct": false,
+          "feedback": "They can be installed later. And it is a privacy problem."
+        },
+        {
+          "id": "o1",
+          "text": "Verified https links, with no secrets in custom links",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Asking the user to delete apps they do not recognise",
+          "correct": false,
+          "feedback": "Good luck."
+        }
+      ],
+      "explanation": "Custom schemes have no owner. Only a link tied to your domain lets the system decide who is genuine."
+    },
+    {
+      "id": "b-promo",
+      "type": "scenario",
+      "prompt": "Marketing asks: \"Can the app open any web page we put in a push message? We need it for the summer campaign.\"",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "text": "It would load in your WebView. That WebView has a bridge to the camera, for the photo page.",
+          "choices": [
+            {
+              "text": "Say yes. Only marketing can send push messages",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "Until somebody gets into the marketing account."
+            },
+            {
+              "text": "Say yes, but only for pages on your own domain",
+              "next": "dom",
+              "quality": "ok",
+              "feedback": "Better! But the camera bridge is still there."
+            },
+            {
+              "text": "Open those pages in the system browser instead",
+              "next": "win",
+              "quality": "good",
+              "feedback": "No bridge, and there is an address bar."
+            }
+          ]
+        },
+        {
+          "id": "dom",
+          "text": "Marketing builds the page with an advert network. The adverts are iframes from other sites.",
+          "choices": [
+            {
+              "text": "It is fine, because the main page is on our domain",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "A classic bridge is given to every frame."
+            },
+            {
+              "text": "Use a separate WebView with no bridge for campaigns",
+              "next": "win",
+              "quality": "good",
+              "feedback": "The adverts can dance, but not take photos."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Campaign live, camera off",
+          "text": "The page works, and nothing on it can reach the phone.",
+          "success": true
+        },
+        {
+          "id": "bad",
+          "title": "Say cheese",
+          "text": "A page you did not write now has a bridge to the camera.",
+          "success": false
+        }
+      ],
+      "explanation": "Ask two things about each WebView: what can get in, and what can it reach? You only need to make one of them zero."
+    }
+  ],
+  "takeaway": "Network, links, web pages: every one is an entrance. Prove who is there, then check what they want."
+}

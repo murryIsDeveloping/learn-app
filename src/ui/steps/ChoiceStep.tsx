@@ -1,0 +1,96 @@
+import { useState } from 'react'
+import type { StepOf } from '../../content/index.ts'
+import { createRng, shuffle } from '../../engine/index.ts'
+import { RichText } from '../components/RichText.tsx'
+import { cue } from '../lib/feel.ts'
+import { StepAction } from './StepAction.tsx'
+import type { StepProps } from './types.ts'
+import { markFor, Verdict } from './Verdict.tsx'
+
+/** Used for one answer (radio buttons) and for several (checkboxes). */
+function OptionList({
+  options,
+  type,
+  picked,
+  result,
+  onPick,
+}: {
+  options: readonly { id: string; text: string }[]
+  type: 'radio' | 'checkbox'
+  picked: readonly string[]
+  result: StepProps<StepOf<'choice'>>['result']
+  onPick: (id: string) => void
+}) {
+  return (
+    <fieldset className="options" disabled={result !== null}>
+      <legend className="sr-only">{type === 'radio' ? 'Pick one answer' : 'Pick every answer that fits'}</legend>
+      {options.map((option) => {
+        const isPicked = picked.includes(option.id)
+        const mark = markFor(option.id, isPicked, result?.grade)
+        return (
+          <label key={option.id} className={`option ${isPicked ? 'is-picked' : ''} ${mark ? `is-${mark}` : ''} ${result && !mark ? 'is-faded' : ''}`}>
+            <input
+              type={type}
+              name="option"
+              checked={isPicked}
+              onChange={() => {
+                cue('tap')
+                onPick(option.id)
+              }}
+            />
+            <span className={`option-box is-${type}`} aria-hidden="true" />
+            <span className="option-text"><RichText text={option.text} /></span>
+            <Verdict mark={mark} />
+          </label>
+        )
+      })}
+    </fieldset>
+  )
+}
+
+export function ChoiceStep({ step, seed, result, onAnswer }: StepProps<StepOf<'choice'>>) {
+  const [options] = useState(() => shuffle(step.options, createRng(seed)))
+  const [picked, setPicked] = useState(result?.answer.type === 'choice' ? result.answer.optionId : null)
+  return (
+    <>
+      <OptionList options={options} type="radio" picked={picked ? [picked] : []} result={result} onPick={setPicked} />
+      {!result && (
+        <StepAction>
+          <button
+            type="button"
+            className="button is-primary"
+            disabled={picked === null}
+            onClick={() => picked && onAnswer({ type: 'choice', optionId: picked })}
+          >
+            Check
+          </button>
+        </StepAction>
+      )}
+    </>
+  )
+}
+
+export function MultiStep({ step, seed, result, onAnswer }: StepProps<StepOf<'multi'>>) {
+  const [options] = useState(() => shuffle(step.options, createRng(seed)))
+  const [picked, setPicked] = useState(result?.answer.type === 'multi' ? result.answer.optionIds : [])
+  const toggle = (id: string) =>
+    setPicked(picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id])
+  return (
+    <>
+      {!result && <p className="step-how">Pick every one that fits.</p>}
+      <OptionList options={options} type="checkbox" picked={picked} result={result} onPick={toggle} />
+      {!result && (
+        <StepAction>
+          <button
+            type="button"
+            className="button is-primary"
+            disabled={picked.length === 0}
+            onClick={() => onAnswer({ type: 'multi', optionIds: picked })}
+          >
+            {picked.length > 0 ? `Check ${picked.length} picked` : 'Check'}
+          </button>
+        </StepAction>
+      )}
+    </>
+  )
+}

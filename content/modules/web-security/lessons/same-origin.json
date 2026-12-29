@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "id": "same-origin",
+  "kind": "lesson",
+  "title": "The browser's bouncer",
+  "goal": "You'll be able to tell what one website can and can't do to another in the same browser.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Many tabs, one browser",
+      "body": "Your bank and a dodgy quiz are open in two tabs. Why can't the quiz read your balance? The **same-origin policy**. Script from one origin can't read pages or responses from another. An **origin** is scheme + host + port.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "https://shop.example:443/cart?x=1",
+          "\\____/  \\__________/ \\_/",
+          "scheme      host      port"
+        ],
+        "highlight": [
+          3
+        ],
+        "caption": "The path and query don't count"
+      }
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Same origin as `https://shop.example/cart`?",
+      "leftLabel": "Same origin",
+      "rightLabel": "Different",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`https://shop.example/cart?item=9`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "`https://shop.example/help`",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "`http://shop.example/cart`",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "`https://shop.example:443/`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "`https://api.shop.example/`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "`https://shop.example:8443/`",
+          "side": "right"
+        }
+      ],
+      "explanation": "Port 443 is the default for https, so writing it changes nothing. A different scheme, subdomain or port makes a different origin, even when you own both."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Reading is blocked. Sending isn't.",
+      "body": "Here's the bit people miss. A page can usually **send** simple requests to another site: load an image, submit a form. It just can't **read** the reply. Remember that. A whole attack is built on it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "q",
+            "label": "quiz.example",
+            "icon": "🎭",
+            "tone": "bad"
+          },
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "🧱",
+            "tone": "info"
+          },
+          {
+            "id": "k",
+            "label": "bank.example",
+            "icon": "🏦",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "q",
+            "to": "k",
+            "label": "send: often OK",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "k",
+            "to": "b",
+            "label": "reply",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "q",
+            "label": "read: blocked",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "You run `quiz.example`. See what you can do to a visitor's bank tab.",
+      "intro": "The visitor is logged in to `bank.example`. Find something your page's script can actually do.",
+      "controls": [
+        {
+          "id": "act",
+          "label": "Your script tries to",
+          "options": [
+            {
+              "id": "read",
+              "label": "Read the balance page"
+            },
+            {
+              "id": "dom",
+              "label": "Read the bank tab's screen"
+            },
+            {
+              "id": "form",
+              "label": "Submit a form to the bank"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "act": "form"
+          },
+          "output": "Sent. You can't see the reply, but the bank received it.\nWhether the bank acts on it is up to the bank's defences.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "quiz.example",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "bank.example",
+                "icon": "🏦",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "form",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "delivered",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "act": "read"
+          },
+          "output": "Blocked: cross-origin response not readable.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "quiz.example",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "bank.example",
+                "icon": "🏦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fetch",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "⛔ reply",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "act": "dom"
+          },
+          "output": "Blocked: that tab belongs to another origin.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "quiz.example",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "bank.example",
+                "icon": "🏦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "read the tab",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ blocked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick something to try.",
+      "explanation": "The policy guards *reading*. Forms could post to other sites long before it existed, so that stays allowed. The bank has to defend itself, and you'll see how in the CSRF lesson."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "An attacker gets their own script to run *inside* `shop.example`. What does the same-origin policy do about it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Asks the user for permission first",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Lets it run, but hides the page from it",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Blocks it, as the author is an outsider",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Nothing: it counts as the shop's own script",
+          "correct": true
+        }
+      ],
+      "explanation": "The browser looks at where script *runs*, not who wrote it. Get inside the page and you're family. That's why the next lesson matters so much."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Name the three parts of an origin.",
+      "template": "In `https://shop.example:443`, `https` is the {{1}}, `shop.example` is the {{2}} and `443` is the {{3}}.",
+      "answers": [
+        "scheme",
+        "host",
+        "port"
+      ],
+      "distractors": [
+        "path",
+        "cookie"
+      ],
+      "code": false,
+      "explanation": "Change any one of the three and it's a different origin. The path isn't included: `/blog` and `/admin` on the same host share an origin, so a hole in the blog can reach the admin pages."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Why might you put user-uploaded files on `files-shop.example` and not `shop.example/files`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Uploads are faster on a second domain",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Files there can't contain any script",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A nasty file can't act as the main site",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Search engines won't be able to find the files",
+          "correct": false
+        }
+      ],
+      "explanation": "If a script does run there, it runs in the wrong origin and can't read shop pages. It might still *contain* script. You've just moved it out of the house."
+    }
+  ],
+  "takeaway": "Different trust levels deserve different origins. Put risky things, like user files, on their own."
+}

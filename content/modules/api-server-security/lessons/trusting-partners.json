@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "id": "trusting-partners",
+  "kind": "lesson",
+  "title": "Never Trust a Webhook",
+  "goal": "You'll be able to accept data from partner APIs without trusting it blindly.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "partners-are-input",
+      "type": "concept",
+      "title": "Partners are input too",
+      "body": "Crumbly's payment provider calls `POST /webhooks/paid` when money arrives. That URL is on the public internet.\n\nSo who else can call it? Everyone. A partner's data crosses a **trust boundary** just like a user's does.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "pay",
+            "label": "Pay provider",
+            "icon": "💳"
+          },
+          {
+            "id": "hook",
+            "label": "/webhooks/paid",
+            "icon": "🪝"
+          },
+          {
+            "id": "bad",
+            "label": "Anyone",
+            "icon": "😈",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "pay",
+            "to": "hook",
+            "label": "paid!",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "bad",
+            "to": "hook",
+            "label": "fake: paid!",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fake-paid",
+      "type": "simulate",
+      "prompt": "You want free cookies on your test system. Find the handler that believes you.",
+      "intro": "You send the message. Choose the message and the handler.",
+      "controls": [
+        {
+          "id": "msg",
+          "label": "You send",
+          "options": [
+            {
+              "id": "made",
+              "label": "A made-up \"paid\" event"
+            },
+            {
+              "id": "replay",
+              "label": "A real event, sent again"
+            }
+          ]
+        },
+        {
+          "id": "h",
+          "label": "Handler checks",
+          "options": [
+            {
+              "id": "full",
+              "label": "Signature, time and event ID"
+            },
+            {
+              "id": "sig",
+              "label": "Signature only"
+            },
+            {
+              "id": "none",
+              "label": "Nothing"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "h": "full",
+            "msg": "made"
+          },
+          "output": "401 Unauthorized\nBad signature. No cookies.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Signature",
+                "icon": "🔏",
+                "detail": "No match. Stopped here",
+                "tone": "good"
+              },
+              {
+                "label": "Time and event ID",
+                "icon": "🕒",
+                "detail": "Not needed"
+              },
+              {
+                "label": "Cookies",
+                "icon": "🍪",
+                "detail": "Not shipped",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "h": "full",
+            "msg": "replay"
+          },
+          "output": "200 OK\nEvent evt_77 was already handled. Nothing to do.\n\nStill no extra cookies.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Signature",
+                "icon": "🔏",
+                "detail": "Genuine, so it passes"
+              },
+              {
+                "label": "Time and event ID",
+                "icon": "🕒",
+                "detail": "Seen before. Stopped here",
+                "tone": "good"
+              },
+              {
+                "label": "Cookies",
+                "icon": "🍪",
+                "detail": "Not shipped again",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "h": "sig",
+            "msg": "made"
+          },
+          "output": "401 Unauthorized\nYou do not have the signing secret. Try something you do have.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Signature",
+                "icon": "🔏",
+                "detail": "No match. Stopped here",
+                "tone": "good"
+              },
+              {
+                "label": "Time and event ID",
+                "icon": "🕒",
+                "detail": "No such check",
+                "tone": "warn"
+              },
+              {
+                "label": "Cookies",
+                "icon": "🍪",
+                "detail": "Not shipped",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "h": "sig",
+            "msg": "replay"
+          },
+          "output": "200 OK\nThe signature is genuine, because the message is. Second box of cookies on its way.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Signature",
+                "icon": "🔏",
+                "detail": "Genuine, so it passes"
+              },
+              {
+                "label": "Time and event ID",
+                "icon": "🕒",
+                "detail": "No such check",
+                "tone": "bad"
+              },
+              {
+                "label": "Cookies",
+                "icon": "🍪",
+                "detail": "Shipped twice",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "h": "none"
+          },
+          "output": "200 OK\nOrder marked as paid. It took your word for it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Signature",
+                "icon": "🔏",
+                "detail": "No such check",
+                "tone": "bad"
+              },
+              {
+                "label": "Time and event ID",
+                "icon": "🕒",
+                "detail": "No such check",
+                "tone": "bad"
+              },
+              {
+                "label": "Cookies",
+                "icon": "🍪",
+                "detail": "Shipped",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "A signature proves who wrote the message, not that it's new. The timestamp rejects old copies, and the event ID stops a recent one from counting twice."
+    },
+    {
+      "id": "hook-order",
+      "type": "order",
+      "prompt": "Put the safe webhook handler in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Read the raw body, untouched"
+        },
+        {
+          "id": "i2",
+          "text": "Verify the signature and timestamp"
+        },
+        {
+          "id": "i3",
+          "text": "Skip it if this event ID was handled"
+        },
+        {
+          "id": "i4",
+          "text": "Ship the cookies"
+        }
+      ],
+      "explanation": "The signature covers the exact bytes sent, so check it before parsing changes them. And nothing with consequences happens until the checks are done."
+    },
+    {
+      "id": "spot-hook",
+      "type": "spot",
+      "prompt": "The signature code is there, but does nothing. Tap the faulty line.",
+      "language": "javascript",
+      "code": [
+        "app.post('/webhooks/paid', rawBody, async (req, res) => {",
+        "  const sig = req.get('X-Signature');",
+        "  const ok = verifySignature(req.body, sig, SECRET);",
+        "  if (!ok) console.warn('bad signature');",
+        "  const event = JSON.parse(req.body);",
+        "  await markPaid(event.orderId);",
+        "  res.sendStatus(200);",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "It notices the forgery, writes a polite note about it, and carries on. A failed check must **return**. Always test the failure path: send a bad signature and expect a 401."
+    },
+    {
+      "id": "partner-data",
+      "type": "choice",
+      "prompt": "A delivery partner's API returns a customer note, and you show it on your staff page. How should you treat it?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "As trusted, because it came over HTTPS",
+          "correct": false,
+          "feedback": "HTTPS tells you who sent it, not whether it is safe."
+        },
+        {
+          "id": "o1",
+          "text": "As untrusted input, escaped like any other",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "As trusted, if the partner validates its input",
+          "correct": false,
+          "feedback": "Perhaps they do. You find out the hard way if not."
+        },
+        {
+          "id": "o2",
+          "text": "As trusted, since the partner signed a contract",
+          "correct": false,
+          "feedback": "Contracts do not escape HTML."
+        }
+      ],
+      "explanation": "OWASP calls this **unsafe consumption of APIs**. If the partner is hacked, or passes along something a stranger typed, their problem becomes yours."
+    },
+    {
+      "id": "partner-limits",
+      "type": "multi",
+      "prompt": "Your server calls a partner API. Which habits limit the damage if that partner misbehaves?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Cap how large a response you accept",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Check the response against a schema",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Retry forever until it answers",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Set a timeout on each call",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Follow every redirect it sends back",
+          "correct": false
+        }
+      ],
+      "explanation": "A slow, huge or strange response shouldn't take you down too. Blind redirects can send your data somewhere new, and endless retries turn their outage into yours."
+    }
+  ],
+  "takeaway": "Check your webhook handlers: raw body, signature, timestamp, and an event ID so a repeat does nothing."
+}

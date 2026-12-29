@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "id": "property-level-auth",
+  "kind": "lesson",
+  "title": "Too Much JSON",
+  "goal": "You'll be able to stop APIs leaking extra fields or accepting ones they shouldn't.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "fields-have-rules-too",
+      "type": "concept",
+      "title": "Fields have rules too",
+      "body": "Maya may see Sam's public profile. Should she see every *field*?\n\nHandlers love to return the whole database row and let the app hide the boring bits. The app hides them. The response doesn't.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "App shows",
+          "tone": "good",
+          "lines": [
+            "Sam",
+            "Loves shortbread"
+          ]
+        },
+        "right": {
+          "title": "API sent",
+          "tone": "bad",
+          "lines": [
+            "name: Sam",
+            "bio: Loves shortbread",
+            "phone: 555-0142",
+            "isStaff: false",
+            "resetToken: 9f2c..."
+          ]
+        }
+      }
+    },
+    {
+      "id": "spot-the-leak",
+      "type": "spot",
+      "prompt": "Tap the line that ships the whole row.",
+      "language": "javascript",
+      "code": [
+        "app.get('/profiles/:id', requireLogin, async (req, res) => {",
+        "  const user = await db.users.findById(req.params.id);",
+        "  if (!user) return res.sendStatus(404);",
+        "  // the app only shows name and bio",
+        "  return res.json(user);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Every column goes over the wire, including ones added next year by someone who never saw this handler. Return `{ name: user.name, bio: user.bio }` and new columns stay private by default."
+    },
+    {
+      "id": "mass-assignment",
+      "type": "simulate",
+      "prompt": "Get Maya's profile update to do something it never should.",
+      "intro": "Crumbly runs `Object.assign(user, req.body)` and saves. Choose what goes in the body.",
+      "controls": [
+        {
+          "id": "field",
+          "label": "Extra field",
+          "options": [
+            {
+              "id": "bio",
+              "label": "bio"
+            },
+            {
+              "id": "colour",
+              "label": "favouriteColour"
+            },
+            {
+              "id": "staff",
+              "label": "isStaff"
+            }
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "options": [
+            {
+              "id": "text",
+              "label": "\"hello\""
+            },
+            {
+              "id": "true",
+              "label": "true"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "field": "bio"
+          },
+          "output": "200 OK\nBio updated. Exactly what the form was built for.",
+          "visual": {
+            "kind": "code",
+            "language": "json",
+            "lines": [
+              "{",
+              "  \"name\": \"Maya\",",
+              "  \"bio\": (what you sent),",
+              "  \"isStaff\": false",
+              "}"
+            ],
+            "highlight": [
+              3
+            ],
+            "caption": "Maya's row: one line changed"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "colour"
+          },
+          "output": "200 OK\nThere is no such column, so it was ignored.",
+          "visual": {
+            "kind": "code",
+            "language": "json",
+            "lines": [
+              "{",
+              "  \"name\": \"Maya\",",
+              "  \"bio\": \"Baker\",",
+              "  \"isStaff\": false",
+              "}"
+            ],
+            "caption": "Maya's row: nothing changed"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "staff",
+            "value": "text"
+          },
+          "output": "400 Bad Request\nisStaff must be true or false.\n\nIt validated the type. So the field is accepted...",
+          "visual": {
+            "kind": "code",
+            "language": "json",
+            "lines": [
+              "{",
+              "  \"name\": \"Maya\",",
+              "  \"bio\": \"Baker\",",
+              "  \"isStaff\": false",
+              "}"
+            ],
+            "caption": "Maya's row: nothing changed"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "staff",
+            "value": "true"
+          },
+          "output": "200 OK\n{ \"name\": \"Maya\", \"isStaff\": true }\n\nWelcome to the team, Maya.",
+          "visual": {
+            "kind": "code",
+            "language": "json",
+            "lines": [
+              "{",
+              "  \"name\": \"Maya\",",
+              "  \"bio\": \"Baker\",",
+              "  \"isStaff\": true",
+              "}"
+            ],
+            "highlight": [
+              4
+            ],
+            "caption": "Maya's row: one line changed"
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "200 OK",
+      "explanation": "The code copied every field it was given. This is **mass assignment**. The edit form never had an `isStaff` box, but the API never needed the form."
+    },
+    {
+      "id": "allowlist-input",
+      "type": "blank",
+      "prompt": "Accept only the fields a user may edit.",
+      "template": "const { name, {{1}} } = {{2}};\nawait db.users.update(session.userId, { name, bio });",
+      "answers": [
+        "bio",
+        "req.body"
+      ],
+      "distractors": [
+        "isStaff",
+        "...rest",
+        "db.users"
+      ],
+      "code": true,
+      "explanation": "Picking named fields is an allowlist. A blocklist (\"everything except isStaff\") breaks the day someone adds `isAdmin` or `credit`."
+    },
+    {
+      "id": "safe-or-leaky",
+      "type": "swipe",
+      "prompt": "Safe pattern or trouble?",
+      "leftLabel": "Trouble",
+      "rightLabel": "Safe",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Return the ORM object as JSON",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Delete `password` from the row, then return the rest",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Pass `req.body` straight to `update()`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Reject bodies with unknown fields",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Map the row to a `PublicProfile` type",
+          "side": "right"
+        }
+      ],
+      "explanation": "Deleting one bad field feels careful, but it trusts every *other* column forever. Name what may pass, in and out."
+    },
+    {
+      "id": "graphql-twist",
+      "type": "choice",
+      "prompt": "Your GraphQL API lets clients choose fields. A client asks for `user { name phone }`. Who decides if `phone` comes back?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The schema, since listed fields are public by definition",
+          "correct": false,
+          "feedback": "A schema says what exists, not who may read it."
+        },
+        {
+          "id": "o4",
+          "text": "Nobody, because GraphQL hides private fields itself",
+          "correct": false,
+          "feedback": "GraphQL has no idea which fields you consider private."
+        },
+        {
+          "id": "o2",
+          "text": "The client, since choosing fields is how GraphQL works",
+          "correct": false,
+          "feedback": "It chooses what to ask for, not what it is allowed to have."
+        },
+        {
+          "id": "o1",
+          "text": "The server, with a check in the field's resolver",
+          "correct": true
+        }
+      ],
+      "explanation": "GraphQL changes how clients ask, not who decides. Each sensitive field needs a rule on the server, usually in the resolver or the business layer behind it."
+    }
+  ],
+  "takeaway": "Use explicit allowlists in both directions: a response shape listing fields out, and an input schema listing fields in."
+}

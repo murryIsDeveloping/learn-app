@@ -1,0 +1,75 @@
+/* Night is the home look: small lamps in the dark. Day is the same world in morning mist. */
+@font-face {
+  font-family: 'Bagel Fat One';
+  src: url('../fonts/bagel-fat-one.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../fonts/atkinson-hyperlegible-next.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+
+  --bg: light-dark(#e4e6f2, #14122b);
+  --surface: light-dark(#ffffff, #231f45);
+  --surface-2: light-dark(#eff0f9, #2e2956);
+  --line: light-dark(#c9cce2, #3d3769);
+  /* Edges of things you can press. At least 3:1 against what is around them. */
+  --edge: light-dark(#7d7aa3, #8078b8);
+  --ink: light-dark(#1b1838, #f6f1e4);
+  --ink-2: light-dark(#524d78, #c2bbe0);
+
+  --lamp: #ffc640;
+  --lamp-deep: #e89a12;
+  --on-lamp: #2a1b00;
+  --lamp-text: light-dark(#7d5200, #ffd166);
+  --glow: light-dark(rgb(232 154 18 / 0.3), rgb(255 198 64 / 0.4));
+
+  --good: light-dark(#0b7347, #6be6aa);
+  --good-bg: light-dark(#d5f3e3, #173f3c);
+  --bad: light-dark(#b32d1a, #ff9b87);
+  --bad-bg: light-dark(#fde2dc, #4a2440);
+  --warn: light-dark(#875000, #ffc168);
+  --warn-bg: light-dark(#fdebcb, #453340);
+  --info: light-dark(#1b5b9e, #8ccbff);
+  --info-bg: light-dark(#dcebfb, #1f3563);
+
+  /* Code and machine screens stay dark in both themes. */
+  --screen: #0d0b1f;
+  --screen-ink: #ece8ff;
+  --screen-dim: #a29bc9;
+  --screen-line: #3d3769;
+
+  --mod: var(--lamp-deep);
+  --mod-ink: var(--lamp-text);
+  --radius: 20px;
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+[data-theme='light'] {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+.mod-violet { --mod: #9a7bff; --mod-ink: light-dark(#5f35cc, #c3b0ff); }
+.mod-blue { --mod: #5b9bff; --mod-ink: light-dark(#1d5bb8, #9fc6ff); }
+.mod-teal { --mod: #2fc7bd; --mod-ink: light-dark(#0b6b65, #74e4dc); }
+.mod-green { --mod: #5cc85a; --mod-ink: light-dark(#246b28, #97e694); }
+.mod-amber { --mod: #f0ae1c; --mod-ink: light-dark(#7d5200, #ffd166); }
+.mod-orange { --mod: #ff8a3c; --mod-ink: light-dark(#9c4300, #ffb583); }
+.mod-red { --mod: #f56a6a; --mod-ink: light-dark(#b02632, #ffa3a3); }
+.mod-pink { --mod: #f573b8; --mod-ink: light-dark(#a8246f, #ffabd8); }
+
+.tone-neutral { --tone: var(--ink-2); --tone-bg: var(--surface-2); --tone-edge: var(--edge); }
+.tone-good { --tone: var(--good); --tone-bg: var(--good-bg); --tone-edge: var(--good); }
+.tone-bad { --tone: var(--bad); --tone-bg: var(--bad-bg); --tone-edge: var(--bad); }
+.tone-warn { --tone: var(--warn); --tone-bg: var(--warn-bg); --tone-edge: var(--warn); }
+.tone-info { --tone: var(--info); --tone-bg: var(--info-bg); --tone-edge: var(--info); }

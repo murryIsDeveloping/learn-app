@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "id": "app-attestation",
+  "kind": "lesson",
+  "title": "Is That Really My App?",
+  "goal": "You'll be able to use app attestation as a signal, without expecting magic.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "ask-the-platform",
+      "type": "concept",
+      "title": "Ask someone who can check",
+      "body": "Your API can't see who is calling: your app, a modified copy, or a script.\n\n**Play Integrity** (Google) and **App Attest** (Apple) let the platform vouch for it: \"this looks like the real app on a real device\". Your *server* checks that statement.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "📱"
+          },
+          {
+            "id": "plat",
+            "label": "Google or Apple",
+            "icon": "🏛️"
+          },
+          {
+            "id": "srv",
+            "label": "Your server",
+            "icon": "🏠",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "app",
+            "to": "plat",
+            "label": "vouch for me",
+            "animated": true
+          },
+          {
+            "from": "plat",
+            "to": "app",
+            "label": "signed note",
+            "animated": true
+          },
+          {
+            "from": "app",
+            "to": "srv",
+            "label": "note + request",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fool-attest",
+      "type": "simulate",
+      "prompt": "You have a modified copy of PawPal on your test phone. Get a request accepted.",
+      "intro": "Choose where the result is checked and what you do.",
+      "controls": [
+        {
+          "id": "where",
+          "label": "Checked by",
+          "options": [
+            {
+              "id": "srv",
+              "label": "The server"
+            },
+            {
+              "id": "app",
+              "label": "The app itself"
+            }
+          ]
+        },
+        {
+          "id": "do",
+          "label": "You",
+          "options": [
+            {
+              "id": "send",
+              "label": "Just send it"
+            },
+            {
+              "id": "hook",
+              "label": "Fake a \"passed\" result"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "do": "send"
+          },
+          "output": "The platform says: this app is not the original.\n\nRefused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Modified app",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Platform",
+                "icon": "🏛️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "vouch for me",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not original",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "srv",
+            "do": "hook"
+          },
+          "output": "You changed the result to \"passed\". But the note is signed, and your version is not.\n\nThe server refuses it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Modified app",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Your server",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "edited note",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "bad signature",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "app",
+            "do": "hook"
+          },
+          "output": "if (attestation.passed) ... \n\nYou changed that to \"true\". The app is delighted. Request accepted.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Modified app",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Self-check",
+                "icon": "🪞",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Accepted",
+                "icon": "🔓",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"I passed\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "looks fine",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "If the app checks itself, the attacker edits the checker. It's `isPremium()` all over again. The verdict must be verified on your server, with a fresh value tied to this request so it can't be reused."
+    },
+    {
+      "id": "attest-limits",
+      "type": "swipe",
+      "prompt": "Does attestation solve this problem?",
+      "leftLabel": "Does not solve",
+      "rightLabel": "Helps",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A missing owner check on an order ID",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A real user, on a real phone, who is cheating",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Modified copies of your app",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Scripts pretending to be your app",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A stolen password typed into the real app",
+          "side": "left"
+        }
+      ],
+      "explanation": "It answers \"is this my app on a real device?\" It says nothing about whether the person is honest, or whether your API has bugs."
+    },
+    {
+      "id": "strict-mode",
+      "type": "choice",
+      "prompt": "You switch on attestation and block every device that fails. What may go wrong?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Some honest users get locked out",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Your server has to store fingerprints",
+          "correct": false,
+          "feedback": "No biometrics are involved."
+        },
+        {
+          "id": "o2",
+          "text": "The app will be removed from the store",
+          "correct": false,
+          "feedback": "Using these services is allowed."
+        },
+        {
+          "id": "o4",
+          "text": "Attackers can now read your database",
+          "correct": false,
+          "feedback": "It does not open anything new."
+        }
+      ],
+      "explanation": "Older phones, custom systems and outages all cause failures. Google suggests measuring first, then responding in steps: allow, limit, challenge, refuse. And plan for a day when the service is down."
+    },
+    {
+      "id": "tiered",
+      "type": "match",
+      "prompt": "Match the situation to a sensible response.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Passes, books a walk",
+          "right": "Allow"
+        },
+        {
+          "id": "p2",
+          "left": "Fails, reads the help page",
+          "right": "Allow, and note it"
+        },
+        {
+          "id": "p3",
+          "left": "Fails, wants a refund",
+          "right": "Ask for extra proof"
+        },
+        {
+          "id": "p4",
+          "left": "Fails 500 times an hour",
+          "right": "Block for now"
+        }
+      ],
+      "explanation": "Weigh the signal against what is at stake. A failed check on a help page is a shrug. On a refund, it is a reason to ask one more question."
+    },
+    {
+      "id": "attest-rule",
+      "type": "blank",
+      "prompt": "How far should you trust app attestation? Fill in the rule.",
+      "template": "Attestation is a {{1}}, not a {{2}}. The {{3}} makes the decision.",
+      "answers": [
+        "signal",
+        "guarantee",
+        "server"
+      ],
+      "distractors": [
+        "password",
+        "phone"
+      ],
+      "code": false,
+      "explanation": "Combine it with login, permission checks and rate limits. It makes abuse more expensive. It does not make your API correct."
+    }
+  ],
+  "takeaway": "Pick your most abused endpoint. Log attestation results there for a while before you block anyone."
+}

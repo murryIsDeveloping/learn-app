@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "id": "container-safety",
+  "kind": "lesson",
+  "title": "A Box Is Not a Vault",
+  "goal": "You'll be able to build and run containers that are harder to abuse.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "shared-kernel",
+      "type": "concept",
+      "title": "A box, not a vault",
+      "body": "A container is a process with blinkers on. It shares the host's kernel with every other container.\n\nIf an attacker lands inside, two things decide how bad it gets: what you left in the box, and which powers you gave it.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Host kernel",
+            "icon": "🐧",
+            "detail": "Shared by every container",
+            "tone": "warn"
+          },
+          {
+            "label": "Container",
+            "icon": "📦",
+            "detail": "Its own files and network view",
+            "tone": "neutral"
+          },
+          {
+            "label": "Your app",
+            "icon": "🍪",
+            "detail": "Root in here, or just \"app\"?",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dockerfile",
+      "type": "spot",
+      "prompt": "Tap the two lines that would worry a reviewer most.",
+      "language": "dockerfile",
+      "code": [
+        "FROM node:lts-slim",
+        "WORKDIR /app",
+        "ARG NPM_TOKEN=npm_EXAMPLE",
+        "COPY package*.json ./",
+        "RUN npm ci --omit=dev",
+        "COPY src ./src",
+        "USER root",
+        "CMD [\"node\", \"src/server.js\"]"
+      ],
+      "targets": [
+        3,
+        7
+      ],
+      "explanation": "Build arguments can be read back from the image, so that token ships with it. And the app runs as root for no reason. Use `USER node`, and pass the token as a build secret."
+    },
+    {
+      "id": "delete-later",
+      "type": "choice",
+      "prompt": "\"I copy the key in, use it, then `RUN rm key.pem`. So it's gone.\" What is wrong with this?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The key is moved to the host by Docker",
+          "correct": false,
+          "feedback": "It is not. It stays in the image."
+        },
+        {
+          "id": "o1",
+          "text": "The earlier layer still contains the file",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Nothing, since the final image has no key",
+          "correct": false,
+          "feedback": "It does. It is just under a layer."
+        },
+        {
+          "id": "o2",
+          "text": "The `rm` only runs when the container starts",
+          "correct": false,
+          "feedback": "`RUN` happens at build time."
+        }
+      ],
+      "explanation": "Images are stacks of layers, and deleting in a new layer only hides the file below. Sound familiar? It's Git history again. Use `RUN --mount=type=secret`, which never lands in a layer.",
+      "visual": {
+        "kind": "code",
+        "language": "dockerfile",
+        "lines": [
+          "COPY key.pem .",
+          "RUN ./fetch-data --key key.pem",
+          "RUN rm key.pem"
+        ]
+      }
+    },
+    {
+      "id": "escape-room",
+      "type": "simulate",
+      "prompt": "An attacker controls the app inside this container. Find the setup that hands them the host.",
+      "intro": "Pick how the container was started.",
+      "controls": [
+        {
+          "id": "user",
+          "label": "Runs as",
+          "options": [
+            {
+              "id": "app",
+              "label": "app user"
+            },
+            {
+              "id": "root",
+              "label": "root"
+            }
+          ]
+        },
+        {
+          "id": "extra",
+          "label": "Extra flag",
+          "options": [
+            {
+              "id": "ro",
+              "label": "--read-only"
+            },
+            {
+              "id": "nopriv",
+              "label": "no-new-privileges"
+            },
+            {
+              "id": "sock",
+              "label": "-v docker.sock"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "user": "app",
+            "extra": "sock"
+          },
+          "output": "docker: permission denied\n\nSaved by the small user, this time. But the socket is right there. Who might be allowed to use it?",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hacked app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "docker.sock",
+                "icon": "🔌",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Not out, yet",
+                "icon": "🚪",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks Docker",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "denied",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "user": "root",
+            "extra": "sock"
+          },
+          "output": "$ docker run -v /:/host ... \n\nThe app can now give orders to Docker itself. It starts a new container that mounts the whole host disk. Game over.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Hacked app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "s",
+                "label": "docker.sock",
+                "icon": "🔌",
+                "tone": "warn"
+              },
+              {
+                "id": "h",
+                "label": "Whole host",
+                "icon": "🖥️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "a",
+                "to": "s",
+                "label": "new container",
+                "animated": true
+              },
+              {
+                "from": "s",
+                "to": "h",
+                "label": "mount /",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "extra": "ro"
+          },
+          "output": "touch: Read-only file system\n\nThey cannot plant files. Annoying for them, good for you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hacked app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Read-only",
+                "icon": "💾",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "No file",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "writes a file",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "refused",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "user": "root",
+            "extra": "nopriv"
+          },
+          "output": "They are root in the box. Not ideal, and a kernel bug would hurt more. But no easy way out yet.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hacked app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Container",
+                "icon": "📦",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Not out, yet",
+                "icon": "🚪",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "is root here",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no easy way",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "user": "app",
+            "extra": "nopriv"
+          },
+          "output": "A small user with no way to gain powers. They look around, sigh, and find very little.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Hacked app",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Small user",
+                "icon": "👤",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Stuck",
+                "icon": "🥱",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "wants more power",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "gets none",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "A small user with no way to gain powers. They look around, sigh, and find very little.",
+      "explanation": "Whoever can use the Docker socket is effectively root on the host. Mounting it read-only does not help, because commands still go through. Treat any container that asks for it as an administrator."
+    },
+    {
+      "id": "box-rules",
+      "type": "match",
+      "prompt": "Match each setting to what it prevents.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "`USER node`",
+          "right": "App running as root"
+        },
+        {
+          "id": "p2",
+          "left": "`--cap-drop all`",
+          "right": "Kernel powers it never needed"
+        },
+        {
+          "id": "p3",
+          "left": "`--read-only`",
+          "right": "Files planted by an intruder"
+        },
+        {
+          "id": "p4",
+          "left": "`image@sha256:...`",
+          "right": "A tag quietly changing"
+        }
+      ],
+      "explanation": "Tags are labels that can be moved to a new image. A digest is a fingerprint of the content. Just remember to update it, or you pin yourself to old bugs."
+    },
+    {
+      "id": "ufw-surprise",
+      "type": "choice",
+      "prompt": "Your firewall (`ufw`) blocks port 5432. You run Postgres with `-p 5432:5432`. Can the internet reach it?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "No, since the firewall rule is checked before Docker",
+          "correct": false,
+          "feedback": "With published ports, the traffic never reaches the ufw rules."
+        },
+        {
+          "id": "o1",
+          "text": "Probably, as Docker writes its own firewall rules",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "No, because containers have no public network access",
+          "correct": false,
+          "feedback": "Publishing a port is how you give them that."
+        },
+        {
+          "id": "o4",
+          "text": "Only if the Postgres container is running as root",
+          "correct": false,
+          "feedback": "The user inside does not change the network."
+        }
+      ],
+      "explanation": "Docker's published ports bypass ufw, and by default they listen on every interface. Write `-p 127.0.0.1:5432:5432`, or use a private Docker network and publish nothing.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "sudo ufw deny 5432"
+          },
+          {
+            "kind": "output",
+            "text": "Rule added"
+          },
+          {
+            "kind": "input",
+            "text": "docker run -d --env-file db.env -p 5432:5432 postgres"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Check one Dockerfile today: a USER line, no secrets in ARG or ENV, and a base image you update on purpose."
+}

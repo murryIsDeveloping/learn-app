@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "deep-links",
+  "kind": "lesson",
+  "title": "Links With Side Effects",
+  "goal": "You'll be able to handle deep links without letting strangers drive your app.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "two-kinds",
+      "type": "concept",
+      "title": "Anyone can put up a sign",
+      "body": "`pawpal://walk/7` is a **custom scheme**. Any app can claim that scheme too. Nobody checks.\n\n`https://pawpal.example/walk/7` can be an **App Link** (Android) or **Universal Link** (iOS). The system checks a file on your website to see which app may open it.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "pawpal://",
+          "tone": "warn",
+          "lines": [
+            "Any app can claim it",
+            "No proof of ownership"
+          ]
+        },
+        "right": {
+          "title": "https:// verified",
+          "tone": "good",
+          "lines": [
+            "Tied to your domain",
+            "Your site names the app",
+            "Opens the web if no app"
+          ]
+        }
+      }
+    },
+    {
+      "id": "steal-the-link",
+      "type": "simulate",
+      "prompt": "A test app called \"Torchy\" is on the phone, and wants PawPal's login links. Find when it gets one.",
+      "intro": "A login link arrives by email. Choose its style and whether Torchy claims it.",
+      "controls": [
+        {
+          "id": "link",
+          "label": "Link",
+          "options": [
+            {
+              "id": "https",
+              "label": "Verified https"
+            },
+            {
+              "id": "custom",
+              "label": "pawpal://login"
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "label": "Torchy",
+          "options": [
+            {
+              "id": "no",
+              "label": "Is just a torch"
+            },
+            {
+              "id": "yes",
+              "label": "Claims the same link"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "claim": "no"
+          },
+          "output": "PawPal opens. Torchy shines quietly in the corner.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login link",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Phone",
+                "icon": "📱"
+              },
+              {
+                "id": "n3",
+                "label": "PawPal",
+                "icon": "🐾",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "who wants it?",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "one taker",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "link": "https",
+            "claim": "yes"
+          },
+          "output": "The system checks pawpal.example. It names PawPal, not Torchy.\n\nPawPal opens.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login link",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Domain check",
+                "icon": "🔍",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "PawPal",
+                "icon": "🐾",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "who owns it?",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "names PawPal",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "link": "custom",
+            "claim": "yes"
+          },
+          "output": "Torchy may open instead, or the phone asks Maya to choose.\n\nTorchy receives: pawpal://login?code=8841",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Login link",
+                "icon": "✉️"
+              },
+              {
+                "id": "n2",
+                "label": "Phone",
+                "icon": "📱",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Maybe Torchy",
+                "icon": "🔦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "who wants it?",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "two takers",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Never put secrets in a custom scheme link. Another app may be holding the letterbox open. Verified links prove which app belongs to the domain."
+    },
+    {
+      "id": "verified-not-safe",
+      "type": "concept",
+      "title": "Right app, wrong idea",
+      "body": "Verification proves the link goes to *your app*. It doesn't prove that *you wrote the link*.\n\nAnyone can type `https://pawpal.example/tip?amount=50` and send it to Maya. The domain is real. The numbers are the attacker's.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Stranger",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "l",
+            "label": "Real domain",
+            "icon": "🔗",
+            "tone": "good"
+          },
+          {
+            "id": "p",
+            "label": "PawPal",
+            "icon": "🐾",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "l",
+            "label": "amount=50",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "l",
+            "to": "p",
+            "label": "verified",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot-link",
+      "type": "spot",
+      "prompt": "Tap the line that lets a link spend money.",
+      "language": "kotlin",
+      "code": [
+        "fun openLink(uri: Uri) {",
+        "  when (uri.path) {",
+        "    \"/walk\" -> showWalk(uri.getQueryParameter(\"id\"))",
+        "    \"/tip\" -> sendTip(uri.getQueryParameter(\"amount\"))",
+        "    \"/help\" -> showHelp()",
+        "    else -> showHome()",
+        "  }",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "One tap on a link and the money is gone. A link may *open* the tip screen with a number filled in. Sending should need a person to look at it and press a button."
+    },
+    {
+      "id": "link-ok",
+      "type": "swipe",
+      "prompt": "Is this OK for a link to do straight away?",
+      "leftLabel": "Ask first",
+      "rightLabel": "Go ahead",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Join a group and share your location",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Delete a saved address",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Show a walk, if this user may see it",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Change the account email",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Open the help page",
+          "side": "right"
+        }
+      ],
+      "explanation": "Showing things is fine, as long as the usual login and permission checks run. Changing things needs a clear yes from the user."
+    },
+    {
+      "id": "handle-link",
+      "type": "order",
+      "prompt": "Put the safe link handler in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Match the path against known ones"
+        },
+        {
+          "id": "i2",
+          "text": "Check each value has the expected form"
+        },
+        {
+          "id": "i3",
+          "text": "Check that this user may see it"
+        },
+        {
+          "id": "i4",
+          "text": "Show the screen and let the user confirm"
+        }
+      ],
+      "explanation": "It is an API request in disguise: known route, valid input, permission, then action. Unknown links go to the home screen, not to a guess."
+    }
+  ],
+  "takeaway": "List every link your app opens. For each: could it do something without asking? Could another app catch it?"
+}

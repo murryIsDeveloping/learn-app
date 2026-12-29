@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "why-apps-get-attacked",
+  "kind": "lesson",
+  "title": "Why would anyone attack us?",
+  "goal": "You'll be able to say what attackers want from an app, even a tiny one.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "The door-rattlers",
+      "body": "**Biscuitly** sells biscuits online. Nobody hates biscuits. It still gets attacked, because most attacks aren't personal. Bots walk down the whole internet rattling every handle. They don't ask *who are you?* They ask *does this trick work here?*",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "bot",
+            "label": "Bot",
+            "icon": "🤖",
+            "tone": "bad"
+          },
+          {
+            "id": "a",
+            "label": "Bank",
+            "icon": "🏦",
+            "tone": "good"
+          },
+          {
+            "id": "b",
+            "label": "Biscuitly",
+            "icon": "🍪",
+            "tone": "warn"
+          },
+          {
+            "id": "c",
+            "label": "Your side project",
+            "icon": "🧪",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "bot",
+            "to": "a",
+            "label": "rattle",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "bot",
+            "to": "b",
+            "label": "rattle",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "bot",
+            "to": "c",
+            "label": "rattle",
+            "tone": "neutral",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Your side project is a week old and has 12 users. All night, something tries to log in as `admin`. What's most likely going on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your hosting company is testing your login page",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A rival wants a look at your clever code",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A bot is trying this on every site it finds",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "One of your 12 users forgot their password",
+          "correct": false
+        }
+      ],
+      "explanation": "Scanning is cheap, so bots try everyone. Being small doesn't hide you. A rival is possible, but you'd have to be far more interesting than a week-old side project.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "output",
+            "text": "02:14:01 admin / admin      no"
+          },
+          {
+            "kind": "output",
+            "text": "02:14:02 admin / password   no"
+          },
+          {
+            "kind": "output",
+            "text": "02:14:03 admin / 123456     no"
+          },
+          {
+            "kind": "output",
+            "text": "02:14:04 admin / letmein    no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "What's in the till?",
+      "body": "Biscuitly doesn't store card numbers. Tap to see what's still worth taking.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Logins",
+          "icon": "🔑",
+          "detail": "People reuse passwords. A biscuit login may also open someone's email."
+        },
+        {
+          "id": "h2",
+          "label": "Personal data",
+          "icon": "📇",
+          "detail": "Names, addresses and order history feed scams and identity fraud."
+        },
+        {
+          "id": "h3",
+          "label": "Servers",
+          "icon": "🖥️",
+          "detail": "Free computing power, handy for mining coins or attacking someone else."
+        },
+        {
+          "id": "h4",
+          "label": "API keys",
+          "icon": "🗝️",
+          "detail": "A leaked key can run up a huge bill on *your* account."
+        },
+        {
+          "id": "h5",
+          "label": "Good name",
+          "icon": "✉️",
+          "detail": "Scam emails land better when they come from a domain people trust."
+        }
+      ]
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match what the attacker wants to what they'd grab.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Get into victims' other accounts",
+          "right": "Reused passwords"
+        },
+        {
+          "id": "p2",
+          "left": "Mine coins on someone else's bill",
+          "right": "Your server"
+        },
+        {
+          "id": "p3",
+          "left": "Send scams that look genuine",
+          "right": "Your email domain"
+        },
+        {
+          "id": "p4",
+          "left": "Use a paid service for free",
+          "right": "A leaked API key"
+        }
+      ],
+      "explanation": "\"We have nothing worth stealing\" usually means \"we haven't listed it yet\". Things worth protecting are called **assets**, and most apps have more than they think."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Three ways to ruin a day",
+      "body": "Every attack breaks at least one of these:\n\n**Confidentiality**: the wrong person reads it.\n**Integrity**: the wrong person changes it.\n**Availability**: the right person can't use it.\n\nTogether they're the **CIA triad**. No spies involved.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Attacker",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "n2",
+            "label": "Confidentiality",
+            "icon": "👀",
+            "tone": "warn"
+          },
+          {
+            "id": "n3",
+            "label": "Integrity",
+            "icon": "✂️",
+            "tone": "warn"
+          },
+          {
+            "id": "n4",
+            "label": "Availability",
+            "icon": "🧱",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "reads it",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "changes it",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n4",
+            "label": "blocks it",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Which one broke: was something read, or was it changed?",
+      "leftLabel": "Confidentiality",
+      "rightLabel": "Integrity",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Strangers can browse order history",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A backup sits in a public folder",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Someone rewrites a support note",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Salaries show up in an API reply",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Shortbread now costs 1p",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A delivery address is swapped",
+          "side": "right"
+        }
+      ],
+      "explanation": "Reading secrets breaks confidentiality. Changing things breaks integrity. The distinction matters because the fixes differ: hiding data doesn't stop someone altering it."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Bots flood the checkout until it stops responding. No data is read or changed. What broke?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Confidentiality",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Nothing: no data was touched",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Integrity",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Availability",
+          "correct": true
+        }
+      ],
+      "explanation": "Customers can't buy biscuits, so availability is gone. \"No data was touched\" is tempting, but an app nobody can use is still a security problem."
+    }
+  ],
+  "takeaway": "Before you build a feature, name what it holds that someone might want to read, change or switch off."
+}

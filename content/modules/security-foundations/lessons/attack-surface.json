@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "id": "attack-surface",
+  "kind": "lesson",
+  "title": "Count your doors",
+  "goal": "You'll be able to list the ways into an app and shrink that list.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Every door counts",
+      "body": "Your **attack surface** is every place someone could push data in, pull data out, or poke at your system. A login form is a door. So is that test server everyone forgot. You can't guard a door you don't know you have.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "x",
+            "label": "Stranger",
+            "icon": "🤖",
+            "tone": "bad"
+          },
+          {
+            "id": "l",
+            "label": "Login",
+            "icon": "🚪",
+            "tone": "good"
+          },
+          {
+            "id": "o",
+            "label": "Old test server",
+            "icon": "🕸️",
+            "tone": "bad"
+          },
+          {
+            "id": "d",
+            "label": "Your data",
+            "icon": "🗄️",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "x",
+            "to": "l",
+            "label": "locked",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "x",
+            "to": "o",
+            "label": "forgotten",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "o",
+            "to": "d",
+            "label": "oh no",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "Walk around Biscuitly",
+      "body": "Tap each door. An attacker certainly will.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Web forms",
+          "icon": "📝",
+          "detail": "Login, search, checkout. The front doors, so usually the best guarded."
+        },
+        {
+          "id": "h2",
+          "label": "API",
+          "icon": "🔌",
+          "detail": "Everything the app can call, a stranger can call too, without the app."
+        },
+        {
+          "id": "h3",
+          "label": "Admin panel",
+          "icon": "🛠️",
+          "detail": "One login away from everything. Does the whole world need to see it?"
+        },
+        {
+          "id": "h4",
+          "label": "Packages",
+          "icon": "📦",
+          "detail": "Code by strangers, running with your app's permissions."
+        },
+        {
+          "id": "h5",
+          "label": "Staff",
+          "icon": "🧑‍💻",
+          "detail": "A convincing email to a tired human skips a lot of clever engineering."
+        }
+      ]
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Does this change grow the attack surface or shrink it?",
+      "leftLabel": "Shrinks it",
+      "rightLabel": "Grows it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Limit the admin panel to staff devices",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Add image uploads",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Give each partner a public endpoint",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Delete the unused staging site",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Keep API v1 running just in case",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Uninstall a package nobody uses",
+          "side": "left"
+        }
+      ],
+      "explanation": "Growth isn't wrong. New features need new doors. But each one needs guarding forever, so \"just in case\" doors are a terrible deal."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "An attacker sends Biscuitly a request. Which parts can they choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The database's table names",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The cookies",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The browser name in the headers",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The server's config file",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The name of an uploaded file",
+          "correct": true
+        },
+        {
+          "id": "f",
+          "text": "The text in the URL",
+          "correct": true
+        }
+      ],
+      "explanation": "The **whole request** is under the sender's control, including bits users never see, like cookies and headers. Config and table names live on your side."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Two of these routes should never have reached production. Tap them.",
+      "language": "javascript",
+      "code": [
+        "app.get('/products', listProducts);",
+        "app.post('/login', login);",
+        "app.get('/debug/env', dumpSettings);",
+        "app.post('/orders', createOrder);",
+        "// replaced in March",
+        "app.get('/old-admin', oldAdmin);"
+      ],
+      "targets": [
+        3,
+        6
+      ],
+      "explanation": "A debug route that dumps settings hands over secrets. An old admin page gets no love, no updates and no monitoring. Products, login and orders are doors the shop needs."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Ship avatars and an admin panel while adding as few doors as you can.",
+      "intro": "Biscuitly wants avatars and an admin panel. You decide how. Try different combinations and count the doors.",
+      "controls": [
+        {
+          "id": "avatar",
+          "label": "How do users get an avatar?",
+          "options": [
+            {
+              "id": "upload",
+              "label": "Upload any file"
+            },
+            {
+              "id": "url",
+              "label": "Paste an image link"
+            },
+            {
+              "id": "pick",
+              "label": "Pick a cartoon biscuit"
+            }
+          ]
+        },
+        {
+          "id": "admin",
+          "label": "Who can reach the admin panel?",
+          "options": [
+            {
+              "id": "world",
+              "label": "Anyone on the internet"
+            },
+            {
+              "id": "staff",
+              "label": "Only staff devices"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "avatar": "pick",
+            "admin": "staff"
+          },
+          "output": "New doors: almost none.\nUsers send a number from 1 to 12. The admin panel is invisible from outside.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Avatars",
+                "icon": "🍪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "picks 1 to 12",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "⛔ no access",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "avatar": "upload",
+            "admin": "world"
+          },
+          "output": "New doors: plenty.\nStrangers can send you files AND knock on the admin login all night.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Avatars",
+                "icon": "📤",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any file",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "login tries",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "avatar": "upload"
+          },
+          "output": "New door: file uploads.\nNow you must check type, size, name and where each file is stored.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Avatars",
+                "icon": "📤",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any file",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "⛔ no access",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "avatar": "url",
+            "admin": "world"
+          },
+          "output": "New doors: two.\nYour server fetches any link a stranger types, and admin is on show.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Avatars",
+                "icon": "🔗",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any link",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "login tries",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "avatar": "url"
+          },
+          "output": "New door: your server fetches links typed by strangers.\nThey may point it somewhere you didn't expect.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Avatars",
+                "icon": "🔗",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any link",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "⛔ no access",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "avatar": "pick",
+            "admin": "world"
+          },
+          "output": "Avatar: safe. Admin panel: still on the public internet, being rattled by bots.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Avatars",
+                "icon": "🍪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Admin panel",
+                "icon": "🛠️",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "picks 1 to 12",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "login tries",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Avatar: safe. Admin panel: still on the public internet, being rattled by bots.",
+      "explanation": "Sometimes you do need uploads. The point is to notice the price: a cartoon biscuit costs nothing to defend, and file upload needs a whole lesson of its own."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Which of these would an attacker be happiest to find?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A login page that was patched first thing this morning",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A public page listing every biscuit flavour",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The homepage, seen by millions a day",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A forgotten test site with a copy of real data",
+          "correct": true
+        }
+      ],
+      "explanation": "Forgotten things don't get patched or watched, yet this one holds real data. The homepage is busy, but busy pages are looked after."
+    }
+  ],
+  "takeaway": "Find one endpoint, package or old environment nobody uses, and delete it. It's the cheapest security fix there is."
+}

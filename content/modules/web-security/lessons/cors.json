@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "id": "cors",
+  "kind": "lesson",
+  "title": "The error everyone copies a fix for",
+  "goal": "You'll be able to configure CORS without opening your API to every site.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "CORS opens the door",
+      "body": "By default, `app.example` can't read replies from `api.example`. **CORS** headers let the API say \"this origin may read me\". So CORS doesn't *add* protection. It carefully *removes* some.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "app.example",
+            "icon": "📱",
+            "tone": "good"
+          },
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "🧱",
+            "tone": "info"
+          },
+          {
+            "id": "p",
+            "label": "api.example",
+            "icon": "🖥️",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "p",
+            "label": "request",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "p",
+            "to": "b",
+            "label": "app.example is OK",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "label": "here you go",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Your page gets a CORS error calling an API. What has happened?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The API has refused the request from your address",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The API's certificate isn't trusted",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The browser won't let your script read the reply",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Your user needs to log in again",
+          "correct": false
+        }
+      ],
+      "explanation": "The *browser* is enforcing this, based on the API's headers. The same request from a terminal works fine, which is why \"it works in curl\" proves nothing here.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "fetch('https://api.example/walks')"
+          },
+          {
+            "kind": "error",
+            "text": "Blocked by CORS policy: no"
+          },
+          {
+            "kind": "error",
+            "text": "'Access-Control-Allow-Origin' header"
+          },
+          {
+            "kind": "input",
+            "text": "curl https://api.example/walks"
+          },
+          {
+            "kind": "output",
+            "text": "200 OK"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Steal the visitor's profile from a page on `evil.example`.",
+      "intro": "You're testing your own API. The visitor is logged in, and their cookies are sent along. Try each setup.",
+      "controls": [
+        {
+          "id": "cors",
+          "label": "The API replies with",
+          "options": [
+            {
+              "id": "none",
+              "label": "No CORS headers"
+            },
+            {
+              "id": "star",
+              "label": "Allow *, with credentials"
+            },
+            {
+              "id": "refl",
+              "label": "Whatever Origin asked"
+            },
+            {
+              "id": "fix",
+              "label": "Only app.example"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cors": "refl"
+          },
+          "output": "Origin: evil.example\nAllow-Origin: evil.example, credentials: true\nHere's the visitor's name, address and API key.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your API",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "evil.example",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"evil is fine\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "name, API key",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cors": "none"
+          },
+          "output": "Blocked. No permission given.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your API",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "evil.example",
+                "icon": "🎭",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no permission",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ blocked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cors": "star"
+          },
+          "output": "Blocked. Browsers refuse * together with credentials.\nSo developers go looking for a \"fix\"...",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your API",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "evil.example",
+                "icon": "🎭",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "* + credentials",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ blocked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cors": "fix"
+          },
+          "output": "Blocked. You aren't app.example.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your API",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Browser",
+                "icon": "🧱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "evil.example",
+                "icon": "🎭",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"app only\"",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ blocked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a setup.",
+      "explanation": "Echoing back whatever origin asks means *everyone* is on the list, and with credentials they get private data. It's the classic copied \"fix\" for a CORS error."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line that lets any site in.",
+      "language": "javascript",
+      "code": [
+        "app.use((req, res, next) => {",
+        "  const origin = req.headers.origin;",
+        "  res.set('Vary', 'Origin');",
+        "  res.set('Access-Control-Allow-Origin', origin);",
+        "  res.set('Access-Control-Allow-Credentials',",
+        "    'true');",
+        "  next();",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "It repeats the caller's origin without checking it. Compare `origin` against a fixed list first. `Vary: Origin` is correct: it stops caches mixing up the replies."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "A public weather API and a private account API. Is this setting OK?",
+      "leftLabel": "OK",
+      "rightLabel": "Risky",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Account API copies the caller's origin",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Account API allows anything *ending* in `app.example`",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Account API allows origin `null`",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Public weather data with `*`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Internal tool sends no CORS headers",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Account API allows only `https://app.example`",
+          "side": "left"
+        }
+      ],
+      "explanation": "`*` is fine for data that's public anyway. `evilapp.example` *ends* in `app.example`. And attackers can make requests with the origin `null` using a sandboxed frame."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A teammate says \"CORS will protect the API from attackers.\" What's missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It only stops attackers who aren't logged in yet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "It only works for requests using HTTPS",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It only protects against other countries",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It only controls what browsers let pages read",
+          "correct": true
+        }
+      ],
+      "explanation": "A script on someone's laptop ignores CORS completely. The API still has to check who's asking and what they may do, every time."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Write a safe CORS rule for a private API.",
+      "template": "If the caller's origin is on our {{1}}, allow it. Otherwise send {{2}} CORS headers.",
+      "answers": [
+        "exact list",
+        "no"
+      ],
+      "distractors": [
+        "blocklist",
+        "wildcard"
+      ],
+      "code": false,
+      "explanation": "Match whole origins, not endings or pieces. If it isn't on the list, stay silent and the browser does the rest."
+    }
+  ],
+  "takeaway": "Search for `Access-Control-Allow-Origin`. If the value comes from the request, check that there's a list behind it."
+}

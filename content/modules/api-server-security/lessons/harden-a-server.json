@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "harden-a-server",
+  "kind": "lesson",
+  "title": "Fewer Doors, Better Locks",
+  "goal": "You'll be able to harden a fresh Linux server in a sensible order.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "new-server",
+      "type": "concept",
+      "title": "A fresh server has visitors",
+      "body": "Put a server on the internet and automated scanners will find it. It's nothing personal. They knock on everyone.\n\nHardening is mostly subtraction: fewer open doors, fewer users with power, fewer old bugs.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Firewall",
+            "icon": "🧱",
+            "detail": "Only the ports you need",
+            "tone": "good"
+          },
+          {
+            "label": "SSH",
+            "icon": "🔑",
+            "detail": "Keys only, no root login",
+            "tone": "good"
+          },
+          {
+            "label": "Updates",
+            "icon": "🩹",
+            "detail": "Security patches install themselves",
+            "tone": "good"
+          },
+          {
+            "label": "App user",
+            "icon": "👤",
+            "detail": "Runs your app, owns little",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-ports",
+      "type": "explore",
+      "title": "Knock knock",
+      "body": "A scan of your new web server shows four open ports. Tap each one.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "443 HTTPS",
+          "icon": "🌍",
+          "detail": "Your website. This is meant to be open to everybody."
+        },
+        {
+          "id": "h2",
+          "label": "22 SSH",
+          "icon": "🔑",
+          "detail": "Remote admin. Keep it, but limit it to a VPN or known addresses where you can."
+        },
+        {
+          "id": "h3",
+          "label": "5432 Postgres",
+          "icon": "🗄️",
+          "detail": "Your database, waving at the whole internet. Only your app should reach it."
+        },
+        {
+          "id": "h4",
+          "label": "9229 Node debugger",
+          "icon": "🐞",
+          "detail": "A leftover debug port. Whoever connects can run code in your app. Close it now."
+        }
+      ]
+    },
+    {
+      "id": "sshd-config",
+      "type": "spot",
+      "prompt": "Tap the two SSH settings to change.",
+      "language": "text",
+      "code": [
+        "# /etc/ssh/sshd_config",
+        "Port 22",
+        "PermitRootLogin yes",
+        "PubkeyAuthentication yes",
+        "PasswordAuthentication yes",
+        "X11Forwarding no"
+      ],
+      "targets": [
+        3,
+        5
+      ],
+      "explanation": "Root login gives a guesser the top account at once, and hides who did what. Passwords can be guessed. Keys can't, in practice. Changing the port only cuts log noise."
+    },
+    {
+      "id": "check-what-runs",
+      "type": "concept",
+      "title": "Trust the running config",
+      "body": "Files in `/etc/ssh/sshd_config.d/` can override your careful edit. Cloud images often put one there.\n\nSo ask the server what it will really do. And keep your current session open while testing a new login. Lockouts are a rite of passage, but a dull one.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "sudo sshd -T | grep -i passwordauth"
+          },
+          {
+            "kind": "error",
+            "text": "passwordauthentication yes"
+          },
+          {
+            "kind": "input",
+            "text": "ls /etc/ssh/sshd_config.d/"
+          },
+          {
+            "kind": "output",
+            "text": "50-cloud-init.conf"
+          },
+          {
+            "kind": "success",
+            "text": "Found the file that overrules you"
+          }
+        ]
+      }
+    },
+    {
+      "id": "safe-ssh-change",
+      "type": "order",
+      "prompt": "You are switching a remote server to key-only SSH. Order the steps so you never lock yourself out.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Add your public key to the server"
+        },
+        {
+          "id": "i2",
+          "text": "Log in with the key in a second window"
+        },
+        {
+          "id": "i3",
+          "text": "Turn off password login and reload SSH"
+        },
+        {
+          "id": "i4",
+          "text": "Test a new login before closing the old session"
+        }
+      ],
+      "explanation": "Prove the new way works before removing the old way, and keep a session open as your ladder. Swap the middle two steps and you may be emailing your host for help."
+    },
+    {
+      "id": "bind-local",
+      "type": "blank",
+      "prompt": "The app and its cache run on the same machine. Keep the cache private.",
+      "template": "# redis.conf\nbind {{1}}\nprotected-mode {{2}}",
+      "answers": [
+        "127.0.0.1",
+        "yes"
+      ],
+      "distractors": [
+        "0.0.0.0",
+        "no",
+        "443"
+      ],
+      "code": true,
+      "explanation": "`127.0.0.1` means only this machine can connect. `0.0.0.0` means every network interface, including the public one. That one setting separates \"private cache\" from \"public cache\"."
+    },
+    {
+      "id": "app-user",
+      "type": "choice",
+      "prompt": "Why run your app as its own user rather than root?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "It stops bugs in the app from being used",
+          "correct": false,
+          "feedback": "The bug still works. It just gets less."
+        },
+        {
+          "id": "o4",
+          "text": "It means that you can skip OS updates",
+          "correct": false,
+          "feedback": "Kernel bugs can turn a small user into root."
+        },
+        {
+          "id": "o1",
+          "text": "A hacked app then controls much less",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "It makes the app harder to find online",
+          "correct": false,
+          "feedback": "Visitors cannot see which user runs it."
+        }
+      ],
+      "explanation": "Least privilege assumes something will break. If the app is taken over, the attacker inherits its powers. Give it only its own files and there is less to inherit."
+    }
+  ],
+  "takeaway": "List the open ports on one server you run. For each one, name who needs it. No name? Close it."
+}

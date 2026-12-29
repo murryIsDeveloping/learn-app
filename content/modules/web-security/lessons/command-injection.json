@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "id": "command-injection",
+  "kind": "lesson",
+  "title": "Same trick, bigger prize",
+  "goal": "You'll be able to recognise injection beyond SQL, starting with the server's command line.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "It was never about SQL",
+      "body": "Injection happens whenever data gets glued into something that will be *interpreted*. Wagtime has a \"check my website\" tool that runs `ping` on the server. The shell reads `;` as \"and then do this\".",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "ping -c 1 wagtime.example; whoami"
+          },
+          {
+            "kind": "output",
+            "text": "1 packets received"
+          },
+          {
+            "kind": "success",
+            "text": "root"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get the server to tell you which account it runs as.",
+      "intro": "You're testing your own ping tool. `whoami` prints the account name. Find input and code that let it run.",
+      "controls": [
+        {
+          "id": "host",
+          "label": "You type",
+          "options": [
+            {
+              "id": "ok",
+              "label": "wagtime.example"
+            },
+            {
+              "id": "semi",
+              "label": "wagtime.example; whoami"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "The server runs it with",
+          "options": [
+            {
+              "id": "shell",
+              "label": "A shell string"
+            },
+            {
+              "id": "args",
+              "label": "A list of arguments"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "host": "semi",
+            "how": "shell"
+          },
+          "output": "1 packets received\nroot\nTwo commands ran. And it's running as root, which is a second problem.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your text",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Shell",
+                "icon": "🐚",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "ping",
+                "icon": "📡",
+                "tone": "neutral"
+              },
+              {
+                "id": "n4",
+                "label": "whoami",
+                "icon": "💀",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one string",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "runs",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "then runs",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "host": "semi",
+            "how": "args"
+          },
+          "output": "ping: unknown host \"wagtime.example; whoami\"\nNo shell, so the semicolon is just a weird character in a name.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your text",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Argument list",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "ping",
+                "icon": "📡",
+                "tone": "neutral"
+              },
+              {
+                "id": "n4",
+                "label": "whoami",
+                "icon": "💀",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one odd name",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "runs",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "⛔ never runs",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "host": "ok",
+            "how": "shell"
+          },
+          "output": "1 packets received. The tool works. Now try to abuse it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your text",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Shell",
+                "icon": "🐚",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "ping",
+                "icon": "📡",
+                "tone": "neutral"
+              },
+              {
+                "id": "n4",
+                "label": "whoami",
+                "icon": "💀",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one string",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "runs",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "not asked",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "host": "ok",
+            "how": "args"
+          },
+          "output": "1 packets received. The tool works. Now try to abuse it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your text",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Argument list",
+                "icon": "📋",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "ping",
+                "icon": "📡",
+                "tone": "neutral"
+              },
+              {
+                "id": "n4",
+                "label": "whoami",
+                "icon": "💀",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one name",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "runs",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n4",
+                "label": "not asked",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "1 packets received. The tool works. Now try to abuse it.",
+      "explanation": "The shell gives `;` its power. Hand the program a list of arguments instead, and no shell ever reads the text."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Users choose the filename. Tap the risky line.",
+      "language": "javascript",
+      "code": [
+        "const { exec } = require('child_process');",
+        "",
+        "function thumbnail(filename, done) {",
+        "  const out = '/thumbs/' + crypto.randomUUID();",
+        "  exec('convert ' + filename + ' ' + out, done);",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`exec` runs a shell, so a file named `x.jpg; rm -rf uploads` is two commands. `execFile` with a list of arguments avoids the shell. A library that resizes images avoids running a command at all."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "What's the best way for an app to create a folder?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`exec` after removing any semicolons",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A shell script that takes the name",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The language's own `mkdir` function",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "`exec('mkdir ' + name)` with quotes added",
+          "correct": false
+        }
+      ],
+      "explanation": "No command, no command injection. Quotes and removed semicolons still leave other tricks, such as `$(...)` and `|`."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "You pass arguments as a list, with no shell. A user enters `--output=/srv/app.js` where a filename belongs. What could go wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The program treats it as an option",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The shell runs it as a command",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The equals sign crashes the app",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Nothing can go wrong without a shell",
+          "correct": false
+        }
+      ],
+      "explanation": "This is **argument injection**. No shell is needed: the program itself reads leading dashes as settings. Check the format of input first, and put `--` before it if the program supports that."
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "Meet the family",
+      "body": "Same disease, different patients. Tap each.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Databases",
+          "icon": "🗄️",
+          "detail": "SQL built by gluing. Fix: placeholders."
+        },
+        {
+          "id": "h2",
+          "label": "Command line",
+          "icon": "🐚",
+          "detail": "Shell strings. Fix: a library, or a list of arguments."
+        },
+        {
+          "id": "h3",
+          "label": "NoSQL",
+          "icon": "🍃",
+          "detail": "Sending an *object* like `{\"$ne\": null}` where text was expected. Fix: check the type."
+        },
+        {
+          "id": "h4",
+          "label": "Templates",
+          "icon": "🧩",
+          "detail": "User text used as the template itself. Fix: pass it in as data."
+        },
+        {
+          "id": "h5",
+          "label": "Web pages",
+          "icon": "🌐",
+          "detail": "User text becomes HTML or script. That's XSS, and it gets the whole next unit."
+        }
+      ]
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the input to the thing it's trying to fool.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "`x' OR '1'='1`",
+          "right": "SQL database"
+        },
+        {
+          "id": "p2",
+          "left": "`a.jpg; whoami`",
+          "right": "Command line"
+        },
+        {
+          "id": "p3",
+          "left": "`{\"$ne\": null}`",
+          "right": "NoSQL database"
+        },
+        {
+          "id": "p4",
+          "left": "`{{7*7}}`",
+          "right": "Template engine"
+        }
+      ],
+      "explanation": "If `{{7*7}}` comes back as 49, the server ran your text as a template. Testers love that one: it's harmless and very clear."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "SQL, shell commands, HTML: every injection breaks the same rule. Finish it.",
+      "template": "Injection is what happens when {{1}} gets read as {{2}}. Keep them apart.",
+      "answers": [
+        "data",
+        "code"
+      ],
+      "distractors": [
+        "servers",
+        "cookies"
+      ],
+      "code": false,
+      "explanation": "Placeholders, argument lists and output encoding are all the same idea wearing different hats."
+    }
+  ],
+  "takeaway": "Search for `exec`, `system` and `shell=True`. Swap each one for a library call or a list of arguments."
+}

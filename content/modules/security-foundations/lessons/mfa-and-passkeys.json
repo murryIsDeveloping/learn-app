@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "id": "mfa-and-passkeys",
+  "kind": "lesson",
+  "title": "A second lock, and a better one",
+  "goal": "You'll be able to pick a login method that survives a convincing fake site.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Two different kinds of proof",
+      "body": "**Multi-factor authentication** (MFA) asks for proof of different kinds: something you **know**, something you **have**, something you **are**. A thief who learns your password still doesn't have your phone."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Does this pair count as real MFA?",
+      "leftLabel": "Real MFA",
+      "rightLabel": "Same kind twice",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Phone's passkey + fingerprint",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Password + pet's name",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Password + security key",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Password + code from an app",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Password + PIN",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "PIN + secret question",
+          "side": "right"
+        }
+      ],
+      "explanation": "Two things you *know* can be stolen the same way, with one fake form. The kinds must differ."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "The fake site problem",
+      "body": "A phishing page can ask for your code as well as your password, then pass both to the real site within seconds. A **passkey** resists this: your device keeps the key, and only uses it on the site it was made for.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "You",
+            "icon": "🙂",
+            "tone": "neutral"
+          },
+          {
+            "id": "f",
+            "label": "Fake site",
+            "icon": "🎭",
+            "tone": "bad"
+          },
+          {
+            "id": "r",
+            "label": "Real site",
+            "icon": "🏦",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "f",
+            "label": "password + code",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "f",
+            "to": "r",
+            "label": "same, 2s later",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "You will click the phishing link. Pick a login that saves you anyway.",
+      "intro": "The email looked real. You're on `biscuitIy.example`, with a capital i. You're tired. You try to log in.",
+      "controls": [
+        {
+          "id": "m",
+          "label": "Your login method",
+          "options": [
+            {
+              "id": "pw",
+              "label": "Password only"
+            },
+            {
+              "id": "sms",
+              "label": "Password + text code"
+            },
+            {
+              "id": "app",
+              "label": "Password + app code"
+            },
+            {
+              "id": "pk",
+              "label": "Passkey"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "m": "pk"
+          },
+          "output": "Your device: \"No passkey for this site.\"\nIt read the address properly. You didn't. Nothing was stolen.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🥱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Fake site",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Real site",
+                "icon": "🏦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "⛔ no key here",
+                "tone": "good"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ no login",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "m": "pw"
+          },
+          "output": "Thanks for your password!\nThey're in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🥱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Fake site",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Real site",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "password",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "password",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "m": "sms"
+          },
+          "output": "Thanks for your password and code!\nThey passed the code on before it expired. They're in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🥱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Fake site",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Real site",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "password + text",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "same, seconds later",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "m": "app"
+          },
+          "output": "Thanks for your password and code!\nA fresh app code can be passed on just like a text. They're in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🥱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Fake site",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Real site",
+                "icon": "🏦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "password + code",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "same, seconds later",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a login method.",
+      "explanation": "Any code you can type, you can type into the wrong site. A passkey is tied to the real address, so there's nothing to hand over."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Raj's phone asks \"Approve login?\" 30 times at midnight. He isn't logging in. What's going on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone is trying to guess his fingerprint",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The server is checking that he's still a customer",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Someone has his password and hopes he gives in",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "His phone is out of date and stuck in a loop",
+          "correct": false
+        }
+      ],
+      "explanation": "This is **MFA fatigue**. The prompts only appear after the password works, so it's already stolen. Deny, then change it. Making users type a number shown on the login screen helps too.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "login log for raj"
+          },
+          {
+            "kind": "output",
+            "text": "00:01 password ok, prompt sent"
+          },
+          {
+            "kind": "output",
+            "text": "00:01 prompt: no answer"
+          },
+          {
+            "kind": "output",
+            "text": "00:02 password ok, prompt sent"
+          },
+          {
+            "kind": "output",
+            "text": "00:02 prompt: no answer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the login method to its weak spot.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Password only",
+          "right": "One leak and it's over"
+        },
+        {
+          "id": "p2",
+          "left": "Text message code",
+          "right": "Phone number can be hijacked"
+        },
+        {
+          "id": "p3",
+          "left": "App code",
+          "right": "Can be typed into a fake site"
+        },
+        {
+          "id": "p4",
+          "left": "\"Tap to approve\" prompt",
+          "right": "People tap yes to stop the noise"
+        }
+      ],
+      "explanation": "All the second factors beat a password alone, so don't rip them out. Just know which holes are left, and offer passkeys where you can."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Your app only has budget for text codes this quarter. What's the sensible move?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ship them, then drop passwords entirely",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Ship them, and plan for passkeys",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Skip them, since texts can be hijacked",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Ask for two passwords instead",
+          "correct": false
+        }
+      ],
+      "explanation": "Imperfect MFA still stops stolen-password attacks. Waiting for perfect leaves everyone with one lock. Two passwords are just the same lock twice."
+    }
+  ],
+  "takeaway": "Turn on a passkey for your own email today. It's the account that can reset all the others."
+}

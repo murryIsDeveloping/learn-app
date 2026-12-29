@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "id": "risk-and-tradeoffs",
+  "kind": "lesson",
+  "title": "You can't fix everything",
+  "goal": "You'll be able to rank security problems and defend what you fix first.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Risk is two questions",
+      "body": "How **likely** is it? How **bad** would it be? A disaster nobody can trigger may wait. A small leak anyone can trigger every day may not. Rough guesses beat no ranking.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Open admin panel",
+            "value": 9,
+            "tone": "bad"
+          },
+          {
+            "label": "Old internal wiki",
+            "value": 4,
+            "tone": "warn"
+          },
+          {
+            "label": "Meteor hits office",
+            "value": 1,
+            "tone": "neutral"
+          }
+        ],
+        "caption": "Our gut-feel score: likelihood and impact together"
+      }
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Two weeks to launch. Fix now, or put it on the list?",
+      "leftLabel": "Fix now",
+      "rightLabel": "On the list",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "An old browser shows a layout glitch",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Anyone can open any invoice by changing the number",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "The admin login is still `admin`/`admin`",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A public repo holds a live database key",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A header reveals the web server's name",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "The test server's error page is ugly",
+          "side": "right"
+        }
+      ],
+      "explanation": "The urgent ones are easy to do from anywhere and hurt a lot. The version header is worth tidying, but it's a hint for attackers, not a way in."
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "Four things to do with a risk",
+      "body": "Fixing isn't the only answer. Tap each.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Mitigate",
+          "icon": "🔧",
+          "detail": "Make it less likely or less bad. Add a limit, a check, a layer."
+        },
+        {
+          "id": "h2",
+          "label": "Eliminate",
+          "icon": "✂️",
+          "detail": "Remove the feature that causes it. Surprisingly satisfying."
+        },
+        {
+          "id": "h3",
+          "label": "Transfer",
+          "icon": "🤝",
+          "detail": "Someone else takes on part of the cost, by contract or insurance."
+        },
+        {
+          "id": "h4",
+          "label": "Accept",
+          "icon": "✍️",
+          "detail": "Decide to live with it. Write down who decided, and why."
+        }
+      ]
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the decision to its name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Add a limit on login attempts",
+          "right": "Mitigate"
+        },
+        {
+          "id": "p2",
+          "left": "Delete the feature nobody uses",
+          "right": "Eliminate"
+        },
+        {
+          "id": "p3",
+          "left": "Buy cyber insurance",
+          "right": "Transfer"
+        },
+        {
+          "id": "p4",
+          "left": "Record it, sign it, review in June",
+          "right": "Accept"
+        }
+      ],
+      "explanation": "Transferring moves the *bill*, not the breach. Your customers' data is still gone, and they'll still be cross with you."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "What's the difference between accepting a risk and ignoring it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone decided, and wrote it down",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Accepting means it will be fixed later",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Ignoring is fine if nobody notices",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Accepting is only for small risks",
+          "correct": false
+        }
+      ],
+      "explanation": "The app is just as exposed either way. But an accepted risk has an owner, a reason and a review date, so it can be challenged when things change."
+    },
+    {
+      "id": "scenario-1",
+      "type": "scenario",
+      "prompt": "You've got one day before launch and three findings.",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "text": "A: any user can read any invoice. B: no dark-web monitoring. C: the server header shows its version. Which first?",
+          "choices": [
+            {
+              "text": "B, it sounds the most serious",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "It sounds like a film. It isn't stopping anyone reading invoices."
+            },
+            {
+              "text": "A, the invoices",
+              "next": "b",
+              "quality": "good",
+              "feedback": "Easy to do, bad for every customer."
+            },
+            {
+              "text": "C, it takes one minute",
+              "next": "b2",
+              "quality": "ok",
+              "feedback": "Quick wins feel lovely. Keep an eye on the clock."
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "text": "Header hidden. One minute well spent, but the invoices are still open.",
+          "choices": [
+            {
+              "text": "Now fix the invoices",
+              "next": "b",
+              "quality": "good",
+              "feedback": "Right. The big one."
+            },
+            {
+              "text": "Look for more one-minute fixes",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "You closed eleven tickets. None of them mattered."
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "text": "Invoices fixed and tested. Two hours left, and B needs a week. The boss asks, \"Are we secure?\"",
+          "choices": [
+            {
+              "text": "\"The worst one's fixed. Here's what's left.\"",
+              "next": "w",
+              "quality": "good",
+              "feedback": "True, short, and lets them decide."
+            },
+            {
+              "text": "\"Yes, completely.\"",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "Nobody has ever said this and been right."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "w",
+          "title": "Launch day",
+          "text": "The dangerous hole is closed, and the rest is written down with an owner.",
+          "success": true
+        },
+        {
+          "id": "x",
+          "title": "Busy, not safer",
+          "text": "Launch goes ahead with the invoices wide open. Rank them and retry.",
+          "success": false
+        }
+      ],
+      "explanation": "Start with easy-to-exploit and high-impact, then be honest about what's left. \"Secure\" isn't a yes or no."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A severe flaw is found in a package you use. What should you check first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether the package is still popular",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Whether your rivals use it as well",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Whether the flaw made the news this week",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Whether your app uses the affected part",
+          "correct": true
+        }
+      ],
+      "explanation": "Severity scores describe the flaw in general. *Your* risk depends on whether an attacker can reach it in your app. If you're not sure, assume yes and update.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "error",
+            "text": "CRITICAL  9.8 out of 10"
+          },
+          {
+            "kind": "output",
+            "text": "package: biscuit-pdf"
+          },
+          {
+            "kind": "output",
+            "text": "fixed in: 4.2"
+          },
+          {
+            "kind": "output",
+            "text": "A crafted PDF can run code"
+          },
+          {
+            "kind": "output",
+            "text": "when it is opened."
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Next time you log a security issue, add two words: how likely, how bad. Then sort by it."
+}

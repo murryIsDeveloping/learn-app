@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "id": "bola-basics",
+  "kind": "lesson",
+  "title": "The ID Swap",
+  "goal": "You'll be able to spot and fix an endpoint that hands over other people's records.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "one-number-away",
+      "type": "concept",
+      "title": "One number away",
+      "body": "Crumbly delivers cookies. Its app calls `GET /orders/1042` and shows Maya her order.\n\nQuick reminder: **authentication** asks who you are. **Authorisation** asks whether you may have *this thing*. APIs often nail the first and forget the second.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "maya",
+            "label": "Maya",
+            "icon": "🙋"
+          },
+          {
+            "id": "api",
+            "label": "Orders API",
+            "icon": "🍪"
+          },
+          {
+            "id": "db",
+            "label": "All orders",
+            "icon": "🗄️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "maya",
+            "to": "api",
+            "label": "order 1042",
+            "animated": true
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "find 1042",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "swap-the-id",
+      "type": "simulate",
+      "prompt": "You own this test system. Get the API to hand over an order that isn't Maya's.",
+      "intro": "Pick a token and an order, then send the request.",
+      "controls": [
+        {
+          "id": "token",
+          "label": "Token",
+          "options": [
+            {
+              "id": "none",
+              "label": "No token"
+            },
+            {
+              "id": "maya",
+              "label": "Maya's token"
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "label": "Order ID",
+          "options": [
+            {
+              "id": "o1042",
+              "label": "1042"
+            },
+            {
+              "id": "o1043",
+              "label": "1043"
+            },
+            {
+              "id": "o9999",
+              "label": "9999"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "token": "none"
+          },
+          "output": "401 Unauthorized\n\nThe API wants to know who you are. Authentication works.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "No token",
+                "icon": "👻"
+              },
+              {
+                "id": "n2",
+                "label": "Orders API",
+                "icon": "🍪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "order, please",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "401",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "order": "o1042"
+          },
+          "output": "200 OK\n{ \"id\": 1042, \"customer\": \"Maya\", \"item\": \"Ginger snaps\" }\n\nFair enough. That one is hers.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's token",
+                "icon": "🙋"
+              },
+              {
+                "id": "n2",
+                "label": "Orders API",
+                "icon": "🍪"
+              },
+              {
+                "id": "n3",
+                "label": "Maya's order",
+                "icon": "📦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "order 1042",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "200",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "order": "o1043"
+          },
+          "output": "200 OK\n{ \"id\": 1043, \"customer\": \"Sam\", \"address\": \"4 Mill Lane\" }\n\nThat is Sam's order, and Sam's address. Maya only changed one digit.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "maya",
+                "label": "Maya's token",
+                "icon": "🙋"
+              },
+              {
+                "id": "api",
+                "label": "Orders API",
+                "icon": "🍪",
+                "tone": "warn"
+              },
+              {
+                "id": "sam",
+                "label": "Sam's order",
+                "icon": "📦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "maya",
+                "to": "api",
+                "label": "order 1043",
+                "animated": true
+              },
+              {
+                "from": "api",
+                "to": "sam",
+                "label": "no owner check",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "order": "o9999"
+          },
+          "output": "404 Not Found\n\nNo order with that ID. Try one that exists.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's token",
+                "icon": "🙋"
+              },
+              {
+                "id": "n2",
+                "label": "Orders API",
+                "icon": "🍪"
+              },
+              {
+                "id": "n3",
+                "label": "Nothing",
+                "icon": "🕳️"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "order 9999",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "404",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "404 Not Found\n\nNo order with that ID. Try one that exists.",
+      "explanation": "The token was valid, so the API relaxed. It never asked whether order 1043 belongs to Maya. This is **Broken Object Level Authorisation** (BOLA), number one in the OWASP API Security Top 10."
+    },
+    {
+      "id": "what-was-missing",
+      "type": "choice",
+      "prompt": "Maya logs in with a genuine token, changes the ID in the URL and reads a stranger's order. What did the API fail to do?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Stop the app from showing order numbers",
+          "correct": false,
+          "feedback": "Hiding a number in the interface does not stop anyone sending it."
+        },
+        {
+          "id": "o2",
+          "text": "Check the token was genuine and unexpired",
+          "correct": false,
+          "feedback": "It did. Her token is genuine. It just isn't permission to read every order."
+        },
+        {
+          "id": "o1",
+          "text": "Compare the order's owner with the caller",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Encrypt the order ID on its way to the API",
+          "correct": false,
+          "feedback": "TLS already protects the trip. Maya is the sender, so she can change anything."
+        }
+      ],
+      "explanation": "Maya logged in properly and her token was fine. The gap is the link between the caller and the record. Login checks never cover that for you."
+    },
+    {
+      "id": "find-the-line",
+      "type": "spot",
+      "prompt": "Tap the line that lets Maya read any order.",
+      "language": "javascript",
+      "code": [
+        "app.get('/orders/:id', requireLogin, async (req, res) => {",
+        "  const id = Number(req.params.id);",
+        "  const order = await db.orders.findOne({ id });",
+        "  if (!order) return res.sendStatus(404);",
+        "  res.json(order);",
+        "});"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "The lookup uses only the ID from the URL. `requireLogin` proves there is *a* user, but nothing ties the order to *this* user. Fix the query and the rest of the handler is fine.",
+      "hint": "Which line decides whose order comes back?"
+    },
+    {
+      "id": "scope-the-query",
+      "type": "blank",
+      "prompt": "This lookup must not return other people's orders. Ask only for orders the caller owns.",
+      "template": "findOne({\n  id: req.params.id,\n  customerId: {{1}}.{{2}}\n})",
+      "answers": [
+        "session",
+        "userId"
+      ],
+      "distractors": [
+        "req.query",
+        "req.body",
+        "orderId"
+      ],
+      "code": true,
+      "explanation": "The owner must come from the verified session. Taking it from the query or body lets the caller name whoever they like, which is the same bug wearing a hat."
+    },
+    {
+      "id": "uuid-fix",
+      "type": "choice",
+      "prompt": "A teammate says: \"Just swap order numbers for random UUIDs, then nobody can guess them.\" Your reply?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Nice extra, but the owner check is still missing",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Good, unguessable IDs make the owner check redundant",
+          "correct": false,
+          "feedback": "IDs leak through emails, logs, shared links and other endpoints."
+        },
+        {
+          "id": "o3",
+          "text": "Bad idea, UUIDs are easier to guess than numbers",
+          "correct": false,
+          "feedback": "They are far harder to guess. Guessing just isn't the only way to get one."
+        },
+        {
+          "id": "o4",
+          "text": "Only if we also encrypt the UUIDs in the database",
+          "correct": false,
+          "feedback": "Storage encryption does nothing about who may ask for a record."
+        }
+      ],
+      "explanation": "Random IDs make bulk guessing painful, so they are decent defence in depth. But IDs get shared, logged and returned by other endpoints. Anyone holding one still walks straight in."
+    },
+    {
+      "id": "needs-check",
+      "type": "swipe",
+      "prompt": "Which requests need an owner check on the server?",
+      "leftLabel": "No owner check",
+      "rightLabel": "Owner check",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "`DELETE /addresses/88`",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "`GET /status` says the API is up",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "`GET /cookies/menu` lists what is on sale",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "`GET /invoices/2291.pdf`",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "`POST /refunds` with an `orderId` in the body",
+          "side": "right"
+        }
+      ],
+      "explanation": "Anything that takes an ID and touches someone's data needs the check, wherever the ID hides: path, query, body or file name. Public data has no owner to check."
+    }
+  ],
+  "takeaway": "Search your codebase for lookups by ID. For each one, ask: where does this check that the caller may have this record?"
+}

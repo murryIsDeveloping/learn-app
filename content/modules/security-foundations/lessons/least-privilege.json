@@ -1,0 +1,454 @@
+{
+  "schemaVersion": 1,
+  "id": "least-privilege",
+  "kind": "lesson",
+  "title": "Hand out fewer keys",
+  "goal": "You'll be able to give people, code and AI tools just enough access and no more.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Just enough, just in time",
+      "body": "**Least privilege**: every person, program and key gets the access its job needs, and nothing extra. It doesn't stop the break-in. It decides how bad the break-in is. The damage one stolen thing can do is its **blast radius**.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Admin key stolen",
+          "tone": "bad",
+          "lines": [
+            "Read everything",
+            "Change everything",
+            "Delete everything"
+          ]
+        },
+        "right": {
+          "title": "Menu key stolen",
+          "tone": "good",
+          "lines": [
+            "Read the menu",
+            "That's it",
+            "Enjoy the scones"
+          ]
+        }
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Give the menu page an account that works, but is dull to steal.",
+      "intro": "The menu page lists biscuits. Assume a bug lets an attacker run any query *as that page's account*.",
+      "controls": [
+        {
+          "id": "role",
+          "label": "Database account can",
+          "options": [
+            {
+              "id": "admin",
+              "label": "Do anything"
+            },
+            {
+              "id": "ro",
+              "label": "Read all tables"
+            },
+            {
+              "id": "one",
+              "label": "Read the biscuits table"
+            },
+            {
+              "id": "none",
+              "label": "Nothing"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "role": "admin"
+          },
+          "output": "Page works.\nAttacker: DROP TABLE customers. Gone.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Menu page",
+                "icon": "📋",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Biscuits table",
+                "icon": "🍪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Customers table",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can change",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "can delete",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "ro"
+          },
+          "output": "Page works.\nAttacker: SELECT * FROM customers. All 40,000 of them.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Menu page",
+                "icon": "📋",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Biscuits table",
+                "icon": "🍪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Customers table",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can read",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "can read",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "none"
+          },
+          "output": "Attacker gets nothing. So do customers: the menu is blank.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Menu page",
+                "icon": "📋",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Biscuits table",
+                "icon": "🍪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Customers table",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "⛔ can't read",
+                "tone": "bad"
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "⛔ can't read",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "role": "one"
+          },
+          "output": "Page works.\nAttacker: congratulations, you have stolen the public menu.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Menu page",
+                "icon": "📋",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Biscuits table",
+                "icon": "🍪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Customers table",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "can read",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "⛔ can't read",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Pick an account.",
+      "explanation": "The bug is identical every time. Only the permissions changed. Read-only sounds safe, but reading *everything* is a full data leak."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match each job to the smallest access that does it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Nightly sales report",
+          "right": "Read orders"
+        },
+        {
+          "id": "p2",
+          "left": "Sign-up form",
+          "right": "Add new customers"
+        },
+        {
+          "id": "p3",
+          "left": "Backup job",
+          "right": "Read everything, change nothing"
+        },
+        {
+          "id": "p4",
+          "left": "Avatar uploader",
+          "right": "Write to one folder"
+        }
+      ],
+      "explanation": "The backup shows that least privilege isn't always *small*. It's exactly what the job needs, and here that means reading a lot but changing nothing."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Which requests follow least privilege?",
+      "leftLabel": "Just enough",
+      "rightLabel": "Too much",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Admin rights for one hour, then gone",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Interns are admins, to save time",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Everyone shares the root login",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The chatbot gets the owner's API key",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Support can view orders, not cards",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "The build token can publish one app",
+          "side": "left"
+        }
+      ],
+      "explanation": "Limits can be on *what*, *where* and *for how long*. Shared logins fail twice: too much power, and no way to tell who used it."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "You want an AI coding assistant to tidy one repo. Which access should it get?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An organisation-wide token, for next time",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A token for that one repo",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Your own login, since you'll be watching",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Admin on that repo, to avoid interruptions",
+          "correct": false
+        }
+      ],
+      "explanation": "Assistants can be confused, or tricked by text they read. Scope the token so a bad day stays a small one. Admin on one repo still includes deleting it."
+    },
+    {
+      "id": "scenario-1",
+      "type": "scenario",
+      "prompt": "Friday, 4:55pm. The new report job fails: *permission denied*.",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "text": "A teammate leans over: \"Just make it admin. We'll fix it Monday.\"",
+          "choices": [
+            {
+              "text": "Make it admin, set a reminder",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "Monday-you has other plans. So does Monday-you next year."
+            },
+            {
+              "text": "Find out which permission is missing",
+              "next": "b",
+              "quality": "good",
+              "feedback": "The error message usually says."
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "text": "It needs to read one more table: `refunds`.",
+          "choices": [
+            {
+              "text": "Grant read on `refunds`",
+              "next": "w",
+              "quality": "good",
+              "feedback": "One line. Done by 4:58."
+            },
+            {
+              "text": "Grant read on everything, to be safe",
+              "next": "c",
+              "quality": "ok",
+              "feedback": "Safe for whom?"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "text": "It runs. The report job can now also read salaries and home addresses.",
+          "choices": [
+            {
+              "text": "Leave it, it works",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "It'll work for the next person who steals that key too."
+            },
+            {
+              "text": "Cut it back to `refunds`",
+              "next": "w",
+              "quality": "good",
+              "feedback": "Thirty seconds well spent."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "w",
+          "title": "4:59 and out the door",
+          "text": "The report runs, and its key is boring to steal.",
+          "success": true
+        },
+        {
+          "id": "x",
+          "title": "The permanent temporary fix",
+          "text": "Two years on, an attacker finds the report job's key. It opens everything. Try again.",
+          "success": false
+        }
+      ],
+      "explanation": "Too much access is nearly always a shortcut that outlived its Friday. The missing permission is usually one line."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "An ex-employee's account still works three months after they left. What's the main problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The password is now too old",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The account wastes a paid licence",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "They may still be sent the newsletter",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Access that no job needs any more",
+          "correct": true
+        }
+      ],
+      "explanation": "Least privilege includes *when*. The need ended, so the access should have too. Password age isn't the problem: a fresh one would be just as bad."
+    }
+  ],
+  "takeaway": "Pick one service account and list what it can do. Remove anything its job doesn't use."
+}

@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "function-level-auth",
+  "kind": "lesson",
+  "title": "The Unlocked Staff Door",
+  "goal": "You'll be able to check that privileged API actions refuse ordinary users.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "hidden-is-not-locked",
+      "type": "concept",
+      "title": "Hidden is not locked",
+      "body": "Last time: *whose record is it?* Now: *may you do this at all?*\n\nCrumbly hides the Refund button from customers. The endpoint behind it still exists, and buttons aren't the only way to send a request.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "The app",
+            "icon": "📱",
+            "detail": "Hides the Refund button",
+            "tone": "warn"
+          },
+          {
+            "label": "The API",
+            "icon": "🚪",
+            "detail": "Is anyone checking the role here?",
+            "tone": "bad"
+          },
+          {
+            "label": "The money",
+            "icon": "💷",
+            "detail": "Refund gets paid",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refund-simulator",
+      "type": "simulate",
+      "prompt": "You're testing with a customer account. Find the call that should be refused, but isn't.",
+      "intro": "The customer token stays the same. Change the method and path.",
+      "controls": [
+        {
+          "id": "method",
+          "label": "Method",
+          "options": [
+            {
+              "id": "get",
+              "label": "GET"
+            },
+            {
+              "id": "post",
+              "label": "POST"
+            }
+          ]
+        },
+        {
+          "id": "path",
+          "label": "Path",
+          "options": [
+            {
+              "id": "orders",
+              "label": "/orders/1042"
+            },
+            {
+              "id": "refund",
+              "label": "/orders/1042/refund"
+            },
+            {
+              "id": "admin",
+              "label": "/admin/users"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "method": "get",
+            "path": "orders"
+          },
+          "output": "200 OK\nYour own order. Nothing odd here.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Login",
+                "icon": "🙋",
+                "detail": "Maya, a customer",
+                "tone": "good"
+              },
+              {
+                "label": "Role check",
+                "icon": "🎩",
+                "detail": "Any customer may do this",
+                "tone": "good"
+              },
+              {
+                "label": "Result",
+                "icon": "💷",
+                "detail": "Her own order",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "method": "get",
+            "path": "refund"
+          },
+          "output": "405 Method Not Allowed\nAllow: POST\n\nInteresting. It told you which method it does like.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Login",
+                "icon": "🙋",
+                "detail": "Maya, a customer",
+                "tone": "good"
+              },
+              {
+                "label": "Role check",
+                "icon": "🎩",
+                "detail": "No sign of one yet"
+              },
+              {
+                "label": "Result",
+                "icon": "💷",
+                "detail": "Wrong method, nothing done"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "method": "post",
+            "path": "refund"
+          },
+          "output": "201 Created\n{ \"refund\": \"18.50\", \"approvedBy\": \"maya (customer)\" }\n\nMaya just approved her own refund.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Login",
+                "icon": "🙋",
+                "detail": "Maya, a customer",
+                "tone": "good"
+              },
+              {
+                "label": "Role check",
+                "icon": "🎩",
+                "detail": "Nobody asked",
+                "tone": "bad"
+              },
+              {
+                "label": "Result",
+                "icon": "💷",
+                "detail": "Refund paid: 18.50",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "path": "admin"
+          },
+          "output": "403 Forbidden\nRole \"staff\" required.\n\nSomeone remembered this door.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Login",
+                "icon": "🙋",
+                "detail": "Maya, a customer",
+                "tone": "good"
+              },
+              {
+                "label": "Role check",
+                "icon": "🎩",
+                "detail": "Staff only, so stopped here",
+                "tone": "good"
+              },
+              {
+                "label": "Result",
+                "icon": "💷",
+                "detail": "Refused",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "method": "post",
+            "path": "orders"
+          },
+          "output": "405 Method Not Allowed\nAllow: GET",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Login",
+                "icon": "🙋",
+                "detail": "Maya, a customer",
+                "tone": "good"
+              },
+              {
+                "label": "Role check",
+                "icon": "🎩",
+                "detail": "No sign of one yet"
+              },
+              {
+                "label": "Result",
+                "icon": "💷",
+                "detail": "Wrong method, nothing done"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "405 Method Not Allowed\nAllow: GET",
+      "explanation": "Maya owns the order, so the owner check passes. But approving refunds is a staff action, and nothing checked her role. This is **Broken Function Level Authorisation**: the wrong person can use the function."
+    },
+    {
+      "id": "three-questions",
+      "type": "match",
+      "prompt": "Match each check to the question it answers.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Authentication",
+          "right": "Who is calling?"
+        },
+        {
+          "id": "p2",
+          "left": "Function level",
+          "right": "May they do this kind of action?"
+        },
+        {
+          "id": "p3",
+          "left": "Object level",
+          "right": "May they touch this exact record?"
+        }
+      ],
+      "explanation": "You need all three. A staff member may issue refunds (function), yet still have no business refunding an order from another region (object)."
+    },
+    {
+      "id": "spot-open-route",
+      "type": "spot",
+      "prompt": "One staff route was added on a Friday afternoon. Tap it.",
+      "language": "javascript",
+      "code": [
+        "const staff = requireRole('staff');",
+        "",
+        "app.get('/admin/users', staff, listUsers);",
+        "app.post('/admin/coupons', staff, makeCoupon);",
+        "app.post('/admin/refunds', requireLogin, refund);",
+        "app.delete('/admin/users/:id', staff, removeUser);"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`requireLogin` lets in any logged-in customer. Its neighbours all use `staff`. When every route must remember its own guard, sooner or later one forgets."
+    },
+    {
+      "id": "deny-by-default",
+      "type": "blank",
+      "prompt": "Guard the whole router so new routes start out locked.",
+      "template": "admin.{{1}}(requireRole('{{2}}'));\nadmin.post('/refunds', refund);\nadmin.post('/coupons', makeCoupon);",
+      "answers": [
+        "use",
+        "staff"
+      ],
+      "distractors": [
+        "get",
+        "customer",
+        "hide"
+      ],
+      "code": true,
+      "explanation": "One guard in front of every admin route. Now a forgetful Friday gives you a route that is too strict, and someone will complain about that quickly. Nobody complains about a route that is too open."
+    },
+    {
+      "id": "where-to-look",
+      "type": "multi",
+      "prompt": "You're hunting for unguarded staff endpoints in your own API. Where will you find candidates?",
+      "options": [
+        {
+          "id": "o5",
+          "text": "The colour of the Refund button",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "The padlock icon in the browser",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Changing GET to PUT or DELETE on known paths",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Calls inside the web app's JavaScript bundle",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The OpenAPI or Swagger file",
+          "correct": true
+        }
+      ],
+      "explanation": "Attackers read bundles, read docs and try other methods. Do it first. The padlock only tells you the connection is encrypted."
+    },
+    {
+      "id": "role-from-where",
+      "type": "choice",
+      "prompt": "The API needs to know if the caller is staff. Which source can you trust?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Whether the request came from the staff website's page",
+          "correct": false,
+          "feedback": "Origin and Referer can be forged outside a browser."
+        },
+        {
+          "id": "o3",
+          "text": "An `isStaff` field in the request body from the app",
+          "correct": false,
+          "feedback": "Anyone can type `true`."
+        },
+        {
+          "id": "o1",
+          "text": "The user record on the server, found via the session",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "An `X-Role: staff` header that the web app always adds",
+          "correct": false,
+          "feedback": "The caller writes the headers. All of them."
+        }
+      ],
+      "explanation": "Anything the caller sends is a claim, not a fact. Look the role up on your side, or read it from a token whose signature you have verified."
+    }
+  ],
+  "takeaway": "Deny by default: put a role check on whole admin routers, so a new endpoint is closed until someone opens it on purpose."
+}

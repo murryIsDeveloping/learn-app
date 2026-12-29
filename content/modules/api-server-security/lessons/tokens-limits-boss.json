@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "id": "tokens-limits-boss",
+  "kind": "boss",
+  "title": "Boss: Robot Uprising",
+  "goal": "You'll be able to defend tokens, limits and partner integrations together.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-postcard",
+      "type": "choice",
+      "prompt": "What can someone do with a normal signed JWT they found in a log?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Read it, and use it until it expires",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Change the role, then sign it again",
+          "correct": false,
+          "feedback": "They lack the signing key."
+        },
+        {
+          "id": "o2",
+          "text": "Read it, but not use it from another device",
+          "correct": false,
+          "feedback": "Bearer tokens work for whoever holds them."
+        },
+        {
+          "id": "o3",
+          "text": "Nothing, because its content is encrypted",
+          "correct": false,
+          "feedback": "It is encoded, not encrypted."
+        }
+      ],
+      "explanation": "Readable and usable, but not editable. That is why tokens stay out of logs, and why they should expire soon.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "grep -i bearer debug.log"
+          },
+          {
+            "kind": "output",
+            "text": "authorization: Bearer eyJhbGciOi..."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-verify",
+      "type": "blank",
+      "prompt": "Complete the token rules.",
+      "template": "Call {{1}} rather than decode. Fix the {{2}} in your own config. Reject tokens meant for another {{3}}.",
+      "answers": [
+        "verify",
+        "algorithm",
+        "audience"
+      ],
+      "distractors": [
+        "payload",
+        "browser"
+      ],
+      "code": false,
+      "explanation": "Check the seal, choose the algorithm yourself, and make sure the token was meant for you."
+    },
+    {
+      "id": "b-limit",
+      "type": "spot",
+      "prompt": "Tap the two lines that let one caller do too much.",
+      "language": "javascript",
+      "code": [
+        "async function sendCodes(req, res) {",
+        "  const phones = req.body.phones;",
+        "  const userId = req.session.userId;",
+        "  await limiter.hit('ip:' + req.ip, 10);",
+        "  for (const phone of phones) {",
+        "    await sms.send(phone, newCode(userId, phone));",
+        "  }",
+        "  res.sendStatus(202);",
+        "}"
+      ],
+      "targets": [
+        2,
+        4
+      ],
+      "explanation": "The list of phones has no maximum, and the only limit counts requests per IP. So one request can send thousands of paid texts. Cap the list, and count messages per account and number.",
+      "hint": "One line takes too much in. The other counts the wrong thing."
+    },
+    {
+      "id": "b-refresh",
+      "type": "simulate",
+      "prompt": "A refresh token was stolen from Maya's old laptop. Find the setup that throws the thief out.",
+      "intro": "The thief uses the token once, then Maya's app uses it too.",
+      "controls": [
+        {
+          "id": "mode",
+          "label": "Refresh tokens",
+          "options": [
+            {
+              "id": "same",
+              "label": "Reused each time"
+            },
+            {
+              "id": "rotate",
+              "label": "Rotated each time"
+            }
+          ]
+        },
+        {
+          "id": "reuse",
+          "label": "If an old one is used",
+          "options": [
+            {
+              "id": "ignore",
+              "label": "Refuse that request"
+            },
+            {
+              "id": "kill",
+              "label": "Cancel the whole login"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "mode": "same"
+          },
+          "output": "The same token works for both of them. Nothing looks odd, so nothing happens.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Thief uses it",
+                "detail": "It works",
+                "icon": "🕵️",
+                "tone": "bad"
+              },
+              {
+                "label": "Maya's app uses it",
+                "detail": "It works",
+                "icon": "🙋"
+              },
+              {
+                "label": "After that",
+                "detail": "Both stay in",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "mode": "rotate",
+            "reuse": "ignore"
+          },
+          "output": "The thief got there first and holds the new token. Maya is refused. The thief stays.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Thief uses it",
+                "detail": "It works, and brings a new token",
+                "icon": "🕵️",
+                "tone": "bad"
+              },
+              {
+                "label": "Maya's app uses it",
+                "detail": "Old token: refused",
+                "icon": "🙋",
+                "tone": "warn"
+              },
+              {
+                "label": "After that",
+                "detail": "Thief in, Maya out",
+                "icon": "🕵️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "mode": "rotate",
+            "reuse": "kill"
+          },
+          "output": "An old token came back, so two people hold this login. Everything is cancelled.\n\nMaya logs in again. The thief cannot.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Thief uses it",
+                "detail": "It works, and brings a new token",
+                "icon": "🕵️",
+                "tone": "bad"
+              },
+              {
+                "label": "Maya's app uses it",
+                "detail": "Old token: alarm",
+                "icon": "🚨",
+                "tone": "info"
+              },
+              {
+                "label": "After that",
+                "detail": "Thief out. Maya logs in again",
+                "icon": "🙋",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Rotation finds the theft. Cancelling the whole login ends it. Without the second half, you may lock out the victim and keep the thief."
+    },
+    {
+      "id": "b-hook",
+      "type": "swipe",
+      "prompt": "A webhook arrives. Enough to trust it, or not?",
+      "leftLabel": "Not enough",
+      "rightLabel": "Helps prove it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "It arrived over HTTPS",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "The URL is hard to guess",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Its signature matches the raw body",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Its signed timestamp is recent",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "It has the right JSON fields",
+          "side": "left"
+        }
+      ],
+      "explanation": "Anyone can use HTTPS and copy your JSON shape. URLs leak. Only the holder of the signing secret can produce a matching signature."
+    },
+    {
+      "id": "b-attack",
+      "type": "match",
+      "prompt": "Match the attack to the best defence.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Same webhook sent twice",
+          "right": "Remember event IDs"
+        },
+        {
+          "id": "p2",
+          "left": "One password tried on every account",
+          "right": "Count failures per IP too"
+        },
+        {
+          "id": "p3",
+          "left": "`role` edited in a token",
+          "right": "Verify the signature"
+        },
+        {
+          "id": "p4",
+          "left": "`size=5000000`",
+          "right": "Clamp the page size"
+        }
+      ],
+      "explanation": "Each defence is boring and small. Most API incidents are a boring small thing that nobody did."
+    },
+    {
+      "id": "b-bots",
+      "type": "choice",
+      "prompt": "Bots book every free slot at a clinic using valid API calls. Best first fix?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Validate the JSON more strictly",
+          "correct": false,
+          "feedback": "Their JSON is lovely."
+        },
+        {
+          "id": "o4",
+          "text": "Give the endpoint an odd name",
+          "correct": false,
+          "feedback": "It is visible in the app."
+        },
+        {
+          "id": "o1",
+          "text": "Limit active bookings per patient",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Move the API to a faster server",
+          "correct": false,
+          "feedback": "Now they book faster."
+        }
+      ],
+      "explanation": "Every request is valid, so validation will not help. The harm is in the total, so put the rule there."
+    },
+    {
+      "id": "b-logout",
+      "type": "scenario",
+      "prompt": "Support says: \"A customer lost her unlocked phone. Someone is ordering on it.\" What do you do?",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "She is on the line now, using a friend's phone. You have proved it is really her.",
+          "choices": [
+            {
+              "text": "Ask her to delete the app when she finds the phone",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "The thief has the phone. That is rather the problem."
+            },
+            {
+              "text": "Cancel all her refresh tokens on the server",
+              "next": "cut",
+              "quality": "good",
+              "feedback": "The app can no longer renew its access."
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "text": "Her refresh tokens are gone. Access tokens last 10 minutes and orders cost real money.",
+          "choices": [
+            {
+              "text": "Block orders on her account until she logs in again",
+              "next": "safe",
+              "quality": "good",
+              "feedback": "This covers the last few minutes too."
+            },
+            {
+              "text": "Call it done and close the ticket right away",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "The thief has ten minutes and enjoys shortbread."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "safe",
+          "title": "Thief loses, biscuits safe",
+          "text": "She logs in on her new phone and orders shortbread. All good.",
+          "success": true
+        },
+        {
+          "id": "late",
+          "title": "Forty tins later",
+          "text": "The tokens still worked. The thief had a party.",
+          "success": false
+        }
+      ],
+      "explanation": "Server-side revocation is what counts, since you do not control the phone. Remember the gap: an access token already issued may work until it expires, unless sensitive actions check live."
+    }
+  ],
+  "takeaway": "Tokens leak, robots hammer, partners get hacked. Design so each of those is a bad afternoon, not a disaster."
+}

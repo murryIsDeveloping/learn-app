@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "encode-encrypt-hash",
+  "kind": "lesson",
+  "title": "Scramble, lock or shred?",
+  "goal": "You'll be able to pick between encoding, encryption and hashing.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Three things that look like gibberish",
+      "body": "**Encoding** changes the format. Anyone can undo it.\n**Encryption** locks data. The key undoes it.\n**Hashing** makes a fixed-size fingerprint. There's no undo button.\n\nAll three look like nonsense. Only two protect anything.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "printf 'card: 4242' | base64"
+          },
+          {
+            "kind": "output",
+            "text": "Y2FyZDogNDI0Mg=="
+          },
+          {
+            "kind": "input",
+            "text": "echo Y2FyZDogNDI0Mg== | base64 -d"
+          },
+          {
+            "kind": "error",
+            "text": "card: 4242  (no key needed)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Can anyone turn it back, with no key?",
+      "leftLabel": "Anyone can",
+      "rightLabel": "Not without more",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A page sent over HTTPS",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Base64 text",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "AES-encrypted file",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The payload of a normal signed JWT",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A URL-encoded address",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A backup locked with a key",
+          "side": "right"
+        }
+      ],
+      "explanation": "Base64 and URL encoding are packaging, not protection. A typical JWT is signed so it can't be *changed* unnoticed, but anyone holding it can read it."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Store delivery notes so the shop can read them, but a thief with the database can't.",
+      "intro": "A thief copies Biscuitly's database, but not its key store. Drivers still need to read the notes.",
+      "controls": [
+        {
+          "id": "how",
+          "label": "Store each note",
+          "options": [
+            {
+              "id": "b64",
+              "label": "Base64 encoded"
+            },
+            {
+              "id": "enc",
+              "label": "Encrypted"
+            },
+            {
+              "id": "hash",
+              "label": "Hashed"
+            }
+          ]
+        },
+        {
+          "id": "key",
+          "label": "Keep the key",
+          "options": [
+            {
+              "id": "same",
+              "label": "In the same database"
+            },
+            {
+              "id": "away",
+              "label": "In a separate key store"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "how": "enc",
+            "key": "away"
+          },
+          "output": "The driver has the key. The thief doesn't.\nPerfect.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Driver sees",
+              "tone": "good",
+              "lines": [
+                "Leave with Dana, dog bites"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "good",
+              "lines": [
+                "`9f3c 71b0 e2...`"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "how": "enc",
+            "key": "same"
+          },
+          "output": "The key was one table over.\nYou locked the door and left the key in it.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Driver sees",
+              "tone": "good",
+              "lines": [
+                "Leave with Dana, dog bites"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "bad",
+              "lines": [
+                "`9f3c 71b0 e2...`",
+                "...and the key",
+                "Leave with Dana, dog bites"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "b64"
+          },
+          "output": "Thief runs one command and reads everything.\nThe key isn't even used.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Driver sees",
+              "tone": "good",
+              "lines": [
+                "Leave with Dana, dog bites"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "bad",
+              "lines": [
+                "`TGVhdmUgd2l0aCBEYW5h...`",
+                "Decoded: Leave with Dana, dog bites"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "hash"
+          },
+          "output": "Useless to the thief. Sadly, useless to the driver too.\nHashes don't go backwards.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Driver sees",
+              "tone": "bad",
+              "lines": [
+                "`c41d 08fa 5e...`"
+              ]
+            },
+            "right": {
+              "title": "Thief sees",
+              "tone": "good",
+              "lines": [
+                "`c41d 08fa 5e...`"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a method.",
+      "explanation": "You need the data back, so it has to be encryption. And encryption only helps while the key lives somewhere the thief didn't reach."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Fingerprints for files",
+      "body": "The same input always gives the same hash. Change one letter and the whole thing changes. That's handy for asking *is this still the same file?* without keeping a copy.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "ginger -> 08ddff4ebe39...",
+          "ginges -> 4b921706185c..."
+        ],
+        "highlight": [
+          2
+        ],
+        "caption": "SHA-256, first 12 characters"
+      }
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the job to the tool.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Store a phone number you'll need to call",
+          "right": "Encryption"
+        },
+        {
+          "id": "p2",
+          "left": "Check a download wasn't corrupted",
+          "right": "Hashing"
+        },
+        {
+          "id": "p3",
+          "left": "Put an image inside a JSON message",
+          "right": "Encoding"
+        }
+      ],
+      "explanation": "Need it back, privately? Encrypt. Only need to compare? Hash. Only need it to fit? Encode."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "This code claims to protect card data. Tap the line that breaks the promise.",
+      "language": "javascript",
+      "code": [
+        "async function saveCard(user, card) {",
+        "  // keep it secret, keep it safe",
+        "  const secret = btoa(card);",
+        "  await db.cards.insert({ user, secret });",
+        "  log('card saved', user.id);",
+        "}"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "`btoa` is Base64: encoding, not encryption. Calling the variable `secret` doesn't make it one."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A teammate wants to invent a new encryption method \"so hackers won't recognise it\". Best response?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a well-tested library",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Use Base64 twice instead",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Good, if two people review it",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Good, as long as it's kept secret",
+          "correct": false
+        }
+      ],
+      "explanation": "Real ciphers survive years of experts attacking them in public. A home-made one has survived Tuesday. If it's only safe while secret, one leak ends it."
+    }
+  ],
+  "takeaway": "Search your code for `base64` near words like secret, token or password. Check nobody is treating it as protection."
+}

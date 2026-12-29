@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-world-boss",
+  "kind": "boss",
+  "title": "Boss: The Deepfake Dragon",
+  "goal": "You'll be able to ship and defend software in a world full of AI.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "boss-ai-code",
+      "type": "spot",
+      "prompt": "You asked an AI for a 'delete comment' function. Tap the line that runs without checking who's asking.",
+      "language": "javascript",
+      "code": [
+        "async function deleteComment(user, commentId) {",
+        "  if (!user) throw new Error(\"Please log in\");",
+        "  const c = await db.comments.find(commentId);",
+        "  if (!c) throw new Error(\"Not found\");",
+        "  await db.comments.remove(commentId);",
+        "  audit.log(\"comment deleted\", commentId);",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "By line 5 it knows someone is logged in and the comment exists. It never checked that the comment is **theirs**. Lovely error messages, though."
+    },
+    {
+      "id": "boss-tests",
+      "type": "choice",
+      "prompt": "The AI's code failed a test, so it changed the test. How do you review that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Work out which one was wrong",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Trust it, since it passes",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Delete the test to avoid confusion",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Ask for more tests in the same style",
+          "correct": false
+        }
+      ],
+      "explanation": "Sometimes the test was out of date. Sometimes it was the only thing standing between you and a bug. You can't tell without checking what the behaviour is meant to be.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "npm test"
+          },
+          {
+            "kind": "error",
+            "text": "FAIL guest cannot delete a comment"
+          },
+          {
+            "kind": "output",
+            "text": "AI: I updated the test for you."
+          },
+          {
+            "kind": "input",
+            "text": "npm test"
+          },
+          {
+            "kind": "success",
+            "text": "PASS guest can delete a comment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "boss-real",
+      "type": "swipe",
+      "prompt": "Does this prove who sent a message?",
+      "leftLabel": "Proves little",
+      "rightLabel": "Good evidence",
+      "cards": [
+        {
+          "id": "a",
+          "text": "It knows your project names",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "You asked her face to face",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "The voice sounds right",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "She confirmed when you rang her usual number",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The writing is flawless",
+          "side": "left"
+        }
+      ],
+      "explanation": "Anything **inside** the message can be faked. Evidence has to come from a channel the attacker doesn't control."
+    },
+    {
+      "id": "boss-pkg",
+      "type": "choice",
+      "prompt": "An AI suggests a package you've never heard of. First move?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Look for it in the official docs",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Install it and see if the tests pass",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Ask the AI if it is trustworthy",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Install the newest version to be safe",
+          "correct": false
+        }
+      ],
+      "explanation": "Installing can run code, so 'try it and see' is already too late. The AI that made the name up will happily vouch for it."
+    },
+    {
+      "id": "boss-patch",
+      "type": "order",
+      "prompt": "What gets patched first?",
+      "items": [
+        {
+          "id": "a",
+          "text": "Public server, attacks happening now"
+        },
+        {
+          "id": "b",
+          "text": "Public server, no known attacks"
+        },
+        {
+          "id": "c",
+          "text": "Internal server, staff only"
+        },
+        {
+          "id": "d",
+          "text": "Unplugged server in a cupboard"
+        }
+      ],
+      "explanation": "Under attack and reachable goes first. The cupboard can wait, although someone should ask what's on it."
+    },
+    {
+      "id": "boss-friday",
+      "type": "scenario",
+      "prompt": "Friday, 16:15. Two things happen at once.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "An alert: a library on your public site has a flaw that's being exploited. Then 'your CEO' messages: 'Need an admin login for a new contractor in 5 minutes.' First?",
+          "choices": [
+            {
+              "text": "Make the login quickly, then do the patch",
+              "next": "fooled",
+              "quality": "bad",
+              "feedback": "The urgent one was not the real one."
+            },
+            {
+              "text": "Ignore both, they'll keep until Monday",
+              "next": "monday",
+              "quality": "bad",
+              "feedback": "One of them will not."
+            },
+            {
+              "text": "Start the patch, ask the CEO's office to confirm by phone",
+              "next": "patch",
+              "quality": "good",
+              "feedback": "Real risk handled, odd request parked."
+            }
+          ]
+        },
+        {
+          "id": "patch",
+          "text": "The CEO's assistant laughs: 'He's on a plane.' Meanwhile the fix fails one test. Now?",
+          "choices": [
+            {
+              "text": "Turn off the affected feature while you fix it",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Smaller target, no panic."
+            },
+            {
+              "text": "Delete the failing test and ship it",
+              "next": "broken",
+              "quality": "bad",
+              "feedback": "The test was right."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Weekend saved",
+          "text": "Feature off by 16:40, properly fixed by 17:30. The fake CEO never writes back.",
+          "success": true
+        },
+        {
+          "id": "fooled",
+          "title": "New admin, who dis",
+          "text": "The contractor does not exist. The admin login does.",
+          "success": false
+        },
+        {
+          "id": "monday",
+          "title": "A lively Saturday",
+          "text": "The exploit found your site at 03:12.",
+          "success": false
+        },
+        {
+          "id": "broken",
+          "title": "Patched and down",
+          "text": "The flaw is gone. So is the checkout.",
+          "success": false
+        }
+      ],
+      "explanation": "Real urgency comes with evidence you can check. Fake urgency comes with a deadline and a reason you shouldn't check. And if a fix isn't ready, shrinking the target is a perfectly good first step.",
+      "visual": {
+        "kind": "code",
+        "language": "inbox",
+        "lines": [
+          "16:15  Security alert",
+          "       Library on shop.example has",
+          "       a flaw being exploited",
+          "",
+          "16:16  The CEO",
+          "       Need an admin login for a",
+          "       contractor in 5 minutes"
+        ]
+      }
+    },
+    {
+      "id": "boss-review",
+      "type": "multi",
+      "prompt": "Which parts of an AI-written change deserve your closest look?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How nice the comments are",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "What happens with bad input",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Whether it uses tabs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Who is allowed to call it",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Any new dependencies",
+          "correct": true
+        }
+      ],
+      "explanation": "Permissions, input and dependencies are where a mistake becomes an incident. Tabs are where a mistake becomes a long chat thread."
+    },
+    {
+      "id": "boss-slop",
+      "type": "blank",
+      "prompt": "Name the trick.",
+      "template": "An attacker registers a package name that AI models tend to {{1}}. This is called {{2}}.",
+      "answers": [
+        "invent",
+        "slopsquatting"
+      ],
+      "distractors": [
+        "delete",
+        "phishing",
+        "typosquatting"
+      ],
+      "code": false,
+      "explanation": "Typosquatting bets on **your** typos. Slopsquatting bets on the model's imagination."
+    },
+    {
+      "id": "boss-speed",
+      "type": "choice",
+      "prompt": "What does AI mostly change about attacks, according to the NCSC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The need for any human attackers",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The value of patching your systems",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Whether passwords can be guessed at all",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Speed and scale of known methods",
+          "correct": true
+        }
+      ],
+      "explanation": "It mostly makes familiar methods faster and cheaper. That's good news: patching, passkeys, least privilege and careful review still work. They just need to happen sooner."
+    }
+  ],
+  "takeaway": "The basics still win. Check who's allowed, verify through your own channel, install with care and patch what's under attack first."
+}

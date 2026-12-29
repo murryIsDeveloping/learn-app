@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 1,
+  "id": "ssrf",
+  "kind": "lesson",
+  "title": "Make the server fetch it",
+  "goal": "You'll be able to explain SSRF and defend features that fetch URLs.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "An errand boy on the inside",
+      "body": "Wagtime lets you paste a link to a dog photo, and its *server* fetches it. But the server sits inside the network, where it can reach things you can't. **Server-side request forgery** (SSRF) is sending it on the wrong errand.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "y",
+            "label": "You",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "s",
+            "label": "Wagtime server",
+            "icon": "🖥️",
+            "tone": "warn"
+          },
+          {
+            "id": "i",
+            "label": "Internal admin",
+            "icon": "🔐",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "y",
+            "to": "s",
+            "label": "fetch this URL",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "s",
+            "to": "i",
+            "label": "from inside!",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Reach something the internet can't.",
+      "intro": "It's your test server. You paste a \"photo\" URL and it fetches it. `169.254.169.254` is where many cloud servers keep their own details.",
+      "controls": [
+        {
+          "id": "url",
+          "label": "Photo URL",
+          "options": [
+            {
+              "id": "dog",
+              "label": "https://pics.example/rex.jpg"
+            },
+            {
+              "id": "loc",
+              "label": "http://localhost:8080/admin"
+            },
+            {
+              "id": "meta",
+              "label": "http://169.254.169.254/"
+            }
+          ]
+        },
+        {
+          "id": "from",
+          "label": "Who fetches it",
+          "options": [
+            {
+              "id": "you",
+              "label": "Your own browser"
+            },
+            {
+              "id": "srv",
+              "label": "The server"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "url": "loc",
+            "from": "srv"
+          },
+          "output": "Admin panel. Welcome, localhost!\nThe panel trusted anyone calling from the same machine.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Wagtime server",
+                "icon": "🖥️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Its admin panel",
+                "icon": "🔐",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "the URL",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "from inside",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "url": "meta",
+            "from": "srv"
+          },
+          "output": "instance-id, hostname, security-credentials/\nThat last one can hold the server's cloud keys.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Wagtime server",
+                "icon": "🖥️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Cloud keys",
+                "icon": "🗝️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "the URL",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "from inside",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "url": "dog",
+            "from": "srv"
+          },
+          "output": "One picture of Rex. Good boy. Now try somewhere he isn't.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Wagtime server",
+                "icon": "🖥️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Rex",
+                "icon": "🐶",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "the URL",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fetches",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "url": "loc",
+            "from": "you"
+          },
+          "output": "That's YOUR localhost. Nothing there but your unfinished side project.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Your browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Your side project",
+                "icon": "🧪",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "the URL",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "your machine",
+                "tone": "neutral",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "url": "meta",
+            "from": "you"
+          },
+          "output": "Nothing useful. The request came from your side of the wall.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Your browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Cloud keys",
+                "icon": "🗝️",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "the URL",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ can't reach",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "url": "dog",
+            "from": "you"
+          },
+          "output": "Nothing useful. The request came from your side of the wall.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Your browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Rex",
+                "icon": "🐶",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "the URL",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fetches",
+                "tone": "neutral",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Nothing useful. The request came from your side of the wall.",
+      "explanation": "Same URL, different result, because *where* the request starts decides what it can reach. AWS's newer IMDSv2 makes the metadata trick harder, by requiring a token first."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Could this feature be used for SSRF?",
+      "leftLabel": "Yes, server fetches",
+      "rightLabel": "No",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Pick an avatar from a list",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Upload a photo from your phone",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Webhooks to an address you choose",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Turn a web page into a PDF",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Import a calendar from a URL",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Link previews in chat",
+          "side": "left"
+        }
+      ],
+      "explanation": "The question is: does *our server* visit an address the *user* picked? If yes, it can be sent on errands."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A developer blocks URLs containing `localhost` and `127.0.0.1`. Why isn't that enough?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attackers can turn the filter off",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "There are other ways to write that address",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The filter only works on addresses using HTTPS",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Blocking those breaks normal websites",
+          "correct": false
+        }
+      ],
+      "explanation": "`127.1`, a decimal number, or a domain that simply *points* at 127.0.0.1 all get past it. A list of bad addresses is never finished."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "You check the URL, and it's a normal public site. The site replies with a *redirect* to `http://localhost/admin`. What should your fetcher do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Follow it, but only once",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Refuse to follow the redirect",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Follow it, as the URL passed the check",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Ask the user whether to follow it",
+          "correct": false
+        }
+      ],
+      "explanation": "You checked the first address, not the second. Turn off redirects, or run the whole check again on every hop.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Your fetcher",
+            "icon": "🖥️",
+            "tone": "neutral"
+          },
+          {
+            "id": "n2",
+            "label": "Photo site",
+            "icon": "🖼️",
+            "tone": "neutral"
+          },
+          {
+            "id": "n3",
+            "label": "localhost /admin",
+            "icon": "🔐",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "URL checked",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "redirect",
+            "tone": "neutral",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "This importer only needs `cal.example`. Tap the line with the weak check.",
+      "language": "javascript",
+      "code": [
+        "async function importCal(input) {",
+        "  const url = new URL(input);",
+        "  if (url.protocol !== 'https:') throw BAD;",
+        "  if (!url.hostname.endsWith('cal.example'))",
+        "    throw BAD;",
+        "  return fetch(url, { redirect: 'error' });",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`evilcal.example` ends with `cal.example` too. Compare the whole hostname with `===`. The other lines are good: https only, and redirects refused."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Your app must fetch from *any* site, for link previews. Which defences help?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Don't follow redirects blindly",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Hide the preview button from new users",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Run the fetcher where it can't reach internal systems",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Fetch over HTTPS, so it's encrypted",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Refuse internal addresses after looking up the name",
+          "correct": true
+        }
+      ],
+      "explanation": "When you can't list the good places, check the address you'll *actually connect to*, and put the fetcher somewhere boring. HTTPS hides the errand but doesn't stop it."
+    }
+  ],
+  "takeaway": "List every feature where your server fetches a user-supplied URL. Use an exact allowlist, or isolate the fetcher."
+}

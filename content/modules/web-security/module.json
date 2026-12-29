@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "id": "web-security",
+  "title": "Web App Security",
+  "tagline": "Break it before they do",
+  "description": "Bend queries, plant scripts, forge requests and change numbers in URLs, all in a safe sandbox. Then learn the fix for each, so your own apps don't fall for it.",
+  "icon": "🕸️",
+  "color": "violet",
+  "category": "Cybersecurity",
+  "order": 20,
+  "prerequisites": [
+    "security-foundations"
+  ],
+  "units": [
+    {
+      "id": "injection",
+      "title": "The Magic Apostrophe",
+      "description": "When typed text gets mistaken for code.",
+      "icon": "💉",
+      "lessons": [
+        "sqli-basics",
+        "sqli-fixes",
+        "command-injection"
+      ],
+      "boss": "injection-boss"
+    },
+    {
+      "id": "browser-scripts",
+      "title": "Uninvited Scripts",
+      "description": "Cross-site scripting, and the browser rules that hold it back.",
+      "icon": "📜",
+      "lessons": [
+        "same-origin",
+        "xss-basics",
+        "xss-fixes",
+        "content-security-policy"
+      ],
+      "boss": "browser-scripts-boss"
+    },
+    {
+      "id": "sessions",
+      "title": "The Cloakroom",
+      "description": "Cookies, forged requests and who may read what.",
+      "icon": "🎟️",
+      "lessons": [
+        "session-cookies",
+        "session-lifecycle",
+        "csrf",
+        "cors"
+      ],
+      "boss": "sessions-boss"
+    },
+    {
+      "id": "access-control",
+      "title": "What If I Just...?",
+      "description": "Changing numbers, opening hidden doors and bending rules.",
+      "icon": "🚪",
+      "lessons": [
+        "changing-the-number",
+        "hidden-doors",
+        "bending-the-rules"
+      ],
+      "boss": "access-boss"
+    },
+    {
+      "id": "server-side",
+      "title": "Behind the Scenes",
+      "description": "Servers that fetch, store and reveal a bit too much.",
+      "icon": "🏗️",
+      "lessons": [
+        "ssrf",
+        "file-uploads",
+        "security-headers",
+        "misconfiguration"
+      ],
+      "boss": "server-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Injection",
+      "definition": "When data is mistaken for code by something that interprets it, such as a database or shell."
+    },
+    {
+      "term": "SQL injection",
+      "definition": "Input that changes the meaning of a database query."
+    },
+    {
+      "term": "Parameterised query",
+      "definition": "A query sent with gaps, with the values supplied separately so they can't become SQL."
+    },
+    {
+      "term": "Command injection",
+      "definition": "Input that makes a server run extra system commands."
+    },
+    {
+      "term": "Argument injection",
+      "definition": "Input that a program reads as one of its options, even with no shell involved."
+    },
+    {
+      "term": "Origin",
+      "definition": "Scheme, host and port together, such as https://shop.example:443."
+    },
+    {
+      "term": "Same-origin policy",
+      "definition": "The browser rule that stops one origin's script reading another origin's pages and responses."
+    },
+    {
+      "term": "XSS",
+      "definition": "Cross-site scripting: an attacker's script running as part of your site."
+    },
+    {
+      "term": "Output encoding",
+      "definition": "Swapping special characters for harmless versions when showing text, so it stays text."
+    },
+    {
+      "term": "Sanitiser",
+      "definition": "A library that keeps safe HTML and removes the rest."
+    },
+    {
+      "term": "CSP",
+      "definition": "Content Security Policy: a header listing which scripts and other content a page may use."
+    },
+    {
+      "term": "Nonce",
+      "definition": "A random value used once. In a CSP, it marks the scripts you trust."
+    },
+    {
+      "term": "Session ID",
+      "definition": "A random ticket that tells the server which logged-in user a request belongs to."
+    },
+    {
+      "term": "HttpOnly",
+      "definition": "A cookie setting that hides the cookie from JavaScript."
+    },
+    {
+      "term": "SameSite",
+      "definition": "A cookie setting that limits when other sites can cause the cookie to be sent."
+    },
+    {
+      "term": "Session fixation",
+      "definition": "Planting a known session ID in someone's browser before they log in."
+    },
+    {
+      "term": "CSRF",
+      "definition": "Cross-site request forgery: another site makes your browser send a request you didn't intend."
+    },
+    {
+      "term": "CORS",
+      "definition": "Headers that let a server allow chosen other origins to read its responses."
+    },
+    {
+      "term": "IDOR",
+      "definition": "Insecure direct object reference: changing an ID gets you someone else's record."
+    },
+    {
+      "term": "Mass assignment",
+      "definition": "Saving every field a user sends, including ones they shouldn't control."
+    },
+    {
+      "term": "Race condition",
+      "definition": "A flaw that appears when things happen at the same moment, such as redeeming a voucher twice."
+    },
+    {
+      "term": "SSRF",
+      "definition": "Server-side request forgery: making a server send requests to places you can't reach."
+    },
+    {
+      "term": "Path traversal",
+      "definition": "Using ../ in a filename to reach files outside the intended folder."
+    },
+    {
+      "term": "Clickjacking",
+      "definition": "Hiding your page in a frame so that people click its buttons without knowing."
+    },
+    {
+      "term": "HSTS",
+      "definition": "A header telling browsers to always use HTTPS for a site."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP Top 10:2025",
+      "url": "https://top10.owasp.org/2025"
+    },
+    {
+      "title": "OWASP Top 10:2025 A01 Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/"
+    },
+    {
+      "title": "OWASP SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP OS Command Injection Defense Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Cross Site Scripting Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Content Security Policy Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Session Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Cross-Site Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Server-Side Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP File Upload Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP HTTP Headers Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+    },
+    {
+      "title": "MDN: Set-Cookie",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie"
+    },
+    {
+      "title": "MDN: Cross-Origin Resource Sharing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+    },
+    {
+      "title": "PortSwigger: Access control",
+      "url": "https://portswigger.net/web-security/access-control"
+    },
+    {
+      "title": "PortSwigger: CORS",
+      "url": "https://portswigger.net/web-security/cors"
+    },
+    {
+      "title": "PortSwigger: SSRF",
+      "url": "https://portswigger.net/web-security/ssrf"
+    }
+  ]
+}

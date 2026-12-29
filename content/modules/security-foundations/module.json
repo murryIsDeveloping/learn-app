@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "id": "security-foundations",
+  "title": "Security Foundations",
+  "tagline": "Think like the thing rattling the handle",
+  "description": "Why apps get attacked, how to spot the weak points, and the handful of ideas behind nearly every defence. Start here: every other security module builds on it.",
+  "icon": "🛡️",
+  "color": "blue",
+  "category": "Cybersecurity",
+  "order": 10,
+  "prerequisites": [],
+  "units": [
+    {
+      "id": "attacker-mindset",
+      "title": "Think Like a Burglar",
+      "description": "What attackers want, where they get in, and how to spot it first.",
+      "icon": "😈",
+      "lessons": [
+        "why-apps-get-attacked",
+        "attack-surface",
+        "trust-boundaries",
+        "threat-modelling"
+      ],
+      "boss": "attacker-mindset-boss"
+    },
+    {
+      "id": "identity",
+      "title": "Who Goes There?",
+      "description": "Logins, passwords, passkeys, and who's allowed to do what.",
+      "icon": "🪪",
+      "lessons": [
+        "authn-vs-authz",
+        "password-rules",
+        "login-attacks",
+        "mfa-and-passkeys"
+      ],
+      "boss": "identity-boss"
+    },
+    {
+      "id": "crypto",
+      "title": "Crypto Without the Maths",
+      "description": "Scramble, lock, shred: which one to use, and where to keep the key.",
+      "icon": "🔐",
+      "lessons": [
+        "encode-encrypt-hash",
+        "storing-passwords",
+        "https-explained",
+        "keys-and-randomness"
+      ],
+      "boss": "crypto-boss"
+    },
+    {
+      "id": "resilience",
+      "title": "Built to Take a Punch",
+      "description": "Limit the damage when something goes wrong, because something will.",
+      "icon": "🏰",
+      "lessons": [
+        "least-privilege",
+        "defence-in-depth",
+        "fail-safely",
+        "risk-and-tradeoffs"
+      ],
+      "boss": "resilience-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Asset",
+      "definition": "Anything worth protecting: data, servers, keys, or people's trust."
+    },
+    {
+      "term": "Attack surface",
+      "definition": "Every place someone could push data in, pull data out, or interact with a system."
+    },
+    {
+      "term": "Trust boundary",
+      "definition": "The line where data passes from something you don't control into something you do."
+    },
+    {
+      "term": "Threat model",
+      "definition": "A structured look at what you're building, what can go wrong, what you'll do about it, and whether it worked."
+    },
+    {
+      "term": "STRIDE",
+      "definition": "Six threat prompts: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege."
+    },
+    {
+      "term": "Confidentiality",
+      "definition": "Only the right people can read it."
+    },
+    {
+      "term": "Integrity",
+      "definition": "Only the right people can change it, and changes get noticed."
+    },
+    {
+      "term": "Availability",
+      "definition": "The right people can use it when they need it."
+    },
+    {
+      "term": "Authentication",
+      "definition": "Proving who you are. Often shortened to authn."
+    },
+    {
+      "term": "Authorisation",
+      "definition": "Deciding what you may do. Often shortened to authz."
+    },
+    {
+      "term": "Brute force",
+      "definition": "Trying many passwords against one account."
+    },
+    {
+      "term": "Password spraying",
+      "definition": "Trying one common password against many accounts."
+    },
+    {
+      "term": "Credential stuffing",
+      "definition": "Trying email and password pairs leaked from another site."
+    },
+    {
+      "term": "MFA",
+      "definition": "Multi-factor authentication: proof of at least two different kinds, such as a password and a device."
+    },
+    {
+      "term": "MFA fatigue",
+      "definition": "Flooding someone with approval prompts until they tap yes."
+    },
+    {
+      "term": "Passkey",
+      "definition": "A login key kept by your device and tied to the real site, so it can't be typed into a fake one."
+    },
+    {
+      "term": "Phishing",
+      "definition": "Tricking someone into handing over details, often with a fake site or message."
+    },
+    {
+      "term": "Encoding",
+      "definition": "Changing data's format. Anyone can reverse it, so it protects nothing."
+    },
+    {
+      "term": "Encryption",
+      "definition": "Locking data so that only someone with the key can read it."
+    },
+    {
+      "term": "Hash",
+      "definition": "A fixed-size fingerprint of some data that can't be turned back into the original."
+    },
+    {
+      "term": "Salt",
+      "definition": "A random value, unique to each user, mixed into a password before hashing."
+    },
+    {
+      "term": "Argon2id",
+      "definition": "A slow, memory-hungry algorithm designed for hashing passwords."
+    },
+    {
+      "term": "TLS",
+      "definition": "The protocol behind HTTPS. It keeps traffic private, detects changes, and proves the server's domain name."
+    },
+    {
+      "term": "Secrets manager",
+      "definition": "A service that stores keys, controls who can read them, and logs who did."
+    },
+    {
+      "term": "Least privilege",
+      "definition": "Giving each person, program or key only the access its job needs."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How much damage one stolen key, account or bug can do."
+    },
+    {
+      "term": "Defence in depth",
+      "definition": "Using several different defences, so that one failure isn't a disaster."
+    },
+    {
+      "term": "Fail closed",
+      "definition": "When a safety check can't run, treat the answer as no."
+    },
+    {
+      "term": "Deny by default",
+      "definition": "Everything is blocked unless someone deliberately allows it."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP Top 10:2025",
+      "url": "https://top10.owasp.org/2025"
+    },
+    {
+      "title": "NIST SP 800-63B-4: Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html"
+    },
+    {
+      "title": "OWASP Threat Modeling Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Credential Stuffing Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Multifactor Authentication Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Cryptographic Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+    }
+  ]
+}

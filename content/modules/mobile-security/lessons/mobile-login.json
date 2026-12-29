@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "mobile-login",
+  "kind": "lesson",
+  "title": "Signing In, Safely",
+  "goal": "You'll be able to build mobile sign-in that survives nosy apps on the same phone.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "whose-password",
+      "type": "concept",
+      "title": "Don't touch the password",
+      "body": "\"Sign in with Example ID\" should mean your app never sees that password.\n\nSo open the login page in the **system browser**, not a WebView. Your app can read what's typed in its own WebView. Users have no way to know that you don't.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "WebView",
+          "tone": "bad",
+          "lines": [
+            "App can see typing",
+            "No address bar",
+            "No shared sign-in"
+          ]
+        },
+        "right": {
+          "title": "System browser",
+          "tone": "good",
+          "lines": [
+            "App sees nothing",
+            "Address is visible",
+            "May be signed in already"
+          ]
+        }
+      }
+    },
+    {
+      "id": "oauth-steps",
+      "type": "order",
+      "prompt": "Put the sign-in steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The app opens the login page in the browser"
+        },
+        {
+          "id": "i2",
+          "text": "The user signs in there"
+        },
+        {
+          "id": "i3",
+          "text": "The browser sends the app a one-time code"
+        },
+        {
+          "id": "i4",
+          "text": "The app swaps the code for tokens"
+        }
+      ],
+      "explanation": "The browser only carries a short-lived code, not the tokens. That code is the weak moment, because another app may try to catch it."
+    },
+    {
+      "id": "catch-the-code",
+      "type": "simulate",
+      "prompt": "A rogue app called \"Torchy\" can catch PawPal's login code on its way back to the app. Find when that gets it in.",
+      "intro": "Torchy has the code. Choose whether the app uses PKCE.",
+      "controls": [
+        {
+          "id": "pkce",
+          "label": "Login uses",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Code + PKCE"
+            },
+            {
+              "id": "no",
+              "label": "Code only"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "Who swaps the code",
+          "options": [
+            {
+              "id": "app",
+              "label": "PawPal"
+            },
+            {
+              "id": "torch",
+              "label": "Torchy"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "app"
+          },
+          "output": "PawPal swaps the code and gets its tokens. Maya sees her walks.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "PawPal",
+                "icon": "🐾"
+              },
+              {
+                "id": "n2",
+                "label": "Login server",
+                "icon": "🏛️"
+              },
+              {
+                "id": "n3",
+                "label": "Maya is in",
+                "icon": "🙋",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "tokens",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pkce": "no",
+            "who": "torch"
+          },
+          "output": "Login server: \"Correct code. Here are your tokens.\"\n\nTorchy is now signed in as Maya.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Torchy",
+                "icon": "🔦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Login server",
+                "icon": "🏛️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "In as Maya",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "stolen code",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "tokens",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pkce": "yes",
+            "who": "torch"
+          },
+          "output": "Login server: \"Correct code. And the secret you started with?\"\n\nTorchy: \"...\"\nRefused.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Torchy",
+                "icon": "🔦",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Login server",
+                "icon": "🏛️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "code, no secret",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no tokens",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "With **PKCE** (\"pixie\"), the app makes up a secret for each login and first sends only its hash. To swap the code, it must show the original. A stolen code alone is useless."
+    },
+    {
+      "id": "pkce-words",
+      "type": "blank",
+      "prompt": "Complete PKCE.",
+      "template": "At the start, the app sends a {{1}} of a random secret. At the end, it sends the {{2}}. The server checks that they {{3}}.",
+      "answers": [
+        "hash",
+        "secret itself",
+        "match"
+      ],
+      "distractors": [
+        "password",
+        "expire"
+      ],
+      "code": false,
+      "explanation": "A hash is easy to make and impractical to reverse. Someone who saw the start of the login still cannot work out the secret needed at the end."
+    },
+    {
+      "id": "client-secret",
+      "type": "choice",
+      "prompt": "A guide says: \"Put your OAuth client secret in the app.\" What is wrong with that?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "It should be stored in the Keychain",
+          "correct": false,
+          "feedback": "It still ships inside the app first."
+        },
+        {
+          "id": "o1",
+          "text": "Every user would have a copy of it",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Secrets only work on Android devices",
+          "correct": false,
+          "feedback": "It is not about the platform."
+        },
+        {
+          "id": "o2",
+          "text": "It makes the sign-in page load slowly",
+          "correct": false,
+          "feedback": "The speed would not change."
+        }
+      ],
+      "explanation": "Remember unzipping the app? A secret that everyone has is not one. Mobile apps are \"public clients\": they use PKCE and no client secret."
+    },
+    {
+      "id": "session-care",
+      "type": "swipe",
+      "prompt": "After sign-in: good or bad?",
+      "leftLabel": "Bad",
+      "rightLabel": "Good",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Log out by hiding the home screen",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Refresh token in Keychain or Keystore-protected storage",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Log out also cancels tokens on the server",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Keep the session forever, with no way to cancel it",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Ask for the password again on each launch",
+          "side": "left"
+        }
+      ],
+      "explanation": "Good sign-in is quiet: rare prompts, short access tokens, safe storage, and a logout that means it. Being asked for passwords all day teaches people to type them anywhere."
+    }
+  ],
+  "takeaway": "If your app shows another company's login page in a WebView, plan to move it to the system browser with PKCE."
+}

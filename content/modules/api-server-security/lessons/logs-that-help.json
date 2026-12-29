@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "id": "logs-that-help",
+  "kind": "lesson",
+  "title": "Notes to Future You",
+  "goal": "You'll be able to log what you need in an incident, without creating a new leak.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "three-am",
+      "type": "concept",
+      "title": "It's 3am. What happened?",
+      "body": "Something odd is going on. The only witness is your log.\n\nGood security logs answer: **who** did **what**, to **which thing**, **when**, from **where**, and did it **work**? OWASP adds: logs nobody is alerted to are not much help.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Useless",
+          "tone": "bad",
+          "lines": [
+            "Error in handler",
+            "Something failed",
+            "here 2"
+          ]
+        },
+        "right": {
+          "title": "Useful",
+          "tone": "good",
+          "lines": [
+            "user=maya",
+            "action=refund.create",
+            "order=1043",
+            "result=denied",
+            "request=req_8f1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "log-or-not",
+      "type": "swipe",
+      "prompt": "Write it to the log, or keep it out?",
+      "leftLabel": "Keep it out",
+      "rightLabel": "Log it",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "A session token or `Authorization` header",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A full card number",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "The password someone just mistyped",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A login failed for user 5512",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "An admin changed someone's role",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A user was denied access to order 1043",
+          "side": "right"
+        }
+      ],
+      "explanation": "Logs get copied, searched and kept for ages, often by tools with wide access. Even a *mistyped* password is usually one letter from the real one."
+    },
+    {
+      "id": "spot-leaky-log",
+      "type": "spot",
+      "prompt": "Tap the line that turns your logs into a treasure chest.",
+      "language": "javascript",
+      "code": [
+        "app.use((req, res, next) => {",
+        "  const id = crypto.randomUUID();",
+        "  log.info({ id, path: req.path, method: req.method });",
+        "  log.debug({ id, headers: req.headers });",
+        "  res.set('X-Request-Id', id);",
+        "  next();",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Request headers include cookies and `Authorization`. Anyone who reads the log can become any user. \"It's only debug level\" lasts until someone turns on debug in production."
+    },
+    {
+      "id": "tune-alert",
+      "type": "simulate",
+      "prompt": "Tune the alert. It must catch the attack, but let you sleep.",
+      "intro": "On a normal night there are a few failed logins. Tonight, one address tries 400 accounts.",
+      "controls": [
+        {
+          "id": "what",
+          "label": "Alert on",
+          "options": [
+            {
+              "id": "any",
+              "label": "Every failed login"
+            },
+            {
+              "id": "many",
+              "label": "Many accounts, one source"
+            },
+            {
+              "id": "cpu",
+              "label": "High CPU"
+            }
+          ]
+        },
+        {
+          "id": "to",
+          "label": "Send to",
+          "options": [
+            {
+              "id": "chan",
+              "label": "Muted channel"
+            },
+            {
+              "id": "pager",
+              "label": "Person on call"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "what": "cpu"
+          },
+          "output": "CPU is at 11%. Password guessing is light work. No alert.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Maya mistypes",
+                "detail": "No alert",
+                "icon": "🔕",
+                "tone": "good"
+              },
+              {
+                "label": "400 accounts tried",
+                "detail": "No alert",
+                "icon": "🔕",
+                "tone": "bad"
+              },
+              {
+                "label": "You",
+                "detail": "Asleep. The attack goes on",
+                "icon": "😴",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "chan"
+          },
+          "output": "Alert sent!\n\nTo a channel with 4,812 unread messages.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Maya mistypes",
+                "detail": "Nobody disturbed",
+                "icon": "🔕"
+              },
+              {
+                "label": "400 accounts tried",
+                "detail": "One more unread message",
+                "icon": "📥",
+                "tone": "bad"
+              },
+              {
+                "label": "You",
+                "detail": "Asleep. The attack goes on",
+                "icon": "😴",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "any"
+          },
+          "output": "Bzzz. Maya mistyped.\nBzzz. Sam mistyped.\nBzzz. Bzzz.\n\nBy the time the real attack arrives, the phone is under a pillow.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Maya mistypes",
+                "detail": "Phone buzzes",
+                "icon": "📳",
+                "tone": "warn"
+              },
+              {
+                "label": "400 accounts tried",
+                "detail": "Phone buzzes. As it has all night",
+                "icon": "📳",
+                "tone": "warn"
+              },
+              {
+                "label": "You",
+                "detail": "Pillow over the phone",
+                "icon": "🛏️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "many",
+            "to": "pager"
+          },
+          "output": "One alert at 02:14:\n\"198.51.100.7 failed login on 400 accounts.\"\n\nYou block it, yawn, and go back to bed.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Maya mistypes",
+                "detail": "No alert",
+                "icon": "🔕",
+                "tone": "good"
+              },
+              {
+                "label": "400 accounts tried",
+                "detail": "One alert",
+                "icon": "📳",
+                "tone": "good"
+              },
+              {
+                "label": "You",
+                "detail": "Block it, back to bed",
+                "icon": "😴",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Alert on patterns that are rarely innocent, and send them to somebody who will act. An alert people ignore is worse than none, because everyone thinks it is covered."
+    },
+    {
+      "id": "log-injection",
+      "type": "choice",
+      "prompt": "A user signs up with the name `Bob\\n2026-05-01 admin login OK`. Your log is plain text. What is the risk?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Bob's account can never log in",
+          "correct": false,
+          "feedback": "Funny, but no."
+        },
+        {
+          "id": "o3",
+          "text": "The log file becomes encrypted",
+          "correct": false,
+          "feedback": "Nothing gets encrypted here."
+        },
+        {
+          "id": "o1",
+          "text": "A forged line appears in your log",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Bob becomes an administrator at once",
+          "correct": false,
+          "feedback": "It is only text, but text that lies."
+        }
+      ],
+      "explanation": "The line break ends the real entry, and the rest looks like a new one. This is **log injection**. Structured logs (JSON) keep the line break inside the value, where it belongs."
+    },
+    {
+      "id": "keep-logs-safe",
+      "type": "multi",
+      "prompt": "An intruder gets into your web server. What helps keep the logs trustworthy?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Let the web server add logs, but not delete them",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "Send them to a separate system straight away",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Name the log file `boring.txt`",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Store them only on the web server",
+          "correct": false
+        }
+      ],
+      "explanation": "Covering tracks is an obvious next step for an intruder. If the logs already left the building and that server cannot erase them, the story survives."
+    }
+  ],
+  "takeaway": "Trigger ten failed logins on your test system. If nobody gets told, you have a diary, not an alarm."
+}

@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "id": "the-boss-on-the-phone",
+  "kind": "lesson",
+  "title": "That's not your boss calling",
+  "goal": "You'll be able to handle convincing fake messages, voices and video with one habit.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "no-typos",
+      "type": "concept",
+      "title": "Bad spelling was a gift",
+      "body": "We used to spot scams by clumsy writing. AI took that away. Messages can now be fluent, personal and in any language, and voices can be cloned. **Looking real no longer proves anything.**",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Old giveaway",
+          "tone": "neutral",
+          "lines": [
+            "Odd spelling",
+            "Dear Sir/Madam",
+            "Strange logo"
+          ]
+        },
+        "right": {
+          "title": "Still works",
+          "tone": "good",
+          "lines": [
+            "Odd request",
+            "Sudden rush",
+            "New payment details"
+          ]
+        }
+      }
+    },
+    {
+      "id": "still-signal",
+      "type": "swipe",
+      "prompt": "Useful warning sign today, or no longer reliable?",
+      "leftLabel": "Still useful",
+      "rightLabel": "No longer reliable",
+      "cards": [
+        {
+          "id": "a",
+          "text": "It mentions your actual project",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "Asks you to skip the normal process",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "It sounds exactly like her",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "'Keep this between us'",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A new bank account, needed today",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Perfect grammar means it is real",
+          "side": "right"
+        }
+      ],
+      "explanation": "Judge what it **asks for**, not how good it looks. Fluency is cheap and your project is on LinkedIn. Pressure and rule-bending are what a scam can't do without."
+    },
+    {
+      "id": "cfo-call",
+      "type": "scenario",
+      "prompt": "Tuesday, 11:42. A video call.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "It's Dana, your CTO. Slightly grainy. 'We're mid-incident. I need the production API key pasted in this chat, right now.' You:",
+          "choices": [
+            {
+              "text": "Say you'll ring her back on her usual number",
+              "next": "pushback",
+              "quality": "good",
+              "feedback": "You choose the channel, not the caller."
+            },
+            {
+              "text": "Ask her something only Dana would know",
+              "next": "quiz",
+              "quality": "ok",
+              "feedback": "Better than nothing, but answers can be researched."
+            },
+            {
+              "text": "Paste it. She's the CTO and it's an incident",
+              "next": "gone",
+              "quality": "bad",
+              "feedback": "The best costume in the shop is a senior one."
+            }
+          ]
+        },
+        {
+          "id": "quiz",
+          "text": "'What did we eat at the team lunch?' 'Ha, the ramen place.' Correct. It was also on her Instagram.",
+          "choices": [
+            {
+              "text": "Good enough, send the key",
+              "next": "gone",
+              "quality": "bad",
+              "feedback": "The quiz was open book."
+            },
+            {
+              "text": "Still ring her usual number first",
+              "next": "pushback",
+              "quality": "good",
+              "feedback": "The boring habit wins."
+            }
+          ]
+        },
+        {
+          "id": "pushback",
+          "text": "'There's no time! Customers are down. Do you want to explain this to the board?' You:",
+          "choices": [
+            {
+              "text": "Hang up and ring the number in the company directory",
+              "next": "saved",
+              "quality": "good",
+              "feedback": "Rude for ten seconds. Fine."
+            },
+            {
+              "text": "Give in, but send the key by email instead",
+              "next": "gone",
+              "quality": "bad",
+              "feedback": "Different envelope, same recipient."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "saved",
+          "title": "Real Dana is at the dentist",
+          "text": "She has no idea what you are talking about. You report it, and two colleagues say they got the same call.",
+          "success": true
+        },
+        {
+          "id": "gone",
+          "title": "The key is out",
+          "text": "Real Dana is at the dentist. You are now in an actual incident. Revoke the key and report it straight away.",
+          "success": false
+        }
+      ],
+      "explanation": "Call back on a number **you already have**. It works against perfect emails, cloned voices and fake video alike, because the attacker doesn't control that channel. Real colleagues will understand."
+    },
+    {
+      "id": "best-check",
+      "type": "choice",
+      "prompt": "An email from a supplier says their bank details have changed. Best check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply to the email and ask them to confirm it",
+          "correct": false,
+          "feedback": "If the mailbox is hijacked, the crook says yes."
+        },
+        {
+          "id": "b",
+          "text": "Ring the phone number in the email's signature",
+          "correct": false,
+          "feedback": "The crook wrote that signature."
+        },
+        {
+          "id": "c",
+          "text": "Run the email through an AI phishing detector",
+          "correct": false,
+          "feedback": "It might help, but it cannot prove who sent it."
+        },
+        {
+          "id": "d",
+          "text": "Phone them on the number from your old contract",
+          "correct": true,
+          "feedback": "Independent and quick."
+        }
+      ],
+      "explanation": "Every other option uses something the attacker might control or a tool that can only guess. A number you had **before** the message arrived is out of their reach.",
+      "visual": {
+        "kind": "code",
+        "language": "email",
+        "lines": [
+          "From: accounts@northpipe.example",
+          "Subject: New bank details",
+          "",
+          "Please pay invoice 118 to our",
+          "new account, attached.",
+          "",
+          "Questions? Call 0161 496 0102"
+        ]
+      }
+    },
+    {
+      "id": "build-out",
+      "type": "match",
+      "prompt": "Design your product so one fooled human isn't a disaster.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Stolen password on a fake login",
+          "right": "Passkeys tied to the real site"
+        },
+        {
+          "id": "b",
+          "left": "Fake boss asks for a payment",
+          "right": "Two people approve it"
+        },
+        {
+          "id": "c",
+          "left": "Help desk tricked into a reset",
+          "right": "Strict identity check, no exceptions"
+        },
+        {
+          "id": "d",
+          "left": "One person pastes a live key",
+          "right": "Short-lived, limited keys"
+        }
+      ],
+      "explanation": "People will be fooled sometimes. Good systems expect it. **Passkeys** are lovely here: they're tied to the real site's address, so a lookalike page gets nothing to steal."
+    },
+    {
+      "id": "one-habit",
+      "type": "blank",
+      "prompt": "The one habit that beats most fake calls and emails.",
+      "template": "When a request is unusual or urgent, verify it through a {{1}} channel that {{2}} chose.",
+      "answers": [
+        "separate",
+        "you"
+      ],
+      "distractors": [
+        "faster",
+        "they",
+        "recorded"
+      ],
+      "code": false,
+      "explanation": "The attacker controls the message, so they can't be allowed to choose how you check it. That's the whole trick, and it takes two minutes."
+    },
+    {
+      "id": "report",
+      "type": "multi",
+      "prompt": "You clicked a link and typed your password into a fake page. What should you do now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the email and stay quiet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Tell security straight away",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Sign out other sessions",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Change the password",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Wait to see if anything happens",
+          "correct": false
+        }
+      ],
+      "explanation": "Speed matters far more than embarrassment. The right response from your team is 'thanks for telling us', because people who get shouted at stop reporting."
+    }
+  ],
+  "takeaway": "Agree a rule with your team: any urgent request for money, keys or access gets a call back on a number you already have."
+}

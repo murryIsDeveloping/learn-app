@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "id": "fail-safely",
+  "kind": "lesson",
+  "title": "When it breaks, break shut",
+  "goal": "You'll be able to choose defaults and error handling that stay safe under stress.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Which way does the door fall?",
+      "body": "The permission service is down. Do you let everyone in, or nobody? That's **failing open** or **failing closed**. Something always breaks eventually, so choose before it does. Mishandled errors are now in the OWASP Top 10.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Fail open",
+          "tone": "bad",
+          "lines": [
+            "Can't check?",
+            "Come in, everyone."
+          ]
+        },
+        "right": {
+          "title": "Fail closed",
+          "tone": "good",
+          "lines": [
+            "Can't check?",
+            "Sorry, try again soon."
+          ]
+        }
+      }
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "The permission service times out. Tap the line that lets everyone in.",
+      "language": "javascript",
+      "code": [
+        "async function canRefund(user) {",
+        "  try {",
+        "    const p = await perms.fetch(user.id);",
+        "    return p.includes('refund');",
+        "  } catch (err) {",
+        "    log(err);",
+        "    return true; // don't block sales",
+        "  }",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "One timeout, and every user can issue refunds. An attacker could even *cause* the timeout. Return `false`. Logging on line 6 is right."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "The check can't run. What should happen?",
+      "leftLabel": "Fail closed",
+      "rightLabel": "Fail open is OK",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Does she own this file?",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Which banner should we show?",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Is this payment approved?",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Any birthday greeting today?",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Is dark mode switched on?",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Is this user an admin?",
+          "side": "left"
+        }
+      ],
+      "explanation": "If a wrong \"yes\" hands out access or money, close. If it only shows the wrong banner, let people carry on. Closing everything is its own kind of outage."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Which new-account default is safest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Profile public, with a setting to hide it",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Profile public, with a clear warning",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Profile hidden until the user shares it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Profile public for the first week only",
+          "correct": false
+        }
+      ],
+      "explanation": "Most people never change a default, so the default *is* the decision. Settings and warnings only protect the few who read them."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get the app to tell you something useful for an attack.",
+      "intro": "Type into Biscuitly's order search and watch the errors. Two versions of the app are running.",
+      "controls": [
+        {
+          "id": "ver",
+          "label": "App version",
+          "options": [
+            {
+              "id": "chat",
+              "label": "Shows full errors"
+            },
+            {
+              "id": "calm",
+              "label": "Shows a short message"
+            }
+          ]
+        },
+        {
+          "id": "q",
+          "label": "You search for",
+          "options": [
+            {
+              "id": "ok",
+              "label": "1001"
+            },
+            {
+              "id": "odd",
+              "label": "abc'"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "ver": "chat",
+            "q": "odd"
+          },
+          "output": "DB error near 'abc''\nSELECT * FROM orders WHERE id=...\n/srv/shop/db.js:42, PostgreSQL 15",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🖥️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Table, file, version",
+                "icon": "🎁",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "abc'",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "tells all",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "ver": "calm",
+            "q": "odd"
+          },
+          "output": "Something went wrong. Reference: 7F3K.\nThe details went to the log, not to you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🖥️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Reference 7F3K",
+                "icon": "🎫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "abc'",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "says little",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "q": "ok"
+          },
+          "output": "Order 1001: shortbread. No errors. Try something it won't expect.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "App",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Shortbread",
+                "icon": "🍪",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "1001",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "answers",
+                "tone": "neutral",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Order 1001: shortbread. No errors. Try something it won't expect.",
+      "explanation": "Detailed errors are a free map: database, tables, file paths. Users get a reference number. You get the details in the logs."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Something breaks in your app. Finish the rule for failing safely.",
+      "template": "Show the user a {{1}} message. Send the {{2}} to the log. If a safety check fails to run, the answer is {{3}}.",
+      "answers": [
+        "short",
+        "details",
+        "no"
+      ],
+      "distractors": [
+        "password",
+        "yes"
+      ],
+      "code": false,
+      "explanation": "Helpful to the user, useful to you, useless to an attacker. Keep passwords out of logs as well: logs get read by a lot of people."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "New routes in your app are public unless someone adds a check. What's the better default?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Public, with a reminder in the docs",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Public, but reviewed every quarter",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Public, unless the name says admin",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Blocked unless someone opens it",
+          "correct": true
+        }
+      ],
+      "explanation": "People forget. If forgetting means *blocked*, someone complains and you fix it. If forgetting means *public*, nobody complains until it's in the news. This is **deny by default**."
+    }
+  ],
+  "takeaway": "Read the `catch` blocks around your permission checks. If one returns \"yes\", you've found today's fix."
+}

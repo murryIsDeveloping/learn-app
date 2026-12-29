@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "id": "imaginary-packages",
+  "kind": "lesson",
+  "title": "The package that never was",
+  "goal": "You'll be able to check a suggested package before it runs on your machine.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "hallucinate",
+      "type": "concept",
+      "title": "Very helpful, very made up",
+      "body": "Models sometimes suggest packages that **don't exist**. Annoying, until someone notices which names keep coming up, registers one, and fills it with malware. That's **slopsquatting**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "AI invents name",
+            "icon": "🤖",
+            "tone": "warn"
+          },
+          {
+            "id": "b",
+            "label": "Crook registers it",
+            "icon": "🕵️",
+            "tone": "bad"
+          },
+          {
+            "id": "c",
+            "label": "You install it",
+            "icon": "💻",
+            "tone": "warn"
+          },
+          {
+            "id": "d",
+            "label": "Their code runs",
+            "icon": "💥",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "waits",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "c",
+            "to": "d",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeat",
+      "type": "choice",
+      "prompt": "Attackers register package names that AI models make up. What makes that practical?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Invented names are always one letter off a real one",
+          "correct": false,
+          "feedback": "That is typosquatting. These can be entirely new names."
+        },
+        {
+          "id": "b",
+          "text": "Models often invent the same name again",
+          "correct": true,
+          "feedback": "Predictable mistakes can be farmed."
+        },
+        {
+          "id": "c",
+          "text": "Registries let you overwrite popular packages",
+          "correct": false,
+          "feedback": "They do not. The attacker needs a free name."
+        },
+        {
+          "id": "d",
+          "text": "Models install what they suggest",
+          "correct": false,
+          "feedback": "Suggesting is not installing. You, or your agent, do that bit."
+        }
+      ],
+      "explanation": "A 2025 USENIX study of 16 models found many invented names came back when the same prompt was repeated. A random mistake is useless to an attacker. A repeatable one is bait."
+    },
+    {
+      "id": "inspect",
+      "type": "explore",
+      "title": "Interrogate a package",
+      "body": "The AI says: `npm install fast-csv-cleaner-pro`. Tap each clue before you do.",
+      "hotspots": [
+        {
+          "id": "age",
+          "label": "First published",
+          "icon": "📅",
+          "detail": "9 days ago. New isn't guilty, but it hasn't had time to earn trust."
+        },
+        {
+          "id": "repo",
+          "label": "Source link",
+          "icon": "🔗",
+          "detail": "Points to a repo that doesn't mention the package. A big red flag."
+        },
+        {
+          "id": "downloads",
+          "label": "Downloads",
+          "icon": "📉",
+          "detail": "41 a week. Low numbers mean few people have looked. High numbers can be faked, so don't rely on this alone."
+        },
+        {
+          "id": "script",
+          "label": "Install script",
+          "icon": "⚙️",
+          "detail": "Wants to run `postinstall.js`. npm 12 blocks that until you approve it. Older versions run it the moment you install."
+        }
+      ]
+    },
+    {
+      "id": "safe-steps",
+      "type": "order",
+      "prompt": "Best order for handling an unfamiliar package?",
+      "items": [
+        {
+          "id": "a",
+          "text": "Check it exists and is the one you mean"
+        },
+        {
+          "id": "b",
+          "text": "Read its source link and install script"
+        },
+        {
+          "id": "c",
+          "text": "Install a pinned version in a sandbox"
+        },
+        {
+          "id": "d",
+          "text": "Commit the lockfile"
+        }
+      ],
+      "explanation": "Look before you install, because **installing can run code**. Checking afterwards is like reading the label once the bottle is empty."
+    },
+    {
+      "id": "pkg-signs",
+      "type": "swipe",
+      "prompt": "Reassuring, or worrying?",
+      "leftLabel": "Worrying",
+      "rightLabel": "Reassuring",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Install script downloads a file",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Linked from the official docs",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "README describes a different project",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Name only appears in the AI's answer",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Long release history by known maintainers",
+          "side": "right"
+        }
+      ],
+      "explanation": "The best check is independent: start from the official docs or project site and follow **their** link. Don't ask the same AI whether its package is real."
+    },
+    {
+      "id": "install-lab",
+      "type": "simulate",
+      "prompt": "Let your coding agent add packages without adding burglars.",
+      "intro": "Your agent decides it needs `fast-csv-cleaner-pro`, which was registered nine days ago by a crook.",
+      "controls": [
+        {
+          "id": "rule",
+          "label": "Package rule",
+          "options": [
+            {
+              "id": "any",
+              "label": "Install anything"
+            },
+            {
+              "id": "new",
+              "label": "Block packages under 30 days old"
+            },
+            {
+              "id": "list",
+              "label": "Only from the approved list"
+            }
+          ]
+        },
+        {
+          "id": "scripts",
+          "label": "Install scripts",
+          "options": [
+            {
+              "id": "on",
+              "label": "Allowed"
+            },
+            {
+              "id": "off",
+              "label": "Blocked"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "rule": "any",
+            "scripts": "on"
+          },
+          "output": "added 1 package in 2s\nIt also added someone to your cloud account.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Package rule",
+                "icon": "📋",
+                "detail": "Let it in",
+                "tone": "bad"
+              },
+              {
+                "label": "Install script",
+                "icon": "⚙️",
+                "detail": "Ran the bad code",
+                "tone": "bad"
+              },
+              {
+                "label": "Import in tests",
+                "icon": "🧪",
+                "detail": "Ran it again",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "any",
+            "scripts": "off"
+          },
+          "output": "Nothing ran at install. Then the agent imported it to run the tests, and the code ran anyway.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Package rule",
+                "icon": "📋",
+                "detail": "Let it in",
+                "tone": "bad"
+              },
+              {
+                "label": "Install script",
+                "icon": "⚙️",
+                "detail": "Blocked",
+                "tone": "good"
+              },
+              {
+                "label": "Import in tests",
+                "icon": "🧪",
+                "detail": "Ran the bad code",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "new"
+          },
+          "output": "Blocked: published 9 days ago.\nThe agent uses the well-known library instead. Many bad packages get spotted and pulled within days.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Package rule",
+                "icon": "📋",
+                "detail": "Stopped: 9 days old",
+                "tone": "good"
+              },
+              {
+                "label": "Install script",
+                "icon": "⚙️",
+                "detail": "Never reached",
+                "tone": "neutral"
+              },
+              {
+                "label": "Import in tests",
+                "icon": "🧪",
+                "detail": "Never reached",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "rule": "list"
+          },
+          "output": "Not on the approved list.\nThe agent asks you. You've never heard of it. Bullet dodged.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Package rule",
+                "icon": "📋",
+                "detail": "Stopped: not on the list",
+                "tone": "good"
+              },
+              {
+                "label": "Install script",
+                "icon": "⚙️",
+                "detail": "Never reached",
+                "tone": "neutral"
+              },
+              {
+                "label": "Import in tests",
+                "icon": "🧪",
+                "detail": "Never reached",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Pick a setup and run it.",
+      "explanation": "Turning off install scripts helps, but importing a package runs its code too. An age limit or approved list stops it getting in at all. An age limit buys time. It doesn't prove safety."
+    },
+    {
+      "id": "lock",
+      "type": "blank",
+      "prompt": "Keep the whole team on the exact versions you checked.",
+      "template": "npm {{1}} installs exactly what the {{2}} says.",
+      "answers": [
+        "ci",
+        "lockfile"
+      ],
+      "distractors": [
+        "guess",
+        "README",
+        "update"
+      ],
+      "code": false,
+      "explanation": "`npm ci` follows the lockfile exactly and fails if it doesn't match `package.json`. A new name in the lockfile diff is your cue to stop and look."
+    }
+  ],
+  "takeaway": "Before installing a package an AI suggested, find it from the project's official docs. If you can't, don't install it."
+}

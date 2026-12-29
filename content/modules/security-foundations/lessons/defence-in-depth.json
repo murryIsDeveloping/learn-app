@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "defence-in-depth",
+  "kind": "lesson",
+  "title": "Assume one lock will fail",
+  "goal": "You'll be able to stack defences so one mistake isn't a disaster.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Castles had more than a door",
+      "body": "**Defence in depth** means several *different* defences, so when one fails, and one will, the next is still standing.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Rate limit",
+            "icon": "🚦",
+            "detail": "slows bots",
+            "tone": "info"
+          },
+          {
+            "label": "Login + MFA",
+            "icon": "🪪",
+            "detail": "who are you?",
+            "tone": "info"
+          },
+          {
+            "label": "Permission check",
+            "icon": "🚪",
+            "detail": "may you?",
+            "tone": "warn"
+          },
+          {
+            "label": "Encrypted data",
+            "icon": "🔒",
+            "detail": "useless without the key",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "One layer has failed. Pick the backup that saves the customer data.",
+      "intro": "An attacker got past the first defence. Which second layer limits the damage?",
+      "controls": [
+        {
+          "id": "fail",
+          "label": "What failed",
+          "options": [
+            {
+              "id": "pw",
+              "label": "A staff password leaked"
+            },
+            {
+              "id": "sql",
+              "label": "A bug lets them run queries"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Second layer",
+          "options": [
+            {
+              "id": "mfa",
+              "label": "MFA on login"
+            },
+            {
+              "id": "least",
+              "label": "Account can't read customers"
+            },
+            {
+              "id": "long",
+              "label": "A 20-character password rule"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fail": "pw",
+            "back": "mfa"
+          },
+          "output": "Password: correct. Second factor: ...\nThey don't have the phone. Stopped.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Password",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "MFA",
+                "icon": "📱",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Customer data",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "leaked",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ stopped",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "fail": "sql",
+            "back": "least"
+          },
+          "output": "SELECT * FROM customers\nERROR: permission denied. Stopped.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Query bug",
+                "icon": "🐛",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Limited account",
+                "icon": "🔒",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Customer data",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any query",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ denied",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "fail": "pw",
+            "back": "long"
+          },
+          "output": "It's leaked. A longer leaked password is still leaked.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Password",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Longer rule",
+                "icon": "📏",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Customer data",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "leaked",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "data's out",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fail": "sql",
+            "back": "mfa"
+          },
+          "output": "They never logged in. The query bug skips the login completely.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Query bug",
+                "icon": "🐛",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "MFA",
+                "icon": "📱",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Customer data",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "skips it",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "data's out",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fail": "pw",
+            "back": "least"
+          },
+          "output": "The website's database account is limited, but this is a staff login. They just use the staff screens.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Password",
+                "icon": "🔑",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Limited account",
+                "icon": "🔒",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Customer data",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "skips it",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "data's out",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fail": "sql",
+            "back": "long"
+          },
+          "output": "That layer isn't on the attacker's path. The data's gone.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Query bug",
+                "icon": "🐛",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Longer rule",
+                "icon": "📏",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Customer data",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "skips it",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "data's out",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "That layer isn't on the attacker's path. The data's gone.",
+      "explanation": "A second layer only counts if it sits on the *same path* and fails for a *different reason*. More of the same lock doesn't help."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Each card pairs two defences. Would a mistake that beats one also beat the other?",
+      "leftLabel": "Different layer",
+      "rightLabel": "Same again",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Two copies of the same firewall rule",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Permission check + limited database account",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Browser check + same check in the mobile app",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Password + MFA",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Input checks + safe queries",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Password + second password",
+          "side": "right"
+        }
+      ],
+      "explanation": "Ask what single mistake would beat both. A stolen notebook beats two passwords. Skipping the app beats both client-side checks."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "\"We bought a web application firewall, so we don't need to fix that injection bug.\" What's the flaw?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Firewalls only protect against bots",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Firewalls slow a site down too much to be worth it",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It can be bypassed, and the bug is still there",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Injection bugs can't be blocked at all",
+          "correct": false
+        }
+      ],
+      "explanation": "A WAF is a decent *extra* layer and can buy you time. But it guesses at what looks bad, and people get past guesses. Fix the hole behind it."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match what went wrong to the layer that catches it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Password stolen",
+          "right": "Second factor"
+        },
+        {
+          "id": "p2",
+          "left": "Database file copied",
+          "right": "Encrypted fields, key elsewhere"
+        },
+        {
+          "id": "p3",
+          "left": "Attacker is already inside",
+          "right": "Alerts on odd behaviour"
+        },
+        {
+          "id": "p4",
+          "left": "Files wiped",
+          "right": "Backups kept separately"
+        }
+      ],
+      "explanation": "Some layers prevent, some limit, some notice, some recover. You want a few of each, because prevention alone has to be right every time."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Files were encrypted by ransomware. Which layers help now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Logs showing how they got in",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A stronger password on the lost files",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A notice asking them to stop",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A recovery plan you've practised",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Backups the attacker couldn't reach",
+          "correct": true
+        }
+      ],
+      "explanation": "Prevention failed, so now it's about recovering and closing the hole. A backup connected to the same machine often gets encrypted too, which is why it has to be separate."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "You can afford one new layer. Login is solid, permissions are checked, and backups work. Nobody would notice an intruder. What do you add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A third set of backups",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Alerts on unusual activity",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A longer minimum password length",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A second login page",
+          "correct": false
+        }
+      ],
+      "explanation": "You're strong on preventing and recovering, but blind in between. Fill the gap instead of thickening what's already thick."
+    }
+  ],
+  "takeaway": "For your most valuable data, ask: if this one defence failed today, what would stop them next?"
+}

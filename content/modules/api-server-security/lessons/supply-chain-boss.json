@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "id": "supply-chain-boss",
+  "kind": "boss",
+  "title": "Boss: The Long Night",
+  "goal": "You'll be able to protect dependencies and builds, and respond when something slips.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-lock",
+      "type": "choice",
+      "prompt": "Which command makes a release build use exactly the versions you tested?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "`npm update`",
+          "correct": false,
+          "feedback": "That goes looking for newer ones."
+        },
+        {
+          "id": "o4",
+          "text": "`npm install --force`",
+          "correct": false,
+          "feedback": "That silences useful complaints."
+        },
+        {
+          "id": "o3",
+          "text": "`npm audit`",
+          "correct": false,
+          "feedback": "That only reports known issues."
+        },
+        {
+          "id": "o1",
+          "text": "`npm ci`",
+          "correct": true
+        }
+      ],
+      "explanation": "`npm ci` installs what the lockfile says, and fails if the lockfile and `package.json` disagree."
+    },
+    {
+      "id": "b-pkg",
+      "type": "spot",
+      "prompt": "You are reviewing this change to `package.json`. Tap the most suspicious line.",
+      "language": "json",
+      "code": [
+        "\"dependencies\": {",
+        "  \"express\": \"^5.1.0\",",
+        "  \"zod\": \"^4.1.0\",",
+        "  \"loadsh\": \"^4.17.0\",",
+        "  \"pg\": \"^8.16.0\"",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "It should be `lodash`. Typosquatting relies on eyes that see what they expect. Slow down for new names in a dependency list.",
+      "hint": "Read each name aloud, letter by letter."
+    },
+    {
+      "id": "b-ci",
+      "type": "swipe",
+      "prompt": "Pipeline choice: risky or solid?",
+      "leftLabel": "Risky",
+      "rightLabel": "Solid",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "One deploy key for all projects",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "An action pinned to a commit hash",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "`uses: someone/action@main`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Secrets available to pull requests from forks",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A job token that can only read",
+          "side": "right"
+        }
+      ],
+      "explanation": "Ask two things about each step: can someone else change what runs here, and what could it reach if they did?"
+    },
+    {
+      "id": "b-prov",
+      "type": "blank",
+      "prompt": "Complete the sentence.",
+      "template": "{{1}} proves how a package was built. A {{2}} fixes which versions you install. {{3}} tells you when something looks wrong.",
+      "answers": [
+        "Provenance",
+        "lockfile",
+        "Alerting"
+      ],
+      "distractors": [
+        "Minifying",
+        "README"
+      ],
+      "code": false,
+      "explanation": "Three tools for three moments: how it was made, what you took, and what happened next."
+    },
+    {
+      "id": "b-hijack",
+      "type": "simulate",
+      "prompt": "A library you use was hijacked this morning. Find the setup where production stays clean.",
+      "intro": "Your release build runs every hour.",
+      "controls": [
+        {
+          "id": "build",
+          "label": "Build command",
+          "options": [
+            {
+              "id": "install",
+              "label": "npm update, then build"
+            },
+            {
+              "id": "ci",
+              "label": "npm ci, then build"
+            }
+          ]
+        },
+        {
+          "id": "merge",
+          "label": "Dependency updates",
+          "options": [
+            {
+              "id": "auto",
+              "label": "Merged at once by a bot"
+            },
+            {
+              "id": "wait",
+              "label": "Wait 7 days, then review"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "build": "install"
+          },
+          "output": "The 10:00 build fetched the hijacked version and shipped it. Your review rules never came into it.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Your lockfile",
+                "detail": "Rewritten during the build",
+                "icon": "✏️",
+                "tone": "bad"
+              },
+              {
+                "label": "Hourly build",
+                "detail": "Fetches the newest version",
+                "icon": "🤖",
+                "tone": "bad"
+              },
+              {
+                "label": "Production",
+                "detail": "Hijacked version is live",
+                "icon": "💥",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "ci",
+            "merge": "auto"
+          },
+          "output": "A bot updated the lockfile at 09:12. The build obeyed the lockfile.\n\nIt faithfully shipped the bad version.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Your lockfile",
+                "detail": "A bot merged the bad version",
+                "icon": "✏️",
+                "tone": "bad"
+              },
+              {
+                "label": "Hourly build",
+                "detail": "Obeys the lockfile",
+                "icon": "🤖"
+              },
+              {
+                "label": "Production",
+                "detail": "Hijacked version is live",
+                "icon": "💥",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "ci",
+            "merge": "wait"
+          },
+          "output": "The bad version sat in the waiting room. By lunch, the registry had removed it.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Your lockfile",
+                "detail": "Unchanged. The update waits",
+                "icon": "🔒",
+                "tone": "good"
+              },
+              {
+                "label": "Hourly build",
+                "detail": "Obeys the lockfile",
+                "icon": "🤖"
+              },
+              {
+                "label": "Production",
+                "detail": "Clean",
+                "icon": "✨",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "A lockfile is only as good as the changes you accept into it. Lock the build *and* slow down the updates. Keep a quick route for urgent security fixes."
+    },
+    {
+      "id": "b-log",
+      "type": "multi",
+      "prompt": "Which events deserve an entry in the security log?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A login failed",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The new password a user chose",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "An admin role was granted",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The full `Authorization` header",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "A user was refused access to a record",
+          "correct": true
+        }
+      ],
+      "explanation": "Log decisions and changes of power. Never log the secrets themselves, or your log becomes the thing worth stealing."
+    },
+    {
+      "id": "b-order",
+      "type": "order",
+      "prompt": "A stolen key is being used right now. Order your response.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Revoke the key"
+        },
+        {
+          "id": "i2",
+          "text": "Find out what it touched"
+        },
+        {
+          "id": "i3",
+          "text": "Rebuild what was affected"
+        },
+        {
+          "id": "i4",
+          "text": "Review what made it possible"
+        }
+      ],
+      "explanation": "Contain, investigate, recover, learn. Skipping ahead to the rebuild feels productive, right up to the second alert.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "t",
+            "label": "Thief",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "k",
+            "label": "Stolen key",
+            "icon": "🔑",
+            "tone": "warn"
+          },
+          {
+            "id": "s",
+            "label": "Your servers",
+            "icon": "🖥️",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "t",
+            "to": "k",
+            "label": "holds",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "k",
+            "to": "s",
+            "label": "logs in",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-final",
+      "type": "scenario",
+      "prompt": "Friday, 16:50. News breaks: a library you may use has a serious flaw, and people are exploiting it.",
+      "start": "news",
+      "nodes": [
+        {
+          "id": "news",
+          "text": "Your boss asks: \"Are we affected?\"",
+          "choices": [
+            {
+              "text": "Search the lockfiles in every service",
+              "next": "found",
+              "quality": "good",
+              "feedback": "Minutes, not days. Lockfiles and SBOMs earn their keep here."
+            },
+            {
+              "text": "Say no, as you do not remember adding it",
+              "next": "oops",
+              "quality": "bad",
+              "feedback": "You did not add it. A friend of a friend did."
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "text": "It is in one service, four levels deep. That service parses public uploads. A fixed version came out today.",
+          "choices": [
+            {
+              "text": "Wait 7 days, because that is our update rule",
+              "next": "oops",
+              "quality": "bad",
+              "feedback": "The rule guards against bad releases. Here, waiting is the danger."
+            },
+            {
+              "text": "Check the fix is genuine, test it, ship it now",
+              "next": "mid",
+              "quality": "good",
+              "feedback": "An exception with a reason. That is what exceptions are for."
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "text": "The fix is live by 18:00. The flaw was being used since Wednesday.",
+          "choices": [
+            {
+              "text": "Search the logs since Wednesday for signs of use",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Patching closes the door. This checks who is already in."
+            },
+            {
+              "text": "Go home, because the fix is already live",
+              "next": "oops",
+              "quality": "bad",
+              "feedback": "What if they came in on Thursday?"
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Clear, and you can prove it",
+          "text": "No signs of use. You go home with evidence, not hope.",
+          "success": true
+        },
+        {
+          "id": "oops",
+          "title": "The weekend is cancelled",
+          "text": "It was in there, and somebody else found it before you.",
+          "success": false
+        }
+      ],
+      "explanation": "Three questions: do we have it, can we fix it now, and did anyone use it already? The last one is the most forgotten. An update never removes an intruder."
+    }
+  ],
+  "takeaway": "Know what you ship, keep the build honest, and log enough to tell the story afterwards."
+}

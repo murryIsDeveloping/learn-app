@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "id": "attacker-mindset-boss",
+  "kind": "boss",
+  "title": "Boss: The Door-Rattler",
+  "goal": "Prove you can think like the thing rattling the handle.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A bakery's booking site has no payments and 40 visitors a day. Why might someone still break in?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To slow the site down for its rivals",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "They wouldn't: it's too small to notice",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "To use its server and its good name",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "To copy its opening hours",
+          "correct": false
+        }
+      ],
+      "explanation": "Computing power and a trusted domain are useful wherever they come from, and bots don't check your visitor numbers first."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Brollyshare rents umbrellas. Which of these are up to the *customer* to say, and which must the *server* decide?",
+      "leftLabel": "Customer's choice",
+      "rightLabel": "Server decides",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Which umbrella they want",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "How long they've had it",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Whether they're staff",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Their pick-up station",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A nickname for their umbrella",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "The rental price",
+          "side": "right"
+        }
+      ],
+      "explanation": "Preferences can come from the request. Facts about money, power and time come from your own records."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match each disaster to what it breaks.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Rental history leaks",
+          "right": "Confidentiality"
+        },
+        {
+          "id": "p2",
+          "left": "Umbrella prices get edited",
+          "right": "Integrity"
+        },
+        {
+          "id": "p3",
+          "left": "The app is flooded offline",
+          "right": "Availability"
+        }
+      ],
+      "explanation": "Read it, change it, or switch it off. That's the whole triad."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Brollyshare's return route has a trust problem. Tap the line.",
+      "language": "javascript",
+      "code": [
+        "app.post('/return', async (req, res) => {",
+        "  const rental = await db.rentals.get(req.body.id);",
+        "  const now = Date.now();",
+        "  const hours = req.body.hoursUsed;",
+        "  await charge(rental.user, hours * RATE);",
+        "  res.send('Stay dry!');",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The customer reports their own hours. Expect a lot of zeros. The server knows the start time and the current time, so it can do the sum."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which of these shrink the attack surface?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moving the login page to a fancier font",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Switching off an API version nobody calls",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Adding a second admin panel as backup",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Deleting the old demo site",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Removing an unused package",
+          "correct": true
+        }
+      ],
+      "explanation": "Removing things removes doors. A spare admin panel is one more lock to pick."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Where does data cross a trust boundary?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A function passes a number to its helper",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Your code reads a constant it defined",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A payment company's webhook calls your server",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A loop reads the next item in an array",
+          "correct": false
+        }
+      ],
+      "explanation": "The webhook arrives from outside, and anyone could try to fake one. The others stay inside code you control."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Find the request that gets a free umbrella.",
+      "intro": "The app has a £0 \"staff rental\" button that customers can't see. You're testing the server, with permission.",
+      "controls": [
+        {
+          "id": "via",
+          "label": "How you ask",
+          "options": [
+            {
+              "id": "app",
+              "label": "Tap buttons in the app"
+            },
+            {
+              "id": "hand",
+              "label": "Send the request by hand"
+            }
+          ]
+        },
+        {
+          "id": "type",
+          "label": "Rental type",
+          "options": [
+            {
+              "id": "std",
+              "label": "standard"
+            },
+            {
+              "id": "staff",
+              "label": "staff"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "via": "hand",
+            "type": "staff"
+          },
+          "output": "200 OK. Staff rental: £0.00.\nThe server never checked. The hidden button was the only lock.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "By hand",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "staff rental",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "yes, £0.00",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "via": "app",
+            "type": "staff"
+          },
+          "output": "There's no staff button on your screen. The app won't let you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "The app",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "⛔ no button",
+                "tone": "neutral"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ nothing sent",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "via": "hand",
+            "type": "std"
+          },
+          "output": "200 OK. Standard rental: £3.00. Nothing odd here.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "By hand",
+                "icon": "⌨️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "standard",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "yes, £3.00",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "via": "app",
+            "type": "std"
+          },
+          "output": "200 OK. Standard rental: £3.00. Nothing odd here.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "The app",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "standard",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "yes, £3.00",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "200 OK. Standard rental: £3.00. Nothing odd here.",
+      "explanation": "Hiding a button isn't security. The button was on the customer's side of the trust boundary, and the server believed whatever arrived."
+    },
+    {
+      "id": "order-1",
+      "type": "order",
+      "prompt": "The team is adding umbrella gift cards. Put the threat model in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Draw where the code travels"
+        },
+        {
+          "id": "i2",
+          "text": "Ask how someone could cheat"
+        },
+        {
+          "id": "i3",
+          "text": "Add an attempt limit"
+        },
+        {
+          "id": "i4",
+          "text": "Try guessing codes yourself"
+        }
+      ],
+      "explanation": "Build the picture, find the threat, choose a fix, check the fix. Same four questions, new feature."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "The product owner says: \"We'll do security at the end.\" What's the best reply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"No, we must stop until security signs it off\"",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "\"Ten minutes now could save a rewrite later\"",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "\"Fine, the penetration test will catch everything\"",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "\"Fine, nobody attacks a product before launch\"",
+          "correct": false
+        }
+      ],
+      "explanation": "Early design changes are the cheap ones. A penetration test helps, but it finds problems after they're expensive, and never all of them."
+    }
+  ],
+  "takeaway": "Name your assets, count your doors, find the trust boundary, then ask how you'd cheat."
+}

@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "id": "injection-boss",
+  "kind": "boss",
+  "title": "Boss: The String Gluer",
+  "goal": "He glues everything to everything. Take him apart.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Read every booking in the kennel's system.",
+      "intro": "It's a test copy and you have permission. The page runs: `WHERE guest='YOU' AND ref='...'`",
+      "controls": [
+        {
+          "id": "ref",
+          "label": "Enter a booking reference",
+          "options": [
+            {
+              "id": "real",
+              "label": "K-104"
+            },
+            {
+              "id": "tick",
+              "label": "'"
+            },
+            {
+              "id": "or",
+              "label": "' OR '1'='1"
+            },
+            {
+              "id": "word",
+              "label": "OR everything"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "ref": "or"
+          },
+          "output": "412 bookings found.\nRex, Bella, Colonel Fluff...",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "WHERE guest='YOU'",
+              "  AND ref='' OR '1'='1'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "ref": "tick"
+          },
+          "output": "500: unterminated string.\nA promising noise.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "WHERE guest='YOU'",
+              "  AND ref='''"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "ref": "word"
+          },
+          "output": "No booking called \"OR everything\". It stayed inside the quotes, so it's only text.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "WHERE guest='YOU'",
+              "  AND ref='OR everything'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "ref": "real"
+          },
+          "output": "1 booking found: yours.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "WHERE guest='YOU'",
+              "  AND ref='K-104'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "1 booking found: yours.",
+      "explanation": "You have to *leave* the quotes before SQL will listen. Without the apostrophe, `OR` is just a two-letter word."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A kennel page glues your booking reference into its SQL. What's the most reliable fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send the reference as a parameter",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Check its format in the browser",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Encode the reference as Base64",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Reject any input with an apostrophe",
+          "correct": false
+        }
+      ],
+      "explanation": "Blocking apostrophes annoys O'Brien and misses attacks that don't need one. Parameters end the argument.",
+      "visual": {
+        "kind": "code",
+        "language": "javascript",
+        "lines": [
+          "const sql = 'SELECT * FROM stays'",
+          "  + \" WHERE ref='\" + ref + \"'\";"
+        ]
+      }
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "The kennel's code has two injection holes. Tap both.",
+      "language": "python",
+      "code": [
+        "def find(name):",
+        "    q = f\"SELECT * FROM pets WHERE name='{name}'\"",
+        "    return db.execute(q)",
+        "",
+        "def find_by_id(pet_id):",
+        "    q = 'SELECT * FROM pets WHERE id = %s'",
+        "    return db.execute(q, (pet_id,))",
+        "",
+        "def export(name):",
+        "    os.system('zip out.zip ' + name)"
+      ],
+      "targets": [
+        2,
+        10
+      ],
+      "explanation": "Line 2 glues into SQL and line 10 glues into a shell. `find_by_id` looks similar, but `%s` with a separate value is a placeholder.",
+      "hint": "One function sends the value separately. The other two don't."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Does this keep data and code apart?",
+      "leftLabel": "Keeps them apart",
+      "rightLabel": "Glues them",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`render('Hi ' + name)` as a template",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "`raw(\"... = '\" + id + \"'\")`",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "`execFile('zip', [name])`",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "`SORTS[choice]`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "`query('... = $1', [id])`",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "`exec('zip ' + name)`",
+          "side": "right"
+        }
+      ],
+      "explanation": "Look for a separate slot for the value. If there's a `+` in the middle of something that will be interpreted, be suspicious."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A colleague says \"We use an ORM, so SQL injection can't happen.\" When are they wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "When users have long names",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "When the ORM is open source",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "When someone writes a raw query",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "When the table has too many rows",
+          "correct": false
+        }
+      ],
+      "explanation": "ORMs do this well by default. The escape hatch for raw SQL is where the old bug comes back."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Finish the safe command.",
+      "template": "execFile('convert', {{1}})",
+      "answers": [
+        "[input, output]"
+      ],
+      "distractors": [
+        "input + ' ' + output",
+        "'input output'"
+      ],
+      "code": true,
+      "explanation": "Each argument is a separate item in a list, and no shell gets to read them. Still check that `input` doesn't start with a dash."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which parts of a request could carry an injection attack?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A search box",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The name of an uploaded file",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The server's database password",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Your compiled code",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A cookie",
+          "correct": true
+        }
+      ],
+      "explanation": "If the sender controls it, it can carry an attack. Your password and your code never came from them."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the case to its fix.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A value in a `WHERE`",
+          "right": "Placeholder"
+        },
+        {
+          "id": "p2",
+          "left": "A column to sort by",
+          "right": "Fixed list"
+        },
+        {
+          "id": "p3",
+          "left": "Creating a folder",
+          "right": "Built-in function"
+        },
+        {
+          "id": "p4",
+          "left": "Running an outside program",
+          "right": "List of arguments"
+        }
+      ],
+      "explanation": "Four cases, one habit: never let typed text decide what the code *means*."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "An AI assistant writes a report query using a template string with `${month}` inside. It works. What should you say in review?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Switch it to a parameter\"",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "\"Add a comment warning people\"",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "\"Fine, it passed the tests\"",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "\"Fine, months are always numbers\"",
+          "correct": false
+        }
+      ],
+      "explanation": "Code that works and code that's safe look the same in a demo. `month` is a number only until somebody sends something else."
+    }
+  ],
+  "takeaway": "Whenever text meets an interpreter, ask: is there a separate slot for the data?"
+}

@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "incident-day",
+  "kind": "lesson",
+  "title": "When It All Goes Wrong",
+  "goal": "You'll be able to handle a security incident calmly, in a sensible order.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "calm-beats-clever",
+      "type": "concept",
+      "title": "Calm beats clever",
+      "body": "Everything so far makes incidents rarer and smaller. You'll still have one.\n\nThe job then: **contain** it, **find** the cause, **fix** it, **recover**, and **learn**. The hardest part is not smashing the evidence in the first five minutes.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Contain",
+            "detail": "Stop it from getting worse",
+            "icon": "🧯",
+            "tone": "bad"
+          },
+          {
+            "label": "Investigate",
+            "detail": "What did they reach?",
+            "icon": "🔍",
+            "tone": "warn"
+          },
+          {
+            "label": "Fix",
+            "detail": "Close the way in",
+            "icon": "🔧",
+            "tone": "info"
+          },
+          {
+            "label": "Recover",
+            "detail": "Clean systems, new secrets",
+            "icon": "🌱",
+            "tone": "good"
+          },
+          {
+            "label": "Learn",
+            "detail": "Blame the system, not Dave",
+            "icon": "📓",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage-match",
+      "type": "match",
+      "prompt": "Match the action to its stage.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Cut the server off from the network",
+          "right": "Contain"
+        },
+        {
+          "id": "p2",
+          "left": "Read the access logs",
+          "right": "Investigate"
+        },
+        {
+          "id": "p3",
+          "left": "Patch the vulnerable endpoint",
+          "right": "Fix"
+        },
+        {
+          "id": "p4",
+          "left": "Restore from a clean backup",
+          "right": "Recover"
+        }
+      ],
+      "explanation": "Stages overlap in real life. The point is priority: stop the bleeding before you go looking for the cause."
+    },
+    {
+      "id": "the-call",
+      "type": "scenario",
+      "prompt": "02:20. An alert: your API server is sending lots of data to an unknown address.",
+      "start": "alert",
+      "nodes": [
+        {
+          "id": "alert",
+          "text": "You are on call, in your pyjamas. The data is still flowing.",
+          "choices": [
+            {
+              "text": "Delete the server and deploy a fresh copy",
+              "next": "wiped",
+              "quality": "bad",
+              "feedback": "The way in is still there, and the evidence is gone."
+            },
+            {
+              "text": "Isolate the server but keep it running",
+              "next": "isolated",
+              "quality": "good",
+              "feedback": "The leak stops. The evidence stays."
+            },
+            {
+              "text": "Watch for an hour to learn their methods",
+              "next": "burned",
+              "quality": "bad",
+              "feedback": "You are watching customer data leave."
+            }
+          ]
+        },
+        {
+          "id": "wiped",
+          "text": "The new server is clean. Twenty minutes later, the alert is back.",
+          "choices": [
+            {
+              "text": "Isolate this one, and read the central logs",
+              "next": "isolated",
+              "quality": "ok",
+              "feedback": "Luckily, your logs were stored elsewhere."
+            },
+            {
+              "text": "Delete it again, but faster this time",
+              "next": "burned",
+              "quality": "bad",
+              "feedback": "You are now in a loop with a stranger."
+            }
+          ]
+        },
+        {
+          "id": "isolated",
+          "text": "The logs show a leaked deploy key was used to get in. It can also reach two other servers.",
+          "choices": [
+            {
+              "text": "Revoke the key, then check the other two",
+              "next": "contained",
+              "quality": "good",
+              "feedback": "You followed the access, not just the alert."
+            },
+            {
+              "text": "Patch this server and put it back online",
+              "next": "burned",
+              "quality": "bad",
+              "feedback": "The key still opens all three doors."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "contained",
+          "title": "Contained by breakfast",
+          "text": "Key revoked, servers rebuilt, and you know what was touched. Now tell the right people. And have a nap.",
+          "success": true
+        },
+        {
+          "id": "burned",
+          "title": "It is a long, long night",
+          "text": "They are still inside, and they know that you know.",
+          "success": false
+        }
+      ],
+      "explanation": "Isolate rather than delete, so you stop the harm and keep the clues. Then follow the credentials. An attacker with a key does not care which server you just rebuilt.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Your API server",
+            "icon": "🖥️",
+            "tone": "warn"
+          },
+          {
+            "id": "n2",
+            "label": "Unknown address",
+            "icon": "❓",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "lots of data",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "order-response",
+      "type": "order",
+      "prompt": "An attacker is in your servers using a stolen key. You've just found out which key. Order the next steps.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Revoke the stolen key"
+        },
+        {
+          "id": "i2",
+          "text": "Work out what the key was used for"
+        },
+        {
+          "id": "i3",
+          "text": "Rebuild the affected servers from clean images"
+        },
+        {
+          "id": "i4",
+          "text": "Hold a blameless review"
+        }
+      ],
+      "explanation": "Stop access first, learn how far it went, then rebuild. If you rebuild before you know what they touched, you may miss a spot. The review comes when people have slept."
+    },
+    {
+      "id": "tell-who",
+      "type": "choice",
+      "prompt": "Customer data was probably copied. When should you call legal or your privacy lead?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "After the investigation is finished, to avoid confusion",
+          "correct": false,
+          "feedback": "That may take weeks. Some deadlines are measured in hours."
+        },
+        {
+          "id": "o4",
+          "text": "Never, if the hole has since been closed",
+          "correct": false,
+          "feedback": "Closed holes do not bring data back."
+        },
+        {
+          "id": "o1",
+          "text": "Now, as reporting deadlines may already be running",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Only if a customer notices and starts to complain",
+          "correct": false,
+          "feedback": "The duty to report does not depend on being caught."
+        }
+      ],
+      "explanation": "Under GDPR, for example, you tell the regulator within 72 hours of becoming aware of a personal data breach, where feasible. The exception is a breach unlikely to put people at risk. Bring in the people who know the rules early."
+    },
+    {
+      "id": "review-tone",
+      "type": "swipe",
+      "prompt": "The review meeting. Which statements help?",
+      "leftLabel": "Not helpful",
+      "rightLabel": "Helpful",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"Dave should have been more careful\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"Let's all just try harder\"",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"What made the unsafe way the easy way?\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Why could one key reach three servers?\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "\"The alert took 40 minutes. How do we make it 4?\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "People will always make mistakes. If one mistake can sink you, the system needs fixing. Blame also teaches people to hide the next one."
+    }
+  ],
+  "takeaway": "Write a one-page plan now: who decides, who can revoke what, where to talk. You won't want to invent it at 3am."
+}

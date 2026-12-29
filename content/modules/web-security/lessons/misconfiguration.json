@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "id": "misconfiguration",
+  "kind": "lesson",
+  "title": "Left on, left open, left default",
+  "goal": "You'll be able to catch the setup mistakes that undo good code.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Good code, bad settings",
+      "body": "Your code can be flawless and still ship with debug mode on, a default password, or a public backup. **Security misconfiguration** is number two in the OWASP Top 10:2025, and it's mostly things somebody meant to change later.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Meant to",
+          "tone": "neutral",
+          "lines": [
+            "Turn debug off",
+            "Change the password",
+            "Delete the backup"
+          ]
+        },
+        "right": {
+          "title": "Live site",
+          "tone": "bad",
+          "lines": [
+            "debug: true",
+            "admin / admin",
+            "/backup.zip"
+          ]
+        }
+      }
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "The usual suspects",
+      "body": "Tap each one. Wince if you recognise it.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Debug mode",
+          "icon": "🐛",
+          "detail": "Shows source, settings, sometimes a live console."
+        },
+        {
+          "id": "h2",
+          "label": "Defaults",
+          "icon": "🔑",
+          "detail": "`admin` / `admin`. It's in the manual, and the manual is online."
+        },
+        {
+          "id": "h3",
+          "label": "Stray files",
+          "icon": "🗂️",
+          "detail": ".git folders, `.env`, `backup.zip`, all downloadable."
+        },
+        {
+          "id": "h4",
+          "label": "Listings",
+          "icon": "📂",
+          "detail": "A folder with no index page shows everything in it."
+        },
+        {
+          "id": "h5",
+          "label": "Extras",
+          "icon": "🎁",
+          "detail": "Sample apps and unused features nobody turned off."
+        }
+      ]
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Find the mistake on this live server.",
+      "intro": "It's your company's server, and you've been asked to check it. Request some paths.",
+      "controls": [
+        {
+          "id": "path",
+          "label": "Request",
+          "options": [
+            {
+              "id": "home",
+              "label": "/"
+            },
+            {
+              "id": "git",
+              "label": "/.git/config"
+            },
+            {
+              "id": "env",
+              "label": "/.env"
+            },
+            {
+              "id": "adm",
+              "label": "/admin"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "path": "env"
+          },
+          "output": "Every secret, in one friendly text file. Tell the team, then replace them all.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "GET /.env"
+              },
+              {
+                "kind": "error",
+                "text": "200 OK"
+              },
+              {
+                "kind": "error",
+                "text": "DB_PASSWORD=..."
+              },
+              {
+                "kind": "error",
+                "text": "PAYMENT_KEY=..."
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "path": "git"
+          },
+          "output": "Someone remembered this one.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "GET /.git/config"
+              },
+              {
+                "kind": "success",
+                "text": "403 Forbidden"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "adm"
+          },
+          "output": "Login needed, with MFA. Good.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "GET /admin"
+              },
+              {
+                "kind": "success",
+                "text": "401 Log in, with MFA"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "home"
+          },
+          "output": "A nice homepage. Keep looking.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "GET /"
+              },
+              {
+                "kind": "output",
+                "text": "200 OK"
+              },
+              {
+                "kind": "output",
+                "text": "Welcome to our homepage"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a path.",
+      "explanation": "Only files meant for the public should be in the public folder. Bots ask for `/.env` on every site they meet, so it doesn't stay unnoticed for long."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the two settings that shouldn't go live.",
+      "language": "yaml",
+      "code": [
+        "app:",
+        "  name: wagtime",
+        "  port: 8080",
+        "  debug: true",
+        "  session_minutes: 30",
+        "admin:",
+        "  user: admin",
+        "  password: changeme",
+        "  require_mfa: true"
+      ],
+      "targets": [
+        4,
+        8
+      ],
+      "explanation": "Debug leaks your insides, and `changeme` is an instruction nobody followed. MFA on the admin helps a lot, but don't make it do all the work."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Test and live servers are set up by hand. Test is locked down. Live has debug on. What prevents this best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build both from the same checked setup",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Ask people to follow the checklist carefully",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Turn debug on in test as well",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Check the live server once a year",
+          "correct": false
+        }
+      ],
+      "explanation": "Hands forget. When setup is a file that's reviewed and applied the same way everywhere, the difference between servers shows up in a pull request."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Safe for a public website?",
+      "leftLabel": "Fine in public",
+      "rightLabel": "Definitely not",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`/favicon.ico`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A public API's documentation",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A page listing server settings",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "`/robots.txt`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "`/backup.zip`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "`/.git/`",
+          "side": "right"
+        }
+      ],
+      "explanation": "Public things are fine being public. The trouble is what got copied in by accident. A `.git` folder can hand over your source code and its whole history."
+    },
+    {
+      "id": "order-1",
+      "type": "order",
+      "prompt": "You find `.env` with live keys on the public site. Put your response in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Take the file offline"
+        },
+        {
+          "id": "i2",
+          "text": "Replace every key in it"
+        },
+        {
+          "id": "i3",
+          "text": "Check logs for use of the old keys"
+        }
+      ],
+      "explanation": "Close the hole first, or the new keys leak as well. Then make the old ones useless. Then find out who got there before you."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A new version of your framework adds a feature you don't need, switched on by default. What do you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Leave it on, in case it's useful later",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Go back to the older version for good",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Switch it off",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Leave it on, the default must be safe",
+          "correct": false
+        }
+      ],
+      "explanation": "Unused features are attack surface with no benefit. Staying on the old version is worse: you'd miss security fixes."
+    }
+  ],
+  "takeaway": "Request `/.env`, `/.git/config` and `/backup.zip` on your own site. You want three refusals."
+}

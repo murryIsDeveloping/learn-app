@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "id": "https-explained",
+  "kind": "lesson",
+  "title": "What the padlock promises",
+  "goal": "You'll be able to say what HTTPS protects, and what it doesn't.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "A sealed tunnel",
+      "body": "HTTPS runs your traffic through **TLS**. It gives you three things: nobody on the way can **read** it, nobody can **change** it unnoticed, and you're really talking to the site **named in the address bar**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "📱",
+            "tone": "good"
+          },
+          {
+            "id": "w",
+            "label": "Café wifi",
+            "icon": "☕",
+            "tone": "warn"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "🖥️",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "b",
+            "to": "w",
+            "label": "🔒 sealed",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "w",
+            "to": "s",
+            "label": "🔒 sealed",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "You're the nosy person on the café wifi. Read Sam's password.",
+      "intro": "Sam is logging in from the next table. You both know this is a demo.",
+      "controls": [
+        {
+          "id": "site",
+          "label": "Sam's site uses",
+          "options": [
+            {
+              "id": "http",
+              "label": "http://"
+            },
+            {
+              "id": "https",
+              "label": "https://"
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "label": "You look at",
+          "options": [
+            {
+              "id": "body",
+              "label": "What Sam sends"
+            },
+            {
+              "id": "host",
+              "label": "Where it's going"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "site": "http",
+            "look": "body"
+          },
+          "output": "There it is, in plain text.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "read what Sam sends"
+              },
+              {
+                "kind": "output",
+                "text": "POST /login"
+              },
+              {
+                "kind": "output",
+                "text": "email=sam"
+              },
+              {
+                "kind": "error",
+                "text": "password=ginger"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "site": "https",
+            "look": "body"
+          },
+          "output": "You learn nothing except that Sam is typing.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "read what Sam sends"
+              },
+              {
+                "kind": "output",
+                "text": "17 03 03 00 4e 0c d1"
+              },
+              {
+                "kind": "output",
+                "text": "5b f2 08 77 c3 1e 9a"
+              },
+              {
+                "kind": "success",
+                "text": "sealed"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "site": "https",
+            "look": "host"
+          },
+          "output": "Usually you can still see the site's name. Not the page, not the password.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "where is it going?"
+              },
+              {
+                "kind": "output",
+                "text": "site: shop.example"
+              },
+              {
+                "kind": "success",
+                "text": "page: sealed"
+              },
+              {
+                "kind": "success",
+                "text": "password: sealed"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "site": "http",
+            "look": "host"
+          },
+          "output": "You can see the site and every page. But go for the password.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "where is it going?"
+              },
+              {
+                "kind": "output",
+                "text": "site: shop.example"
+              },
+              {
+                "kind": "error",
+                "text": "page: /login"
+              },
+              {
+                "kind": "error",
+                "text": "page: /orders/1001"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "You can see the site and every page. But go for the password.",
+      "explanation": "On plain HTTP, everyone along the route can read along. With HTTPS they usually still see *which* site, but not what's said."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Does HTTPS protect against this?",
+      "leftLabel": "HTTPS helps",
+      "rightLabel": "Not its job",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Someone copying cookies in transit",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A thief copying your database",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A network slipping ads into your page",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Someone reading logins on shared wifi",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A scam site with its own padlock",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A bug that shows you other people's orders",
+          "side": "right"
+        }
+      ],
+      "explanation": "TLS protects data **in transit**. Once it arrives, it's unwrapped, and everything after that is up to your code."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "`biscuitly-refunds.example` has a padlock. What does that tell you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The site has no security holes",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Someone checked that the site's owner is honest",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The site belongs to Biscuitly",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The connection to that site is private",
+          "correct": true
+        }
+      ],
+      "explanation": "Anyone can get a certificate for a domain they control, scammers included. You have a very private conversation with whoever owns that address."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "An internal service uses plain HTTP because \"it's behind the firewall\". What's the best objection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Firewalls can't inspect plain HTTP traffic properly",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Anyone who gets inside can read it all",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "HTTP is always slower than HTTPS",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Internal data has no real value",
+          "correct": false
+        }
+      ],
+      "explanation": "Attackers do get inside, through one laptop or one weak service. Then the unencrypted traffic is a free show."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "This script talks to the payment service. Tap the line that throws away TLS's protection.",
+      "language": "python",
+      "code": [
+        "import requests",
+        "",
+        "def pay(order):",
+        "    url = 'https://pay.example/charge'",
+        "    r = requests.post(url, json=order,",
+        "                      verify=False)",
+        "    return r.json()"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`verify=False` skips the certificate check, so it'll happily talk to an impostor. It often sneaks in to silence an error during testing. Fix the certificate, not the check."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which are part of what HTTPS gives you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changes along the way get noticed",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The data is encrypted in the database",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The server proves its domain name",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Privacy along the way",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "The server's code has no bugs",
+          "correct": false
+        }
+      ],
+      "explanation": "Three promises, all about the journey. What happens at either end is a separate job."
+    }
+  ],
+  "takeaway": "Search your code for `verify=False`, `rejectUnauthorized: false` and similar. Each one switches off the padlock."
+}

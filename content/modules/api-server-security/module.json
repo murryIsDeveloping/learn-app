@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "id": "api-server-security",
+  "title": "API and Server Security",
+  "tagline": "Change one number. See whose data falls out.",
+  "description": "Break and fix the machinery behind your apps: APIs that overshare, tokens that wander off, servers with too many doors, and packages from strangers. Short, hands-on, and useful on Monday.",
+  "icon": "🛰️",
+  "color": "blue",
+  "category": "Cybersecurity",
+  "order": 30,
+  "prerequisites": [
+    "security-foundations"
+  ],
+  "units": [
+    {
+      "id": "api-authorisation",
+      "title": "Someone Else's Cookies",
+      "description": "Swap IDs, sneak through staff doors and send fields nobody asked for. Then close every gap.",
+      "icon": "🍪",
+      "lessons": [
+        "bola-basics",
+        "function-level-auth",
+        "property-level-auth",
+        "authz-testing"
+      ],
+      "boss": "authorisation-boss"
+    },
+    {
+      "id": "tokens-and-limits",
+      "title": "Tokens, Robots and Partners",
+      "description": "Tokens leak, scripts hammer, partners get hacked. Make each one a small problem.",
+      "icon": "🤖",
+      "lessons": [
+        "jwt-decoded",
+        "token-lifetimes",
+        "rate-limits",
+        "trusting-partners"
+      ],
+      "boss": "tokens-limits-boss"
+    },
+    {
+      "id": "servers-and-secrets",
+      "title": "Doors, Boxes and Keys",
+      "description": "Secrets, servers, containers and cloud roles: shrink what an intruder would win.",
+      "icon": "🗝️",
+      "lessons": [
+        "secrets-out-of-code",
+        "harden-a-server",
+        "container-safety",
+        "cloud-identity"
+      ],
+      "boss": "servers-secrets-boss"
+    },
+    {
+      "id": "supply-chain-and-response",
+      "title": "Strangers and Alarms",
+      "description": "Trust packages wisely, keep the build honest, and know what to do at 3am.",
+      "icon": "🚨",
+      "lessons": [
+        "risky-dependencies",
+        "build-pipeline",
+        "logs-that-help",
+        "incident-day"
+      ],
+      "boss": "supply-chain-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "BOLA",
+      "definition": "Broken Object Level Authorisation. The API lets you use a record that isn't yours, often just by changing an ID."
+    },
+    {
+      "term": "BFLA",
+      "definition": "Broken Function Level Authorisation. A caller can use an action meant for another role."
+    },
+    {
+      "term": "Mass assignment",
+      "definition": "Copying every field a client sends into a record, including fields they should never control."
+    },
+    {
+      "term": "Allowlist",
+      "definition": "A list of what is permitted. Everything else is refused."
+    },
+    {
+      "term": "JWT",
+      "definition": "JSON Web Token. A signed, readable package of claims about a user or system."
+    },
+    {
+      "term": "Bearer token",
+      "definition": "A token that works for whoever holds it, like cash."
+    },
+    {
+      "term": "Audience",
+      "definition": "The API a token was meant for. An API should reject tokens meant for others."
+    },
+    {
+      "term": "Refresh token",
+      "definition": "A longer-lived token used only to get new access tokens."
+    },
+    {
+      "term": "Token rotation",
+      "definition": "Replacing the refresh token on every use, so reuse of an old one suggests theft."
+    },
+    {
+      "term": "Rate limit",
+      "definition": "A cap on how often something may happen, counted per account, address, phone number or similar."
+    },
+    {
+      "term": "Webhook",
+      "definition": "A request another service sends to you when something happens."
+    },
+    {
+      "term": "Replay",
+      "definition": "Sending a genuine message again to repeat its effect."
+    },
+    {
+      "term": "SSRF",
+      "definition": "Server-Side Request Forgery. Tricking a server into making a request on your behalf."
+    },
+    {
+      "term": "Metadata service",
+      "definition": "A local address where cloud servers fetch details about themselves, including role credentials."
+    },
+    {
+      "term": "Docker socket",
+      "definition": "The control channel for Docker. Access to it is effectively root on the host."
+    },
+    {
+      "term": "Digest",
+      "definition": "A fingerprint of an image's exact content. Unlike a tag, it can't be moved."
+    },
+    {
+      "term": "Typosquatting",
+      "definition": "Publishing a harmful package under a name very close to a popular one."
+    },
+    {
+      "term": "Lockfile",
+      "definition": "A record of the exact version and hash of every package in a project."
+    },
+    {
+      "term": "SBOM",
+      "definition": "Software Bill of Materials. A list of the components inside a piece of software."
+    },
+    {
+      "term": "Provenance",
+      "definition": "A signed record of where and how software was built."
+    },
+    {
+      "term": "Log injection",
+      "definition": "Putting line breaks or codes in input so that it forges log entries."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP API Security Top 10 2023",
+      "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10"
+    },
+    {
+      "title": "OWASP API4:2023 Unrestricted Resource Consumption",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    },
+    {
+      "title": "OWASP API2:2023 Broken Authentication",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+    },
+    {
+      "title": "OWASP Top 10:2025 A09 Security Logging and Alerting Failures",
+      "url": "https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/"
+    },
+    {
+      "title": "OWASP Top 10:2025 A03 Software Supply Chain Failures",
+      "url": "https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/"
+    },
+    {
+      "title": "RFC 8725: JSON Web Token Best Current Practices",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8725"
+    },
+    {
+      "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9700"
+    },
+    {
+      "title": "OWASP Secrets Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Webhook Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Webhook_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP Docker Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "Docker: Port publishing and mapping",
+      "url": "https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "title": "Docker: Secrets used in ARG or ENV",
+      "url": "https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/"
+    },
+    {
+      "title": "AWS: Use the Instance Metadata Service",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+    },
+    {
+      "title": "Ubuntu: How to harden SSH",
+      "url": "https://ubuntu.com/blog/how-to-harden-ubuntu-ssh-cloud"
+    },
+    {
+      "title": "GitHub Changelog: npm install-time security (npm 12)",
+      "url": "https://blog.github.com/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation/"
+    },
+    {
+      "title": "npm: Config (min-release-age)",
+      "url": "https://docs.npmjs.com/cli/v12/using-npm/config/"
+    },
+    {
+      "title": "npm: Trusted publishing",
+      "url": "https://docs.npmjs.com/trusted-publishers/"
+    },
+    {
+      "title": "npm: npm ci",
+      "url": "https://docs.npmjs.com/cli/v12/commands/npm-ci/"
+    },
+    {
+      "title": "GitHub: Secure use reference for Actions",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+    },
+    {
+      "title": "GDPR Article 33: Breach notification",
+      "url": "https://gdpr-info.eu/art-33/"
+    },
+    {
+      "title": "SLSA v1.2: Build track basics",
+      "url": "https://slsa.dev/spec/v1.2/build-track-basics"
+    }
+  ]
+}

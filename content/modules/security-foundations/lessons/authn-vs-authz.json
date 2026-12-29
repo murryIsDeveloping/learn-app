@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "id": "authn-vs-authz",
+  "kind": "lesson",
+  "title": "Who are you? And may you?",
+  "goal": "You'll be able to tell authentication from authorisation, and spot when one is missing.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "The badge and the door",
+      "body": "**Authentication** (authn): who are you? The badge at reception.\n**Authorisation** (authz): what may you do? The lock on the server room.\n\nA real badge doesn't open every door. Plenty of apps forget that second bit.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "Sam",
+            "icon": "🙂",
+            "tone": "neutral"
+          },
+          {
+            "id": "n",
+            "label": "Who are you?",
+            "icon": "🪪",
+            "tone": "info"
+          },
+          {
+            "id": "z",
+            "label": "May you?",
+            "icon": "🚪",
+            "tone": "warn"
+          },
+          {
+            "id": "d",
+            "label": "Order 1001",
+            "icon": "📦",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "n",
+            "label": "logs in",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "n",
+            "to": "z",
+            "label": "it's Sam",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "z",
+            "to": "d",
+            "label": "Sam's order",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Which question is being asked?",
+      "leftLabel": "Who are you?",
+      "rightLabel": "May you do this?",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Free plan can't export reports",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Checking you own this invoice",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Only managers approve refunds",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Typing a password",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Entering a code from your phone",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Scanning your face to unlock",
+          "side": "left"
+        }
+      ],
+      "explanation": "Proving identity is authentication. Everything after \"right, it's you, but...\" is authorisation."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "401 or 403?",
+      "body": "HTTP has a code for each. Annoyingly, 401 is named \"Unauthorized\" but it's about authentication.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "401",
+          "tone": "warn",
+          "lines": [
+            "I don't know who you are.",
+            "Log in, then try again."
+          ]
+        },
+        "right": {
+          "title": "403",
+          "tone": "bad",
+          "lines": [
+            "I know exactly who you are.",
+            "Still no."
+          ]
+        }
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Priya logs in fine, then opens the payroll page, which is for finance only. Priya is in marketing. Which code fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "500",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "401",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "200",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "403",
+          "correct": true
+        }
+      ],
+      "explanation": "The server knows it's Priya, so authentication worked. She just isn't allowed. 401 would tell her to log in again, which wouldn't help.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Priya",
+            "icon": "🙂",
+            "tone": "neutral"
+          },
+          {
+            "id": "n2",
+            "label": "Login",
+            "icon": "🪪",
+            "tone": "neutral"
+          },
+          {
+            "id": "n3",
+            "label": "Finance only",
+            "icon": "💷",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "logs in",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "/payroll",
+            "tone": "neutral",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Find the setup where Sam can read a stranger's order.",
+      "intro": "Order 1001 belongs to Sam. Order 1002 belongs to someone else. You're testing your own shop's API.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "Request sent by",
+          "options": [
+            {
+              "id": "anon",
+              "label": "Nobody logged in"
+            },
+            {
+              "id": "sam",
+              "label": "Sam, logged in"
+            }
+          ]
+        },
+        {
+          "id": "what",
+          "label": "Order requested",
+          "options": [
+            {
+              "id": "own",
+              "label": "1001"
+            },
+            {
+              "id": "other",
+              "label": "1002"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "label": "Server checks",
+          "options": [
+            {
+              "id": "login",
+              "label": "Is someone logged in?"
+            },
+            {
+              "id": "owner",
+              "label": "Logged in, and owns it?"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "anon"
+          },
+          "output": "401. Who are you?\nBoth checks stop strangers at the door.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Nobody",
+                "icon": "👤",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Logged in?",
+                "icon": "🪪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "An order",
+                "icon": "📦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "⛔ no login",
+                "tone": "good"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ stopped",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "sam",
+            "what": "other",
+            "check": "login"
+          },
+          "output": "200 OK. Order 1002: Dana, 4 Elm Road, 3 tins of shame.\nSam is reading Dana's order.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sam",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Logged in?",
+                "icon": "🪪",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Dana's order",
+                "icon": "📦",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "order 1002",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "yes, go on",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "sam",
+            "what": "other",
+            "check": "owner"
+          },
+          "output": "403. You're Sam, and this isn't yours.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sam",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Is it his?",
+                "icon": "🪪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Dana's order",
+                "icon": "📦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "order 1002",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ no",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "sam",
+            "what": "own"
+          },
+          "output": "200 OK. Order 1001: Sam's own biscuits. As it should be.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Sam",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Check",
+                "icon": "🪪",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Sam's order",
+                "icon": "📦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "order 1001",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "yes, go on",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "200 OK. Order 1001: Sam's own biscuits. As it should be.",
+      "explanation": "\"Is someone logged in?\" lets every customer read every order. The login was perfect. The second question was never asked."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Any logged-in user can delete anyone's photo. Tap the route that's missing a check.",
+      "language": "javascript",
+      "code": [
+        "app.get('/photos', requireLogin, listMine);",
+        "app.get('/photos/:id', requireLogin, requireOwner, show);",
+        "app.delete('/photos/:id', requireLogin, removePhoto);",
+        "app.post('/photos', requireLogin, upload);"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "The delete route checks login but not ownership. Uploading and listing your own photos only need to know who you are.",
+      "hint": "Which route acts on one particular photo without asking whose it is?"
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Logging in and having permission are different. Complete the summary.",
+      "template": "{{1}} proves who you are. {{2}} decides what you may do. A login page only handles the first.",
+      "answers": [
+        "Authentication",
+        "Authorisation"
+      ],
+      "distractors": [
+        "Encryption",
+        "Availability"
+      ],
+      "code": false,
+      "explanation": "Say it in that order and it sticks: *who* comes before *what*. You can't decide what Sam may do until you know it's Sam."
+    }
+  ],
+  "takeaway": "Whenever you see a \"logged in?\" check on something personal, look for the second one: \"and is it theirs?\""
+}

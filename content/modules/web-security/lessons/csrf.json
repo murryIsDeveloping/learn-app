@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "id": "csrf",
+  "kind": "lesson",
+  "title": "Your browser, their idea",
+  "goal": "You'll be able to explain CSRF and pick defences that stop it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "A request you never made",
+      "body": "Remember: a page can *send* to another site but not read the reply. And your browser may attach your cookies. So a dodgy quiz can make your browser ask Wagtime to change your email. That's **cross-site request forgery**, or **CSRF**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "q",
+            "label": "Dodgy quiz",
+            "icon": "🎭",
+            "tone": "bad"
+          },
+          {
+            "id": "b",
+            "label": "Your browser",
+            "icon": "📱",
+            "tone": "warn"
+          },
+          {
+            "id": "w",
+            "label": "Wagtime",
+            "icon": "🐕",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "q",
+            "to": "b",
+            "label": "hidden form",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "w",
+            "label": "form + your cookie",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Change the victim's email from your quiz page.",
+      "intro": "You're testing Wagtime with two accounts you own. The victim is logged in, then visits your page.",
+      "controls": [
+        {
+          "id": "same",
+          "label": "Session cookie is",
+          "options": [
+            {
+              "id": "none",
+              "label": "SameSite=None"
+            },
+            {
+              "id": "lax",
+              "label": "SameSite=Lax"
+            }
+          ]
+        },
+        {
+          "id": "meth",
+          "label": "Wagtime changes email with",
+          "options": [
+            {
+              "id": "post",
+              "label": "POST"
+            },
+            {
+              "id": "get",
+              "label": "GET (yes, really)"
+            }
+          ]
+        },
+        {
+          "id": "tok",
+          "label": "CSRF token",
+          "options": [
+            {
+              "id": "no",
+              "label": "Not checked"
+            },
+            {
+              "id": "yes",
+              "label": "Checked"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "tok": "yes"
+          },
+          "output": "403: missing token.\nYour page can't read Wagtime's pages, so it can't know the token.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your quiz page",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Their browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Wagtime",
+                "icon": "🐕",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "request",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no token",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "same": "none"
+          },
+          "output": "200 OK. Email changed to yours.\nNow request a password reset...",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your quiz page",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Their browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Wagtime",
+                "icon": "🐕",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "request",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "with cookie",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "same": "lax",
+            "meth": "get"
+          },
+          "output": "200 OK. Email changed.\nA plain link was enough. Lax still sends cookies when someone follows a link.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your quiz page",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Their browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Wagtime",
+                "icon": "🐕",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "a link",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "with cookie",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "same": "lax",
+            "meth": "post"
+          },
+          "output": "401. The cookie stayed home.\nLax doesn't send cookies with a POST from another site.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your quiz page",
+                "icon": "🎭",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Their browser",
+                "icon": "📱",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Wagtime",
+                "icon": "🐕",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "a form",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no cookie",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Try a combination.",
+      "explanation": "The browser attached the cookie, so Wagtime thought the user asked for it. Try more combinations: `Lax` helps, but not if a simple GET changes things."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Prove it came from our page",
+      "body": "A **CSRF token** is a secret value your own pages include with each change. The quiz can't read your pages, so it can't include it. Modern browsers also send `Sec-Fetch-Site`, so a server can refuse changes marked `cross-site`.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Real form",
+          "tone": "good",
+          "lines": [
+            "cookie: yes",
+            "token: k3Jx",
+            "accepted"
+          ]
+        },
+        "right": {
+          "title": "Quiz's form",
+          "tone": "bad",
+          "lines": [
+            "cookie: yes",
+            "token: ???",
+            "refused"
+          ]
+        }
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Why doesn't the attacker just load Wagtime's page and copy the token out?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The token is encrypted by HTTPS along the way",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Tokens only work on phones",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The same-origin policy blocks reading it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The token is hidden with CSS",
+          "correct": false
+        }
+      ],
+      "explanation": "Sending is easy and reading is blocked. CSRF lives in that gap, and the token closes it. If the site has an XSS hole, though, script *inside* the page can read the token."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which are sensible CSRF defences?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Refusing changes marked `cross-site`",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A longer, more random session ID",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Using POST for every change, and nothing else",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The framework's built-in CSRF protection",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "`SameSite=Lax` cookies as an extra layer",
+          "correct": true
+        }
+      ],
+      "explanation": "POST alone doesn't help: a hidden form can POST. A longer ID doesn't either, because the *victim's own browser* sends it."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Does this route need CSRF protection? It uses login cookies.",
+      "leftLabel": "Needs it",
+      "rightLabel": "Doesn't",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Delete my account",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Change my password",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Send money to Dana",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Read the help page",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Search for a park",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "View today's walkers",
+          "side": "right"
+        }
+      ],
+      "explanation": "CSRF makes *changes*. The attacker can't read replies, so tricking you into a search gains nothing. That's also why reading pages must never change anything."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "One route breaks the rules in a way `SameSite=Lax` won't save. Tap it.",
+      "language": "javascript",
+      "code": [
+        "app.get('/profile', requireLogin, showProfile);",
+        "app.post('/email', requireLogin, csrf, setEmail);",
+        "app.get('/walks/:id/cancel', requireLogin, cancelWalk);",
+        "app.post('/walks', requireLogin, csrf, bookWalk);"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "A GET that cancels a walk works from any link. `Lax` sends cookies when a link is followed. Make it a POST or DELETE, with CSRF protection."
+    }
+  ],
+  "takeaway": "Check two things: does any GET change data, and is your framework's CSRF protection actually switched on?"
+}

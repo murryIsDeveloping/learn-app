@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "id": "storage-choices",
+  "kind": "lesson",
+  "title": "Pick the Right Drawer",
+  "goal": "You'll be able to choose where each kind of data should live on a phone.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "sandbox",
+      "type": "concept",
+      "title": "Every app gets its own room",
+      "body": "iOS and Android give each app a private **sandbox**. Other apps can't normally look inside.\n\nGood start. But a rooted phone, malware, a backup or a forensic tool may see more. So don't leave the family silver on the table.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Shared storage",
+            "icon": "🏖️",
+            "detail": "Other apps may see it",
+            "tone": "bad"
+          },
+          {
+            "label": "App sandbox",
+            "icon": "🚪",
+            "detail": "Private on a healthy phone",
+            "tone": "info"
+          },
+          {
+            "label": "Keychain or Keystore",
+            "icon": "🔐",
+            "detail": "For small secrets and keys",
+            "tone": "good"
+          },
+          {
+            "label": "Not stored",
+            "icon": "✨",
+            "detail": "Cannot leak from here",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-drawer",
+      "type": "match",
+      "prompt": "Match the data to a sensible home.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Chosen theme",
+          "right": "Plain app preferences"
+        },
+        {
+          "id": "p2",
+          "left": "Refresh token on iOS",
+          "right": "Keychain"
+        },
+        {
+          "id": "p3",
+          "left": "Encryption key on Android",
+          "right": "Android Keystore"
+        },
+        {
+          "id": "p4",
+          "left": "The user's password",
+          "right": "Nowhere. Use a token"
+        }
+      ],
+      "explanation": "Boring data can live in boring places. Small secrets go in the system's secure storage. And if you have a token, you never need to keep the password."
+    },
+    {
+      "id": "find-the-token",
+      "type": "simulate",
+      "prompt": "You have PawPal on a rooted test phone. Find a build whose login token you can simply read.",
+      "intro": "Pick a build and where you look.",
+      "controls": [
+        {
+          "id": "build",
+          "label": "Token saved in",
+          "options": [
+            {
+              "id": "ks",
+              "label": "Keystore-encrypted file"
+            },
+            {
+              "id": "prefs",
+              "label": "SharedPreferences"
+            },
+            {
+              "id": "ext",
+              "label": "Shared Downloads folder"
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "label": "You look in",
+          "options": [
+            {
+              "id": "sand",
+              "label": "App sandbox"
+            },
+            {
+              "id": "shared",
+              "label": "Shared storage"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "build": "ks",
+            "look": "sand"
+          },
+          "output": "Scrambled. The key is in the Keystore, and it will not hand it over.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "8f 1c e0 77 3a d2 09 b4",
+              "61 fe 35 aa 0c 92 7d 18"
+            ],
+            "caption": "`token.bin` in the app sandbox"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "prefs",
+            "look": "sand"
+          },
+          "output": "Plain XML. Copy, paste, and you are Maya.",
+          "visual": {
+            "kind": "code",
+            "language": "xml",
+            "lines": [
+              "<map>",
+              "  <string name=\"token\">",
+              "    eyJhbGciOi...",
+              "  </string>",
+              "</map>"
+            ],
+            "highlight": [
+              3
+            ],
+            "caption": "`session.xml` in the app sandbox"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "build": "ext",
+            "look": "shared"
+          },
+          "output": "You did not even need root for this one.",
+          "visual": {
+            "kind": "code",
+            "language": "text",
+            "lines": [
+              "user=maya",
+              "token=eyJhbGciOi..."
+            ],
+            "highlight": [
+              2
+            ],
+            "caption": "`pawpal-session.txt` in Downloads"
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing in here. Try the other place.",
+      "explanation": "SharedPreferences (and `UserDefaults` on iOS) are just files. The sandbox keeps other apps out on a healthy phone, but nothing else protects the text inside."
+    },
+    {
+      "id": "old-advice",
+      "type": "concept",
+      "title": "Beware of old tutorials",
+      "body": "Lots of Android guides recommend `EncryptedSharedPreferences`. Google deprecated that whole library in 2025, and points to the Android Keystore and platform APIs instead.\n\nExisting apps don't need to panic. Just don't start something new with it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "2021",
+            "detail": "Security library 1.0 is stable",
+            "icon": "🎉",
+            "tone": "neutral"
+          },
+          {
+            "label": "2025",
+            "detail": "All its APIs are deprecated",
+            "icon": "🪦",
+            "tone": "warn"
+          },
+          {
+            "label": "New code",
+            "detail": "Use the Android Keystore directly",
+            "icon": "🔐",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ios-access",
+      "type": "choice",
+      "prompt": "PawPal stores its token in the iOS Keychain. It is only needed while the app is open. Which setting fits best?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "`WhenUnlockedThisDeviceOnly`",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "`AfterFirstUnlock`",
+          "correct": false,
+          "feedback": "That suits background work. It stays readable while the phone is locked."
+        },
+        {
+          "id": "o3",
+          "text": "`AfterFirstUnlockThisDeviceOnly`",
+          "correct": false,
+          "feedback": "Closer, but still readable while locked, and you do not need that."
+        },
+        {
+          "id": "o4",
+          "text": "`WhenUnlocked`",
+          "correct": false,
+          "feedback": "Good on locking, but it can move to another device with a backup."
+        }
+      ],
+      "explanation": "Pick the strictest option that still works. \"When unlocked\" closes the drawer when the screen locks. \"This device only\" keeps the item from being restored onto another phone."
+    },
+    {
+      "id": "store-it",
+      "type": "swipe",
+      "prompt": "PawPal walkers get door codes for clients' homes. Good idea or bad idea?",
+      "leftLabel": "Bad idea",
+      "rightLabel": "Good idea",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "Fetch the code just before the walk",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Delete it from the phone when the walk ends",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Clear it at log out",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Write codes to a CSV in Downloads",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Save all codes so the app works offline forever",
+          "side": "left"
+        }
+      ],
+      "explanation": "Data that is not on the phone cannot be stolen from it. If you need it offline, keep a little, for a short time."
+    }
+  ],
+  "takeaway": "List what your app stores on the phone. For each item ask: do we need it here at all? Deleting is the best encryption."
+}

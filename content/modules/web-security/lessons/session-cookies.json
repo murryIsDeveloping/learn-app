@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "id": "session-cookies",
+  "kind": "lesson",
+  "title": "The cloakroom ticket",
+  "goal": "You'll be able to set a session cookie that's hard to steal.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "How a site remembers you",
+      "body": "HTTP forgets you after every request. So after login, the server hands your browser a random **session ID** in a cookie, like a cloakroom ticket. Whoever holds the ticket gets the coat. Nobody checks your face again.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "📱",
+            "tone": "neutral"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "🖥️",
+            "tone": "good"
+          },
+          {
+            "id": "m",
+            "label": "Session store",
+            "icon": "🧥",
+            "tone": "info"
+          }
+        ],
+        "edges": [
+          {
+            "from": "b",
+            "to": "s",
+            "label": "ticket: 9fQ...",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "s",
+            "to": "m",
+            "label": "whose is it?",
+            "tone": "info",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "Three guards for one cookie",
+      "body": "Cookies have settings that make theft harder. Tap each.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "HttpOnly",
+          "icon": "🙈",
+          "detail": "JavaScript can't read it. An XSS script can't copy the ticket."
+        },
+        {
+          "id": "h2",
+          "label": "Secure",
+          "icon": "🔒",
+          "detail": "Only sent over HTTPS, so café wifi never sees it."
+        },
+        {
+          "id": "h3",
+          "label": "SameSite",
+          "icon": "🚧",
+          "detail": "Limits when *other* sites can make your browser send it."
+        }
+      ]
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "An XSS hole is live. Stop the script from stealing the session.",
+      "intro": "The attacker's script tries to copy the session ID and send it home. Choose where the session ID lives.",
+      "controls": [
+        {
+          "id": "where",
+          "label": "Keep the session ID in",
+          "options": [
+            {
+              "id": "ls",
+              "label": "localStorage"
+            },
+            {
+              "id": "ck",
+              "label": "A plain cookie"
+            },
+            {
+              "id": "ho",
+              "label": "An HttpOnly cookie"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "where": "ho"
+          },
+          "output": "document.cookie -> (nothing)\nThe ticket can't be copied. The script can still act on the page while it's open, so fix the hole too.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad script",
+                "icon": "📜",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "HttpOnly cookie",
+                "icon": "🙈",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "where": "ls"
+          },
+          "output": "localStorage.getItem('session') -> 9fQ2...\nStolen in one line.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad script",
+                "icon": "📜",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "localStorage",
+                "icon": "📦",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "reads it",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "9fQ2...",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "ck"
+          },
+          "output": "document.cookie -> session=9fQ2...\nStolen in one line.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Bad script",
+                "icon": "📜",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "Plain cookie",
+                "icon": "🍪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "reads it",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "9fQ2...",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a place.",
+      "explanation": "`HttpOnly` limits the damage: no ticket to take away and use later from the attacker's own computer. It doesn't stop script acting as the user right now."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the threat to the setting that helps most.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Script tries to read the cookie",
+          "right": "`HttpOnly`"
+        },
+        {
+          "id": "p2",
+          "left": "Cookie sent over plain HTTP",
+          "right": "`Secure`"
+        },
+        {
+          "id": "p3",
+          "left": "Another site submits a form",
+          "right": "`SameSite`"
+        }
+      ],
+      "explanation": "Three threats, three settings. They don't overlap much, so use all three."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Keep page scripts away from this session cookie. Complete it.",
+      "template": "Set-Cookie: __Host-sid=9fQ2; Path=/; Secure; {{1}}; SameSite=Lax",
+      "answers": [
+        "HttpOnly"
+      ],
+      "distractors": [
+        "Public",
+        "Domain=*"
+      ],
+      "code": true,
+      "explanation": "`HttpOnly` hides it from script, and `Secure` was already keeping it on HTTPS. `Domain=*` isn't a thing. The `__Host-` prefix makes the browser refuse the cookie unless it's Secure, has `Path=/` and is locked to one host."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line that weakens this session setup.",
+      "language": "javascript",
+      "code": [
+        "const id = crypto.randomBytes(32).toString('hex');",
+        "await sessions.save(id, user.id);",
+        "res.cookie('sid', id, {",
+        "  secure: true,",
+        "  httpOnly: false, // chat widget needs it",
+        "  sameSite: 'lax',",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Now any script on the page can take the session, including the chat widget. Give the widget its own limited token. The ID itself is properly random."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Why does a session ID have to be long and random?",
+      "options": [
+        {
+          "id": "a",
+          "text": "So it can hold the user's details",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "So the browser knows it's encrypted",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "So nobody can guess someone else's",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "So it works on every subdomain",
+          "correct": false
+        }
+      ],
+      "explanation": "Guess a valid ID and you *are* that user: no password, no MFA. The ID is only a ticket number. The details stay on the server."
+    }
+  ],
+  "takeaway": "Open your site's dev tools and look at the session cookie. Is it HttpOnly, Secure and SameSite?"
+}

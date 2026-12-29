@@ -1,0 +1,157 @@
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { fixtureFiles } from '../../tests/helpers/content.ts'
+import { runScript, SPAWN_TIMEOUT_MS } from '../../tests/helpers/run-script.ts'
+import { formatFindings } from '../validate-content.ts'
+import { normaliseBase } from './base-path.ts'
+import { buildPolicy, inlineScriptHashes } from './csp-plugin.ts'
+import { buildIndex, renderIndex } from './content-plugin.ts'
+import { applyMutation, isTimeoutMessage, judge, mutableFile, mutationFileSchema, summarise, type TestRun } from './mutation.ts'
+import { readContent } from './read-content.ts'
+
+it('normalises the base path', () => {
+  expect([undefined, '', '/', 'repo', '/repo', '/repo/', 'a/b'].map(normaliseBase)).toEqual(['/', '/', '/', '/repo/', '/repo/', '/repo/', '/a/b/'])
+})
+
+describe('the Content-Security-Policy', () => {
+  it('allows exactly the inline scripts that are in the page', () => {
+    // The hash of alert(1) from an independent tool: printf 'alert(1)' | openssl dgst -sha256 -binary | base64
+    const hash = "'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='"
+    expect(inlineScriptHashes('<script>alert(1)</script>')).toEqual([hash])
+    expect(inlineScriptHashes('<script type="module" src="/a.js"></script><SCRIPT id="x">alert(1)</SCRIPT >')).toEqual([hash])
+    expect(inlineScriptHashes('<script>a\r\nb</script>')).toEqual(inlineScriptHashes('<script>a\nb</script>'))
+    expect(buildPolicy('<script>alert(1)</script>')).toContain(`script-src 'self' ${hash};`)
+  })
+  it('has no unsafe or outside sources', () => {
+    const policy = buildPolicy('<script src="/a.js"></script>')
+    expect(policy).toMatch(/^default-src 'none'; script-src 'self'; style-src 'self'; /)
+    expect(policy).not.toMatch(/unsafe|https?:|data:|blob:|\*/)
+  })
+})
+
+describe('readContent', () => {
+  it('finds modules and lessons', () => {
+    const files = fixtureFiles()
+    expect(files.map((module) => module.folder)).toEqual(['coffee', 'espresso', 'tea'])
+    expect(files[2]).toMatchObject({ path: 'tests/fixtures/content/tea', module: { name: 'module' }, unexpected: [] })
+    expect(files[2]?.lessons.map((file) => file.name)).toEqual(['leaves-boss', 'steeping'])
+  })
+  it('is empty for a folder that does not exist', () => {
+    expect(readContent(join(import.meta.dirname, 'nope'))).toEqual([])
+  })
+})
+
+it('npm run validate checks all, some or several modules and fails on unknown ids', { timeout: SPAWN_TIMEOUT_MS }, async () => {
+  const validate = (...ids: string[]) =>
+    runScript('scripts/validate-content.ts', ids, { LEARN_CONTENT_DIR: 'tests/fixtures/content' })
+  const [all, one, both, unknown] = await Promise.all([
+    validate(), validate('tea'), validate('tea', 'coffee'), validate('tea', 'cocoa'),
+  ])
+  expect(all).toEqual({ status: 0, output: 'PASSED: 3 module(s) (coffee, espresso, tea), 9 lesson file(s), 0 error(s), 0 warning(s)\n' })
+  expect(one.output).toContain('1 module(s) (tea), 2 lesson file(s)')
+  expect(both.output).toContain('2 module(s) (tea, coffee), 7 lesson file(s)')
+  expect(unknown).toEqual({ status: 1, output: 'FAILED: no such module: cocoa. Found: coffee, espresso, tea\n' })
+})
+
+describe('the content index', () => {
+  it('has a lazy import per lesson', () => {
+    const index = buildIndex(fixtureFiles())
+    expect(index.skipped).toEqual([])
+    expect(index.entries.map((entry) => entry.module.id)).toEqual(['coffee', 'espresso', 'tea'])
+    expect(index.files.size).toBe(9)
+    expect(index.files.get('coffee/taste')).toBe('tests/fixtures/content/coffee/lessons/taste.json')
+    const code = renderIndex(index, '/repo')
+    expect(code).toMatch(/"coffee\/taste": \(\) => import\(".*\/repo\/tests\/fixtures\/content\/coffee\/lessons\/taste\.json"\)/)
+    expect(code).not.toContain('extracts flavour')
+  })
+  it('leaves out a broken module and keeps the others', () => {
+    const files = fixtureFiles()
+    files[0]!.lessons[0]!.text = '{'
+    const index = buildIndex(files)
+    expect(index.skipped).toEqual(['coffee'])
+    expect(index.entries.map((entry) => entry.module.id)).toEqual(['espresso', 'tea'])
+    expect([...index.files.keys()]).toEqual(['espresso/grind', 'espresso/pressure-boss', 'tea/leaves-boss', 'tea/steeping'])
+  })
+  it('keeps side quests that point nowhere or in a circle', () => {
+    const files = fixtureFiles()
+    const point = (folder: string, module: string) => {
+      const file = files.find((entry) => entry.folder === folder)!.module!
+      file.text = JSON.stringify({ ...JSON.parse(file.text), sideQuest: { from: { module, lesson: 'gone' }, question: 'Q' } })
+    }
+    point('tea', 'espresso')
+    point('espresso', 'tea')
+    point('coffee', 'cocoa')
+    expect(buildIndex(files)).toMatchObject({ entries: [{ module: { id: 'coffee' } }, { module: { id: 'espresso' } }, { module: { id: 'tea' } }], skipped: [] })
+    files[0]!.module!.text = '{'
+    expect(buildIndex(files).skipped).toEqual(['coffee'])
+  })
+  it('keeps a module whose prerequisite is missing', () => {
+    expect(buildIndex(fixtureFiles().slice(1)).entries.map((entry) => entry.module.id)).toEqual(['espresso', 'tea'])
+  })
+})
+
+it('prints findings by file, errors first', () => {
+  const finding = { module: 'm', file: 'a.json', problem: 'is odd', fix: 'fix it' }
+  expect(formatFindings([
+    { ...finding, severity: 'warning' }, { ...finding, severity: 'error', step: 'step "s1" (choice)', field: 'prompt' },
+  ])).toBe('a.json\n  ERROR step "s1" (choice) > prompt: is odd\n        Fix: fix it\n  WARNING is odd\n        Fix: fix it')
+})
+
+describe('mutations', () => {
+  it('are applied once, literally', () => {
+    expect(applyMutation('a + b', '+', '-')).toEqual({ ok: true, code: 'a - b' })
+    expect(applyMutation('x', 'x', '$& $1')).toEqual({ ok: true, code: '$& $1' })
+    expect(applyMutation('a + b', '*', '-')).toMatchObject({ ok: false, reason: expect.stringContaining('not in the file') })
+    expect(applyMutation('a + b + c', '+', '-')).toMatchObject({ ok: false, reason: expect.stringContaining('more than once') })
+    expect(applyMutation('aaa', 'aa', 'b').ok).toBe(false)
+    expect(applyMutation('a', 'a', 'a').ok).toBe(false)
+  })
+  it('stay inside source folders', () => {
+    expect(['src/a.ts', './src/b/c.tsx', 'scripts\\d.ts'].map(mutableFile)).toEqual(['src/a.ts', 'src/b/c.tsx', 'scripts/d.ts'])
+    for (const file of ['../x.ts', 'src/../../x.ts', '/etc/x.ts', 'C:/x.ts', 'package.json', 'src/a.test.ts', 'src/a.d.ts', 'src/a.json', 'content/x.ts']) {
+      expect(mutableFile(file)).toBeNull()
+    }
+  })
+  it('need unique ids', () => {
+    const mutation = { id: 'a', file: 'src/a.ts', find: 'x', replace: '' }
+    expect(mutationFileSchema.safeParse([mutation]).success).toBe(true)
+    expect(mutationFileSchema.safeParse([mutation, mutation]).success).toBe(false)
+    expect(mutationFileSchema.safeParse([{ ...mutation, find: '' }]).success).toBe(false)
+    expect(mutationFileSchema.safeParse([]).success).toBe(false)
+  })
+  describe('are judged from the test run', () => {
+    const report = (changes: Partial<NonNullable<TestRun['report']>>) => ({ total: 5, failed: [], failedFiles: 0, ...changes })
+    const run = (changes: Partial<TestRun>): TestRun => ({ exitCode: 0, timedOut: false, output: '', report: report({}), ...changes })
+    const wrong = { name: 'adds', timedOut: false }
+    const slow = { name: 'spawns', timedOut: true }
+    it('survived when nothing failed', () => {
+      expect(judge(run({})).status).toBe('survived')
+      expect(judge(run({ report: report({ total: 0 }) }))).toEqual({ status: 'survived', detail: 'no test imports this file' })
+    })
+    it('killed by a failure that is not about time', () => {
+      expect(judge(run({ exitCode: 1, report: report({ failed: [wrong], failedFiles: 1 }) }))).toEqual({ status: 'killed', detail: 'adds' })
+      expect(judge(run({ exitCode: 1, report: report({ failed: [slow, wrong], failedFiles: 2 }) }))).toEqual({ status: 'killed', detail: 'adds' })
+      expect(judge(run({ exitCode: 1, report: report({ total: 0, failedFiles: 1 }) })).status).toBe('killed')
+      expect(judge(run({ exitCode: 1 })).status).toBe('killed')
+    })
+    it('timeout, never killed, when only the clock ran out', () => {
+      expect(judge(run({ exitCode: 1, report: report({ failed: [slow], failedFiles: 1 }) }))).toEqual({ status: 'timeout', detail: 'only failed by running out of time: spawns' })
+      expect(judge(run({ exitCode: null, timedOut: true, report: null })).status).toBe('timeout')
+    })
+    it('killed when another file failed to load beside a slow test', () => {
+      expect(judge(run({ exitCode: 1, report: report({ failed: [slow], failedFiles: 2 }) })).status).toBe('killed')
+    })
+    it('error when the tests could not run', () => {
+      expect(judge(run({ exitCode: 1, report: null, output: 'boom' }))).toEqual({ status: 'error', detail: 'the tests could not run: boom' })
+    })
+  })
+  it('recognise a Vitest timeout by its message', () => {
+    expect(isTimeoutMessage('Error: Test timed out in 5000ms.\nIf this is a long-running test...')).toBe(true)
+    expect(isTimeoutMessage('Error: Hook timed out in 10000ms.')).toBe(true)
+    expect(isTimeoutMessage("AssertionError: expected 'timed out' to be 'ok'")).toBe(false)
+  })
+  it('are counted', () => {
+    const result = { id: 'a', file: 'f', detail: '' }
+    expect(summarise([{ ...result, status: 'killed' }, { ...result, status: 'killed' }, { ...result, status: 'survived' }])).toEqual({ killed: 2, timeout: 0, survived: 1, invalid: 0, error: 0 })
+  })
+})

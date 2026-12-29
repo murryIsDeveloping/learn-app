@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "id": "ship-boss",
+  "kind": "boss",
+  "title": "Boss: Release Day",
+  "goal": "You'll be able to ship a mobile app that signs in safely and can be fixed later.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-browser",
+      "type": "choice",
+      "prompt": "Why open a third-party login in the system browser?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "It makes the password much stronger",
+          "correct": false,
+          "feedback": "The password stays the same."
+        },
+        {
+          "id": "o4",
+          "text": "It lets your app keep a copy of the login",
+          "correct": false,
+          "feedback": "The exact opposite is the goal."
+        },
+        {
+          "id": "o2",
+          "text": "It is the only way to show a web page",
+          "correct": false,
+          "feedback": "WebViews can. That is the problem."
+        },
+        {
+          "id": "o1",
+          "text": "Your app then cannot see the password",
+          "correct": true
+        }
+      ],
+      "explanation": "Your app gets a code, never the password. And the user can check the address bar.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "PawPal",
+            "icon": "🐾"
+          },
+          {
+            "id": "br",
+            "label": "System browser",
+            "icon": "🌐"
+          },
+          {
+            "id": "id",
+            "label": "Example ID",
+            "icon": "🪪"
+          }
+        ],
+        "edges": [
+          {
+            "from": "app",
+            "to": "br",
+            "label": "open login",
+            "animated": true
+          },
+          {
+            "from": "br",
+            "to": "id",
+            "label": "Maya signs in",
+            "animated": true
+          },
+          {
+            "from": "br",
+            "to": "app",
+            "label": "back to the app",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-pkce",
+      "type": "blank",
+      "prompt": "PKCE stops a stolen code from being used.",
+      "template": "The app sends the {{1}} first and the {{2}} later. Mobile apps should not contain a {{3}}.",
+      "answers": [
+        "hash",
+        "original secret",
+        "client secret"
+      ],
+      "distractors": [
+        "client ID",
+        "logo"
+      ],
+      "code": false,
+      "explanation": "The thief may catch the code, but not the secret that was made up for this login. A client *ID* is public, so it is fine to include."
+    },
+    {
+      "id": "b-manifest",
+      "type": "spot",
+      "prompt": "This manifest is about to ship. Tap the two lines to fix.",
+      "language": "xml",
+      "code": [
+        "<application",
+        "  android:label=\"Snackr\"",
+        "  android:usesCleartextTraffic=\"true\">",
+        "  <activity android:name=\".Main\"",
+        "    android:exported=\"true\" />",
+        "  <service android:name=\".DeleteAccountService\"",
+        "    android:exported=\"true\" />",
+        "</application>"
+      ],
+      "targets": [
+        3,
+        7
+      ],
+      "explanation": "Plain HTTP everywhere, and a service that lets any app on the phone ask to delete the account. `Main` needs to be exported so that it can be launched."
+    },
+    {
+      "id": "b-attest",
+      "type": "simulate",
+      "prompt": "Bots are claiming welcome vouchers. Find a setup that stops them and keeps honest users.",
+      "intro": "About 2% of honest users fail attestation, mostly on older phones.",
+      "controls": [
+        {
+          "id": "chk",
+          "label": "Result checked",
+          "options": [
+            {
+              "id": "app",
+              "label": "In the app"
+            },
+            {
+              "id": "srv",
+              "label": "On the server"
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "label": "If it fails",
+          "options": [
+            {
+              "id": "block",
+              "label": "Block"
+            },
+            {
+              "id": "chal",
+              "label": "Ask for extra proof"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "chk": "app"
+          },
+          "output": "The bots do not run your app, so they never see the check. Vouchers gone by lunch.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Bots",
+              "tone": "bad",
+              "lines": [
+                "Skip the check",
+                "Take the vouchers"
+              ]
+            },
+            "right": {
+              "title": "Honest users",
+              "tone": "bad",
+              "lines": [
+                "None left"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "chk": "srv",
+            "act": "block"
+          },
+          "output": "The bots are out. So are 2% of your new customers, and they are writing reviews.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Bots",
+              "tone": "good",
+              "lines": [
+                "Refused"
+              ]
+            },
+            "right": {
+              "title": "Honest users",
+              "tone": "bad",
+              "lines": [
+                "98% get one",
+                "2% refused"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "chk": "srv",
+            "act": "chal"
+          },
+          "output": "Bots give up at the extra step. Honest people with old phones spend ten seconds, then get their snack.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Bots",
+              "tone": "good",
+              "lines": [
+                "Give up"
+              ]
+            },
+            "right": {
+              "title": "Honest users",
+              "tone": "good",
+              "lines": [
+                "98% get one",
+                "2% do an extra step"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Check on the server, because bots skip the app. And treat a failure as a reason to ask, not as proof of guilt."
+    },
+    {
+      "id": "b-sdk",
+      "type": "swipe",
+      "prompt": "An SDK for \"fun stickers\". Red flag or fine?",
+      "leftLabel": "Red flag",
+      "rightLabel": "Fine",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "It sends the location to an unknown domain",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "It works without extra permissions",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "It lists what it collects",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Nobody has updated it for four years",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "It asks for contacts",
+          "side": "left"
+        }
+      ],
+      "explanation": "It runs as your app, with your permissions and your name on the store page. Its bad behaviour is yours."
+    },
+    {
+      "id": "b-tools",
+      "type": "match",
+      "prompt": "Match the control to the moment you need it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Staged rollout",
+          "right": "Limit how many get a bad build"
+        },
+        {
+          "id": "p2",
+          "left": "Remote switch",
+          "right": "Turn off a feature right now"
+        },
+        {
+          "id": "p3",
+          "left": "Minimum version",
+          "right": "Retire an old build"
+        },
+        {
+          "id": "p4",
+          "left": "Server-side revocation",
+          "right": "End stolen sessions"
+        }
+      ],
+      "explanation": "You cannot reach into people's phones. These four are how you still have some control after release."
+    },
+    {
+      "id": "b-check",
+      "type": "multi",
+      "prompt": "What should you inspect in the final release build?",
+      "options": [
+        {
+          "id": "o5",
+          "text": "How many stars the app has",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "The debug build's settings",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Strings that look like keys",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The merged list of permissions",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "What it writes to the log",
+          "correct": true
+        }
+      ],
+      "explanation": "Check the build you ship, not the one on your desk. Settings, SDKs and permissions can all differ between debug and release."
+    },
+    {
+      "id": "b-final",
+      "type": "scenario",
+      "prompt": "Two hours to launch. A tester says: \"I found a hidden menu. Tap the logo five times and you can switch to any user.\"",
+      "start": "menu",
+      "nodes": [
+        {
+          "id": "menu",
+          "text": "It is a testing tool. The server has an endpoint for it: `/dev/become-user`.",
+          "choices": [
+            {
+              "text": "Change it to nine taps on the logo",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "Nine is more than five. That is all."
+            },
+            {
+              "text": "Remove the menu from the release build",
+              "next": "half",
+              "quality": "ok",
+              "feedback": "Right idea, but only half of it."
+            },
+            {
+              "text": "Remove the menu and the live endpoint",
+              "next": "win",
+              "quality": "good",
+              "feedback": "The menu was a sign. The endpoint was the door."
+            }
+          ]
+        },
+        {
+          "id": "half",
+          "text": "The menu is gone. The tester sends a request straight to `/dev/become-user`. She is now you.",
+          "choices": [
+            {
+              "text": "Rename the endpoint so nobody will find it",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "She will find it in the last version of the app."
+            },
+            {
+              "text": "Remove the endpoint from production as well",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Now the door is gone too."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Launch!",
+          "text": "You ship an hour late. No one outside ever finds out why.",
+          "success": true
+        },
+        {
+          "id": "bad",
+          "title": "Launch. Then un-launch.",
+          "text": "By Thursday, someone has become your CEO.",
+          "success": false
+        }
+      ],
+      "explanation": "It all comes back to lesson one: the phone is not yours. Hiding things in the app is decoration. What the server allows is what counts."
+    }
+  ],
+  "takeaway": "Before release: test the real build. After release: be able to stop, switch off and retire what you shipped."
+}

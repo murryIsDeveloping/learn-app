@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "id": "resilience-boss",
+  "kind": "boss",
+  "title": "Boss: The Long Night",
+  "goal": "Things will break tonight. Make sure they break small.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A museum's ticket kiosk has a stolen database key. What decides how bad tonight gets?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How old the kiosk is",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "How long the key is",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "How the thief got hold of the key",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "What that key is allowed to do",
+          "correct": true
+        }
+      ],
+      "explanation": "That's blast radius. A key that can only add tickets is a nuisance. One that can read every donor is a headline.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "t",
+            "label": "Thief",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "k",
+            "label": "Stolen key",
+            "icon": "🗝️",
+            "tone": "warn"
+          },
+          {
+            "id": "d",
+            "label": "Museum systems",
+            "icon": "🗄️",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "t",
+            "to": "k",
+            "label": "has it",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "k",
+            "to": "d",
+            "label": "uses it",
+            "tone": "warn",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "The museum's permission service crashes at midnight. Keep the vault shut and the lights on.",
+      "intro": "Choose what each system does when it can't get an answer.",
+      "controls": [
+        {
+          "id": "door",
+          "label": "Vault door app",
+          "options": [
+            {
+              "id": "open",
+              "label": "Assume yes"
+            },
+            {
+              "id": "shut",
+              "label": "Assume no"
+            }
+          ]
+        },
+        {
+          "id": "sign",
+          "label": "Welcome screen",
+          "options": [
+            {
+              "id": "open",
+              "label": "Show a default greeting"
+            },
+            {
+              "id": "shut",
+              "label": "Turn itself off"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "door": "shut",
+            "sign": "open"
+          },
+          "output": "Vault: locked. Screen: \"Welcome!\"\nGuards annoyed, treasures present.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vault door",
+              "tone": "good",
+              "lines": [
+                "No answer, so **locked**"
+              ]
+            },
+            "right": {
+              "title": "Welcome screen",
+              "tone": "good",
+              "lines": [
+                "No answer, so \"Welcome!\""
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "door": "open",
+            "sign": "open"
+          },
+          "output": "Vault: open to anyone who asks.\nThe gold hippo has gone for a walk.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vault door",
+              "tone": "bad",
+              "lines": [
+                "No answer, so **open**"
+              ]
+            },
+            "right": {
+              "title": "Welcome screen",
+              "tone": "good",
+              "lines": [
+                "No answer, so \"Welcome!\""
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "door": "open"
+          },
+          "output": "Vault: open to anyone who asks.\nThe gold hippo has gone for a walk.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vault door",
+              "tone": "bad",
+              "lines": [
+                "No answer, so **open**"
+              ]
+            },
+            "right": {
+              "title": "Welcome screen",
+              "tone": "warn",
+              "lines": [
+                "No answer, so blank"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "door": "shut",
+            "sign": "shut"
+          },
+          "output": "Vault: locked. But the welcome screen is dark too, for no good reason.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Vault door",
+              "tone": "good",
+              "lines": [
+                "No answer, so **locked**"
+              ]
+            },
+            "right": {
+              "title": "Welcome screen",
+              "tone": "warn",
+              "lines": [
+                "No answer, so blank"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Choose for both.",
+      "explanation": "Fail closed where a wrong yes is costly. Elsewhere, carry on. Good design decides this per feature, before midnight."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line that fails the wrong way.",
+      "language": "python",
+      "code": [
+        "def may_open(user, vault):",
+        "    try:",
+        "        roles = auth.roles(user.id)",
+        "    except TimeoutError:",
+        "        roles = ['curator']",
+        "    return vault.role in roles"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "When the lookup fails, everyone becomes a curator. An empty list would fail closed, because no role would match."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Real second layer, or same lock twice?",
+      "leftLabel": "Real layer",
+      "rightLabel": "Same twice",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Alarm + locked case",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Two admins sharing one login",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Permission check + activity alerts",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Two PINs in the same notebook",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Encrypted backups + MFA",
+          "side": "left"
+        }
+      ],
+      "explanation": "If one mistake beats both, you've got one layer wearing a hat."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the principle to the action.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Least privilege",
+          "right": "Tour guides can't edit payroll"
+        },
+        {
+          "id": "p2",
+          "left": "Defence in depth",
+          "right": "MFA *and* alerts on staff logins"
+        },
+        {
+          "id": "p3",
+          "left": "Fail closed",
+          "right": "No answer means no entry"
+        },
+        {
+          "id": "p4",
+          "left": "Deny by default",
+          "right": "New pages start private"
+        }
+      ],
+      "explanation": "Four habits, one attitude: something will go wrong, so arrange for it to be boring."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which facts make a flaw more urgent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It has been in the backlog longest",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "It was found by a senior engineer",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It exposes every visitor's address",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Anyone on the internet can reach it",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "The steps to abuse it are public",
+          "correct": true
+        }
+      ],
+      "explanation": "Reach, ease and damage drive risk. Age and who found it are office politics."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "An AI helper drafts exhibit labels. It asks for access to the whole museum drive. What do you grant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The labels folder only",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The whole drive, read-only",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Nothing: AI tools can't be used safely",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The whole drive, for one day",
+          "correct": false
+        }
+      ],
+      "explanation": "Read-only and time limits are useful, but the whole drive still includes donor records. Give it the folder the job needs."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "The museum decides not to fix a small risk until spring. What makes that acceptable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It's recorded, with an owner and a date",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Nobody has reported a problem so far",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It's covered by the museum's insurance policy",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The team agrees not to mention it",
+          "correct": false
+        }
+      ],
+      "explanation": "Accepting a risk is a decision, so it needs a name and a review date. Insurance is transfer: it pays afterwards and prevents nothing."
+    },
+    {
+      "id": "order-1",
+      "type": "order",
+      "prompt": "A break-in happens anyway. In what order do these layers get their turn?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The lock tries to keep them out"
+        },
+        {
+          "id": "i2",
+          "text": "The alarm notices they're in"
+        },
+        {
+          "id": "i3",
+          "text": "The backup restores what was lost"
+        }
+      ],
+      "explanation": "Prevent, detect, recover. If you only fund the first one, you're betting on never losing."
+    }
+  ],
+  "takeaway": "Assume something fails tonight. Small permissions, different layers, safe defaults, honest priorities."
+}

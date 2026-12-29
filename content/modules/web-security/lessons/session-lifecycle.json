@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "session-lifecycle",
+  "kind": "lesson",
+  "title": "New ticket, please",
+  "goal": "You'll be able to handle sessions safely from login through to logout.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "The planted ticket",
+      "body": "Here's a sneaky one. An attacker gets *their* session ID into your browser before you log in. You log in. If the site keeps the same ID, the attacker's ticket is now logged in as you. That's **session fixation**.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Attacker plants ID 42",
+            "detail": "in your browser",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "label": "You log in",
+            "detail": "the site keeps ID 42",
+            "icon": "🙂",
+            "tone": "warn"
+          },
+          {
+            "label": "Attacker uses 42",
+            "detail": "and they're you",
+            "icon": "🎭",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Log in without handing the attacker your account.",
+      "intro": "An attacker planted session ID 42 in your browser before you logged in. Choose what the site does.",
+      "controls": [
+        {
+          "id": "login",
+          "label": "At login, the site",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keeps the current ID"
+            },
+            {
+              "id": "newid",
+              "label": "Issues a new ID"
+            }
+          ]
+        },
+        {
+          "id": "old",
+          "label": "The old ID",
+          "options": [
+            {
+              "id": "stay",
+              "label": "Keeps working"
+            },
+            {
+              "id": "kill",
+              "label": "Is cancelled"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "login": "newid",
+            "old": "kill"
+          },
+          "output": "You: session 9fQ2.\nAttacker tries 42: \"Please log in.\"",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Attacker plants ID 42",
+                "detail": "It's in your browser",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "label": "You log in",
+                "detail": "You get `9fQ2`. 42 is cancelled",
+                "icon": "🙂",
+                "tone": "good"
+              },
+              {
+                "label": "Attacker tries 42",
+                "detail": "\"Please log in\"",
+                "icon": "🎭",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "login": "newid",
+            "old": "stay"
+          },
+          "output": "You: session 9fQ2. Attacker's 42 is still valid, though not logged in as you.\nBetter, but why leave it lying around?",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Attacker plants ID 42",
+                "detail": "It's in your browser",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "label": "You log in",
+                "detail": "You get `9fQ2`. 42 stays valid",
+                "icon": "🙂",
+                "tone": "warn"
+              },
+              {
+                "label": "Attacker tries 42",
+                "detail": "A valid session, but not yours",
+                "icon": "🎭",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "login": "keep"
+          },
+          "output": "They never needed your password.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Attacker plants ID 42",
+                "detail": "It's in your browser",
+                "icon": "😈",
+                "tone": "bad"
+              },
+              {
+                "label": "You log in",
+                "detail": "42 is now logged in as you",
+                "icon": "🙂",
+                "tone": "bad"
+              },
+              {
+                "label": "Attacker tries 42",
+                "detail": "\"Welcome back!\"",
+                "icon": "🎭",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Choose both.",
+      "explanation": "A new ID at login makes a planted one worthless. Do it whenever someone's powers change, such as becoming an admin or changing their password."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Clicking \"log out\" deletes the cookie from the browser, and nothing else. What's the problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The browser may put the cookie back",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The user's password is still saved",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The server will run out of cookies",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A stolen copy of the ID still works",
+          "correct": true
+        }
+      ],
+      "explanation": "Deleting your own ticket doesn't cancel the attacker's copy. Logout has to cancel the session on the *server*.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "browser cookie:   (empty)",
+          "",
+          "server sessions:",
+          "  9fQ2 -> raj",
+          "  k81T -> ana"
+        ],
+        "caption": "A moment after Raj logs out"
+      }
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Tickets should expire",
+      "body": "**Idle timeout**: ends after a while with no activity.\n**Absolute timeout**: ends after a maximum time, busy or not.\n\nShorter is safer but more annoying. A bank might use minutes, a dog-walking app days. Always enforce it on the server."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "When should the site cancel or replace the session?",
+      "leftLabel": "Now",
+      "rightLabel": "No need",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Password was reset after a break-in",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Account becomes an admin",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "User clicks log out",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "User logs in",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "User changes to dark mode",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "User opens a second tab",
+          "side": "right"
+        }
+      ],
+      "explanation": "Anything that changes *who you are* or *what you can do* deserves a fresh ticket. Wallpaper doesn't."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Raj thinks someone is in his account, so he changes his password. The intruder is still there. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The new password was too short",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Password changes take a day to work",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Their session wasn't ended",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "They can see the password in the cookie",
+          "correct": false
+        }
+      ],
+      "explanation": "The intruder already has a ticket, and tickets don't need a password. Offer \"log out everywhere\", or do it automatically after a suspected break-in."
+    },
+    {
+      "id": "order-1",
+      "type": "order",
+      "prompt": "A user logs in. Put the server's work in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Check the password"
+        },
+        {
+          "id": "i2",
+          "text": "Check the second factor"
+        },
+        {
+          "id": "i3",
+          "text": "Swap the old session for a new one"
+        },
+        {
+          "id": "i4",
+          "text": "Send the new ID in a protected cookie"
+        }
+      ],
+      "explanation": "Prove who it is first, fully. Only then swap whatever ticket they arrived with for a fresh one. A new session before the second factor would let half a login through."
+    }
+  ],
+  "takeaway": "Test your own logout: copy the session cookie, log out, then paste it back. You should *not* be logged in."
+}

@@ -1,0 +1,128 @@
+.player { display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto; }
+.player-top { display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 12px 6px 6px; }
+.bulbs { flex: 1; position: relative; display: flex; justify-content: space-between; align-items: center; height: 24px; }
+.bulbs::before { content: ''; position: absolute; inset: 11px 4px auto; height: 2px; background: var(--edge); }
+.bulbs i { position: relative; width: 13px; height: 16px; border-radius: 50% 50% 46% 46%; background: var(--surface-2); border: 2px solid var(--edge); transition: background-color 0.3s, box-shadow 0.3s; }
+.bulbs i.is-lit { background: var(--lamp); border-color: var(--lamp-deep); box-shadow: 0 0 10px 3px var(--glow); }
+.combo { min-width: 46px; display: flex; justify-content: end; }
+.combo-pop { display: inline-flex; align-items: center; gap: 1px; font: 400 1.25rem var(--display); }
+.combo.is-hot .combo-pop { color: var(--lamp-text); }
+
+.player-main { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden auto; padding: 8px 16px 20px; overscroll-behavior: contain; }
+.player-tag { width: fit-content; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 700; color: var(--ink-2); }
+.player-tag.is-retry { color: var(--lamp-text); }
+.player-bottom { flex: none; position: relative; z-index: 1; }
+.action-bar { padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+.action-bar:empty, .action-bar[hidden] { display: none; }
+.action-note { text-align: center; font-weight: 700; color: var(--ink-2); padding: 6px; }
+
+/* The answer comes with its reason, so the reason gets the room. */
+.feedback { display: grid; gap: 12px; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--fb-bg); box-shadow: 0 -10px 34px rgb(8 6 24 / 0.22); }
+.feedback.is-right { --fb: var(--good); --fb-bg: var(--good-bg); }
+.feedback.is-wrong { --fb: var(--bad); --fb-bg: var(--bad-bg); }
+.feedback-top { display: flex; align-items: end; gap: 10px; }
+.feedback-top .bobbin { margin-top: -30px; }
+.feedback h2 { font: 400 1.375rem/1.15 var(--display); padding: 12px 0 5px; }
+.feedback-verdict { display: flex; align-items: center; gap: 5px; font: 750 0.9375rem/1.3 var(--text); color: var(--fb); }
+.feedback-text { max-height: 30dvh; overflow-y: auto; display: grid; gap: 8px; }
+.feedback-note { font-weight: 700; color: var(--fb); }
+
+.boss-banner { position: relative; display: flex; align-items: center; gap: 8px; margin: 2px 12px 8px; padding: 6px 12px 6px 6px; border-radius: 20px; background: radial-gradient(circle at 44px 50%, #5a479f, #2b2359 46%); color: #f6f1e4; }
+.boss-banner.is-gloat { background: radial-gradient(circle at 44px 50%, #7c2f4f, #38163a 56%); }
+.boss-banner.is-desperate { background: radial-gradient(circle at 44px 50%, #8a6420, #352a52 56%); }
+.boss-banner.is-beaten { background: radial-gradient(circle at 44px 50%, #ffc640, #5b4a2a 52%); }
+.boss-figure { position: relative; flex: none; margin: -6px 0 -2px; }
+.boss-banner .snuffer-smoke { stroke: #c2bbe0; }
+.boss-impact { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; background: #ffe39a; clip-path: polygon(50% 0, 61% 32%, 95% 18%, 72% 47%, 100% 68%, 64% 66%, 58% 100%, 43% 70%, 10% 88%, 30% 56%, 0 38%, 36% 36%); opacity: 0; }
+.boss-health { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.25; }
+.boss-health-track { position: relative; height: 12px; margin: 4px 0; border-radius: 6px; background: #15122e; overflow: hidden; }
+.boss-health-track span { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
+.boss-health-left { background: #f08a72; transition: width 0.25s ease-out; }
+.is-desperate .boss-health-left { background: #ffc640; }
+/* The lost piece stays for a moment, so the hit can be seen. */
+.boss-health-lost { background: #fff3dd; transition: width 0.7s 0.45s ease-in; }
+.boss-taunt { font-size: 0.875rem; font-style: italic; color: #d9d3f3; }
+.boss-shields { display: grid; justify-items: center; gap: 3px; }
+.boss-last { font-size: 0.8125rem; font-weight: 750; color: #ffc9bd; }
+.shields { display: flex; gap: 2px; }
+.shields > span { position: relative; }
+.shield-half { position: absolute; inset: 0; background: #8ccbff; opacity: 0; }
+.shield-half.is-left { clip-path: polygon(12% 14%, 50% 4%, 44% 40%, 56% 62%, 48% 96%, 14% 62%); }
+.shield-half.is-right { clip-path: polygon(50% 4%, 88% 14%, 86% 62%, 52% 96%, 58% 62%, 46% 40%); }
+/* One shield left: the dark creeps in from the edges. */
+.player.is-last-shield::before { content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 70px 14px light-dark(rgb(94 24 60 / 0.4), rgb(214 60 92 / 0.34)); }
+.is-last-shield .shields .is-up { color: #ff9b87; }
+.shields .is-up { color: #8ccbff; }
+.shields .is-broken { color: transparent; }
+.shields .is-broken .icon { stroke: #8f88bd; stroke-dasharray: 3 4; }
+
+.quit { display: flex; align-items: center; gap: 14px; }
+
+/* --- Endings --------------------------------------------------------------- */
+.complete, .boss-intro {
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  overflow-x: clip;
+}
+.complete-scene { position: relative; display: flex; align-items: end; justify-content: center; min-height: 150px; }
+.complete-scene > .bobbin { margin-left: -12px; }
+.complete-scene::before { content: ''; position: absolute; inset: -30px 0; background: radial-gradient(circle at 50% 50%, var(--glow), transparent 62%); }
+.complete.is-lost .complete-scene::before { display: none; }
+.complete-scene > * { position: relative; }
+.complete-scene > .sparks { position: absolute; }
+.complete h1, .boss-intro h1 { font: 400 1.875rem/1.15 var(--display); }
+.is-boss .complete-scene { min-height: 190px; }
+.relit { position: absolute !important; top: -4px; left: 0; right: 0; display: flex; justify-content: space-evenly; }
+.relit > span:nth-child(even) { margin-top: 12px; }
+.has-unlocks .complete-scene { min-height: 118px; }
+.has-unlocks.is-boss .complete-scene { min-height: 164px; }
+.has-unlocks h1 { font-size: 1.5rem; }
+.has-unlocks .complete-stars { margin: 8px 0 0; }
+
+.unlocks { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin-top: 12px; }
+.unlocks:has(li:nth-child(3)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.unlocks li:nth-child(odd):last-child:not(:first-child) { grid-column: 1 / -1; }
+.unlocks li { display: grid; justify-items: center; align-content: start; gap: 8px; }
+.unlocks.is-single li { grid-template-columns: auto minmax(0, max-content); justify-content: center; align-items: center; gap: 16px; text-align: left; }
+.medal { position: relative; display: grid; place-items: center; width: 84px; height: 84px; }
+/* Rays, then the disc, then what is on it. */
+.medal::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: repeating-conic-gradient(var(--glow) 0 12deg, transparent 12deg 30deg); -webkit-mask: radial-gradient(circle, #000 52%, transparent 72%); mask: radial-gradient(circle, #000 52%, transparent 72%); }
+.medal > span { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #fff0c2, #ffc640 48%, #e39512); box-shadow: inset 0 0 0 4px #fff3cf, inset 0 0 0 7px #c97f08, 0 5px 20px var(--glow); color: #2a1b00; font: 400 2.375rem/1 var(--display); }
+.unlock-text { display: grid; line-height: 1.25; }
+.unlock-text small { font-weight: 750; color: var(--lamp-text); }
+.unlock-text strong { font: 400 1.25rem/1.15 var(--display); }
+.unlock-text > span { font-size: 0.9375rem; color: var(--ink-2); }
+.complete-stars { display: flex; align-items: end; justify-content: center; gap: 4px; margin: 10px 0 4px; }
+.complete-numbers { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 16px; }
+.complete-numbers > div { padding: 4px 8px; }
+.complete-numbers > div + div { border-left: 1px solid var(--line); }
+.complete-numbers dt { color: var(--ink-2); font-weight: 650; font-size: 0.9375rem; }
+.complete-numbers dd { display: flex; align-items: center; justify-content: center; gap: 4px; font: 400 2rem/1.15 var(--display); }
+.complete-numbers .complete-detail { font: 500 0.875rem/1.3 var(--text); color: var(--ink-2); }
+.takeaway { text-align: left; padding: 16px 20px 18px; border-radius: 24px; background: #ffe3a1; color: #2a1b00; }
+.takeaway h2 { font: 400 1.125rem/1.2 var(--display); margin-bottom: 6px; padding-right: 40px; }
+.takeaway .inline-code { background: #fff6de; color: #4a2c00; }
+.extras { display: grid; margin-top: 10px; text-align: left; }
+.extras li { display: flex; align-items: center; gap: 12px; padding: 9px 4px; }
+.extras li + li { border-top: 1px solid var(--line); }
+.extras li > span { font-size: 1.625rem; width: 36px; text-align: center; }
+.extras strong, .extras small { display: block; }
+.extras small { color: var(--ink-2); }
+.page-actions { display: grid; gap: 8px; margin-top: auto; padding-top: 22px; }
+.complete .page-actions { position: sticky; bottom: 0; padding-bottom: 6px; background: linear-gradient(transparent, var(--bg) 20px); }
+.page-actions-row { display: flex; gap: 8px; }
+.lost-text { margin-top: 10px; color: var(--ink-2); }
+
+.boss-intro { position: relative; background: radial-gradient(circle at 50% 34%, #4a3b8f, #1d1840 62%); color: #f6f1e4; max-width: none; --mod-ink: #ffb3a2; }
+.boss-intro .icon-button { color: inherit; margin: -10px 0 0 -10px; }
+.boss-intro > p:not(.kicker) { max-width: 36ch; margin: 12px auto 0; }
+.boss-intro-scene { flex: 1; display: grid; place-content: center; justify-items: center; min-height: 260px; }
+.boss-intro-scene .bobbin { margin-top: -14px; }
+.boss-intro .bobbin-antenna .bobbin-line { stroke: #f3dfc0; }
+.boss-intro .snuffer-smoke { stroke: #c2bbe0; }
+.boss-intro .page-actions { width: 100%; max-width: 480px; margin-inline: auto; margin-top: 0; }

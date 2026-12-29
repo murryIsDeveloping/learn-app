@@ -1,0 +1,58 @@
+.bobbin, .snuffer, .lamp, .moon { overflow: visible; flex: none; }
+.bobbin-wing { fill: #f08a72; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.bobbin-wing-low { fill: #d56a68; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.bobbin-vein { fill: none; stroke: #b94e58; stroke-width: 3; stroke-linecap: round; }
+.bobbin-spot-ring { fill: #5b2b52; }
+.bobbin-spot { fill: #ffc640; }
+.bobbin-body { fill: #e6d5bd; stroke: #1b1838; stroke-width: 3; }
+.bobbin-stripe { fill: none; stroke: #a7846e; stroke-width: 6; stroke-linecap: round; }
+.bobbin-fur { fill: #fff3dd; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.bobbin-cheek { fill: #f9b19c; }
+.bobbin-dark { fill: #1b1838; }
+.bobbin-line { fill: none; stroke: #1b1838; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.bobbin-antenna .bobbin-line { stroke: light-dark(#5b4a63, #f3dfc0); }
+.bobbin-line.is-thin { stroke-width: 2.6; }
+.bobbin-pot { fill: #aab2d4; stroke: #1b1838; stroke-width: 3; }
+.bobbin-pot-rim { stroke: #1b1838; stroke-width: 7; stroke-linecap: round; }
+.bobbin-zzz { fill: none; stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.bobbin-flap { transform-origin: 92px 96px; }
+.bobbin-antenna { transform-origin: 88px 52px; transition: transform 0.4s var(--ease); }
+.is-oops .bobbin-antenna, .is-sad .bobbin-antenna { transform: rotate(-38deg); }
+.is-sleep .bobbin-antenna { transform: rotate(-24deg); }
+.is-cheer .bobbin-antenna { transform: rotate(10deg); }
+.is-brave .bobbin-antenna { transform: rotate(-22deg) translate(-6px, 4px); }
+.is-sad .bobbin-flap, .is-sleep .bobbin-flap { transform: rotate(-16deg) scaleX(0.82); }
+.is-cheer .bobbin-flap { transform: rotate(10deg); }
+
+.snuffer-handle { fill: none; stroke: #7c83ad; stroke-width: 11; stroke-linecap: round; }
+.snuffer-ring { fill: none; stroke: #7c83ad; stroke-width: 7; }
+.snuffer-bell { fill: #4a4a7d; stroke: #15122e; stroke-width: 3; stroke-linejoin: round; }
+.snuffer-shine { fill: none; stroke: #8288bd; stroke-width: 7; stroke-linecap: round; }
+.snuffer-rim { stroke: #8288bd; stroke-width: 9; stroke-linecap: round; }
+.snuffer-eye { fill: #ffe9a8; stroke: #15122e; stroke-width: 3; stroke-linejoin: round; }
+.snuffer-pupil { fill: #15122e; }
+.snuffer-face { fill: none; stroke: #ffe9a8; stroke-width: 5; stroke-linecap: round; }
+.snuffer-face.is-open { fill: #15122e; stroke-linejoin: round; }
+.snuffer-sweat { fill: #8ccbff; stroke: #15122e; stroke-width: 2; }
+.snuffer-smoke { fill: none; stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
+.snuffer-body { transform-origin: 100px 148px; }
+.snuffer.is-beaten .snuffer-body { transform: rotate(-16deg); }
+
+.lamp-metal { fill: #6d6a9b; stroke: #1b1838; stroke-width: 2; stroke-linejoin: round; }
+.lamp-metal-line { fill: none; stroke: #6d6a9b; stroke-width: 4; stroke-linecap: round; }
+.lamp-glass { fill: light-dark(#cfd2ea, #2d2857); stroke: light-dark(#5c5889, #8078b8); stroke-width: 2.4; }
+.lamp.is-lit .lamp-glass { fill: #ffdf8c; stroke: #a86a00; }
+.lamp.is-lit { filter: drop-shadow(0 0 13px var(--glow)) drop-shadow(0 0 4px var(--glow)); }
+.lamp-flame { fill: #ff7b2e; transform-origin: 32px 56px; }
+
+.moon-dark { fill: light-dark(#bfc3df, #2e2956); }
+.moon-light { fill: #ffdf8c; }
+.moon-craters { fill: rgb(120 90 60 / 0.16); }
+.moon { filter: drop-shadow(0 0 1px var(--edge)); }
+.moon.is-full { filter: drop-shadow(0 0 14px var(--glow)); }
+
+.sparks { position: absolute; left: 50%; top: 45%; pointer-events: none; }
+.spark { position: absolute; width: var(--size); height: var(--size); border-radius: 50%; background: var(--lamp); opacity: 0; animation: spark 1.3s var(--delay) cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+.spark.is-1 { background: #f08a72; border-radius: 0 60% 0 60%; }
+.spark.is-2 { background: #9a7bff; }
+.spark.is-3 { background: #6be6aa; border-radius: 0 60% 0 60%; }

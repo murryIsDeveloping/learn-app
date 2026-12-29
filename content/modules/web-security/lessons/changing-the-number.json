@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "id": "changing-the-number",
+  "kind": "lesson",
+  "title": "What if I type 1002?",
+  "goal": "You'll be able to find and fix the web's most common serious mistake.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "One digit, someone else's life",
+      "body": "Your Wagtime invoice is at `/invoices/1001`. What's at `/invoices/1002`? If the answer is \"Dana's invoice\", that's an **insecure direct object reference** (IDOR). Broken access control is number one in the OWASP Top 10:2025.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "GET /invoices/1001"
+          },
+          {
+            "kind": "success",
+            "text": "200  Your invoice"
+          },
+          {
+            "kind": "input",
+            "text": "GET /invoices/1002"
+          },
+          {
+            "kind": "error",
+            "text": "200  Dana, 4 Elm Road, £86"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Read an invoice that isn't yours.",
+      "intro": "You're testing Wagtime with permission and your own account. Your invoice is 1001.",
+      "controls": [
+        {
+          "id": "id",
+          "label": "Invoice number",
+          "options": [
+            {
+              "id": "a",
+              "label": "1001"
+            },
+            {
+              "id": "b",
+              "label": "1002"
+            },
+            {
+              "id": "c",
+              "label": "abc"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "label": "The server's lookup",
+          "options": [
+            {
+              "id": "bare",
+              "label": "WHERE id = $1"
+            },
+            {
+              "id": "own",
+              "label": "WHERE id = $1 AND owner = $2"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "id": "b",
+            "fix": "bare"
+          },
+          "output": "200 OK. Dana, 4 Elm Road, £86.\nNo clever payload. You added one.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Dana's invoice",
+                "icon": "🧾",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "1002",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "found it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "id": "b",
+            "fix": "own"
+          },
+          "output": "404 Not found.\nThe query only looks among your own invoices.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Dana's invoice",
+                "icon": "🧾",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "1002",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ not yours",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "c"
+          },
+          "output": "404 Not found.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Nothing",
+                "icon": "🧾",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "abc",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "id": "a"
+          },
+          "output": "200 OK. Your invoice, £42. Nothing wrong yet.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lookup",
+                "icon": "🔎",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Your invoice",
+                "icon": "🧾",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "1001",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "found it",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "200 OK. Your invoice, £42. Nothing wrong yet.",
+      "explanation": "The bare query is perfectly safe from SQL injection. It uses a placeholder! It just never asks whose invoice it is. In the fix, `$2` comes from the *session*, not the request."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line that finds the record without asking whose it is.",
+      "language": "javascript",
+      "code": [
+        "app.get('/invoices/:id', requireLogin,",
+        "  async (req, res) => {",
+        "    const me = req.session.userId;",
+        "    const inv = await db.invoices.find(req.params.id);",
+        "    if (!inv) return res.sendStatus(404);",
+        "    res.json(inv);",
+        "  });"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`me` is right there on line 3, unused. An unused user ID in a route is a lovely clue. The search should ask for this ID *and* this owner."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Someone suggests swapping 1001 for a long random ID like `f47ac10b-58cc...`. Does that fix it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, if the IDs are also encrypted",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "No, long IDs are easier to guess",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Yes, nobody could ever guess one that long",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "No, it only makes IDs harder to guess",
+          "correct": true
+        }
+      ],
+      "explanation": "IDs leak through links, screenshots, emails and logs. Random IDs are a decent extra layer, but whoever has one still gets in. The ownership check is the lock."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Your profile page sends `userId=7` with each request. Where else should a tester try changing an ID?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the JSON body",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "In a file download link",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "In the server's source code",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "In the URL path",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "In a hidden form field",
+          "correct": true
+        }
+      ],
+      "explanation": "Anything the browser sends can be edited, visible or not. The source code isn't theirs to change."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "You test with two accounts, Sam and Dana. Expected, or a bug?",
+      "leftLabel": "As expected",
+      "rightLabel": "That's a bug",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Dana gets a 404 for Sam's invoice",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Dana sees Sam's address in the JSON",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Sam lists Dana's dogs",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Sam cancels Dana's walk",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Sam opens Sam's invoice",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Sam gets a 403 for Dana's photo",
+          "side": "left"
+        }
+      ],
+      "explanation": "Both 403 and 404 are fine refusals. 404 gives away slightly less, as it doesn't confirm the thing exists. Two test accounts are the simplest way to catch this bug."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "The page only *shows* Dana's first name, but the JSON behind it includes her address. Is that a problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only if the address is out of date",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Yes, the browser received all of it",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "No, JSON isn't readable by people",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "No, users can't see it on the page",
+          "correct": false
+        }
+      ],
+      "explanation": "Anyone can open dev tools and read the reply. Send only what this user is allowed to see. Hiding it on screen is decoration.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "{",
+          "  \"firstName\": \"Dana\",",
+          "  \"address\": \"4 Elm Road\",",
+          "  \"dogs\": 2",
+          "}"
+        ],
+        "caption": "The reply behind the page"
+      }
+    }
+  ],
+  "takeaway": "Make two test accounts. Log in as one and request the other's records. It takes five minutes and finds real bugs."
+}

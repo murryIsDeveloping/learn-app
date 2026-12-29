@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 1,
+  "id": "untrusted-client-boss",
+  "kind": "boss",
+  "title": "Boss: The Pocket Hacker",
+  "goal": "You'll be able to find rules and secrets that trust the phone too much.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-boundary",
+      "type": "choice",
+      "prompt": "Where is the trust boundary between your app and your API?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "On the phone, once the app is installed",
+          "correct": false,
+          "feedback": "The phone belongs to somebody else."
+        },
+        {
+          "id": "o4",
+          "text": "At the login screen in the mobile app",
+          "correct": false,
+          "feedback": "That screen can be skipped entirely."
+        },
+        {
+          "id": "o1",
+          "text": "At the server, where requests arrive",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "At the app store, after it reviews the app",
+          "correct": false,
+          "feedback": "Review does not stop anyone changing the app later."
+        }
+      ],
+      "explanation": "Everything that arrives from outside is a claim, even if your own app usually sends it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "p",
+            "label": "Your app",
+            "icon": "📱"
+          },
+          {
+            "id": "x",
+            "label": "Internet",
+            "icon": "☁️"
+          },
+          {
+            "id": "s",
+            "label": "Your API",
+            "icon": "🖥️"
+          },
+          {
+            "id": "d",
+            "label": "Database",
+            "icon": "🗄️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "p",
+            "to": "x",
+            "label": "request",
+            "animated": true
+          },
+          {
+            "from": "x",
+            "to": "s",
+            "label": "request",
+            "animated": true
+          },
+          {
+            "from": "s",
+            "to": "d",
+            "label": "query",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-secret",
+      "type": "swipe",
+      "prompt": "You find these in an app package. Shrug or panic?",
+      "leftLabel": "Panic",
+      "rightLabel": "Shrug",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "A staff login",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A signing key for tokens",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A publishable payment key",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The API's web address",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "A cloud storage secret key",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask what a stranger could do with it. Addresses and publishable keys are designed to be seen."
+    },
+    {
+      "id": "b-code",
+      "type": "spot",
+      "prompt": "Server code. Tap the two lines that trust the phone.",
+      "language": "javascript",
+      "code": [
+        "app.post('/rewards', requireLogin, async (req, res) => {",
+        "  const userId = req.body.userId;",
+        "  const user = await users.find(userId);",
+        "  const points = req.body.pointsEarned;",
+        "  if (!user) return res.sendStatus(404);",
+        "  await rewards.add(user.id, points);",
+        "  res.sendStatus(201);",
+        "});"
+      ],
+      "targets": [
+        2,
+        4
+      ],
+      "explanation": "The caller picks who gets points, and how many. Take the user from the session, and work out the points on the server from what really happened."
+    },
+    {
+      "id": "b-trial",
+      "type": "simulate",
+      "prompt": "PawPal's free trial keeps being reused. Find the fix that stops people resetting it.",
+      "intro": "A cheeky user reinstalls the app, changes the clock, and tries again.",
+      "controls": [
+        {
+          "id": "where",
+          "label": "Trial date stored",
+          "options": [
+            {
+              "id": "prefs",
+              "label": "In app storage"
+            },
+            {
+              "id": "key",
+              "label": "In the Keychain"
+            },
+            {
+              "id": "acct",
+              "label": "On the server"
+            }
+          ]
+        },
+        {
+          "id": "clock",
+          "label": "Clock used",
+          "options": [
+            {
+              "id": "phone",
+              "label": "The phone's"
+            },
+            {
+              "id": "srv",
+              "label": "The server's"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "where": "prefs"
+          },
+          "output": "Reinstalled. The storage is empty. \"Welcome! Enjoy your free trial!\" Again.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Start date",
+              "tone": "bad",
+              "lines": [
+                "Wiped by the reinstall"
+              ]
+            },
+            "right": {
+              "title": "Free trial",
+              "tone": "bad",
+              "lines": [
+                "Starts again"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "key"
+          },
+          "output": "This may survive a reinstall. A new phone, or a bit of tampering, does not have it. Trial number four begins.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Start date",
+              "tone": "warn",
+              "lines": [
+                "Missing on a new phone"
+              ]
+            },
+            "right": {
+              "title": "Free trial",
+              "tone": "bad",
+              "lines": [
+                "Starts again"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "acct",
+            "clock": "phone"
+          },
+          "output": "The start date is safe. So the user sets the phone back to June. It is always June.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Start date",
+              "tone": "good",
+              "lines": [
+                "Safe on the server"
+              ]
+            },
+            "right": {
+              "title": "Free trial",
+              "tone": "bad",
+              "lines": [
+                "Never ends. It is always June"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "where": "acct",
+            "clock": "srv"
+          },
+          "output": "Trial ended on 3 June. The server says so, and it owns the calendar.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Start date",
+              "tone": "good",
+              "lines": [
+                "Safe on the server"
+              ]
+            },
+            "right": {
+              "title": "Free trial",
+              "tone": "good",
+              "lines": [
+                "Over, by the server clock"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Both the fact and the clock need to live where the user cannot edit them. People can still make new accounts, so high-value trials need a second signal, such as a payment card."
+    },
+    {
+      "id": "b-words",
+      "type": "blank",
+      "prompt": "What can protect a rule in a mobile app? Fill the gaps.",
+      "template": "{{1}} makes code harder to read. {{2}} an app changes it while it runs. Only the {{3}} can enforce a rule.",
+      "answers": [
+        "Obfuscation",
+        "Hooking",
+        "server"
+      ],
+      "distractors": [
+        "app icon",
+        "Zipping"
+      ],
+      "code": false,
+      "explanation": "Friction is useful, and enforcement is something else. Know which one you are buying."
+    },
+    {
+      "id": "b-ai-key",
+      "type": "choice",
+      "prompt": "You must add an AI chat to your app by Friday. Which plan holds up?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "App calls your server, which holds the key",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Key in the app, scrambled with XOR",
+          "correct": false,
+          "feedback": "It has to be unscrambled to be used."
+        },
+        {
+          "id": "o4",
+          "text": "Key in the app, with a root check",
+          "correct": false,
+          "feedback": "Checks can be hooked. Strings can be read."
+        },
+        {
+          "id": "o3",
+          "text": "Key downloaded by the app at first start",
+          "correct": false,
+          "feedback": "Then it is on the phone, and in the traffic."
+        }
+      ],
+      "explanation": "If the key ever reaches the phone, the phone's owner can have it. A small server route also gives you limits for each user."
+    },
+    {
+      "id": "b-pairs",
+      "type": "match",
+      "prompt": "Match the attack to what stops it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Changing the price in a request",
+          "right": "Server looks up the price"
+        },
+        {
+          "id": "p2",
+          "left": "Hooking `isPremium()`",
+          "right": "Content sent only if paid"
+        },
+        {
+          "id": "p3",
+          "left": "Reading keys from the package",
+          "right": "Keys stay on the server"
+        }
+      ],
+      "explanation": "All three have the same answer, really: the decision and the valuable thing stay at home."
+    },
+    {
+      "id": "b-report",
+      "type": "scenario",
+      "prompt": "An email arrives: \"Hi, I found your payment secret key in your Android app. I haven't used it.\"",
+      "start": "mail",
+      "nodes": [
+        {
+          "id": "mail",
+          "text": "It includes the first eight characters. They match.",
+          "choices": [
+            {
+              "text": "Ignore it, because this could be some kind of scam",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "The characters match. That is evidence."
+            },
+            {
+              "text": "Revoke the key and check how it has been used",
+              "next": "next",
+              "quality": "good",
+              "feedback": "Stop the risk first, then look at the logs."
+            },
+            {
+              "text": "Reply with a legal threat to keep them quiet",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "They did you a favour. Others may have found it too."
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "text": "The key is dead. The logs show only your own calls. Old app versions can no longer take payments.",
+          "choices": [
+            {
+              "text": "Put a new key in the next version, better hidden",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "See you in the next email."
+            },
+            {
+              "text": "Move the payment call to your server, and thank them",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Fixed at the root. And you made a friend."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "A good day, somehow",
+          "text": "The key is on the server, and you now have a security contact page.",
+          "success": true
+        },
+        {
+          "id": "bad",
+          "title": "The next email is less polite",
+          "text": "The key is still out there, and other people can use `strings` as well.",
+          "success": false
+        }
+      ],
+      "explanation": "Treat reports as free testing. Then fix the design, not only the leak. A new key in the same place is the same bug with a new date."
+    }
+  ],
+  "takeaway": "Treat your app as a helpful stranger: listen to what it asks for, and never take its word on money or access."
+}

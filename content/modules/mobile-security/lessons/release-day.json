@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "id": "release-day",
+  "kind": "lesson",
+  "title": "Ship It, Then Sleep",
+  "goal": "You'll be able to check a release build and plan for the day it goes wrong.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "releases-stay",
+      "type": "concept",
+      "title": "You can't take it back",
+      "body": "Fix a bug on a website and everyone has it in minutes. Fix it in an app and some people will run the old version for *years*.\n\nSo check the real release build before it leaves. And build a way to retire old versions.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Latest",
+            "value": 62,
+            "tone": "good"
+          },
+          {
+            "label": "Previous",
+            "value": 25,
+            "tone": "neutral"
+          },
+          {
+            "label": "Ancient",
+            "value": 13,
+            "tone": "bad"
+          }
+        ],
+        "unit": "% of users",
+        "caption": "Made-up but familiar: who runs which version a month later"
+      }
+    },
+    {
+      "id": "manifest",
+      "type": "spot",
+      "prompt": "The release manifest. Tap the two lines to fix.",
+      "language": "xml",
+      "code": [
+        "<application",
+        "  android:label=\"PawPal\"",
+        "  android:debuggable=\"true\"",
+        "  android:usesCleartextTraffic=\"false\">",
+        "  <activity android:name=\".MainActivity\"",
+        "    android:exported=\"true\" />",
+        "  <activity android:name=\".AdminToolsActivity\"",
+        "    android:exported=\"true\" />",
+        "</application>"
+      ],
+      "targets": [
+        3,
+        8
+      ],
+      "explanation": "`debuggable` lets people attach a debugger to your app. And `exported` lets any other app open that admin screen. The main screen has to be exported, so the launcher can start it."
+    },
+    {
+      "id": "keys",
+      "type": "match",
+      "prompt": "With Play App Signing there are two keys. Match the facts.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "App signing key",
+          "right": "Google keeps it and signs what users get"
+        },
+        {
+          "id": "p2",
+          "left": "Upload key",
+          "right": "You keep it and sign what you send"
+        },
+        {
+          "id": "p3",
+          "left": "Lost upload key",
+          "right": "Ask Google to reset it"
+        },
+        {
+          "id": "p4",
+          "left": "Lost self-managed signing key",
+          "right": "No more updates to that app"
+        }
+      ],
+      "explanation": "A signature proves an update comes from the same developer. That is why losing the real signing key is so serious, and why keeping only an upload key is a relief."
+    },
+    {
+      "id": "release-check",
+      "type": "swipe",
+      "prompt": "Checking the release build: fine or fix first?",
+      "leftLabel": "Fix first",
+      "rightLabel": "Fine",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "The test server menu opens with five taps",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "The signing key is in the Git repo",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "The API address is visible in the app",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Login responses appear in the log",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Names are obfuscated and you kept the mapping file",
+          "side": "right"
+        }
+      ],
+      "explanation": "Hidden menus get found. Addresses are not secret. Keep the mapping file private but safe, because you need it to read crash reports."
+    },
+    {
+      "id": "bad-release",
+      "type": "scenario",
+      "prompt": "Tuesday, 09:10. Version 5.2 went out last night. It logs users' door codes to your crash tool.",
+      "start": "found",
+      "nodes": [
+        {
+          "id": "found",
+          "text": "About 20% of users have it. The rollout is still going.",
+          "choices": [
+            {
+              "text": "Stop the rollout and turn off crash uploads",
+              "next": "stopped",
+              "quality": "good",
+              "feedback": "No new victims, and no new data."
+            },
+            {
+              "text": "Let it finish, then fix it in the next release",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "You just multiplied it by five."
+            },
+            {
+              "text": "Delete version 5.2 from every user's phone",
+              "next": "nope",
+              "quality": "bad",
+              "feedback": "You can't. That's rather the point of this lesson."
+            }
+          ]
+        },
+        {
+          "id": "nope",
+          "text": "There is no button for that. It is 09:25, and 30% have it.",
+          "choices": [
+            {
+              "text": "Stop the rollout and turn off crash uploads",
+              "next": "stopped",
+              "quality": "ok",
+              "feedback": "Fifteen minutes late, but right."
+            },
+            {
+              "text": "Write a post asking people to uninstall it",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "Few will read it, and the data keeps coming."
+            }
+          ]
+        },
+        {
+          "id": "stopped",
+          "text": "A fixed 5.3 is ready. The leaked codes are still in the crash tool. 20% still run 5.2.",
+          "choices": [
+            {
+              "text": "Require 5.3, delete the reports, change the codes",
+              "next": "win",
+              "quality": "good",
+              "feedback": "You fixed the app, the data and the doors."
+            },
+            {
+              "text": "Release 5.3 and wait for people to update it",
+              "next": "bad",
+              "quality": "bad",
+              "feedback": "Some never will. And the codes still open doors."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Messy, but handled",
+          "text": "You also told your privacy lead, because door codes are personal. Good instinct.",
+          "success": true
+        },
+        {
+          "id": "bad",
+          "title": "It spreads",
+          "text": "More codes, more doors, and an old version that will not die.",
+          "success": false
+        }
+      ],
+      "explanation": "Three controls saved you: a staged rollout, a remote switch, and a minimum version. All of them had to exist *before* Tuesday.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "5.2, with the leak",
+            "value": 20
+          },
+          {
+            "label": "Older versions",
+            "value": 80
+          }
+        ],
+        "unit": "% of users",
+        "caption": "09:10, and still rolling out"
+      }
+    },
+    {
+      "id": "min-version",
+      "type": "choice",
+      "prompt": "Where should the \"minimum supported version\" rule be enforced?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "In the app only, with a pop-up that can be closed",
+          "correct": false,
+          "feedback": "People close pop-ups. It is what they do best."
+        },
+        {
+          "id": "o1",
+          "text": "On the server, with a friendly screen in the app",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "In the store listing, under \"What's new\"",
+          "correct": false,
+          "feedback": "Nobody has ever read that."
+        },
+        {
+          "id": "o4",
+          "text": "Nowhere, because old versions update by themselves",
+          "correct": false,
+          "feedback": "Some phones have updates turned off."
+        }
+      ],
+      "explanation": "The server refuses requests from versions you've retired, and the app explains what to do. A modified app can lie about its version, so this helps honest users. It isn't an access control."
+    }
+  ],
+  "takeaway": "Add an \"update required\" screen to your app now, while you don't need it. The day you do, it's too late to add."
+}

@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "id": "mobile-security",
+  "title": "Mobile App Security",
+  "tagline": "Your app lives in a stranger's pocket.",
+  "description": "Take apart a dog-walking app, then put it back together safely. Tampering, storage, Wi-Fi tricks, sneaky links and release day, for Android and iOS.",
+  "icon": "📱",
+  "color": "teal",
+  "category": "Cybersecurity",
+  "order": 40,
+  "prerequisites": [
+    "security-foundations"
+  ],
+  "units": [
+    {
+      "id": "untrusted-client",
+      "title": "In a Stranger's Pocket",
+      "description": "Tamper with requests, unzip the app and flip its switches. Learn what must stay on the server.",
+      "icon": "🕵️",
+      "lessons": [
+        "client-is-untrusted",
+        "no-secrets-in-apps",
+        "reverse-engineering"
+      ],
+      "boss": "untrusted-client-boss"
+    },
+    {
+      "id": "data-on-device",
+      "title": "The Lost Phone",
+      "description": "Safe drawers, real locks, and the side doors that everyone forgets.",
+      "icon": "🔐",
+      "lessons": [
+        "storage-choices",
+        "keystore-biometrics",
+        "leaky-places"
+      ],
+      "boss": "device-data-boss"
+    },
+    {
+      "id": "ways-in",
+      "title": "Wires, Links and Windows",
+      "description": "Bad Wi-Fi, borrowed links and web pages inside your app.",
+      "icon": "📡",
+      "lessons": [
+        "safe-transport",
+        "pinning-tradeoffs",
+        "deep-links",
+        "webview-traps"
+      ],
+      "boss": "connections-boss"
+    },
+    {
+      "id": "ship-and-survive",
+      "title": "Ship and Survive",
+      "description": "Sign-in, SDKs, attestation, and a release you can still control afterwards.",
+      "icon": "🚀",
+      "lessons": [
+        "mobile-login",
+        "sdks-and-permissions",
+        "app-attestation",
+        "release-day"
+      ],
+      "boss": "ship-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Client",
+      "definition": "The part of a system that the user holds. For mobile, that is the app on the phone."
+    },
+    {
+      "term": "Intercepting proxy",
+      "definition": "A tool that sits between an app and its server so that a tester can see and change traffic."
+    },
+    {
+      "term": "Static analysis",
+      "definition": "Studying an app without running it."
+    },
+    {
+      "term": "Dynamic analysis",
+      "definition": "Studying or changing an app while it runs."
+    },
+    {
+      "term": "Hooking",
+      "definition": "Replacing or wrapping a function in a running app, to watch it or change its result."
+    },
+    {
+      "term": "Obfuscation",
+      "definition": "Making code harder to read. It slows people down, but it does not hide secrets."
+    },
+    {
+      "term": "Rooting or jailbreaking",
+      "definition": "Removing the system's limits on a phone, which gives the owner full control."
+    },
+    {
+      "term": "Sandbox",
+      "definition": "The private area that the system gives each app."
+    },
+    {
+      "term": "Keychain",
+      "definition": "Apple's secure storage for small secrets such as tokens."
+    },
+    {
+      "term": "Android Keystore",
+      "definition": "A system service that holds keys an app can use but not extract."
+    },
+    {
+      "term": "Secure Enclave",
+      "definition": "A separate processor in Apple devices that protects keys and biometric data."
+    },
+    {
+      "term": "CryptoObject",
+      "definition": "The Android object that links a biometric check to one use of a key."
+    },
+    {
+      "term": "TLS",
+      "definition": "The protection behind HTTPS. It encrypts traffic and proves the server's identity."
+    },
+    {
+      "term": "App Transport Security",
+      "definition": "The iOS feature that requires secure connections by default."
+    },
+    {
+      "term": "Certificate pinning",
+      "definition": "Accepting only specific keys for a server, not every trusted certificate."
+    },
+    {
+      "term": "Certificate transparency",
+      "definition": "Public logs of issued certificates, which make fakes easier to spot."
+    },
+    {
+      "term": "Deep link",
+      "definition": "A link that opens a particular place in an app."
+    },
+    {
+      "term": "App Link or Universal Link",
+      "definition": "An https link that the system has checked belongs to a certain app."
+    },
+    {
+      "term": "WebView",
+      "definition": "A browser component inside an app."
+    },
+    {
+      "term": "Native bridge",
+      "definition": "A connection that lets a web page call an app's own code."
+    },
+    {
+      "term": "PKCE",
+      "definition": "Proof Key for Code Exchange. It makes a stolen login code useless on its own."
+    },
+    {
+      "term": "SDK",
+      "definition": "Software Development Kit. Third-party code you build into your app."
+    },
+    {
+      "term": "Attestation",
+      "definition": "A signed statement from the platform about the app and device making a request."
+    },
+    {
+      "term": "Exported component",
+      "definition": "An Android screen or service that other apps may open."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP MASVS: Mobile Application Security Verification Standard",
+      "url": "https://mas.owasp.org/MASVS/"
+    },
+    {
+      "title": "OWASP MASTG: Obfuscation",
+      "url": "https://mas.owasp.org/MASTG/knowledge/android/MASVS-RESILIENCE/MASTG-KNOW-0033/"
+    },
+    {
+      "title": "OWASP MASTG: Cryptographic binding for biometrics",
+      "url": "https://mas.owasp.org/MASTG/best-practices/MASTG-BEST-0036/"
+    },
+    {
+      "title": "OWASP MASTG: Universal Links",
+      "url": "https://mas.owasp.org/MASTG/knowledge/ios/MASVS-PLATFORM/MASTG-KNOW-0080/"
+    },
+    {
+      "title": "OWASP MASWE-0004: Sensitive data hardcoded in the app package",
+      "url": "https://mas.owasp.org/MASWE/MASVS-STORAGE/MASWE-0004/"
+    },
+    {
+      "title": "Android: Jetpack Security releases (deprecation)",
+      "url": "https://developer.android.com/jetpack/androidx/releases/security"
+    },
+    {
+      "title": "Android: Security with network protocols",
+      "url": "https://developer.android.com/privacy-and-security/security-ssl"
+    },
+    {
+      "title": "Android: Network security configuration",
+      "url": "https://developer.android.com/privacy-and-security/security-config"
+    },
+    {
+      "title": "Android: Security recommendations for backups",
+      "url": "https://developer.android.com/privacy-and-security/risks/backup-best-practices"
+    },
+    {
+      "title": "Android: Secure clipboard handling",
+      "url": "https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling"
+    },
+    {
+      "title": "Android: Secure sensitive activities",
+      "url": "https://developer.android.com/security/fraud-prevention/activities"
+    },
+    {
+      "title": "Android: Unsafe use of deep links",
+      "url": "https://developer.android.com/privacy-and-security/risks/unsafe-use-of-deeplinks"
+    },
+    {
+      "title": "Android: Unsafe URI loading in WebViews",
+      "url": "https://developer.android.com/privacy-and-security/risks/unsafe-uri-loading"
+    },
+    {
+      "title": "Android: WebView native bridges",
+      "url": "https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges"
+    },
+    {
+      "title": "Android: WebView unsafe file inclusion",
+      "url": "https://developer.android.com/privacy-and-security/risks/webview-unsafe-file-inclusion"
+    },
+    {
+      "title": "Android: Play Integrity API overview",
+      "url": "https://developer.android.com/google/play/integrity/overview"
+    },
+    {
+      "title": "Android: android:debuggable",
+      "url": "https://developer.android.com/privacy-and-security/risks/android-debuggable"
+    },
+    {
+      "title": "Android: android:exported",
+      "url": "https://developer.android.com/privacy-and-security/risks/android-exported"
+    },
+    {
+      "title": "Google Play: Use Play App Signing",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9842756"
+    },
+    {
+      "title": "Apple: Restricting keychain item accessibility",
+      "url": "https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility"
+    },
+    {
+      "title": "Apple: Preventing insecure network connections",
+      "url": "https://developer.apple.com/documentation/security/preventing-insecure-network-connections"
+    },
+    {
+      "title": "Apple: Establishing your app's integrity (App Attest)",
+      "url": "https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity"
+    },
+    {
+      "title": "Apple: Third-party SDK requirements",
+      "url": "https://developer.apple.com/support/third-party-SDK-requirements/"
+    },
+    {
+      "title": "RFC 8252: OAuth 2.0 for Native Apps",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8252"
+    }
+  ]
+}

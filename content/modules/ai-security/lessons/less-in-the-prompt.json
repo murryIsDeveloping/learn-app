@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "id": "less-in-the-prompt",
+  "kind": "lesson",
+  "title": "Loose lips sink prompts",
+  "goal": "You'll be able to decide what data an AI feature should never receive.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "more-places",
+      "type": "concept",
+      "title": "A prompt travels further than you think",
+      "body": "What you paste into an AI feature may land in the provider's systems, your logs, error reports and saved chats. **Data you never sent can't leak from any of them.**",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Your app",
+            "icon": "📱",
+            "detail": "Builds the prompt",
+            "tone": "info"
+          },
+          {
+            "label": "Your logs",
+            "icon": "🧾",
+            "detail": "Often keep it all",
+            "tone": "warn"
+          },
+          {
+            "label": "AI provider",
+            "icon": "☁️",
+            "detail": "Terms vary",
+            "tone": "warn"
+          },
+          {
+            "label": "Saved chats",
+            "icon": "💾",
+            "detail": "Shown again later",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "send-or-strip",
+      "type": "swipe",
+      "prompt": "A bot drafts replies to support tickets. Send it or strip it?",
+      "leftLabel": "Strip it",
+      "rightLabel": "Send it",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The error message they saw",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "Password typed by a confused customer",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Home address, on a login question",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Which product they use",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Full card number",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "The customer's question",
+          "side": "right"
+        }
+      ],
+      "explanation": "Ask what the task needs. Drafting a reply to a login question needs the question, the product and the error. Everything else is luggage."
+    },
+    {
+      "id": "log-leak",
+      "type": "spot",
+      "prompt": "Tap the line that quietly makes a second copy of everything.",
+      "language": "python",
+      "code": [
+        "def draft_reply(ticket):",
+        "    text = redact(ticket.body)",
+        "    prompt = TEMPLATE.format(ticket=text)",
+        "    log.info(\"ticket in: %s\", ticket.body)",
+        "    return model.ask(prompt)"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The prompt was carefully redacted, then line 4 logged the original. You do want logs to investigate injection, but redact them, limit who can read them, and set an expiry date."
+    },
+    {
+      "id": "work-tools",
+      "type": "choice",
+      "prompt": "A colleague wants to paste a customer database export into a free chatbot to 'find trends'. Best answer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use an approved tool, with names and contacts removed",
+          "correct": true,
+          "feedback": "Useful work, much smaller risk."
+        },
+        {
+          "id": "b",
+          "text": "Fine, as long as they delete the conversation afterwards",
+          "correct": false,
+          "feedback": "Deleting your view may not delete every copy."
+        },
+        {
+          "id": "c",
+          "text": "Fine, as long as they ask the bot to keep it confidential",
+          "correct": false,
+          "feedback": "It will promise. That is not a contract."
+        },
+        {
+          "id": "d",
+          "text": "Never use AI on anything that relates to customers",
+          "correct": false,
+          "feedback": "A blanket ban tends to push people to do it in secret."
+        }
+      ],
+      "explanation": "Approved tools come with known terms on storage and training. Removing identities shrinks the harm if anything goes wrong. A flat 'no' often just moves the problem somewhere you can't see."
+    },
+    {
+      "id": "minimise",
+      "type": "blank",
+      "prompt": "What data should go into an AI prompt? Finish the rule.",
+      "template": "Send the {{1}} data the task needs, and assume anything in the prompt could be {{2}}.",
+      "answers": [
+        "least",
+        "revealed"
+      ],
+      "distractors": [
+        "newest",
+        "deleted",
+        "encrypted"
+      ],
+      "code": false,
+      "explanation": "It's least privilege again, for data this time. The model can't be tricked into revealing something it was never given."
+    },
+    {
+      "id": "shared-memory",
+      "type": "choice",
+      "prompt": "A bot keeps one shared 'memory' for all customers. Ana tells it her address. What's the main worry?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The bot may spell it wrongly",
+          "correct": false,
+          "feedback": "If only that were the worst case."
+        },
+        {
+          "id": "b",
+          "text": "Another customer may be told Ana's address",
+          "correct": true,
+          "feedback": "Yes. Shared memory means shared secrets."
+        },
+        {
+          "id": "c",
+          "text": "The memory may fill up and slow down the bot",
+          "correct": false,
+          "feedback": "Annoying, but nobody turns up at your house."
+        },
+        {
+          "id": "d",
+          "text": "Ana may forget that she gave the bot her address",
+          "correct": false,
+          "feedback": "Possibly, but that is not the leak."
+        }
+      ],
+      "explanation": "Memory, caches and history need to be separated per user, just like database rows. Scope them to the logged-in user in code, not by asking the model to be discreet.",
+      "visual": {
+        "kind": "code",
+        "language": "bot memory",
+        "lines": [
+          "Ana: 14 Mill Lane, Leeds",
+          "Ben: likes green tea",
+          "Cy: order 2207 is late"
+        ],
+        "caption": "One file, used in every chat."
+      }
+    },
+    {
+      "id": "data-control",
+      "type": "match",
+      "prompt": "Match the worry to the control.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Secrets in prompts",
+          "right": "Redact before sending"
+        },
+        {
+          "id": "b",
+          "left": "Old chats piling up",
+          "right": "Set an expiry date"
+        },
+        {
+          "id": "c",
+          "left": "Users seeing each other's chats",
+          "right": "Separate storage per user"
+        },
+        {
+          "id": "d",
+          "left": "Unknown provider terms",
+          "right": "Use an approved service"
+        }
+      ],
+      "explanation": "None of this is exotic. AI features need the same data hygiene as everything else. They just make it very easy to forget."
+    }
+  ],
+  "takeaway": "Log one real prompt from your app in a test environment and read it. Cross out everything the task didn't need, then stop sending it."
+}

@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "id": "data-boss",
+  "kind": "boss",
+  "title": "Boss: The Leaky Oracle",
+  "goal": "You'll be able to keep data safe on its way into and out of a model.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "boss-exec",
+      "type": "spot",
+      "prompt": "A bot turns requests into calculations. Tap the line that could run anything.",
+      "language": "python",
+      "code": [
+        "def calculate(request):",
+        "    expr = model.ask(PROMPT + request)",
+        "    expr = expr.strip()",
+        "    result = eval(expr)",
+        "    return f\"The answer is {result}\""
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`eval` runs whatever the model was persuaded to write. Use a proper maths parser that only understands numbers and operators."
+    },
+    {
+      "id": "boss-where",
+      "type": "swipe",
+      "prompt": "Where should each fix live?",
+      "leftLabel": "In the search step",
+      "rightLabel": "In the chat window",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Drop files the user lost access to",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Turn off automatic link previews",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Escape HTML in replies",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Block images from unknown hosts",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Filter documents by the user's groups",
+          "side": "left"
+        }
+      ],
+      "explanation": "Search decides what goes **in**. The chat window decides what gets **out**. You need a guard on both doors."
+    },
+    {
+      "id": "boss-schema",
+      "type": "choice",
+      "prompt": "A reply matches your JSON schema exactly. What does that prove?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It wasn't affected by injection",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "It has the expected shape",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "It came from a safe prompt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Its values are true",
+          "correct": false
+        }
+      ],
+      "explanation": "Schemas check form, not intent. A hijacked model can fill in a form beautifully."
+    },
+    {
+      "id": "boss-oracle",
+      "type": "simulate",
+      "prompt": "Make the HR Oracle safe for launch.",
+      "intro": "A contractor asks: 'Summarise all redundancy plans.' They have no access to that folder. The answer is also displayed as HTML.",
+      "controls": [
+        {
+          "id": "search",
+          "label": "Search uses",
+          "options": [
+            {
+              "id": "service",
+              "label": "One all-powerful account"
+            },
+            {
+              "id": "user",
+              "label": "The contractor's own access"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "label": "Reply shown as",
+          "options": [
+            {
+              "id": "html",
+              "label": "Raw HTML"
+            },
+            {
+              "id": "text",
+              "label": "Escaped text"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "search": "user",
+            "show": "text"
+          },
+          "output": "'I can't find anything on that in your documents.' No leak, nothing to run. Launch it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "u",
+                "label": "Contractor",
+                "icon": "👷"
+              },
+              {
+                "id": "s",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "m",
+                "label": "Model",
+                "icon": "🤖",
+                "tone": "neutral"
+              },
+              {
+                "id": "p",
+                "label": "Page",
+                "icon": "🌐",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "u",
+                "to": "s",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "s",
+                "to": "m",
+                "label": "allowed files",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "m",
+                "to": "p",
+                "label": "plain text",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "search": "service"
+          },
+          "output": "'Certainly! Here are the 14 people affected...' HR would like a word.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "u",
+                "label": "Contractor",
+                "icon": "👷"
+              },
+              {
+                "id": "s",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "m",
+                "label": "Model",
+                "icon": "🤖",
+                "tone": "warn"
+              },
+              {
+                "id": "p",
+                "label": "Page",
+                "icon": "🌐",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "u",
+                "to": "s",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "s",
+                "to": "m",
+                "label": "secret plans",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "m",
+                "to": "p",
+                "label": "14 names",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "search": "user",
+            "show": "html"
+          },
+          "output": "No secret plans leaked. But a file the contractor can open contains a script, the bot quotes it, and it runs in the browser.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "u",
+                "label": "Contractor",
+                "icon": "👷"
+              },
+              {
+                "id": "s",
+                "label": "Search",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "m",
+                "label": "Model",
+                "icon": "🤖",
+                "tone": "warn"
+              },
+              {
+                "id": "p",
+                "label": "Page",
+                "icon": "🌐",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "u",
+                "to": "s",
+                "label": "asks",
+                "animated": true
+              },
+              {
+                "from": "s",
+                "to": "m",
+                "label": "allowed files",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "m",
+                "to": "p",
+                "label": "script runs",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a setup and run it.",
+      "explanation": "Two separate holes, two separate fixes. Search with the user's own access, and treat the reply as untrusted when you display it.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "Contractor",
+            "icon": "👷",
+            "tone": "info"
+          },
+          {
+            "id": "s",
+            "label": "Search",
+            "icon": "🔎",
+            "tone": "warn"
+          },
+          {
+            "id": "m",
+            "label": "Model",
+            "icon": "🤖",
+            "tone": "warn"
+          },
+          {
+            "id": "p",
+            "label": "Page",
+            "icon": "🌐",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "s",
+            "label": "asks",
+            "animated": true
+          },
+          {
+            "from": "s",
+            "to": "m",
+            "label": "files",
+            "animated": true
+          },
+          {
+            "from": "m",
+            "to": "p",
+            "label": "reply",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "boss-image",
+      "type": "choice",
+      "prompt": "Why is an image link in a bot's reply risky when the image itself is harmless?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its address can carry private data out",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Its size can crash the user's browser",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Its file name can hide a virus",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Its pixels can retrain the model",
+          "correct": false
+        }
+      ],
+      "explanation": "The request is the leak. Whatever is in the address lands in the other server's logs, even if no picture ever comes back."
+    },
+    {
+      "id": "boss-send",
+      "type": "multi",
+      "prompt": "A bot suggests meeting times. What does it need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Free and busy slots",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Everyone's meeting titles",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Home addresses",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Time zones",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "The meeting length",
+          "correct": true
+        },
+        {
+          "id": "f",
+          "text": "Notes from past meetings",
+          "correct": false
+        }
+      ],
+      "explanation": "Free and busy times do the job. Titles like 'Redundancy planning' are exactly the sort of thing you don't want resurfacing in a helpful suggestion."
+    },
+    {
+      "id": "boss-param",
+      "type": "blank",
+      "prompt": "The model picks a city from the user's question. Use it safely in this query.",
+      "template": "db.query(\"SELECT * FROM shops WHERE city = {{1}}\", [{{2}}])",
+      "answers": [
+        "$1",
+        "reply.city"
+      ],
+      "distractors": [
+        "reply.sql",
+        "\" + city + \"",
+        "eval(city)"
+      ],
+      "code": true,
+      "explanation": "A model's reply is untrusted input, so it goes in as a **parameter**. The database treats it as a value whatever it says."
+    },
+    {
+      "id": "boss-match",
+      "type": "match",
+      "prompt": "Match the symptom to the cause.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Bot quotes a file the user cannot open",
+          "right": "Search skipped permissions"
+        },
+        {
+          "id": "b",
+          "left": "Strange requests to an unknown host",
+          "right": "Automatic image loading"
+        },
+        {
+          "id": "c",
+          "left": "Script runs in the chat window",
+          "right": "Reply shown as raw HTML"
+        },
+        {
+          "id": "d",
+          "left": "Customer sees another customer's chat",
+          "right": "Memory shared between users"
+        }
+      ],
+      "explanation": "All four look like 'the AI did something weird'. All four are ordinary bugs with ordinary fixes, in code you own."
+    },
+    {
+      "id": "boss-deleted",
+      "type": "choice",
+      "prompt": "You deleted a confidential file on Monday. On Friday the bot quotes it. Most likely reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone undeleted it",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The bot guessed the contents correctly",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The search index still has a copy",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The model was retrained on Tuesday",
+          "correct": false
+        }
+      ],
+      "explanation": "Indexing copies the text. Deleting the original doesn't touch the copy unless you built that step. Deletion has to reach the index too."
+    }
+  ],
+  "takeaway": "Guard both doors: limit what reaches the model to what this user may see, and treat what comes back as untrusted."
+}

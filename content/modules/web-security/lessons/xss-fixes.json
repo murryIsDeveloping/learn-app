@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "id": "xss-fixes",
+  "kind": "lesson",
+  "title": "Keep text as text",
+  "goal": "You'll be able to choose the right XSS fix for where the text ends up.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Say it, don't run it",
+      "body": "**Output encoding** swaps special characters for harmless versions when you put text on a page. The reader sees `<`. The browser never sees a tag. React, Vue, Angular and most template engines do it for you by default.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "You send",
+          "tone": "neutral",
+          "lines": [
+            "`&lt;b&gt;hi&lt;/b&gt;`"
+          ]
+        },
+        "right": {
+          "title": "Reader sees",
+          "tone": "good",
+          "lines": [
+            "`<b>hi</b>`",
+            "as plain characters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Why encode when *showing* text instead of cleaning it when it's *saved*?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Databases can't store encoded text",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Cleaning on save is far too slow for a busy site",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Attackers can't reach the output code",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The right encoding depends on where it's shown",
+          "correct": true
+        }
+      ],
+      "explanation": "The same name might land in HTML, a URL and a CSV file. Each needs different treatment, and at save time you can't know. Store the original and encode at the exit."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match where the text goes to the right treatment.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Between HTML tags",
+          "right": "HTML-encode it"
+        },
+        {
+          "id": "p2",
+          "left": "In a URL's `?q=` value",
+          "right": "`encodeURIComponent`"
+        },
+        {
+          "id": "p3",
+          "left": "A comment with bold and links",
+          "right": "Run it through a sanitiser"
+        },
+        {
+          "id": "p4",
+          "left": "In a link's `href`",
+          "right": "Allow only `https:` and friends"
+        }
+      ],
+      "explanation": "Encoding for the wrong place is like wearing a bike helmet in a swimming pool. Safety gear, wrong emergency."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "This React component encodes nearly everything. Two lines still let trouble in. Tap them.",
+      "language": "jsx",
+      "code": [
+        "function Profile({ user }) {",
+        "  return (",
+        "   <div>",
+        "    <h1>{user.name}</h1>",
+        "    <a href={user.website}>Site</a>",
+        "    <p title={user.town}>{user.town}</p>",
+        "    <div dangerouslySetInnerHTML={{ __html: user.bio }}/>",
+        "   </div>",
+        "  );",
+        "}"
+      ],
+      "targets": [
+        5,
+        7
+      ],
+      "explanation": "`user.bio` goes in as raw HTML. And a `website` of `javascript:...` is a link that runs script. Newer React versions block those, but check the scheme yourself. The rest is encoded for you.",
+      "hint": "One is loudly labelled. The other is a link someone else wrote."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Let people write bold reviews, but not run script.",
+      "intro": "Wagtime wants formatting in reviews. Test your fix with a review that contains bold text *and* a nasty image tag.",
+      "controls": [
+        {
+          "id": "fix",
+          "label": "Before showing it",
+          "options": [
+            {
+              "id": "enc",
+              "label": "Encode everything"
+            },
+            {
+              "id": "block",
+              "label": "Remove \"<script>\""
+            },
+            {
+              "id": "san",
+              "label": "Use a sanitiser library"
+            },
+            {
+              "id": "none",
+              "label": "Do nothing"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fix": "san"
+          },
+          "output": "Bold kept, onerror gone.\nExactly what you wanted.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Page gets",
+              "tone": "good",
+              "lines": [
+                "`<b>Good dog</b>`",
+                "`<img src=\"x\">`"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "good",
+              "lines": [
+                "**Good dog**",
+                "A broken image"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "fix": "enc"
+          },
+          "output": "Safe! But readers see the tags, not bold text.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Page gets",
+              "tone": "good",
+              "lines": [
+                "`&lt;b&gt;Good dog...`"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "warn",
+              "lines": [
+                "`<b>Good dog</b>`",
+                "`<img src=x ...`"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fix": "block"
+          },
+          "output": "[ alert: 1 ]\nThe attack never used a script tag.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Page gets",
+              "tone": "bad",
+              "lines": [
+                "`<b>Good dog</b>`",
+                "`<img onerror=...>`"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "bad",
+              "lines": [
+                "**Good dog**",
+                "🔔 An alert box"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fix": "none"
+          },
+          "output": "[ alert: 1 ]\nWell, yes.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Page gets",
+              "tone": "bad",
+              "lines": [
+                "`<b>Good dog</b>`",
+                "`<img onerror=...>`"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "bad",
+              "lines": [
+                "**Good dog**",
+                "🔔 An alert box"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a fix.",
+      "explanation": "Encoding is right for plain text. When you truly need some HTML, a maintained sanitiser such as DOMPurify keeps the allowed tags and drops the rest. Don't write your own."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Good idea or trap?",
+      "leftLabel": "Good idea",
+      "rightLabel": "Trap",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Use `textContent` for plain text",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Edit the HTML after sanitising it",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Keep the sanitiser library up to date",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Leave the framework's encoding switched on",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Block the word `alert`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Write a sanitiser with one regex",
+          "side": "right"
+        }
+      ],
+      "explanation": "Changing HTML after it's been cleaned can make it dirty again. And attackers don't need `alert`: it's only the demo."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "The bio comes from *your own* database. Is it safe to show as raw HTML?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, the database is inside your boundary",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "No, a user typed it before it got there",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Yes, if the database is encrypted",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Yes, unless the page is public",
+          "correct": false
+        }
+      ],
+      "explanation": "Storing something doesn't make it trustworthy. That's exactly how stored XSS works: bad text waits patiently in a trusted place."
+    }
+  ],
+  "takeaway": "Default to your framework's encoding. If you need user HTML, sanitise it. Check the scheme on every user-supplied link."
+}

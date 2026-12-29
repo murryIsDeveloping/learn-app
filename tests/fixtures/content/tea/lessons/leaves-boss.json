@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "id": "leaves-boss",
+  "kind": "boss",
+  "title": "Tea ceremony",
+  "goal": "You'll be able to brew a decent cup.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "s1",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "choice",
+      "hint": "Think of `time`.",
+      "options": [
+        {
+          "id": "sour",
+          "text": "It tastes sour",
+          "correct": true,
+          "feedback": "Yes, too little came out."
+        },
+        {
+          "id": "bitter",
+          "text": "It tastes bitter",
+          "correct": false,
+          "feedback": "That is too much time."
+        },
+        {
+          "id": "same",
+          "text": "Nothing changes",
+          "correct": false
+        }
+      ],
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Short",
+          "tone": "warn",
+          "lines": [
+            "Sour",
+            "Thin"
+          ]
+        },
+        "right": {
+          "title": "Long",
+          "tone": "bad",
+          "lines": [
+            "Bitter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "multi",
+      "options": [
+        {
+          "id": "grind",
+          "text": "Grind size",
+          "correct": true
+        },
+        {
+          "id": "temp",
+          "text": "Water temperature",
+          "correct": true
+        },
+        {
+          "id": "mug",
+          "text": "Mug colour",
+          "correct": false
+        }
+      ],
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Fine",
+            "value": 9,
+            "tone": "good"
+          },
+          {
+            "label": "Coarse",
+            "value": 4
+          }
+        ],
+        "unit": "/10",
+        "caption": "Extraction speed"
+      }
+    },
+    {
+      "id": "s3",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "swipe",
+      "leftLabel": "Sour",
+      "rightLabel": "Bitter",
+      "cards": [
+        {
+          "id": "coarse",
+          "text": "Coarse grind",
+          "side": "left"
+        },
+        {
+          "id": "fine",
+          "text": "Fine grind",
+          "side": "right"
+        },
+        {
+          "id": "quick",
+          "text": "Brewed for 20 seconds",
+          "side": "left"
+        },
+        {
+          "id": "slow",
+          "text": "Brewed for 20 minutes",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "blank",
+      "template": "brew(grams={{1}}, water={{2}})",
+      "answers": [
+        "15",
+        "250"
+      ],
+      "distractors": [
+        "2",
+        "9000"
+      ],
+      "code": true,
+      "visual": {
+        "kind": "code",
+        "language": "python",
+        "lines": [
+          "dose = 15",
+          "",
+          "brew(dose)"
+        ],
+        "highlight": [
+          1,
+          3
+        ],
+        "caption": "A recipe"
+      }
+    },
+    {
+      "id": "s5",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "match",
+      "pairs": [
+        {
+          "id": "espresso",
+          "left": "Espresso",
+          "right": "Pressure"
+        },
+        {
+          "id": "filter",
+          "left": "Filter",
+          "right": "Gravity"
+        },
+        {
+          "id": "press",
+          "left": "French press",
+          "right": "Steeping"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "order",
+      "items": [
+        {
+          "id": "grind",
+          "text": "Grind the beans"
+        },
+        {
+          "id": "pour",
+          "text": "Pour the water"
+        },
+        {
+          "id": "drink",
+          "text": "Drink"
+        }
+      ],
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "0:00",
+            "detail": "Bloom",
+            "icon": "💧"
+          },
+          {
+            "label": "0:45",
+            "detail": "Pour",
+            "tone": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "spot",
+      "language": "python",
+      "code": [
+        "water = boil()",
+        "beans = None",
+        "brew(beans, water)"
+      ],
+      "targets": [
+        2
+      ],
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "brew"
+          },
+          {
+            "kind": "output",
+            "text": "heating"
+          },
+          {
+            "kind": "error",
+            "text": "no beans"
+          },
+          {
+            "kind": "success",
+            "text": "done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "scenario",
+      "start": "door",
+      "nodes": [
+        {
+          "id": "door",
+          "text": "A guest wants coffee.",
+          "choices": [
+            {
+              "text": "Ask how they like it",
+              "next": "taste",
+              "quality": "good",
+              "feedback": "Good start."
+            },
+            {
+              "text": "Hand over cold coffee",
+              "next": "sad",
+              "quality": "bad",
+              "feedback": "Ouch."
+            }
+          ]
+        },
+        {
+          "id": "taste",
+          "text": "They say \"not bitter\".",
+          "choices": [
+            {
+              "text": "Brew it shorter",
+              "next": "happy",
+              "quality": "good",
+              "feedback": "Right."
+            },
+            {
+              "text": "Brew it longer",
+              "next": "sad",
+              "quality": "bad",
+              "feedback": "More bitter."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "happy",
+          "title": "Happy guest",
+          "text": "They want a second cup.",
+          "success": true
+        },
+        {
+          "id": "sad",
+          "title": "Sad guest",
+          "text": "They ask for tea.",
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "simulate",
+      "intro": "Find a balanced cup.",
+      "controls": [
+        {
+          "id": "grind",
+          "label": "Grind",
+          "options": [
+            {
+              "id": "fine",
+              "label": "Fine"
+            },
+            {
+              "id": "coarse",
+              "label": "Coarse"
+            }
+          ]
+        },
+        {
+          "id": "time",
+          "label": "Time",
+          "options": [
+            {
+              "id": "short",
+              "label": "30 seconds"
+            },
+            {
+              "id": "long",
+              "label": "4 minutes"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "grind": "coarse",
+            "time": "long"
+          },
+          "output": "Balanced!",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "water",
+                "label": "Water",
+                "icon": "💧"
+              },
+              {
+                "id": "cup",
+                "label": "Cup",
+                "icon": "☕",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "water",
+                "to": "cup",
+                "label": "slowly",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "grind": "fine"
+          },
+          "output": "Bitter * very bitter *",
+          "success": false
+        }
+      ],
+      "defaultOutput": "Sour and thin."
+    }
+  ],
+  "takeaway": "Change one thing at a time."
+}

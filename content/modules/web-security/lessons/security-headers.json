@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "security-headers",
+  "kind": "lesson",
+  "title": "Tiny lines, free armour",
+  "goal": "You'll be able to choose the handful of response headers that are worth setting.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Notes to the browser",
+      "body": "Response headers can switch on protections the browser already has. They cost a line of config each. They won't fix a broken app, but they close off whole tricks. You've already met one: CSP."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "The invisible button",
+      "body": "A dodgy page loads *your* site in an invisible frame, right under a \"Win a puppy\" button. The visitor clicks. They've just pressed *your* delete button. That's **clickjacking**. The fix: tell browsers not to let others frame you.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "What they click",
+            "icon": "🐶",
+            "detail": "\"Win a puppy!\"",
+            "tone": "warn"
+          },
+          {
+            "label": "What's really there",
+            "icon": "👻",
+            "detail": "Your page: \"Delete account\"",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the header to its job.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "`Strict-Transport-Security`",
+          "right": "Always use HTTPS here"
+        },
+        {
+          "id": "p2",
+          "left": "`X-Content-Type-Options: nosniff`",
+          "right": "Don't guess file types"
+        },
+        {
+          "id": "p3",
+          "left": "CSP `frame-ancestors`",
+          "right": "Who may put us in a frame"
+        },
+        {
+          "id": "p4",
+          "left": "`Referrer-Policy`",
+          "right": "How much of our URL to share"
+        }
+      ],
+      "explanation": "`frame-ancestors` replaces the older `X-Frame-Options`. You'll often see both, to cover old browsers."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Stop the clickjack, but keep the partner's booking widget working.",
+      "intro": "`partner.example` shows Wagtime's booking page in a frame. `puppy-prizes.example` is up to no good.",
+      "controls": [
+        {
+          "id": "fa",
+          "label": "frame-ancestors",
+          "options": [
+            {
+              "id": "unset",
+              "label": "Not set"
+            },
+            {
+              "id": "none",
+              "label": "'none'"
+            },
+            {
+              "id": "self",
+              "label": "'self'"
+            },
+            {
+              "id": "part",
+              "label": "'self' https://partner.example"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fa": "part"
+          },
+          "output": "Everyone you invited, nobody you didn't. No puppies were real anyway.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Partner's page",
+              "tone": "good",
+              "lines": [
+                "Booking widget loads"
+              ]
+            },
+            "right": {
+              "title": "Puppy prizes",
+              "tone": "good",
+              "lines": [
+                "Blocked"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "fa": "unset"
+          },
+          "output": "Anyone can frame you. A visitor deletes their account and gets no puppy.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Partner's page",
+              "tone": "good",
+              "lines": [
+                "Booking widget loads"
+              ]
+            },
+            "right": {
+              "title": "Puppy prizes",
+              "tone": "bad",
+              "lines": [
+                "**Your page, invisible**"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fa": "none"
+          },
+          "output": "Nobody can frame you. The partner is phoning.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Partner's page",
+              "tone": "bad",
+              "lines": [
+                "**Empty box**"
+              ]
+            },
+            "right": {
+              "title": "Puppy prizes",
+              "tone": "good",
+              "lines": [
+                "Blocked"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fa": "self"
+          },
+          "output": "Only your own pages can frame you. The partner is phoning.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Partner's page",
+              "tone": "bad",
+              "lines": [
+                "**Empty box**"
+              ]
+            },
+            "right": {
+              "title": "Puppy prizes",
+              "tone": "good",
+              "lines": [
+                "Blocked"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a value.",
+      "explanation": "Start from `'none'`, then name the exceptions. `SameSite=Lax` or `Strict` cookies help too, because they aren't sent into other sites' frames. Treat that as the backup. `frame-ancestors` is the lock."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Your site redirects HTTP to HTTPS. Why add `Strict-Transport-Security` (HSTS) as well?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Redirects don't work on mobile phones",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "It makes the encryption stronger",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "HTTPS certificates need it to be valid",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "That first HTTP request can be hijacked",
+          "correct": true
+        }
+      ],
+      "explanation": "Someone on the café wifi can catch the plain request before your redirect arrives. After seeing HSTS once, the browser goes straight to HTTPS by itself."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "You're about to set HSTS for two years, including all subdomains. What should you check first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The site has no cookies",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The homepage loads in under a second",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Every user has a modern browser",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Every subdomain works over HTTPS",
+          "correct": true
+        }
+      ],
+      "explanation": "Browsers *remember*. If `old-wiki.wagtime.example` only speaks HTTP, it's unreachable for anyone who saw the header. Start with a short time, then extend it."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Tidy up these response headers.",
+      "leftLabel": "Keep or add",
+      "rightLabel": "Remove",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`Referrer-Policy: strict-origin-when-cross-origin`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "`X-Content-Type-Options: nosniff`",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "`Strict-Transport-Security`",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "`X-XSS-Protection: 1`",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "`Server: nginx/1.18.0`",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "`X-Powered-By: Express`",
+          "side": "right"
+        }
+      ],
+      "explanation": "`Server` and `X-Powered-By` just tell strangers what you run. `X-XSS-Protection` is outdated, browsers dropped it, and OWASP says not to use it. CSP does the job now."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Stop every site from framing your page. Set the header.",
+      "template": "Content-Security-Policy: {{1}} 'none'",
+      "answers": [
+        "frame-ancestors"
+      ],
+      "distractors": [
+        "frame-deny",
+        "script-src",
+        "x-frame"
+      ],
+      "code": true,
+      "explanation": "`frame-ancestors 'none'` means nobody may frame the page. `script-src` is real but controls scripts. The other two are made up."
+    }
+  ],
+  "takeaway": "Check your site's response headers in dev tools today. Add `nosniff` and `frame-ancestors` if they're missing."
+}

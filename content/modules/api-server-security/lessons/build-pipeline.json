@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "id": "build-pipeline",
+  "kind": "lesson",
+  "title": "Who Built This Thing?",
+  "goal": "You'll be able to protect the pipeline between your code and production.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "pipeline-is-prod",
+      "type": "concept",
+      "title": "Your build robot has the keys",
+      "body": "Your CI server can read the code, use the secrets and ship to production. It does it all unattended at 3am.\n\nIf someone controls the build, they don't need to hack your app. You'll deploy the hack for them.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "Source",
+            "icon": "📝"
+          },
+          {
+            "id": "ci",
+            "label": "Build",
+            "icon": "🤖",
+            "tone": "warn"
+          },
+          {
+            "id": "art",
+            "label": "Package",
+            "icon": "📦"
+          },
+          {
+            "id": "prod",
+            "label": "Production",
+            "icon": "🚀"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "ci",
+            "label": "pull",
+            "animated": true
+          },
+          {
+            "from": "ci",
+            "to": "art",
+            "label": "build",
+            "animated": true
+          },
+          {
+            "from": "art",
+            "to": "prod",
+            "label": "deploy",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "attack-points",
+      "type": "explore",
+      "title": "Where could it go wrong?",
+      "body": "Tap each stage to see how trouble gets in.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Source",
+          "icon": "📝",
+          "detail": "A stolen account pushes straight to `main`. Fix: protected branches, reviews and MFA."
+        },
+        {
+          "id": "h2",
+          "label": "Actions",
+          "icon": "🧩",
+          "detail": "A borrowed build step changes under you. Fix: pin it to a full commit hash, not a tag."
+        },
+        {
+          "id": "h3",
+          "label": "Secrets",
+          "icon": "🔐",
+          "detail": "A pull request from a stranger runs code that prints your keys. Fix: no secrets for untrusted code."
+        },
+        {
+          "id": "h4",
+          "label": "Package",
+          "icon": "📦",
+          "detail": "Someone swaps the finished file. Fix: provenance you check before deploying."
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "type": "spot",
+      "prompt": "Tap the two lines to tighten.",
+      "language": "yaml",
+      "code": [
+        "name: release",
+        "on: { push: { branches: [main] } }",
+        "permissions: write-all",
+        "jobs:",
+        "  build:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: cool-dev/setup-magic@v2",
+        "      - run: npm ci",
+        "      - run: npm test"
+      ],
+      "targets": [
+        3,
+        8
+      ],
+      "explanation": "`write-all` gives every step the power to change your repo. And `@v2` is a tag its owner, or their hacker, can move. Pin the full commit hash, and start from `contents: read`."
+    },
+    {
+      "id": "stranger-pr",
+      "type": "simulate",
+      "prompt": "A stranger opens a pull request that changes the test script. Find the CI setup that leaks your deploy key.",
+      "intro": "Their test script prints every environment variable it can see.",
+      "controls": [
+        {
+          "id": "code",
+          "label": "CI checks out",
+          "options": [
+            {
+              "id": "main",
+              "label": "Your main branch"
+            },
+            {
+              "id": "pr",
+              "label": "The stranger's code"
+            }
+          ]
+        },
+        {
+          "id": "sec",
+          "label": "Secrets in the job",
+          "options": [
+            {
+              "id": "no",
+              "label": "None"
+            },
+            {
+              "id": "yes",
+              "label": "Deploy key"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "code": "main",
+            "sec": "no"
+          },
+          "output": "Your own tests ran. Nothing to see.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your code",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "CI job",
+                "icon": "🤖"
+              },
+              {
+                "id": "n3",
+                "label": "Nothing to leak",
+                "icon": "🫙",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "runs",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no secrets",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "main",
+            "sec": "yes"
+          },
+          "output": "Your code ran with your key. The stranger's script was never used.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Your code",
+                "icon": "🏠",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "CI job",
+                "icon": "🤖"
+              },
+              {
+                "id": "n3",
+                "label": "Deploy key",
+                "icon": "🔑",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "runs",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "only your code",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "pr",
+            "sec": "no"
+          },
+          "output": "Their script printed the environment:\nCI=true\nLANG=en_GB\n\nWhat a haul.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Stranger's PR",
+                "icon": "🧑‍💻",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "CI job",
+                "icon": "🤖",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Nothing to leak",
+                "icon": "🫙",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "runs code",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no secrets",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "code": "pr",
+            "sec": "yes"
+          },
+          "output": "Their script printed the environment:\nDEPLOY_KEY=EXAMPLE_KEY\n\nYour key now belongs to a stranger.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "pr",
+                "label": "Stranger's PR",
+                "icon": "🧑‍💻",
+                "tone": "bad"
+              },
+              {
+                "id": "ci",
+                "label": "CI job",
+                "icon": "🤖",
+                "tone": "warn"
+              },
+              {
+                "id": "key",
+                "label": "Deploy key",
+                "icon": "🔑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "pr",
+                "to": "ci",
+                "label": "runs code",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "ci",
+                "to": "key",
+                "label": "prints it",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Tests are code. Running a stranger's pull request means running a stranger's program. Either half alone is fine. Together they leak. On GitHub, be careful with `pull_request_target`, which can combine the two."
+    },
+    {
+      "id": "provenance",
+      "type": "concept",
+      "title": "A receipt for software",
+      "body": "**Provenance** is a record of how a package was built: which source, which build system. The build platform signs it.\n\nSLSA (say \"salsa\") is a ladder for this. Level 1: a receipt exists. Level 2: the build service signs it. Level 3: the build itself is hard to tamper with.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Level 3",
+            "icon": "🏰",
+            "detail": "Hardened, isolated builds",
+            "tone": "good"
+          },
+          {
+            "label": "Level 2",
+            "icon": "🔏",
+            "detail": "Hosted build, signed receipt",
+            "tone": "info"
+          },
+          {
+            "label": "Level 1",
+            "icon": "🧾",
+            "detail": "A receipt exists",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "receipt-use",
+      "type": "blank",
+      "prompt": "What does provenance prove?",
+      "template": "Provenance shows which {{1}} a package was made from and which {{2}} made it. It does not show that the code is {{3}}.",
+      "answers": [
+        "source code",
+        "build system",
+        "safe"
+      ],
+      "distractors": [
+        "customer",
+        "popular"
+      ],
+      "code": false,
+      "explanation": "A receipt says the cake came from that bakery. It doesn't say the cake is good. Provenance stops swaps after the build. You still need review for what goes in."
+    },
+    {
+      "id": "publish-token",
+      "type": "choice",
+      "prompt": "You publish an npm package from CI. What is the best way to log in?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Your own password, stored as a CI secret",
+          "correct": false,
+          "feedback": "Please no."
+        },
+        {
+          "id": "o1",
+          "text": "Trusted publishing, using the job's identity",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A long-lived token, stored as a CI secret",
+          "correct": false,
+          "feedback": "It works until it leaks. Then it works for someone else."
+        },
+        {
+          "id": "o4",
+          "text": "A token shared by the team in the chat",
+          "correct": false,
+          "feedback": "Even more no."
+        }
+      ],
+      "explanation": "With trusted publishing, npm checks the identity of the CI job and accepts a short-lived credential. There is no token to steal. For public packages from public repos, it adds provenance as well."
+    }
+  ],
+  "takeaway": "Open one CI workflow. Pin outside actions to a commit, and give the job the smallest token that still works."
+}

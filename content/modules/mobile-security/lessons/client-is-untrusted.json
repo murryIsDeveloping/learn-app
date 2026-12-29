@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "id": "client-is-untrusted",
+  "kind": "lesson",
+  "title": "The Phone Is Not Yours",
+  "goal": "You'll be able to decide which checks must live on the server, not in the app.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "away-game",
+      "type": "concept",
+      "title": "You're playing away",
+      "body": "Your server runs in your house. Your app runs in someone else's pocket.\n\nThe owner of that phone can read the app, change it, and rewrite what it sends. So the app sits *outside* your **trust boundary**, even though you wrote every line.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Your app",
+            "icon": "📱",
+            "tone": "warn"
+          },
+          {
+            "id": "net",
+            "label": "Boundary",
+            "icon": "🚧"
+          },
+          {
+            "id": "srv",
+            "label": "Your server",
+            "icon": "🏠",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "app",
+            "to": "net",
+            "label": "claims",
+            "animated": true
+          },
+          {
+            "from": "net",
+            "to": "srv",
+            "label": "check here",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "tamper-price",
+      "type": "simulate",
+      "prompt": "PawPal sells dog walks. You're testing it with your own phone and a proxy. Get a walk for less than £15.",
+      "intro": "The app sends an order. Change it on the way out.",
+      "controls": [
+        {
+          "id": "field",
+          "label": "Change",
+          "options": [
+            {
+              "id": "none",
+              "label": "Nothing"
+            },
+            {
+              "id": "price",
+              "label": "price: 0.01"
+            },
+            {
+              "id": "dog",
+              "label": "dog: \"Rex II\""
+            }
+          ]
+        },
+        {
+          "id": "srv",
+          "label": "Server uses",
+          "options": [
+            {
+              "id": "look",
+              "label": "Its own price list"
+            },
+            {
+              "id": "body",
+              "label": "Price from the app"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "field": "none"
+          },
+          "output": "201 Created\nCharged: £15.00\n\nHonest customers never find bugs like this.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Server received",
+              "tone": "neutral",
+              "lines": [
+                "dog: \"Rex\"",
+                "price: 15.00"
+              ]
+            },
+            "right": {
+              "title": "Server charged",
+              "tone": "good",
+              "lines": [
+                "£15.00"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "dog"
+          },
+          "output": "201 Created\nCharged: £15.00\nWalker is looking for \"Rex II\".\n\nHarmless. That field is yours to choose.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Server received",
+              "tone": "neutral",
+              "lines": [
+                "dog: **\"Rex II\"**",
+                "price: 15.00"
+              ]
+            },
+            "right": {
+              "title": "Server charged",
+              "tone": "good",
+              "lines": [
+                "£15.00"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "price",
+            "srv": "look"
+          },
+          "output": "201 Created\nCharged: £15.00\n\nThe server ignored your price and used its own.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Server received",
+              "tone": "neutral",
+              "lines": [
+                "dog: \"Rex\"",
+                "price: **0.01**"
+              ]
+            },
+            "right": {
+              "title": "Server charged",
+              "tone": "good",
+              "lines": [
+                "£15.00"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "field": "price",
+            "srv": "body"
+          },
+          "output": "201 Created\nCharged: £0.01\n\nWalkies for a penny. The server took your word for it.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Server received",
+              "tone": "neutral",
+              "lines": [
+                "dog: \"Rex\"",
+                "price: **0.01**"
+              ]
+            },
+            "right": {
+              "title": "Server charged",
+              "tone": "bad",
+              "lines": [
+                "£0.01"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "The app's screen said £15, but the screen isn't what gets sent. Apps may *suggest*. The server decides anything that involves money, access or limits."
+    },
+    {
+      "id": "who-decides",
+      "type": "swipe",
+      "prompt": "Where must the final decision be made?",
+      "leftLabel": "App is fine",
+      "rightLabel": "Server must",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Dark mode on or off",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "May this user see this door code?",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Has the free trial been used?",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Sort walks by date",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Warn about a badly formed email",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Has this user paid for Premium?",
+          "side": "right"
+        }
+      ],
+      "explanation": "App checks are for comfort: quick feedback and fewer typos. If someone gains by breaking the rule, the server needs to hold it. Often you want both."
+    },
+    {
+      "id": "spot-client-trust",
+      "type": "spot",
+      "prompt": "Server code. Tap the line that believes the app.",
+      "language": "javascript",
+      "code": [
+        "app.post('/walks', requireLogin, async (req, res) => {",
+        "  const user = await users.find(req.session.userId);",
+        "  const walk = await walks.find(req.body.walkId);",
+        "  const premium = req.body.isPremium;",
+        "  const price = premium ? walk.price * 0.8 : walk.price;",
+        "  await charge(user, price);",
+        "  res.sendStatus(201);",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Everyone is Premium if they say so. The server has already loaded `user`, so use `user.isPremium`. The price itself is right: it comes from the database."
+    },
+    {
+      "id": "hidden-api",
+      "type": "choice",
+      "prompt": "\"Nobody knows our mobile API exists. It isn't documented.\" What is wrong with that?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Anyone can watch their own phone's traffic",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Mobile APIs are listed in the app stores",
+          "correct": false,
+          "feedback": "They are not. But you do not need a list."
+        },
+        {
+          "id": "o4",
+          "text": "It is fine, as long as the app is popular",
+          "correct": false,
+          "feedback": "Popularity brings more curious people."
+        },
+        {
+          "id": "o3",
+          "text": "Phones refuse to call undocumented APIs",
+          "correct": false,
+          "feedback": "A phone calls whatever the app calls."
+        }
+      ],
+      "explanation": "A person testing their own device can put a proxy in the middle and see each request. Treat the mobile API as public, because it is."
+    },
+    {
+      "id": "claim-proof",
+      "type": "match",
+      "prompt": "The app makes a claim. What should the server check instead?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"I am a Premium user\"",
+          "right": "Purchase verified with the store"
+        },
+        {
+          "id": "p2",
+          "left": "\"The total is £15\"",
+          "right": "Prices in your database"
+        },
+        {
+          "id": "p3",
+          "left": "\"I am user 42\"",
+          "right": "The session token"
+        },
+        {
+          "id": "p4",
+          "left": "\"I scored 9,999,999\"",
+          "right": "Whether that score is possible"
+        }
+      ],
+      "explanation": "Each claim has a better source the user can't edit. If there is no perfect source, as with game scores, at least refuse the impossible."
+    }
+  ],
+  "takeaway": "Find one rule your app enforces (a price, a limit, a paid feature). Check that the server enforces it too."
+}

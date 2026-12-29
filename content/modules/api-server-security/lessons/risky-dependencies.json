@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "id": "risky-dependencies",
+  "kind": "lesson",
+  "title": "Strangers in Your Code",
+  "goal": "You'll be able to add packages without letting trouble in.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "mostly-strangers",
+      "type": "concept",
+      "title": "Most of your app isn't yours",
+      "body": "You install one package. It brings friends, and the friends bring friends. All of that code runs with your app's powers.\n\nMost of it is great. But you've extended your **trust boundary** to people you've never met.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "npm install cosy-date-picker"
+          },
+          {
+            "kind": "output",
+            "text": "added 143 packages in 4s"
+          },
+          {
+            "kind": "input",
+            "text": "npm ls --depth=0"
+          },
+          {
+            "kind": "output",
+            "text": "cosy-date-picker@2.0.1"
+          },
+          {
+            "kind": "error",
+            "text": "You chose 1. You trusted 143."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ways-in",
+      "type": "match",
+      "prompt": "Match each supply chain trick to how it works.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Typosquatting",
+          "right": "A name one letter off a famous one"
+        },
+        {
+          "id": "p2",
+          "left": "Account takeover",
+          "right": "A trusted package turns bad overnight"
+        },
+        {
+          "id": "p3",
+          "left": "Dependency confusion",
+          "right": "A public package copies your private name"
+        },
+        {
+          "id": "p4",
+          "left": "Known vulnerability",
+          "right": "An honest mistake nobody has patched"
+        }
+      ],
+      "explanation": "Only the last one is an accident. The others are attacks on *trust*: in a name, in a person, or in your package manager's idea of where to look."
+    },
+    {
+      "id": "ai-suggested",
+      "type": "choice",
+      "prompt": "An AI assistant suggests `npm install express-jwt-guardian`. You've never heard of it. What should you do?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Install it, then run the tests to see if it is safe",
+          "correct": false,
+          "feedback": "Installing or importing may already have run its code."
+        },
+        {
+          "id": "o4",
+          "text": "Install the newest version, as that has the most fixes",
+          "correct": false,
+          "feedback": "If the package is hostile, so is its newest version."
+        },
+        {
+          "id": "o2",
+          "text": "Install it, since assistants only suggest real packages",
+          "correct": false,
+          "feedback": "They sometimes invent names, and attackers can register those names."
+        },
+        {
+          "id": "o1",
+          "text": "Look it up on the registry before installing",
+          "correct": true
+        }
+      ],
+      "explanation": "Models can invent package names that sound right. Someone may have registered the name and be waiting. Check it exists, who maintains it, how old it is, and whether it links to a real repository."
+    },
+    {
+      "id": "install-lab",
+      "type": "simulate",
+      "prompt": "A popular package was hijacked 3 hours ago. Its bad version runs a script on install. Find a setup that keeps your laptop clean.",
+      "intro": "Your project allows any 4.x version. Choose how you install.",
+      "controls": [
+        {
+          "id": "cmd",
+          "label": "Command",
+          "options": [
+            {
+              "id": "update",
+              "label": "npm update"
+            },
+            {
+              "id": "ci",
+              "label": "npm ci"
+            }
+          ]
+        },
+        {
+          "id": "age",
+          "label": "Minimum release age",
+          "options": [
+            {
+              "id": "zero",
+              "label": "None"
+            },
+            {
+              "id": "week",
+              "label": "7 days"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cmd": "update",
+            "age": "zero"
+          },
+          "output": "Hello, bad version. On npm 12 its install script is blocked by default, but the code still runs when your app imports it.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "4.8.2",
+                "detail": "In your lockfile",
+                "icon": "📦"
+              },
+              {
+                "label": "4.9.0",
+                "detail": "More than 7 days old",
+                "icon": "📦"
+              },
+              {
+                "label": "4.9.1",
+                "detail": "**Installed.** 3 hours old, hijacked",
+                "icon": "📥",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cmd": "update",
+            "age": "week"
+          },
+          "output": "Skipped 4.9.1: too new.\n\nBy next week, someone will probably have spotted the bad one.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "4.8.2",
+                "detail": "In your lockfile",
+                "icon": "📦"
+              },
+              {
+                "label": "4.9.0",
+                "detail": "**Installed.** More than 7 days old",
+                "icon": "📥",
+                "tone": "good"
+              },
+              {
+                "label": "4.9.1",
+                "detail": "3 hours old, hijacked",
+                "icon": "📦"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cmd": "ci"
+          },
+          "output": "Installed 4.8.2, exactly as the lockfile says.\n\nThe new version never got a look-in.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "4.8.2",
+                "detail": "**Installed.** In your lockfile",
+                "icon": "📥",
+                "tone": "good"
+              },
+              {
+                "label": "4.9.0",
+                "detail": "More than 7 days old",
+                "icon": "📦"
+              },
+              {
+                "label": "4.9.1",
+                "detail": "3 hours old, hijacked",
+                "icon": "📦"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "A **lockfile** with `npm ci` gives you the versions you already tested. A minimum age (`min-release-age` in npm) lets other people meet new releases first. Urgent security fixes may need an exception."
+    },
+    {
+      "id": "lock-habits",
+      "type": "swipe",
+      "prompt": "Good habit or gamble?",
+      "leftLabel": "Gamble",
+      "rightLabel": "Good habit",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Leave the lockfile out of Git",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Run `npm install` in the release build",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Remove packages you no longer use",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Commit the lockfile",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Allow every package to run install scripts",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Review lockfile changes in pull requests",
+          "side": "right"
+        }
+      ],
+      "explanation": "The lockfile records the exact version and a hash of each package. It only helps if it is committed and the build obeys it. `npm ci` stops with an error if it disagrees with `package.json`."
+    },
+    {
+      "id": "scripts-off",
+      "type": "concept",
+      "title": "Install scripts lost their free pass",
+      "body": "For years, a package could run a script the moment you installed it. Attackers adored that.\n\nSince npm 12 (July 2026), dependency install scripts are off unless you approve them. Approvals live in `package.json`, so your team can review them.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "npm install image-squisher"
+          },
+          {
+            "kind": "error",
+            "text": "1 package has a blocked install script"
+          },
+          {
+            "kind": "input",
+            "text": "npm approve-scripts --allow-scripts-pending"
+          },
+          {
+            "kind": "output",
+            "text": "image-squisher@3.1.0  postinstall"
+          },
+          {
+            "kind": "success",
+            "text": "Read it first, then approve it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "audit-noise",
+      "type": "choice",
+      "prompt": "`npm audit` reports 40 issues. You have one hour. Which comes first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A flaw in the parser that reads public uploads",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A flaw in a feature of a library that you never call",
+          "correct": false,
+          "feedback": "Update it in time, but it is not reachable today."
+        },
+        {
+          "id": "o2",
+          "text": "A critical flaw in a tool only used by the test suite",
+          "correct": false,
+          "feedback": "The label is scary, but attackers can't reach it easily."
+        },
+        {
+          "id": "o4",
+          "text": "Whichever issue happens to be at the top of the list",
+          "correct": false,
+          "feedback": "The list does not know your app."
+        }
+      ],
+      "explanation": "Severity labels do not know how *you* use the code. Ask: can untrusted input reach it? Is it being attacked already? What would it give away? Then go down the list."
+    }
+  ],
+  "takeaway": "Before adding a package: check the exact name, its age and its maintainers. Then ask whether 10 lines of your own would do."
+}

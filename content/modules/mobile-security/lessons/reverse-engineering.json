@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "id": "reverse-engineering",
+  "kind": "lesson",
+  "title": "Taking the App Apart",
+  "goal": "You'll be able to judge what obfuscation and tamper checks really buy you.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "two-ways-in",
+      "type": "concept",
+      "title": "Read it, or poke it while it runs",
+      "body": "People take apps apart in two ways.\n\n**Static**: read the code without running it. **Dynamic**: run the app and change its behaviour live, for example making `isRooted()` always say *false*. You'll do both when testing your own apps.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Static",
+          "tone": "info",
+          "lines": [
+            "Open the package",
+            "Read code and strings",
+            "Tools: jadx, Ghidra"
+          ]
+        },
+        "right": {
+          "title": "Dynamic",
+          "tone": "warn",
+          "lines": [
+            "Run it on a test phone",
+            "Hook functions live",
+            "Tools: Frida"
+          ]
+        }
+      }
+    },
+    {
+      "id": "readable-code",
+      "type": "spot",
+      "prompt": "Decompiled code from PawPal after obfuscation. Tap the line that gives the secret away.",
+      "language": "java",
+      "code": [
+        "public boolean a(String b) {",
+        "  int c = b.length();",
+        "  if (c < 4) { return false; }",
+        "  if (b.equals(\"WALKIES-FOREVER\")) { return true; }",
+        "  return this.d.e(b);",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Names became `a`, `b` and `c`, but the text stayed readable. It's a hard-coded unlock code. R8 on Android mostly shrinks and renames. It doesn't hide strings, and it doesn't fix the design."
+    },
+    {
+      "id": "raises-cost",
+      "type": "match",
+      "prompt": "Match each protection to what it honestly does.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Obfuscation",
+          "right": "Makes code slower to read"
+        },
+        {
+          "id": "p2",
+          "left": "Root or jailbreak check",
+          "right": "Spots some risky phones"
+        },
+        {
+          "id": "p3",
+          "left": "Tamper check",
+          "right": "Notices a modified app"
+        },
+        {
+          "id": "p4",
+          "left": "Server-side check",
+          "right": "Actually enforces the rule"
+        }
+      ],
+      "explanation": "The first three raise the cost of an attack. That's worth something for games, banks and anti-cheat. But they run on a phone the attacker controls, so they can be switched off."
+    },
+    {
+      "id": "flip-the-check",
+      "type": "simulate",
+      "prompt": "Your test phone, your app. Unlock Premium without paying.",
+      "intro": "Pick a technique, and how the app decides what is Premium.",
+      "controls": [
+        {
+          "id": "tech",
+          "label": "You try",
+          "options": [
+            {
+              "id": "read",
+              "label": "Reading the code"
+            },
+            {
+              "id": "hook",
+              "label": "Hooking isPremium()"
+            }
+          ]
+        },
+        {
+          "id": "design",
+          "label": "Premium content",
+          "options": [
+            {
+              "id": "server",
+              "label": "Sent by the server if paid"
+            },
+            {
+              "id": "local",
+              "label": "In the app, behind a check"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "tech": "read"
+          },
+          "output": "You find a function called isPremium(). It returns true or false.\n\nInteresting. What if it always said true?",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🕵️"
+              },
+              {
+                "id": "n2",
+                "label": "isPremium()",
+                "icon": "🎚️"
+              },
+              {
+                "id": "n3",
+                "label": "Locked",
+                "icon": "🔒",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "just looking",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "false",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tech": "hook",
+            "design": "server"
+          },
+          "output": "isPremium() now returns true. The Premium page opens...\n\n\"402: No active subscription.\"\nYou unlocked an empty room.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🕵️"
+              },
+              {
+                "id": "n2",
+                "label": "isPremium()",
+                "icon": "🎚️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Empty room",
+                "icon": "🕳️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "force \"true\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "server says no",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tech": "hook",
+            "design": "local"
+          },
+          "output": "isPremium() now returns true.\n\nEvery Premium video plays. They were on the phone all along.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🕵️"
+              },
+              {
+                "id": "n2",
+                "label": "isPremium()",
+                "icon": "🎚️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Videos play",
+                "icon": "🎬",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "force \"true\"",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "already on phone",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "A check inside the app is one switch, and the attacker has the fuse box. If the valuable thing stays on the server until payment is confirmed, there is nothing to unlock."
+    },
+    {
+      "id": "root-block",
+      "type": "choice",
+      "prompt": "Your boss wants to block all rooted phones, \"so we're secure\". What is the fairest reply?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Do it, and then we can drop the checks in the API",
+          "correct": false,
+          "feedback": "Attackers can call the API with no phone at all."
+        },
+        {
+          "id": "o2",
+          "text": "Do it, since attackers cannot get past a root check",
+          "correct": false,
+          "feedback": "Hiding root is a hobby with its own community."
+        },
+        {
+          "id": "o3",
+          "text": "Pointless, because every phone is rooted these days",
+          "correct": false,
+          "feedback": "Most are not."
+        },
+        {
+          "id": "o1",
+          "text": "It adds friction, but the API must hold up anyway",
+          "correct": true
+        }
+      ],
+      "explanation": "It can be a useful signal for a bank. It also annoys some honest people, and determined ones bypass it. An attacker can skip the app and talk straight to your API, so that's where the rules live."
+    },
+    {
+      "id": "spend-effort",
+      "type": "swipe",
+      "prompt": "You have one week. Where does the effort pay off?",
+      "leftLabel": "Low value",
+      "rightLabel": "High value",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Verifying purchases on the server",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A third root check",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Encrypting strings to hide an admin code",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Removing the admin code and checking roles on the server",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Testing the API without the app",
+          "side": "right"
+        }
+      ],
+      "explanation": "Fix the design first, then add friction if your app needs it. Hiding a bad secret better still leaves you with a bad secret."
+    }
+  ],
+  "takeaway": "For each \"protection\" in your app, ask: if someone removes it, what do they get? If it's bad, fix it on the server."
+}

@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "id": "keys-and-randomness",
+  "kind": "lesson",
+  "title": "Keys, dice and bad luck",
+  "goal": "You'll be able to make unguessable tokens and handle keys without leaking them.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Not all random is random",
+      "body": "`Math.random()` is fine for confetti. Its output can be **predicted** from earlier output, so it's no good for secrets. For tokens, use a cryptographically secure generator. Every major language ships one."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Which generator does this job need?",
+      "leftLabel": "Any will do",
+      "rightLabel": "Must be secure",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Generate an encryption key",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Create a session ID",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Wobble a game enemy",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Shuffle a playlist",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Make a password reset link",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Pick a confetti colour",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask: *what if someone guesses it?* Guess the confetti and you win nothing. Guess the reset link and you win an account."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Find the generator you can't predict.",
+      "intro": "Request two resets for **your own** account and look at the tokens. Could you work out someone else's? Keep going until a site stops you.",
+      "controls": [
+        {
+          "id": "gen",
+          "label": "The site makes tokens from",
+          "options": [
+            {
+              "id": "count",
+              "label": "A counter"
+            },
+            {
+              "id": "time",
+              "label": "The current time"
+            },
+            {
+              "id": "sec",
+              "label": "A secure generator"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "gen": "count"
+          },
+          "output": "The next one is somebody else's. Too easy. Try another.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "reset my password"
+              },
+              {
+                "kind": "output",
+                "text": "reset/8841"
+              },
+              {
+                "kind": "input",
+                "text": "reset my password"
+              },
+              {
+                "kind": "output",
+                "text": "reset/8842"
+              },
+              {
+                "kind": "error",
+                "text": "next: reset/8843"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "gen": "time"
+          },
+          "output": "It's the clock, in seconds. You'd just try every second around the moment they asked.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "reset my password"
+              },
+              {
+                "kind": "output",
+                "text": "reset/1767052800"
+              },
+              {
+                "kind": "input",
+                "text": "reset my password"
+              },
+              {
+                "kind": "output",
+                "text": "reset/1767052805"
+              },
+              {
+                "kind": "error",
+                "text": "next: a time, in seconds"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "gen": "sec"
+          },
+          "output": "No pattern. You'd be guessing until the sun goes out. This one's safe.",
+          "visual": {
+            "kind": "terminal",
+            "lines": [
+              {
+                "kind": "input",
+                "text": "reset my password"
+              },
+              {
+                "kind": "output",
+                "text": "reset/q7Rk2v..."
+              },
+              {
+                "kind": "input",
+                "text": "reset my password"
+              },
+              {
+                "kind": "output",
+                "text": "reset/Xb91Lm..."
+              },
+              {
+                "kind": "success",
+                "text": "next: no idea"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Pick a generator.",
+      "explanation": "Looking long isn't the same as being unpredictable. Counters and clocks have patterns. A secure generator has none to find."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Two lines here will cause trouble. Tap them.",
+      "language": "javascript",
+      "code": [
+        "const crypto = require('crypto');",
+        "const KEY = 'biscuit-master-key-1';",
+        "",
+        "function resetToken() {",
+        "  return Math.random().toString(36);",
+        "}",
+        "function sessionId() {",
+        "  return crypto.randomBytes(32).toString('hex');",
+        "}"
+      ],
+      "targets": [
+        2,
+        5
+      ],
+      "explanation": "A key in the source code goes everywhere the code goes: laptops, backups, forks. And `Math.random()` tokens can be predicted. The session ID uses a secure generator, so it's fine."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Where keys should live",
+      "body": "Not in the code. Not in git, not even a private repo. Use a **secrets manager** or key vault: it controls who can read a key, logs who did, and makes it easy to swap.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "In the repo",
+          "tone": "bad",
+          "lines": [
+            "Everyone has a copy",
+            "Forever in git history",
+            "Painful to change"
+          ]
+        },
+        "right": {
+          "title": "In a vault",
+          "tone": "good",
+          "lines": [
+            "Few can read it",
+            "Reads are logged",
+            "Swap in minutes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "scenario-1",
+      "type": "scenario",
+      "prompt": "You just pushed a live payment key to a public repo.",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "text": "It's been public for four minutes. Your stomach drops. First move?",
+          "choices": [
+            {
+              "text": "Make the repo private and say nothing",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "Bots watch public pushes. Four minutes is plenty."
+            },
+            {
+              "text": "Delete the line and push again",
+              "next": "b2",
+              "quality": "ok",
+              "feedback": "Tidy, but git remembers. So do the bots that already copied it."
+            },
+            {
+              "text": "Cancel the key and issue a new one",
+              "next": "b",
+              "quality": "good",
+              "feedback": "Now the leaked one is just a string."
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "text": "The file looks clean. The old commit still has the key, and the key still works.",
+          "choices": [
+            {
+              "text": "Rewrite the git history",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "You erased your copy. Not theirs."
+            },
+            {
+              "text": "Cancel the key",
+              "next": "b",
+              "quality": "good",
+              "feedback": "This was always the fix."
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "text": "The old key is dead. Next?",
+          "choices": [
+            {
+              "text": "Check what the key was used for",
+              "next": "c",
+              "quality": "good",
+              "feedback": "If someone used it in those minutes, you want to know."
+            },
+            {
+              "text": "Relax, it's over",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "Two weeks later, a strange invoice arrives."
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "text": "No odd charges. How do you stop a repeat?",
+          "choices": [
+            {
+              "text": "Use a vault, and scan commits for secrets",
+              "next": "w",
+              "quality": "good",
+              "feedback": "The next one gets caught before it leaves your laptop."
+            },
+            {
+              "text": "Promise to be more careful",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "You were being careful this time."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "w",
+          "title": "Five-minute incident",
+          "text": "Key replaced, usage checked, scanner installed. You even told the team. Classy.",
+          "success": true
+        },
+        {
+          "id": "x",
+          "title": "Somebody's shopping spree",
+          "text": "The leaked key still got used. Rewind and try again.",
+          "success": false
+        }
+      ],
+      "explanation": "Once a secret is public, treat it as stolen. Replacing it is the only step that makes the leak harmless. Tidying up comes later."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Why is a private git repo still a bad home for keys?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keys stop working once committed",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Everyone who can clone it gets the keys",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Private repos are public to search engines",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Git can't store long random strings",
+          "correct": false
+        }
+      ],
+      "explanation": "Every laptop, build server and ex-colleague's clone has a copy, and it stays in history after you delete it. Private narrows the audience, but not enough."
+    }
+  ],
+  "takeaway": "Know how to replace each of your production keys *before* you need to. Practise on one this week."
+}

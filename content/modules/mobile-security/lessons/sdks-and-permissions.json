@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "sdks-and-permissions",
+  "kind": "lesson",
+  "title": "Guests Who Never Leave",
+  "goal": "You'll be able to keep third-party SDKs and permissions on a short leash.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "sdk-is-you",
+      "type": "concept",
+      "title": "An SDK moves in with you",
+      "body": "Add an SDK for ads, maps or analytics and its code runs *as your app*. Same sandbox, same permissions.\n\nIf Maya lets PawPal use her location, every SDK inside can ask too. Apple says it plainly: you're responsible for all the code in your app.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Permissions Maya gave PawPal",
+            "icon": "📍",
+            "detail": "Location, camera, contacts",
+            "tone": "warn"
+          },
+          {
+            "label": "Your code",
+            "icon": "🐾",
+            "detail": "Uses location for walks",
+            "tone": "good"
+          },
+          {
+            "label": "Ad SDK",
+            "icon": "📢",
+            "detail": "Can use it as well",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "add-sdk",
+      "type": "simulate",
+      "prompt": "You need crash reports. Find an SDK setup that Maya would be happy with.",
+      "intro": "Choose what the SDK collects, and when it starts.",
+      "controls": [
+        {
+          "id": "data",
+          "label": "Collects",
+          "options": [
+            {
+              "id": "all",
+              "label": "Everything (default)"
+            },
+            {
+              "id": "min",
+              "label": "Crashes, no user data"
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "label": "Starts",
+          "options": [
+            {
+              "id": "launch",
+              "label": "At first launch"
+            },
+            {
+              "id": "ok",
+              "label": "After user agrees"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "data": "all",
+            "start": "launch"
+          },
+          "output": "First launch. Maya has not read a word, and her data is already on its way to someone's server.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "SDK sends",
+              "tone": "bad",
+              "lines": [
+                "Location",
+                "Device ID",
+                "Contacts count"
+              ]
+            },
+            "right": {
+              "title": "Maya agreed to",
+              "tone": "bad",
+              "lines": [
+                "Nothing yet"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "all",
+            "start": "ok"
+          },
+          "output": "Maya agreed to \"crash reports\". She did not agree to a location history.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "SDK sends",
+              "tone": "bad",
+              "lines": [
+                "Location",
+                "Device ID",
+                "Contacts count"
+              ]
+            },
+            "right": {
+              "title": "Maya agreed to",
+              "tone": "warn",
+              "lines": [
+                "Crash reports"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "min",
+            "start": "launch"
+          },
+          "output": "Much better. But some places require consent before this too. Check with your privacy lead.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "SDK sends",
+              "tone": "good",
+              "lines": [
+                "App version",
+                "Phone model",
+                "Stack trace"
+              ]
+            },
+            "right": {
+              "title": "Maya agreed to",
+              "tone": "warn",
+              "lines": [
+                "Nothing yet"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "min",
+            "start": "ok"
+          },
+          "output": "The two sides match.\n\nYou get your bug. Maya keeps her privacy.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "SDK sends",
+              "tone": "good",
+              "lines": [
+                "App version",
+                "Phone model",
+                "Stack trace"
+              ]
+            },
+            "right": {
+              "title": "Maya agreed to",
+              "tone": "good",
+              "lines": [
+                "Crash reports"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "The default settings suit the SDK maker, not your users. Read what it collects, turn off what you do not need, and check the traffic to see if it is telling the truth."
+    },
+    {
+      "id": "permission-fit",
+      "type": "swipe",
+      "prompt": "PawPal asks for these permissions. Fair or greedy?",
+      "leftLabel": "Greedy",
+      "rightLabel": "Fair",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "All contacts, to invite one friend",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Location during a walk, for the walker",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Notifications, when a walk is booked",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "All photos, to set a profile picture",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Always-on location for the dog's owner",
+          "side": "left"
+        }
+      ],
+      "explanation": "Least privilege, on a phone. Often you need no permission at all: both platforms have a photo picker that gives the app only the chosen picture."
+    },
+    {
+      "id": "check-sdk",
+      "type": "multi",
+      "prompt": "Before adding an SDK, what is worth checking?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Who maintains it, and how often",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Which permissions it adds to your app",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "What data it sends, and where",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Whether its website has a dark mode",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Whether its logo looks good",
+          "correct": false
+        }
+      ],
+      "explanation": "SDKs are dependencies with better marketing. Permissions can be added quietly when the app is built, so look at the *final* manifest, not only your own."
+    },
+    {
+      "id": "spot-perm",
+      "type": "spot",
+      "prompt": "PawPal's final manifest after adding a \"free flashlight effect\" SDK. Tap the line that needs a hard question.",
+      "language": "xml",
+      "code": [
+        "<manifest>",
+        "  <uses-permission name=\"INTERNET\" />",
+        "  <uses-permission name=\"CAMERA\" />",
+        "  <uses-permission name=\"READ_CONTACTS\" />",
+        "  <uses-permission name=\"POST_NOTIFICATIONS\" />",
+        "</manifest>"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "A camera permission is at least plausible for a light effect. Nothing about light needs your friends. Names are shortened here, but the question is real: who added this, and why?"
+    },
+    {
+      "id": "sdk-sold",
+      "type": "choice",
+      "prompt": "Your app includes a small SDK: someone else's ready-made code. It has been sold to a company you've never heard of, and a new version is out. What now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Review the changes and its traffic before updating",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Never update it again, so nothing can ever change",
+          "correct": false,
+          "feedback": "Then you keep its bugs forever."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing, since the app stores check every SDK for you",
+          "correct": false,
+          "feedback": "Stores help, but you are still responsible."
+        },
+        {
+          "id": "o2",
+          "text": "Update at once, because new versions are always safer",
+          "correct": false,
+          "feedback": "Usually true. A new owner is a reason to pause."
+        }
+      ],
+      "explanation": "You trusted the old owner, and trust does not transfer with the sale. Look at what changed, what it sends, and whether you still need it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "2.3",
+            "detail": "The version you use, by the old owner",
+            "icon": "📦"
+          },
+          {
+            "label": "Sold",
+            "detail": "New owner, unknown to you",
+            "icon": "🤝"
+          },
+          {
+            "label": "2.4",
+            "detail": "First version from the new owner",
+            "icon": "❓"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "List your app's SDKs and permissions. Remove one of each that nobody can explain. There's always one."
+}

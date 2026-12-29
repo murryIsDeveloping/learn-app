@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 1,
+  "id": "trust-boundaries",
+  "kind": "lesson",
+  "title": "Never trust the messenger",
+  "goal": "You'll be able to spot where untrusted data enters and check it in the right place.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "The line that matters",
+      "body": "A **trust boundary** is the line where data passes from something you don't control into something you do. The big one sits between the browser and your server. Anything crossing it is a claim, not a fact.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "📱",
+            "tone": "warn"
+          },
+          {
+            "id": "s",
+            "label": "Your server",
+            "icon": "🖥️",
+            "tone": "good"
+          },
+          {
+            "id": "d",
+            "label": "Database",
+            "icon": "🗄️",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "b",
+            "to": "s",
+            "label": "⚠️ boundary",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "s",
+            "to": "d",
+            "label": "checked",
+            "tone": "good",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "The browser works for its owner",
+      "body": "Your page says the biscuits cost £20. The browser is running on *their* machine, so they can edit the page, or skip it and send the request by hand.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "curl shop.example/checkout \\"
+          },
+          {
+            "kind": "input",
+            "text": "  -d 'item=tin&total=0.01'"
+          },
+          {
+            "kind": "success",
+            "text": "Order confirmed! You paid £0.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "A buyer edits the price to 1p before paying. Make the trick fail.",
+      "intro": "You run the checkout. Choose what the buyer sends and which price the server believes.",
+      "controls": [
+        {
+          "id": "sent",
+          "label": "Buyer sends a total of",
+          "options": [
+            {
+              "id": "fair",
+              "label": "£20.00"
+            },
+            {
+              "id": "cheat",
+              "label": "£0.01"
+            }
+          ]
+        },
+        {
+          "id": "price",
+          "label": "Server uses the price from",
+          "options": [
+            {
+              "id": "form",
+              "label": "The request"
+            },
+            {
+              "id": "db",
+              "label": "Its own database"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "sent": "cheat",
+            "price": "db"
+          },
+          "output": "Request says £0.01. Database says £20.00.\nCharged: £20.00. Nice try.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Buyer",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Your prices",
+                "icon": "🗄️",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "£0.01",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "£20.00",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "sent": "cheat",
+            "price": "form"
+          },
+          "output": "Charged: £0.01.\nOne tin of premium shortbread, out the door.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Buyer",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Your prices",
+                "icon": "🗄️",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "£0.01",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "not asked",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sent": "fair",
+            "price": "form"
+          },
+          "output": "Charged: £20.00.\nWorks perfectly, as long as everyone is honest. Now be dishonest.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Buyer",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Your prices",
+                "icon": "🗄️",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "£20.00",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "not asked",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sent": "fair",
+            "price": "db"
+          },
+          "output": "Charged: £20.00. Correct, but you haven't tried cheating yet.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Buyer",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Server",
+                "icon": "🖥️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Your prices",
+                "icon": "🗄️",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "£20.00",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n2",
+                "label": "£20.00",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Charged: £20.00. Correct, but you haven't tried cheating yet.",
+      "explanation": "The request can say which item, because that's the buyer's choice. The price isn't their choice, so the server looks it up itself."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Where does this job need to happen to be safe?",
+      "leftLabel": "Browser is fine",
+      "rightLabel": "Needs the server",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Decide who is an admin",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Decide if a voucher is valid",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Grey out the button while saving",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Highlight a missing postcode",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Work out the amount to charge",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Show how strong a password is",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask: *what if someone skips this?* Skipping a highlight harms nobody. Skipping the voucher check costs money. Browser checks are manners, server checks are security."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "One line believes something it shouldn't. Tap it.",
+      "language": "javascript",
+      "code": [
+        "app.post('/checkout', async (req, res) => {",
+        "  const user = req.session.user;",
+        "  const item = await db.items.get(req.body.id);",
+        "  const total = req.body.total;",
+        "  await charge(user, total);",
+        "  res.send('Thanks!');",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`req.body.total` came straight from the buyer. It should be `item.price`. Line 3 also uses the request, but only to choose an item, which is the buyer's decision to make."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A teammate says: \"Only our own mobile app calls this API, so we can trust the requests.\" What's wrong with that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It's only true once users have to log in",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "App stores don't check apps for security bugs",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Mobile networks often alter requests along the way",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Anyone can send the same requests without the app",
+          "correct": true
+        }
+      ],
+      "explanation": "The server sees a request, not the program that made it. Logging in tells you *who* sent it, but a logged-in user can still send nonsense."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Where should you check a form? Finish the rule.",
+      "template": "Check in the {{1}} to be helpful. Check on the {{2}} to be safe.",
+      "answers": [
+        "browser",
+        "server"
+      ],
+      "distractors": [
+        "database",
+        "cookie"
+      ],
+      "code": false,
+      "explanation": "Do both. Browser checks give instant feedback. Server checks can't be skipped by the person on the other end."
+    }
+  ],
+  "takeaway": "For each value in a request, ask: is this the user's decision, or something my server should look up itself?"
+}

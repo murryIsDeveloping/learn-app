@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "id": "grind",
+  "kind": "lesson",
+  "title": "Steeping",
+  "goal": "You'll be able to brew a decent cup.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "s1",
+      "type": "concept",
+      "title": "Extraction",
+      "body": "Hot water pulls **flavour** out of coffee.\nToo little is sour, too much is *bitter*.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Cup",
+            "icon": "☕"
+          },
+          {
+            "label": "Filter",
+            "detail": "Holds the grounds",
+            "tone": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "choice",
+      "hint": "Think of `time`.",
+      "options": [
+        {
+          "id": "sour",
+          "text": "It tastes sour",
+          "correct": true,
+          "feedback": "Yes, too little came out."
+        },
+        {
+          "id": "bitter",
+          "text": "It tastes bitter",
+          "correct": false,
+          "feedback": "That is too much time."
+        },
+        {
+          "id": "same",
+          "text": "Nothing changes",
+          "correct": false
+        }
+      ],
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Short",
+          "tone": "warn",
+          "lines": [
+            "Sour",
+            "Thin"
+          ]
+        },
+        "right": {
+          "title": "Long",
+          "tone": "bad",
+          "lines": [
+            "Bitter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "multi",
+      "options": [
+        {
+          "id": "grind",
+          "text": "Grind size",
+          "correct": true
+        },
+        {
+          "id": "temp",
+          "text": "Water temperature",
+          "correct": true
+        },
+        {
+          "id": "mug",
+          "text": "Mug colour",
+          "correct": false
+        }
+      ],
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Fine",
+            "value": 9,
+            "tone": "good"
+          },
+          {
+            "label": "Coarse",
+            "value": 4
+          }
+        ],
+        "unit": "/10",
+        "caption": "Extraction speed"
+      }
+    },
+    {
+      "id": "s4",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "swipe",
+      "leftLabel": "Sour",
+      "rightLabel": "Bitter",
+      "cards": [
+        {
+          "id": "coarse",
+          "text": "Coarse grind",
+          "side": "left"
+        },
+        {
+          "id": "fine",
+          "text": "Fine grind",
+          "side": "right"
+        },
+        {
+          "id": "quick",
+          "text": "Brewed for 20 seconds",
+          "side": "left"
+        },
+        {
+          "id": "slow",
+          "text": "Brewed for 20 minutes",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "match",
+      "pairs": [
+        {
+          "id": "espresso",
+          "left": "Espresso",
+          "right": "Pressure"
+        },
+        {
+          "id": "filter",
+          "left": "Filter",
+          "right": "Gravity"
+        },
+        {
+          "id": "press",
+          "left": "French press",
+          "right": "Steeping"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "prompt": "What fits here?",
+      "explanation": "Because hot water extracts flavour, and time decides how much.",
+      "type": "order",
+      "items": [
+        {
+          "id": "grind",
+          "text": "Grind the beans"
+        },
+        {
+          "id": "pour",
+          "text": "Pour the water"
+        },
+        {
+          "id": "drink",
+          "text": "Drink"
+        }
+      ],
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "0:00",
+            "detail": "Bloom",
+            "icon": "💧"
+          },
+          {
+            "label": "0:45",
+            "detail": "Pour",
+            "tone": "info"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Change one thing at a time."
+}

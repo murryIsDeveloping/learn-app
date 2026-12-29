@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 1,
+  "id": "crypto-boss",
+  "kind": "boss",
+  "title": "Boss: The Codebreaker",
+  "goal": "Pick the right tool, keep the key safe, and don't be fooled by gibberish.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "A fitness app has to store these. Hash or encrypt?",
+      "leftLabel": "Hash",
+      "rightLabel": "Encrypt",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Medical notes a coach reads",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A fingerprint to check a file is unchanged",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Login passwords",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A key for a partner's API",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Home address for deliveries",
+          "side": "right"
+        }
+      ],
+      "explanation": "If the app must read it again, encrypt it. If it only ever compares, hash it."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A database holds `cGFzc3dvcmQxMjM=` in the password column. What is it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AES encryption with a lost key",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Base64, which anyone can read",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A SHA-256 hash with a salt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "An Argon2id hash",
+          "correct": false
+        }
+      ],
+      "explanation": "The `=` on the end is a common Base64 clue. Decode it and you get `password123`. No key, no cracking, no effort.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "SELECT name, password FROM users"
+          },
+          {
+            "kind": "output",
+            "text": "dana  cGFzc3dvcmQxMjM="
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Crack the stolen password table.",
+      "intro": "It's your own test database. You have a list of common passwords and one hour. Choose which table to attack.",
+      "controls": [
+        {
+          "id": "t",
+          "label": "Table stores",
+          "options": [
+            {
+              "id": "fast",
+              "label": "SHA-256, no salt"
+            },
+            {
+              "id": "salt",
+              "label": "SHA-256 + salt"
+            },
+            {
+              "id": "slow",
+              "label": "Argon2id + salt"
+            }
+          ]
+        },
+        {
+          "id": "p",
+          "label": "Users picked",
+          "options": [
+            {
+              "id": "weak",
+              "label": "Common passwords"
+            },
+            {
+              "id": "long",
+              "label": "Long random ones"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "t": "fast",
+            "p": "weak"
+          },
+          "output": "Cracked nearly all of them before the kettle boiled.\nOne lookup list fits every user.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Word list",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "No salt",
+                "icon": "🗃️",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Passwords",
+                "icon": "🔑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "one pass, fast",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nearly all",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "t": "salt",
+            "p": "weak"
+          },
+          "output": "Cracked plenty, one user at a time. SHA-256 is still too quick.\nThere's an even easier table.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Word list",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Salted",
+                "icon": "🗃️",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Passwords",
+                "icon": "🔑",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "once per user",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "plenty",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "t": "slow",
+            "p": "weak"
+          },
+          "output": "Every guess crawls. You got a couple of truly awful ones.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Word list",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Slow + salted",
+                "icon": "🗃️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Passwords",
+                "icon": "🔑",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "crawls",
+                "tone": "warn",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "a couple",
+                "tone": "warn",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "p": "long"
+          },
+          "output": "Nothing. Long random passwords aren't on anyone's list.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Word list",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Any table",
+                "icon": "🗃️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Passwords",
+                "icon": "🔑",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "every word",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no match",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Nothing. Long random passwords aren't on anyone's list.",
+      "explanation": "Fast plus unsalted is the thief's dream. Good storage buys time, and good passwords make that time useless."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which of these must come from a *secure* random generator?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A password reset token",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "An encryption key",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The order of quiz questions",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A session ID",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "A placeholder avatar colour",
+          "correct": false
+        }
+      ],
+      "explanation": "If guessing it gives someone access, it must be unpredictable. Nobody hacks a pastel avatar."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the two lines that would worry a reviewer.",
+      "language": "python",
+      "code": [
+        "API_KEY = 'live_7Hq2mZ'",
+        "",
+        "def sync(member):",
+        "    r = requests.post(",
+        "        'https://partner.example/sync',",
+        "        headers={'X-Key': API_KEY},",
+        "        json=member.public_profile(),",
+        "        verify=False)",
+        "    return r.ok"
+      ],
+      "targets": [
+        1,
+        8
+      ],
+      "explanation": "A live key in the code leaks with the code. `verify=False` means an impostor could collect that key. Using `API_KEY` on line 6 is fine once it's loaded from a vault."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "The fitness app uses HTTPS everywhere. A bug shows members each other's weight. Why didn't HTTPS help?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HTTPS only protects passwords",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The certificate must have expired",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It only protects data on the way",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The encryption key was too short",
+          "correct": false
+        }
+      ],
+      "explanation": "The server delivered the wrong data, privately and in perfect condition. HTTPS guards the journey, not the decisions at either end."
+    },
+    {
+      "id": "order-1",
+      "type": "order",
+      "prompt": "A live API key is in a public repo. Put your response in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Cancel the key and issue a new one"
+        },
+        {
+          "id": "i2",
+          "text": "Check the logs for misuse"
+        },
+        {
+          "id": "i3",
+          "text": "Add a scanner to stop a repeat"
+        }
+      ],
+      "explanation": "Stop the bleeding, look for damage, prevent the next one. Any clean-up before cancelling just gives the thief more time."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the clue to the likely cause.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Two users share the same hash",
+          "right": "No salt"
+        },
+        {
+          "id": "p2",
+          "left": "\"Here's your old password\" email",
+          "right": "Not hashed at all"
+        },
+        {
+          "id": "p3",
+          "left": "Reset links go up by one",
+          "right": "Predictable tokens"
+        },
+        {
+          "id": "p4",
+          "left": "The key sits beside the locked data",
+          "right": "Bad key storage"
+        }
+      ],
+      "explanation": "You can often diagnose crypto problems from outside, with no maths. Look for patterns where there shouldn't be any."
+    }
+  ],
+  "takeaway": "Need it back? Encrypt. Only comparing? Hash. A password? Slow, salted hash. A token? Secure random."
+}

@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "id": "too-much-power",
+  "kind": "lesson",
+  "title": "The intern with every key",
+  "goal": "You'll be able to trim an agent's tools, permissions and freedom to what its job needs.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "agents",
+      "type": "concept",
+      "title": "Now it has hands",
+      "body": "An **agent** is a model that can use tools: search, send, book, delete. OWASP calls giving it too much power **Excessive Agency**. It bites when the agent is hijacked *or* just plain wrong.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Too many tools",
+            "icon": "🧰",
+            "detail": "It can do more than its job",
+            "tone": "bad"
+          },
+          {
+            "label": "Too many rights",
+            "icon": "🔑",
+            "detail": "Its account reaches too far",
+            "tone": "bad"
+          },
+          {
+            "label": "Too much freedom",
+            "icon": "🏃",
+            "detail": "Nobody checks big actions",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-excess",
+      "type": "swipe",
+      "prompt": "An agent answers questions about invoices. Is this a tools problem or a rights problem?",
+      "leftLabel": "Too many tools",
+      "rightLabel": "Too many rights",
+      "cards": [
+        {
+          "id": "a",
+          "text": "It has a 'delete file' tool it never uses",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "It reads files using an admin's account",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Its database login can edit every table",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "It can run any shell command",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "An old test tool is still plugged in",
+          "side": "left"
+        }
+      ],
+      "explanation": "**Tools** are the buttons it has. **Rights** are how far each button reaches. Trim both: fewer buttons, shorter reach."
+    },
+    {
+      "id": "open-ended",
+      "type": "choice",
+      "prompt": "The agent needs to save a report to one folder. Which tool do you give it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`runShell(command)`",
+          "correct": false,
+          "feedback": "That can save a report. It can also do everything else."
+        },
+        {
+          "id": "b",
+          "text": "`writeFile(anyPath, text)`",
+          "correct": false,
+          "feedback": "Closer, but any path includes your config files."
+        },
+        {
+          "id": "c",
+          "text": "`httpRequest(url, body)`",
+          "correct": false,
+          "feedback": "A do-anything tool, and an exit for data too."
+        },
+        {
+          "id": "d",
+          "text": "`saveReport(name, text)`",
+          "correct": true,
+          "feedback": "One job, one folder, little to abuse."
+        }
+      ],
+      "explanation": "Narrow tools beat flexible ones. With `saveReport`, a hijacked agent can write a silly report. With `runShell`, it can write your resignation letter and email it."
+    },
+    {
+      "id": "agent-trim",
+      "type": "simulate",
+      "prompt": "Trim the holiday agent until a bad day is survivable.",
+      "intro": "HolidayBot tells staff how many days off they have left. It misreads a request as 'clear everyone's holiday'. Set it up and run it.",
+      "controls": [
+        {
+          "id": "tool",
+          "label": "Tools",
+          "options": [
+            {
+              "id": "all",
+              "label": "Read, edit and delete holiday"
+            },
+            {
+              "id": "read",
+              "label": "Read holiday"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "Acts as",
+          "options": [
+            {
+              "id": "admin",
+              "label": "HR admin account"
+            },
+            {
+              "id": "user",
+              "label": "The person asking"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "tool": "read",
+            "who": "user"
+          },
+          "output": "'I can only look up your holiday. You have 11 days left.' Nothing lost, except a bit of dignity.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Can change",
+              "tone": "good",
+              "lines": [
+                "Nothing"
+              ]
+            },
+            "right": {
+              "title": "Can see",
+              "tone": "good",
+              "lines": [
+                "Your holiday"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tool": "all",
+            "who": "admin"
+          },
+          "output": "Cleared holiday for 340 people. The office becomes quite tense.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Can change",
+              "tone": "bad",
+              "lines": [
+                "Everyone's holiday"
+              ]
+            },
+            "right": {
+              "title": "Can see",
+              "tone": "bad",
+              "lines": [
+                "Everyone's records"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "all",
+            "who": "user"
+          },
+          "output": "It clears the asker's own holiday. Your trip to Lisbon is gone. Smaller disaster, still a disaster.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Can change",
+              "tone": "bad",
+              "lines": [
+                "Your holiday"
+              ]
+            },
+            "right": {
+              "title": "Can see",
+              "tone": "good",
+              "lines": [
+                "Your holiday"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "read",
+            "who": "admin"
+          },
+          "output": "Nothing is deleted. But it cheerfully reads out everyone's sick leave to whoever asks.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Can change",
+              "tone": "good",
+              "lines": [
+                "Nothing"
+              ]
+            },
+            "right": {
+              "title": "Can see",
+              "tone": "bad",
+              "lines": [
+                "Everyone's records"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a setup and run it.",
+      "explanation": "No attacker needed: the agent simply got it wrong. Fewer tools stopped the damage, and acting **as the user** stopped the snooping. You need both cuts."
+    },
+    {
+      "id": "over-scoped",
+      "type": "spot",
+      "prompt": "This agent summarises pull requests. Tap the two lines that give it more than it needs.",
+      "language": "yaml",
+      "code": [
+        "agent: pr-summariser",
+        "tools:",
+        "  - read_pull_request",
+        "  - post_comment",
+        "  - merge_pull_request",
+        "token:",
+        "  repos: [all]",
+        "  expires: 1h"
+      ],
+      "targets": [
+        5,
+        7
+      ],
+      "explanation": "Summarising needs reading and maybe commenting. It never needs to merge, and it doesn't need every repo. The one-hour expiry is good practice, so leave that alone."
+    },
+    {
+      "id": "act-as",
+      "type": "blank",
+      "prompt": "Which identity should the agent use?",
+      "template": "When an agent does something for Ana, it should use {{1}} permissions, checked by the {{2}}.",
+      "answers": [
+        "Ana's",
+        "backend"
+      ],
+      "distractors": [
+        "the admin's",
+        "prompt",
+        "model"
+      ],
+      "code": false,
+      "explanation": "If Ana can't do it by clicking, the agent shouldn't do it because she asked nicely. The backend makes that check, because the model can be talked round."
+    },
+    {
+      "id": "unused-tool",
+      "type": "choice",
+      "prompt": "'The agent has a delete tool but it's never used it. Let's leave it.' Your answer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep it, but tell the agent it is only for emergencies",
+          "correct": false,
+          "feedback": "An attacker will declare an emergency."
+        },
+        {
+          "id": "b",
+          "text": "Remove it, because an attacker might use it",
+          "correct": true,
+          "feedback": "Unused by you is not unusable by them."
+        },
+        {
+          "id": "c",
+          "text": "Keep it, since its history shows it is well behaved",
+          "correct": false,
+          "feedback": "Its history had no attacker in it."
+        },
+        {
+          "id": "d",
+          "text": "Keep it, but give it a duller name",
+          "correct": false,
+          "feedback": "The model still gets told what it does."
+        }
+      ],
+      "explanation": "An unused tool gives you nothing and gives a hijacker something. Removing it is the cheapest security fix you'll make all week."
+    }
+  ],
+  "takeaway": "List your agent's tools. For each, ask 'when did it last need this?' Remove the ones with no answer."
+}

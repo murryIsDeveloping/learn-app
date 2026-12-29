@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "authz-testing",
+  "kind": "lesson",
+  "title": "The Two-Account Test",
+  "goal": "You'll be able to write tests that catch broken authorisation before release.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "scanners-cannot-see",
+      "type": "concept",
+      "title": "Scanners shrug at this",
+      "body": "To a scanner, `200 OK` with Sam's address looks like a success. It doesn't know Maya isn't Sam.\n\n*You* know the rules. So the cheapest great test is two accounts and a bit of cheek.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Account A",
+            "icon": "🙋"
+          },
+          {
+            "id": "rec",
+            "label": "A's order",
+            "icon": "📦"
+          },
+          {
+            "id": "b",
+            "label": "Account B",
+            "icon": "😈",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "rec",
+            "label": "creates it",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "rec",
+            "label": "asks for it",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "test-recipe",
+      "type": "order",
+      "prompt": "Put the two-account test in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Log in as A and create an order"
+        },
+        {
+          "id": "i2",
+          "text": "Copy the order's ID"
+        },
+        {
+          "id": "i3",
+          "text": "Log in as B and request that ID"
+        },
+        {
+          "id": "i4",
+          "text": "Confirm B is refused and the order is unchanged"
+        }
+      ],
+      "explanation": "B must use a *real* ID owned by A. With a made-up ID you'd get a 404 whether or not the check exists. That test passes and proves nothing."
+    },
+    {
+      "id": "matrix",
+      "type": "explore",
+      "title": "The permission grid",
+      "body": "Rows are who, columns are what. Every cell is a test. Tap the risky ones.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "No login",
+          "icon": "👻",
+          "detail": "Try every endpoint with no token. Expect 401. This finds routes that skipped the login check."
+        },
+        {
+          "id": "h2",
+          "label": "Other customer",
+          "icon": "😈",
+          "detail": "Same role, wrong owner. Finds object level gaps, the most common kind."
+        },
+        {
+          "id": "h3",
+          "label": "Customer as staff",
+          "icon": "🎩",
+          "detail": "Right login, wrong role. Finds function level gaps."
+        },
+        {
+          "id": "h4",
+          "label": "Former staff",
+          "icon": "📤",
+          "detail": "Remove the role, then reuse the old session. Finds permissions that stick around too long."
+        }
+      ]
+    },
+    {
+      "id": "run-the-grid",
+      "type": "simulate",
+      "prompt": "Find the bug in this API by testing the grid.",
+      "intro": "Order 1042 belongs to Maya. Choose who calls and what they do.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "Caller",
+          "options": [
+            {
+              "id": "maya",
+              "label": "Maya (owner)"
+            },
+            {
+              "id": "sam",
+              "label": "Sam (customer)"
+            },
+            {
+              "id": "none",
+              "label": "Nobody"
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "label": "Action",
+          "options": [
+            {
+              "id": "read",
+              "label": "GET order"
+            },
+            {
+              "id": "edit",
+              "label": "PATCH order"
+            },
+            {
+              "id": "del",
+              "label": "DELETE order"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "none"
+          },
+          "output": "401 Unauthorized\nPass. Strangers are kept out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The rule",
+              "tone": "neutral",
+              "lines": [
+                "Strangers: refuse"
+              ]
+            },
+            "right": {
+              "title": "The API did",
+              "tone": "good",
+              "lines": [
+                "Refused"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "maya"
+          },
+          "output": "200 OK\nPass. The owner may do that.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The rule",
+              "tone": "neutral",
+              "lines": [
+                "Owner: allow"
+              ]
+            },
+            "right": {
+              "title": "The API did",
+              "tone": "good",
+              "lines": [
+                "Allowed"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "sam",
+            "act": "read"
+          },
+          "output": "404 Not Found\nPass. Sam cannot see it.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The rule",
+              "tone": "neutral",
+              "lines": [
+                "Not the owner: refuse"
+              ]
+            },
+            "right": {
+              "title": "The API did",
+              "tone": "good",
+              "lines": [
+                "Refused"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "sam",
+            "act": "edit"
+          },
+          "output": "200 OK\n{ \"id\": 1042, \"address\": \"4 Mill Lane\" }\n\nFAIL. Sam just redirected Maya's cookies.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The rule",
+              "tone": "neutral",
+              "lines": [
+                "Not the owner: refuse"
+              ]
+            },
+            "right": {
+              "title": "The API did",
+              "tone": "bad",
+              "lines": [
+                "Allowed",
+                "Address changed"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "sam",
+            "act": "del"
+          },
+          "output": "404 Not Found\nPass. Sam cannot delete it.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The rule",
+              "tone": "neutral",
+              "lines": [
+                "Not the owner: refuse"
+              ]
+            },
+            "right": {
+              "title": "The API did",
+              "tone": "good",
+              "lines": [
+                "Refused"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "404 Not Found\nPass. Sam cannot delete it.",
+      "explanation": "Reading was protected, deleting was protected, editing was missed. Checks get added per handler, so each verb needs its own test. \"We tested the endpoint\" often means \"we tested GET\"."
+    },
+    {
+      "id": "which-status",
+      "type": "choice",
+      "prompt": "Sam asks for Maya's order. Why might a team return 404 instead of 403?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "It is quicker for the database to work out",
+          "correct": false,
+          "feedback": "Speed is not the reason."
+        },
+        {
+          "id": "o4",
+          "text": "It is the only status allowed for that case",
+          "correct": false,
+          "feedback": "Both are valid. It is a choice."
+        },
+        {
+          "id": "o3",
+          "text": "It stops Sam from sending any more requests",
+          "correct": false,
+          "feedback": "A status code stops nobody."
+        },
+        {
+          "id": "o1",
+          "text": "It avoids confirming that the order exists",
+          "correct": true
+        }
+      ],
+      "explanation": "403 says \"it exists, but not for you\", which can be a useful clue. 404 keeps quiet. Either is a real refusal. Just pick one and be consistent."
+    },
+    {
+      "id": "weak-test",
+      "type": "spot",
+      "prompt": "This test passes even with no owner check. Tap the line that makes it useless.",
+      "language": "javascript",
+      "code": [
+        "test('customers cannot read others orders', async () => {",
+        "  const maya = await loginAs('maya');",
+        "  const sam = await loginAs('sam');",
+        "  await maya.post('/orders', { item: 'snaps' });",
+        "  const res = await sam.get('/orders/999999');",
+        "  expect(res.status).toBe(404);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Order 999999 doesn't exist, so *anyone* gets a 404. The test should request the ID of the order Maya just created. Good habit: remove the check and see that the test goes red."
+    }
+  ],
+  "takeaway": "Add one test to your riskiest endpoint today: user B asks for user A's record and must be refused."
+}

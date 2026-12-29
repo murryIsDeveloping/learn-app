@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "id": "leaky-places",
+  "kind": "lesson",
+  "title": "The Places You Forgot",
+  "goal": "You'll be able to find data that slips out through logs, screenshots and backups.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "side-doors",
+      "type": "concept",
+      "title": "Locked safe, open window",
+      "body": "You put the token in the Keystore. Well done!\n\nThen a debug line printed it to the log. The phone took a picture of the screen for the app switcher. And last night it all went into a backup.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Logs",
+            "icon": "📜",
+            "detail": "Printed \"just for now\"",
+            "tone": "warn"
+          },
+          {
+            "label": "App switcher",
+            "icon": "🖼️",
+            "detail": "A picture of the last screen",
+            "tone": "warn"
+          },
+          {
+            "label": "Clipboard",
+            "icon": "📋",
+            "detail": "Shared with other apps",
+            "tone": "warn"
+          },
+          {
+            "label": "Backup",
+            "icon": "☁️",
+            "detail": "Copied to somewhere else",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leak-tour",
+      "type": "explore",
+      "title": "Take the tour",
+      "body": "Maya opens PawPal, copies a door code and locks her phone. Tap each spot.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Device log",
+          "icon": "📜",
+          "detail": "A line says `code=4471`. Fix: keep sensitive values out of logs, and strip debug logs from release builds."
+        },
+        {
+          "id": "h2",
+          "label": "App switcher",
+          "icon": "🖼️",
+          "detail": "The door code is visible in the preview. Fix: cover the screen when the app leaves. On Android, `FLAG_SECURE` helps."
+        },
+        {
+          "id": "h3",
+          "label": "Clipboard",
+          "icon": "📋",
+          "detail": "The copied code sits there for the next app. Fix: do not copy automatically, and flag it as sensitive so Android hides the preview."
+        },
+        {
+          "id": "h4",
+          "label": "Lock screen",
+          "icon": "🔔",
+          "detail": "A notification says \"Code for 12 Elm Rd: 4471\". Fix: say \"Walk details ready\" instead."
+        }
+      ]
+    },
+    {
+      "id": "spot-log",
+      "type": "spot",
+      "prompt": "Tap the line that leaks.",
+      "language": "kotlin",
+      "code": [
+        "suspend fun login(email: String, password: String) {",
+        "  Log.i(TAG, \"login started\")",
+        "  val res = api.login(email, password)",
+        "  Log.d(TAG, \"response: ${res.body}\")",
+        "  tokenStore.save(res.body.token)",
+        "  Log.i(TAG, \"login finished\")",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The response contains the token, so the log does too. Crash and analytics tools may collect the same line and send it onwards. Log what happened, not what was inside."
+    },
+    {
+      "id": "backup-lab",
+      "type": "simulate",
+      "prompt": "Find the backup settings that let Maya change phones without her token tagging along.",
+      "intro": "Maya backs up her old phone and restores to a new one.",
+      "controls": [
+        {
+          "id": "rule",
+          "label": "Backup includes",
+          "options": [
+            {
+              "id": "all",
+              "label": "Everything"
+            },
+            {
+              "id": "some",
+              "label": "All but secrets"
+            },
+            {
+              "id": "none",
+              "label": "Nothing"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "rule": "all"
+          },
+          "output": "Settings: restored.\nHer login token: also restored, and sitting in the backup.\n\nOne more place it can be stolen from.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "In the backup",
+              "tone": "bad",
+              "lines": [
+                "Favourites",
+                "Settings",
+                "**Login token**"
+              ]
+            },
+            "right": {
+              "title": "New phone",
+              "tone": "warn",
+              "lines": [
+                "Favourites",
+                "Settings",
+                "**Login token**"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "none"
+          },
+          "output": "Token: safe.\nHer 40 favourite walks: gone. Maya leaves a one-star review.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "In the backup",
+              "tone": "neutral",
+              "lines": [
+                "Nothing"
+              ]
+            },
+            "right": {
+              "title": "New phone",
+              "tone": "bad",
+              "lines": [
+                "No favourites",
+                "Log in once"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "rule": "some"
+          },
+          "output": "Favourites: restored.\nToken: left behind.\n\nMaya logs in once and carries on.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "In the backup",
+              "tone": "good",
+              "lines": [
+                "Favourites",
+                "Settings"
+              ]
+            },
+            "right": {
+              "title": "New phone",
+              "tone": "good",
+              "lines": [
+                "Favourites",
+                "Settings",
+                "Log in once"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "On Android, exclude secrets with `dataExtractionRules`, for cloud backup **and** device transfer. `allowBackup=\"false\"` alone may not stop phone-to-phone transfers on Android 12 and later. On iOS, \"this device only\" Keychain items don't move to a new phone."
+    },
+    {
+      "id": "flag-secure",
+      "type": "multi",
+      "prompt": "Android's `FLAG_SECURE` is set on the door code screen. What does it do?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Stops someone photographing the phone",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Blocks ordinary screenshots of that screen",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Hides it from non-secure displays when casting",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Encrypts the door code in storage",
+          "correct": false
+        }
+      ],
+      "explanation": "It controls how the system shows and captures the window. It knows nothing about your storage, or about a person with a second phone."
+    },
+    {
+      "id": "crash-report",
+      "type": "choice",
+      "prompt": "A crash tool attaches the last 100 log lines to each report. What should you check first?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Whether the crash tool has a nice dashboard",
+          "correct": false,
+          "feedback": "Priorities!"
+        },
+        {
+          "id": "o1",
+          "text": "Whether those lines may hold personal data",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Whether 100 lines is enough to find the bug",
+          "correct": false,
+          "feedback": "Useful, but this is about what leaves the phone."
+        },
+        {
+          "id": "o4",
+          "text": "Whether users with crashes have a new phone",
+          "correct": false,
+          "feedback": "It does not change what is sent."
+        }
+      ],
+      "explanation": "A log line can travel: from the phone to the crash tool, then into a chat message. Clean it at the source, and use the tool's filters as a second layer.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "output",
+            "text": "opened walk 81, 12 Elm Rd"
+          },
+          {
+            "kind": "output",
+            "text": "user maya@example.com"
+          },
+          {
+            "kind": "output",
+            "text": "GET /walks/81 200"
+          },
+          {
+            "kind": "error",
+            "text": "NullPointerException in WalkView"
+          }
+        ]
+      }
+    }
+  ],
+  "takeaway": "Log in to your release build, then check three places: device logs, the app switcher picture, and what goes into a backup."
+}

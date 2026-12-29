@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "id": "pinning-tradeoffs",
+  "kind": "lesson",
+  "title": "Pinning: Handle With Care",
+  "goal": "You'll be able to decide whether certificate pinning is worth its risk.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "what-is-pinning",
+      "type": "concept",
+      "title": "A very picky doorman",
+      "body": "Normally your app trusts any certificate signed by an authority the phone trusts. **Pinning** says: only *these* keys, please.\n\nThat stops an attacker with a certificate wrongly issued for your domain. It also stops *you*, if you change keys and forget.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Default TLS",
+          "tone": "info",
+          "lines": [
+            "Trusts known authorities",
+            "You can swap certificates",
+            "Low upkeep"
+          ]
+        },
+        "right": {
+          "title": "Pinned",
+          "tone": "warn",
+          "lines": [
+            "Trusts your listed keys",
+            "Swaps need planning",
+            "Can lock out users"
+          ]
+        }
+      }
+    },
+    {
+      "id": "break-the-app",
+      "type": "simulate",
+      "prompt": "Find the disaster: the setup that locks out your own customers.",
+      "intro": "Choose the pins, then what happens next.",
+      "controls": [
+        {
+          "id": "pins",
+          "label": "App pins",
+          "options": [
+            {
+              "id": "none",
+              "label": "No pins"
+            },
+            {
+              "id": "one",
+              "label": "Current key only"
+            },
+            {
+              "id": "two",
+              "label": "Current + backup"
+            }
+          ]
+        },
+        {
+          "id": "ev",
+          "label": "Event",
+          "options": [
+            {
+              "id": "rogue",
+              "label": "Fake but trusted certificate"
+            },
+            {
+              "id": "rotate",
+              "label": "Emergency key change"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "pins": "none",
+            "ev": "rogue"
+          },
+          "output": "The fake is accepted. It is rare, because authorities are watched closely. But it happens.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Fake server",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Fooled",
+                "icon": "😵",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any trusted key",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "accepted",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pins": "none",
+            "ev": "rotate"
+          },
+          "output": "New certificate installed. Nobody noticed. Lovely.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Real, key B",
+                "icon": "🏠"
+              },
+              {
+                "id": "n3",
+                "label": "Connected",
+                "icon": "✅",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any trusted key",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "accepted",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pins": "one",
+            "ev": "rogue"
+          },
+          "output": "Refused. Pinning did its job.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Fake server",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "only key A",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not key A",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pins": "one",
+            "ev": "rotate"
+          },
+          "output": "Every app: \"Cannot connect.\"\n\nThe app can't load anything. You must ship an update, wait for review, and hope that people install it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Real, key B",
+                "icon": "🏠"
+              },
+              {
+                "id": "n3",
+                "label": "Locked out",
+                "icon": "🧱",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "only key A",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not key A",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pins": "two",
+            "ev": "rogue"
+          },
+          "output": "Refused. Pinning did its job.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Fake server",
+                "icon": "🎭",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "key A or B",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "neither",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pins": "two",
+            "ev": "rotate"
+          },
+          "output": "You switched to the backup key. The app already knew it. Calm all round.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "Real, key B",
+                "icon": "🏠"
+              },
+              {
+                "id": "n3",
+                "label": "Connected",
+                "icon": "✅",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "key A or B",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "B is listed",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "You switched to the backup key. The app already knew it. Calm all round.",
+      "explanation": "One pin is a time bomb with your name on it. A backup key, kept somewhere safe and not in use yet, is what makes pinning survivable."
+    },
+    {
+      "id": "google-says",
+      "type": "choice",
+      "prompt": "What does Android's own guidance say about pinning?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "It is required for every app on Google Play",
+          "correct": false,
+          "feedback": "There is no such rule."
+        },
+        {
+          "id": "o1",
+          "text": "It is not recommended for Android apps",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "It is only for apps without a server",
+          "correct": false,
+          "feedback": "Those would have nothing to pin."
+        },
+        {
+          "id": "o3",
+          "text": "It is the default from Android 9 onwards",
+          "correct": false,
+          "feedback": "That was blocking plain HTTP."
+        }
+      ],
+      "explanation": "Google's docs caution against it, because a server change can cut off your users. Android has another defence: certificate transparency, on by default from Android 17, which wants certificates to appear in public logs."
+    },
+    {
+      "id": "pin-or-not",
+      "type": "swipe",
+      "prompt": "Does pinning look worth considering?",
+      "leftLabel": "Probably not",
+      "rightLabel": "Worth considering",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A recipe app run by two people",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A bank with a security team and a rotation plan",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A messaging app often targeted by powerful attackers",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A service whose partner changes certificates without notice",
+          "side": "left"
+        }
+      ],
+      "explanation": "It depends on two things: do your users face attackers who can get fake certificates, and can your team manage keys for years? You want a yes to both."
+    },
+    {
+      "id": "pin-and-owner",
+      "type": "choice",
+      "prompt": "Can pinning stop a phone's owner from reading their own app's traffic?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Yes, since the traffic is encrypted end to end",
+          "correct": false,
+          "feedback": "They own one of the ends."
+        },
+        {
+          "id": "o4",
+          "text": "No, as pinning has no effect on proxies at all",
+          "correct": false,
+          "feedback": "It does block a simple proxy. That is why testers bypass it."
+        },
+        {
+          "id": "o1",
+          "text": "It slows them down, but they can remove it",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Yes, if you pin two certificates and not one",
+          "correct": false,
+          "feedback": "They can hook past any number."
+        }
+      ],
+      "explanation": "Testers hook the check with a tool like Frida, as you saw earlier. So pinning protects users from the network. It does not protect your API from users."
+    },
+    {
+      "id": "pin-terms",
+      "type": "match",
+      "prompt": "Match the pinning part to its purpose.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Backup pin",
+          "right": "Lets you change keys safely"
+        },
+        {
+          "id": "p2",
+          "left": "Expiry date",
+          "right": "Stops old apps breaking forever"
+        },
+        {
+          "id": "p3",
+          "left": "Public key hash",
+          "right": "What the app compares"
+        }
+      ],
+      "explanation": "The expiry is a trade-off. After that date the app falls back to normal checks, so old versions keep working, just without the extra protection."
+    }
+  ],
+  "takeaway": "If you pin, write down today: where the backup key is, when the pins expire, and who gets called when it breaks."
+}

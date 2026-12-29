@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "id": "reviewing-ai-code",
+  "kind": "lesson",
+  "title": "Looks right, is wrong",
+  "goal": "You'll be able to review AI-written code for the flaws it tends to hide.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "fluent",
+      "type": "concept",
+      "title": "Confident is not correct",
+      "body": "AI code is tidy, commented and usually runs. That's the trap: we skim things that look finished. It hands you what you **asked for**, and you rarely ask for 'and stop strangers reading it'."
+    },
+    {
+      "id": "missing-owner",
+      "type": "spot",
+      "prompt": "You asked an AI for 'an endpoint to download an invoice'. It works. Tap the line where the missing check matters.",
+      "language": "javascript",
+      "code": [
+        "app.get(\"/invoices/:id\", requireLogin,",
+        "  async (req, res) => {",
+        "    const id = Number(req.params.id);",
+        "    const invoice = await db.invoices.find(id);",
+        "    if (!invoice) return res.sendStatus(404);",
+        "    res.download(invoice.path);",
+        "  });"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Line 4 finds **any** invoice by number. Nothing checks that it belongs to `req.user`. It passes a demo, because in the demo you download your own. Logged in isn't the same as allowed."
+    },
+    {
+      "id": "where-it-slips",
+      "type": "concept",
+      "title": "Where to point your eyes",
+      "body": "One security vendor tests many models on coding tasks where a secure and an insecure answer both work. Results vary wildly by flaw. Good at the famous ones, poor at the ones that need **context**.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Crypto choice",
+            "value": 87,
+            "tone": "good"
+          },
+          {
+            "label": "SQL injection",
+            "value": 83,
+            "tone": "good"
+          },
+          {
+            "label": "XSS",
+            "value": 15,
+            "tone": "bad"
+          },
+          {
+            "label": "Log injection",
+            "value": 12,
+            "tone": "bad"
+          }
+        ],
+        "unit": "%",
+        "caption": "Secure answers by flaw type. Veracode, 2026. A vendor test, so treat it as a rough guide."
+      }
+    },
+    {
+      "id": "why-context",
+      "type": "choice",
+      "prompt": "Why would a model do well on SQL injection but badly on XSS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Escaping depends on where the value ends up",
+          "correct": true,
+          "feedback": "Yes, and the snippet may not show that."
+        },
+        {
+          "id": "b",
+          "text": "Browsers refuse to run AI code",
+          "correct": false,
+          "feedback": "If only. They run it quite happily."
+        },
+        {
+          "id": "c",
+          "text": "XSS was discovered after most models were trained",
+          "correct": false,
+          "feedback": "It is older than many developers."
+        },
+        {
+          "id": "d",
+          "text": "SQL is a simpler language than JavaScript overall",
+          "correct": false,
+          "feedback": "Not the reason. Safe SQL just has one obvious pattern."
+        }
+      ],
+      "explanation": "Parameterised queries are one well-known pattern. XSS safety depends on who controls the value and where it lands, which the model may not see. You know the app, so that's where your review adds most."
+    },
+    {
+      "id": "trust-or-check",
+      "type": "swipe",
+      "prompt": "Reviewing an AI pull request with ten minutes to spare. Look hard or skim?",
+      "leftLabel": "Look hard",
+      "rightLabel": "Skim",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Code that handles file uploads",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A new package in the lockfile",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A test that was edited to make it pass",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A renamed local variable",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A new permission check",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A reworded button label",
+          "side": "right"
+        }
+      ],
+      "explanation": "Spend your attention where trust changes hands: permissions, untrusted input, new dependencies. And always read changed **tests**. An assistant told to 'make it green' may take you literally."
+    },
+    {
+      "id": "review-sc",
+      "type": "scenario",
+      "prompt": "It's 16:50. A pull request appears.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Jo: 'AI wrote the password reset, 400 lines, tests pass. Quick thumbs up?' What do you do?",
+          "choices": [
+            {
+              "text": "Approve it. The tests are green",
+              "next": "regret",
+              "quality": "bad",
+              "feedback": "The AI wrote those tests too."
+            },
+            {
+              "text": "Ask Jo to walk you through the token check",
+              "next": "walk",
+              "quality": "good",
+              "feedback": "If nobody can explain it, nobody has reviewed it."
+            },
+            {
+              "text": "Ask another AI to review it, then approve",
+              "next": "second",
+              "quality": "ok",
+              "feedback": "A decent extra pair of eyes. Not a final pair."
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "text": "The second AI finds a typo and says 'secure and well structured'. Now?",
+          "choices": [
+            {
+              "text": "Ask who can use a token, and how many times",
+              "next": "walk",
+              "quality": "good",
+              "feedback": "A question about your rules, which only you know."
+            },
+            {
+              "text": "Approve it. Two AIs can't both be wrong",
+              "next": "regret",
+              "quality": "bad",
+              "feedback": "They can. They often learned from similar code."
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "text": "You both read it. The token is random and expires. But it still works after being used. What now?",
+          "choices": [
+            {
+              "text": "Make it single use and add a test that tries it twice",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Fixed, and it stays fixed."
+            },
+            {
+              "text": "Leave a comment saying to fix it later",
+              "next": "regret",
+              "quality": "bad",
+              "feedback": "Later is a mythical time."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "Home by 17:20",
+          "text": "One question found it. The new test tries the same link twice and expects a refusal the second time.",
+          "success": true
+        },
+        {
+          "id": "regret",
+          "title": "The link in the old inbox",
+          "text": "Months later someone finds a used reset link in a shared mailbox. It still works.",
+          "success": false
+        }
+      ],
+      "explanation": "Green tests prove what they test. Asking 'explain this check to me' and 'what if I do it twice?' finds what the AI was never told to consider.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "git diff --stat"
+          },
+          {
+            "kind": "output",
+            "text": "reset.js        +268"
+          },
+          {
+            "kind": "output",
+            "text": "reset.test.js   +132"
+          },
+          {
+            "kind": "input",
+            "text": "npm test"
+          },
+          {
+            "kind": "success",
+            "text": "14 passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prompt-better",
+      "type": "blank",
+      "prompt": "You want an AI to write an invoice download. Finish a prompt that asks for the permission check too.",
+      "template": "Ask for the feature **and** the rule: 'Only the invoice's {{1}} may download it. Add a test where a {{2}} user is refused.'",
+      "answers": [
+        "owner",
+        "different"
+      ],
+      "distractors": [
+        "developer",
+        "faster",
+        "logged-out"
+      ],
+      "code": false,
+      "explanation": "Spell out who's allowed, and ask for the test that proves someone else isn't. A wrong-user test catches the most common gap. You still review the result."
+    }
+  ],
+  "takeaway": "On your next AI-written change, ask: 'who should NOT be able to do this, and which test proves it?'"
+}

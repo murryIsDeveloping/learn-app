@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "id": "browser-scripts-boss",
+  "kind": "boss",
+  "title": "Boss: The Uninvited Script",
+  "goal": "It wants to run on your page. Don't let it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Steal nothing, prove everything: make an alert appear on the pet shop's search page.",
+      "intro": "It's your test site. The page prints *You searched for ...* straight into the HTML.",
+      "controls": [
+        {
+          "id": "q",
+          "label": "Search for",
+          "options": [
+            {
+              "id": "w",
+              "label": "hamster"
+            },
+            {
+              "id": "b",
+              "label": "<i>hamster</i>"
+            },
+            {
+              "id": "s",
+              "label": "<script>alert(1)</script>"
+            }
+          ]
+        },
+        {
+          "id": "csp",
+          "label": "The site's CSP",
+          "options": [
+            {
+              "id": "off",
+              "label": "None"
+            },
+            {
+              "id": "on",
+              "label": "Strict, with nonce"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "q": "s",
+            "csp": "off"
+          },
+          "output": "[ alert: 1 ]\nReflected XSS. It works from a link, too.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "bad",
+              "lines": [
+                "HTML",
+                "Script tag: **run it**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "bad",
+              "lines": [
+                "🔔 An alert box"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "q": "s",
+            "csp": "on"
+          },
+          "output": "Blocked by CSP. The hole is there, but the second layer held.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "warn",
+              "lines": [
+                "HTML",
+                "No nonce: **don't run**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "warn",
+              "lines": [
+                "You searched for"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "q": "b"
+          },
+          "output": "You searched for hamster, in italics.\nYour HTML got through. Push further.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "warn",
+              "lines": [
+                "HTML",
+                "Italic tag: **do it**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "warn",
+              "lines": [
+                "You searched for *hamster*"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "q": "w"
+          },
+          "output": "You searched for hamster. No results. Sad.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "neutral",
+              "lines": [
+                "HTML",
+                "Just a word"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "neutral",
+              "lines": [
+                "You searched for hamster"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "You searched for hamster. No results. Sad.",
+      "explanation": "The page treated your search as HTML. Encoding is the fix, and the CSP is the safety net."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Same origin as `https://pets.example`?",
+      "leftLabel": "Same",
+      "rightLabel": "Different",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "`https://pets.example/fish`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "`https://pets.example/?q=cat`",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "`https://pets.example:3000`",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "`https://www.pets.example`",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "`http://pets.example`",
+          "side": "right"
+        }
+      ],
+      "explanation": "Scheme, host, port. `www` counts as a different host."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the clue to the XSS type.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Every visitor to one review page is hit",
+          "right": "Stored"
+        },
+        {
+          "id": "p2",
+          "left": "Only people who click a link, and the server echoes it",
+          "right": "Reflected"
+        },
+        {
+          "id": "p3",
+          "left": "The server never sees the bad text at all",
+          "right": "DOM-based"
+        }
+      ],
+      "explanation": "Text after a `#` in a URL is never sent to the server, which is why server logs can miss DOM-based XSS completely."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the two lines that turn someone's text into HTML.",
+      "language": "javascript",
+      "code": [
+        "title.textContent = pet.name;",
+        "bio.innerHTML = pet.bio;",
+        "price.textContent = '£' + pet.price;",
+        "const li = document.createElement('li');",
+        "li.insertAdjacentHTML('beforeend', pet.tag);",
+        "list.append(li);"
+      ],
+      "targets": [
+        2,
+        5
+      ],
+      "explanation": "`insertAdjacentHTML` is `innerHTML`'s quieter cousin. Anything with HTML in its name deserves a second look."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "The shop wants bold and links in pet bios. What do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A regex that removes `<script>`",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "HTML encoding on everything",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A CSP with `'unsafe-inline'`",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A maintained HTML sanitiser",
+          "correct": true
+        }
+      ],
+      "explanation": "Encoding would show the tags as text. The regex misses event handlers. A sanitiser keeps the safe tags and removes the rest."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A script injected into `pets.example` tries to read the user's `bank.example` tab. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It's blocked, as that's another origin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It works, since the user is logged in",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It works, if both sites use HTTPS",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It's blocked, but only with a CSP",
+          "correct": false
+        }
+      ],
+      "explanation": "The damage stays inside `pets.example`. That's bad enough: it can do anything there that the user can.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "p",
+            "label": "pets.example",
+            "icon": "🐹",
+            "tone": "bad"
+          },
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "🌐",
+            "tone": "info"
+          },
+          {
+            "id": "k",
+            "label": "bank.example",
+            "icon": "🏦",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "p",
+            "to": "b",
+            "label": "read bank tab",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "b",
+            "to": "k",
+            "label": "?",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Let only your own tagged scripts run. Complete the header.",
+      "template": "script-src '{{1}}-8fK2...'",
+      "answers": [
+        "nonce"
+      ],
+      "distractors": [
+        "unsafe-inline",
+        "origin",
+        "token"
+      ],
+      "code": true,
+      "explanation": "The nonce is fresh each time and goes on your own script tags. An injected tag won't have it."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which of these run script without a `<script>` tag?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A `<b>` tag around text",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A link starting with `javascript:`",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Text added with `textContent`",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "An `onclick` attribute",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "An image with an `onerror` handler",
+          "correct": true
+        }
+      ],
+      "explanation": "This is why \"we block script tags\" isn't a fix. HTML has plenty of ways to run code."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "An AI assistant writes `el.innerHTML = user.name` to show a name. What do you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove the word `script` first",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Nothing, names never contain HTML",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Use `textContent` for it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Limit names to 40 characters",
+          "correct": false
+        }
+      ],
+      "explanation": "A name is plain text, so show it as plain text. Short attacks fit in 40 characters, and plenty of them never mention `script`."
+    }
+  ],
+  "takeaway": "Keep text as text, sanitise when you can't, and let a CSP catch the one you forget."
+}

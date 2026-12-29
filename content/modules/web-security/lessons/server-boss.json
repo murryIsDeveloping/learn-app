@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "id": "server-boss",
+  "kind": "boss",
+  "title": "Boss: The Landlord",
+  "goal": "He owns the server. Unless you check the doors, windows and fuse box.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get inside the radio station's network.",
+      "intro": "You're hired to test it. The site has \"import show from URL\". The internal playlist server has no public address.",
+      "controls": [
+        {
+          "id": "url",
+          "label": "URL to import",
+          "options": [
+            {
+              "id": "pub",
+              "label": "https://shows.example/1"
+            },
+            {
+              "id": "int",
+              "label": "http://playlist.internal/"
+            },
+            {
+              "id": "tri",
+              "label": "https://yours.example/go"
+            }
+          ]
+        },
+        {
+          "id": "red",
+          "label": "Fetcher follows redirects?",
+          "options": [
+            {
+              "id": "y",
+              "label": "Yes"
+            },
+            {
+              "id": "n",
+              "label": "No"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "url": "tri",
+            "red": "y"
+          },
+          "output": "yours.example -> redirect -> playlist.internal\n\"Now playing: your report.\" The first address passed the check. The second was never checked.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "yours.example",
+                "icon": "🎣",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "playlist.internal",
+                "icon": "🎵",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "checked",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "redirect followed",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "url": "int"
+          },
+          "output": "Blocked: internal addresses aren't allowed. They've read something about SSRF.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Address check",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "playlist.internal",
+                "icon": "🎵",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "internal?",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ blocked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "url": "tri",
+            "red": "n"
+          },
+          "output": "Redirect refused. Dead end.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "yours.example",
+                "icon": "🎣",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "playlist.internal",
+                "icon": "🎵",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "checked",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ refused",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "url": "pub"
+          },
+          "output": "One jazz show imported. Nice, but not what you're here for.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Fetcher",
+                "icon": "🖥️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "shows.example",
+                "icon": "🎷",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "playlist.internal",
+                "icon": "🎵",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "checked",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not touched",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "One jazz show imported. Nice, but not what you're here for.",
+      "explanation": "Checking the first URL isn't enough. Refuse redirects or check each hop, and don't let the fetcher reach internal systems at all."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the two lines that make this upload dangerous.",
+      "language": "javascript",
+      "code": [
+        "const f = req.files.jingle;",
+        "if (f.mimetype !== 'audio/mpeg')",
+        "  return res.sendStatus(415);",
+        "if (f.size > 5_000_000)",
+        "  return res.sendStatus(413);",
+        "await f.mv('./public/jingles/' + f.name);",
+        "res.sendStatus(201);"
+      ],
+      "targets": [
+        2,
+        6
+      ],
+      "explanation": "The type is only the sender's word. And line 6 uses the sender's filename, inside the public folder. The size check is good."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the symptom to the mistake.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Errors show source code to visitors",
+          "right": "Debug mode left on"
+        },
+        {
+          "id": "p2",
+          "left": "The site shows up inside a stranger's page",
+          "right": "No `frame-ancestors`"
+        },
+        {
+          "id": "p3",
+          "left": "`../` in a filename reads other files",
+          "right": "Path traversal"
+        },
+        {
+          "id": "p4",
+          "left": "Photo URL shows the internal admin page",
+          "right": "SSRF"
+        }
+      ],
+      "explanation": "Being able to name a problem makes it far quicker to search for, report and fix."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "The station is moving to a new server. Bring it or bin it?",
+      "leftLabel": "Bring it",
+      "rightLabel": "Bin it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "HSTS header",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The setup file everyone reviews",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "`admin`/`admin`, for emergencies",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The sample app from the installer",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Header showing the server version",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Uploads on a separate domain",
+          "side": "left"
+        }
+      ],
+      "explanation": "Moving house is the best time to throw things out. Default logins make emergencies. They don't solve them."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Which check on a user's URL is strongest, if you only need one partner?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hostname ends with their name",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Hostname contains their name",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Hostname isn't on a list of bad ones",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Hostname exactly equals theirs",
+          "correct": true
+        }
+      ],
+      "explanation": "`partner.evil.example` contains it, `evilpartner.example` ends with it, and bad lists are never complete. Exact match leaves no room."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which belong in a safe upload feature?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A filename made by the server",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Keeping the original path",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A list of allowed file types",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Storage where files can't run",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Trusting the `Content-Type`",
+          "correct": false
+        }
+      ],
+      "explanation": "Assume that everything about the file is a story someone told you. Make up your own name, and pick your own place."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "The station's SVG logo upload is opened directly at `station.example/uploads/logo.svg`. What's the risk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It lets visitors edit the logo",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "It could redirect the server's requests",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Script in it runs as the station's site",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The file could be too big to display properly",
+          "correct": false
+        }
+      ],
+      "explanation": "It's stored XSS with a pretty face. A separate origin for uploads means script in there can't touch the main site."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Finish the header that keeps strangers from framing the site.",
+      "template": "Content-Security-Policy: frame-ancestors {{1}}",
+      "answers": [
+        "'self'"
+      ],
+      "distractors": [
+        "*",
+        "any",
+        "'unsafe-inline'"
+      ],
+      "code": true,
+      "explanation": "`'self'` lets only your own pages frame it. `*` would let everyone in, puppy-prize sites included."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "A bot requests `/.env`, `/wp-admin` and `/backup.zip` on your week-old site. Should you panic?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, you've been personally targeted",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Yes, it proves you've been hacked",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "No, but check that all three are refused",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "No, bots can't do any real damage",
+          "correct": false
+        }
+      ],
+      "explanation": "It's a bot rattling every door on the internet. It tries everyone. It only matters if a door opens, so make sure they don't."
+    }
+  ],
+  "takeaway": "Mind what the server fetches, stores, reveals and forgot to switch off."
+}

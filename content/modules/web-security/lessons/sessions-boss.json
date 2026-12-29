@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "id": "sessions-boss",
+  "kind": "boss",
+  "title": "Boss: The Ticket Tout",
+  "goal": "He has a pocketful of other people's sessions. Shut down his stall.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the attack to its name.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Plants an ID before you log in",
+          "right": "Session fixation"
+        },
+        {
+          "id": "p2",
+          "left": "Makes your browser send a request",
+          "right": "CSRF"
+        },
+        {
+          "id": "p3",
+          "left": "Reads the cookie with injected script",
+          "right": "XSS"
+        }
+      ],
+      "explanation": "Three ways to abuse one session. Each needs its own defence."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Build a theatre login the tout can't use.",
+      "intro": "He has an XSS hole, a planted ID *and* a fake quiz site. Set all three controls to shut him out.",
+      "controls": [
+        {
+          "id": "js",
+          "label": "Cookie readable by script?",
+          "options": [
+            {
+              "id": "y",
+              "label": "Yes"
+            },
+            {
+              "id": "n",
+              "label": "No (HttpOnly)"
+            }
+          ]
+        },
+        {
+          "id": "id",
+          "label": "At login",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep the ID"
+            },
+            {
+              "id": "fresh",
+              "label": "New ID"
+            }
+          ]
+        },
+        {
+          "id": "cs",
+          "label": "Changes need a CSRF token?",
+          "options": [
+            {
+              "id": "y",
+              "label": "Yes"
+            },
+            {
+              "id": "n",
+              "label": "No"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "js": "n",
+            "id": "fresh",
+            "cs": "y"
+          },
+          "output": "Can't copy it. Can't plant it. Can't forge from another site.\nThe tout packs up. Now go and fix that XSS hole.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "HttpOnly cookie",
+                "icon": "🙈",
+                "detail": "can't copy it",
+                "tone": "good"
+              },
+              {
+                "label": "New ID at login",
+                "icon": "🎟️",
+                "detail": "can't plant it",
+                "tone": "good"
+              },
+              {
+                "label": "CSRF token",
+                "icon": "🔏",
+                "detail": "can't forge it",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "js": "y",
+            "id": "fresh",
+            "cs": "y"
+          },
+          "output": "He runs document.cookie and sells your seat.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Readable cookie",
+                "icon": "👀",
+                "detail": "he copies it",
+                "tone": "bad"
+              },
+              {
+                "label": "New ID at login",
+                "icon": "🎟️",
+                "detail": "can't plant it",
+                "tone": "good"
+              },
+              {
+                "label": "CSRF token",
+                "icon": "🔏",
+                "detail": "can't forge it",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "js": "y",
+            "id": "fresh",
+            "cs": "n"
+          },
+          "output": "He runs document.cookie and sells your seat.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Readable cookie",
+                "icon": "👀",
+                "detail": "he copies it",
+                "tone": "bad"
+              },
+              {
+                "label": "New ID at login",
+                "icon": "🎟️",
+                "detail": "can't plant it",
+                "tone": "good"
+              },
+              {
+                "label": "No CSRF token",
+                "icon": "📨",
+                "detail": "he forges it",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "js": "y",
+            "id": "keep",
+            "cs": "y"
+          },
+          "output": "He runs document.cookie and sells your seat.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Readable cookie",
+                "icon": "👀",
+                "detail": "he copies it",
+                "tone": "bad"
+              },
+              {
+                "label": "Same ID kept",
+                "icon": "🎟️",
+                "detail": "he planted it",
+                "tone": "bad"
+              },
+              {
+                "label": "CSRF token",
+                "icon": "🔏",
+                "detail": "can't forge it",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "js": "y",
+            "id": "keep",
+            "cs": "n"
+          },
+          "output": "He runs document.cookie and sells your seat.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Readable cookie",
+                "icon": "👀",
+                "detail": "he copies it",
+                "tone": "bad"
+              },
+              {
+                "label": "Same ID kept",
+                "icon": "🎟️",
+                "detail": "he planted it",
+                "tone": "bad"
+              },
+              {
+                "label": "No CSRF token",
+                "icon": "📨",
+                "detail": "he forges it",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "js": "n",
+            "id": "keep",
+            "cs": "y"
+          },
+          "output": "His planted ID is now logged in as you. Row A, very nice.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "HttpOnly cookie",
+                "icon": "🙈",
+                "detail": "can't copy it",
+                "tone": "good"
+              },
+              {
+                "label": "Same ID kept",
+                "icon": "🎟️",
+                "detail": "he planted it",
+                "tone": "bad"
+              },
+              {
+                "label": "CSRF token",
+                "icon": "🔏",
+                "detail": "can't forge it",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "js": "n",
+            "id": "keep",
+            "cs": "n"
+          },
+          "output": "His planted ID is now logged in as you. Row A, very nice.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "HttpOnly cookie",
+                "icon": "🙈",
+                "detail": "can't copy it",
+                "tone": "good"
+              },
+              {
+                "label": "Same ID kept",
+                "icon": "🎟️",
+                "detail": "he planted it",
+                "tone": "bad"
+              },
+              {
+                "label": "No CSRF token",
+                "icon": "📨",
+                "detail": "he forges it",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "js": "n",
+            "id": "fresh",
+            "cs": "n"
+          },
+          "output": "His quiz makes your browser hand over your tickets.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "HttpOnly cookie",
+                "icon": "🙈",
+                "detail": "can't copy it",
+                "tone": "good"
+              },
+              {
+                "label": "New ID at login",
+                "icon": "🎟️",
+                "detail": "can't plant it",
+                "tone": "good"
+              },
+              {
+                "label": "No CSRF token",
+                "icon": "📨",
+                "detail": "he forges it",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Something's still open.",
+      "explanation": "Each setting closes one route. XSS inside the page can still act as you while it's open, so it needs its own fix."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Two lines make this logout and session weak. Tap them.",
+      "language": "javascript",
+      "code": [
+        "res.cookie('sid', id, {",
+        "  httpOnly: true,",
+        "  secure: false,",
+        "  sameSite: 'lax' });",
+        "",
+        "app.post('/logout', (req, res) => {",
+        "  // sessions.delete(req.sid);",
+        "  res.clearCookie('sid');",
+        "  res.redirect('/');",
+        "});"
+      ],
+      "targets": [
+        3,
+        7
+      ],
+      "explanation": "`secure: false` lets the cookie travel over plain HTTP. And the line that cancels the session on the server is commented out, so a stolen copy keeps working."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "The theatre cancels bookings with `GET /cancel?id=5`. Cookies are `SameSite=Lax`. Is it safe from CSRF?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No, because the cookie isn't encrypted",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Yes, Lax never sends cookies across sites",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "No, a link from another site still works",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Yes, because the ID can't be guessed",
+          "correct": false
+        }
+      ],
+      "explanation": "`Lax` allows cookies when someone follows a link, because otherwise you'd look logged out every time. So a GET must never change anything.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Other site",
+            "icon": "🎭",
+            "tone": "neutral"
+          },
+          {
+            "id": "n2",
+            "label": "Browser",
+            "icon": "📱",
+            "tone": "neutral"
+          },
+          {
+            "id": "n3",
+            "label": "GET /cancel",
+            "icon": "🎭",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "link clicked",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "cookie?",
+            "tone": "neutral",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Which CORS settings would you approve for the theatre's account API?",
+      "leftLabel": "Approve",
+      "rightLabel": "Reject",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Any origin containing `theatre`",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "No CORS headers at all",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Allow the origin `null`",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Only `https://theatre.example`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Echo the caller's origin",
+          "side": "right"
+        }
+      ],
+      "explanation": "No headers is the strictest setting, and fine if only the same origin calls it. The rejects can all be satisfied by an attacker's page."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A CSRF token is checked on every change. What could still defeat it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A site on another domain",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A visitor using two tabs",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A session that lasts for two weeks",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "An XSS hole on the same site",
+          "correct": true
+        }
+      ],
+      "explanation": "Injected script runs in your origin, so it can read the token and send it. A foreign site can't. That's why XSS comes first."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "When should the theatre issue a new session ID?",
+      "options": [
+        {
+          "id": "a",
+          "text": "After a user becomes box-office staff",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "After adding a seat to the basket",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "After login",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "After a password change",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "After each page view",
+          "correct": false
+        }
+      ],
+      "explanation": "New identity or new powers, new ticket. Doing it on every click adds bugs without adding much safety."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "A stranger was in Priya's account. She has set a new password. What else must the theatre do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Clear the cookies in her browser",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Make her choose a longer password",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Give her a new username",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "End every session on her account",
+          "correct": true
+        }
+      ],
+      "explanation": "The stranger already holds a valid ticket, which doesn't care about the new password. Clearing *her* cookies only throws away *her* ticket."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "CORS and CSRF protection do different jobs. Complete the thought.",
+      "template": "CORS decides who may {{1}} a reply. CSRF protection decides whose requests may {{2}} something.",
+      "answers": [
+        "read",
+        "change"
+      ],
+      "distractors": [
+        "encrypt",
+        "cache"
+      ],
+      "code": false,
+      "explanation": "People mix these up constantly. One is about reading, the other about writing, and turning on one doesn't give you the other."
+    }
+  ],
+  "takeaway": "Protect the ticket, replace it at login, cancel it at logout, and make sure requests really came from you."
+}

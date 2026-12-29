@@ -1,0 +1,392 @@
+# Choosing step types and visuals
+
+Every JSON block here is valid against the real schema (`node .claude/skills/add-module/scripts/check-examples.ts` proves it). Copy the shape, not the content. For limits and optional fields, run `node .claude/skills/add-module/scripts/limits.ts`.
+
+## Start from the knowledge
+
+| The learner needs to... | Use | Avoid |
+|---|---|---|
+| tell two categories apart, quickly | `swipe` | `multi` with two groups in it |
+| pick the best action in a situation | `choice` | |
+| know everything that applies, like a checklist | `multi` | `choice` with "all of the above" |
+| recall the exact word, form or syntax | `blank` | `choice` between near-identical sentences |
+| connect terms, causes or people | `match` | five `choice` questions |
+| know a sequence where each step needs the last | `order` | `order` for habits or priorities people may disagree on |
+| find an error in something real | `spot` | |
+| handle people, trade-offs, consequences | `scenario` | a long `choice` prompt |
+| feel how causes change a result | `simulate` | a `concept` card with a formula |
+| know the parts of a thing | `explore`, then a graded step on them | a list in a `concept` |
+| get one idea they cannot work out alone | `concept` | two ideas in one card |
+
+`spot` is not only for code. Any text with lines works: an invoice, a recipe, a letter, a timetable, a score.
+
+By topic, as a starting point:
+
+- **History**: `order` and `timeline` for cause and effect, `scenario` to decide with only what people knew then, `match` for terms, `spot` for an anachronism. Ask why, rarely when.
+- **Language**: `blank` for grammar, `match` for vocabulary, `scenario` for conversation, `spot` for a wrong line in a message, `compare` for confusing pairs.
+- **Cooking**: `simulate` for heat and time, `order` for methods, `swipe` for technique choices, `spot` for a recipe that will fail.
+- **Finance**: `simulate` for compounding and trade-offs, `bars` for size, `spot` in statements, `swipe` for classification.
+
+## Steps
+
+### concept: one idea, then use it (cooking)
+
+```json
+{
+  "id": "carryover",
+  "type": "concept",
+  "title": "The oven is off. It's still cooking.",
+  "body": "A roast's outside is hotter than its middle. Take it out, and heat keeps moving inwards while it rests. That's **carryover cooking**, and it's why a perfect roast in the oven is an overdone one on the plate.",
+  "visual": {
+    "kind": "flow",
+    "nodes": [
+      { "id": "outside", "label": "Hot outside", "icon": "🔥", "tone": "warn" },
+      { "id": "middle", "label": "Cooler middle", "icon": "🥩" }
+    ],
+    "edges": [{ "from": "outside", "to": "middle", "label": "heat keeps moving", "animated": true }]
+  }
+}
+```
+
+### explore: the parts of a thing (finance)
+
+```json
+{
+  "id": "payslip-tour",
+  "type": "explore",
+  "title": "Where did my money go?",
+  "body": "Tap each part of a payslip.",
+  "hotspots": [
+    { "id": "gross", "label": "Gross pay", "icon": "💰", "detail": "What you earned before anything was taken off. The number in your contract." },
+    { "id": "deductions", "label": "Deductions", "icon": "✂️", "detail": "What was taken off, such as tax and pension contributions. Check this part when you start a new job." },
+    { "id": "net", "label": "Net pay", "icon": "🏦", "detail": "What lands in your account. Budget with this one, not with gross." }
+  ]
+}
+```
+
+### choice: a tempting misconception (language)
+
+All options have a similar length, and one wrong option is what most learners expect.
+
+```json
+{
+  "id": "embarazada",
+  "type": "choice",
+  "prompt": "You spill wine on your Spanish host's sofa and say \"¡Estoy embarazada!\" What have you just told them?",
+  "options": [
+    { "id": "pregnant", "text": "I'm pregnant", "correct": true },
+    { "id": "embarrassed", "text": "I'm embarrassed", "correct": false, "feedback": "That's what you meant. It's a false friend." },
+    { "id": "clumsy", "text": "I'm so clumsy", "correct": false },
+    { "id": "sorry", "text": "I'm very sorry", "correct": false }
+  ],
+  "explanation": "`Embarazada` looks like \"embarrassed\" but means pregnant. For embarrassment, say `me da vergüenza`. Words that look alike and mean different things are called false friends."
+}
+```
+
+### multi: everything that applies (cooking)
+
+```json
+{
+  "id": "thicken-it",
+  "type": "multi",
+  "prompt": "Your sauce is as thin as soup. Which of these will thicken it?",
+  "options": [
+    { "id": "simmer", "text": "Simmer it with the lid off", "correct": true },
+    { "id": "cover", "text": "Simmer it with the lid on", "correct": false },
+    { "id": "cornflour", "text": "Stir in cornflour mixed with water", "correct": true },
+    { "id": "stock", "text": "Stir in a ladle of hot stock", "correct": false }
+  ],
+  "explanation": "Without a lid, water leaves as steam. Cornflour swells and traps the water that stays. With the lid on, the steam drips straight back in, and stock is mostly water."
+}
+```
+
+### swipe: fast sorting (finance)
+
+```json
+{
+  "id": "cafe-costs",
+  "type": "swipe",
+  "prompt": "A café sells twice as many coffees this month. Does this cost go up with sales?",
+  "leftLabel": "Stays the same",
+  "rightLabel": "Goes up",
+  "cards": [
+    { "id": "rent", "text": "Monthly rent", "side": "left" },
+    { "id": "beans", "text": "Coffee beans", "side": "right" },
+    { "id": "insurance", "text": "Annual insurance", "side": "left" },
+    { "id": "cups", "text": "Takeaway cups", "side": "right" },
+    { "id": "card-fees", "text": "A fee on every card payment", "side": "right" }
+  ],
+  "explanation": "Fixed costs arrive even if nobody walks in. Variable costs follow each sale. Card fees feel like a bill, but no sale means no fee."
+}
+```
+
+### blank: exact words (language)
+
+Each gap needs a different form, so the answers cannot be swapped. Every distractor is wrong in every gap.
+
+```json
+{
+  "id": "ir-past-future",
+  "type": "blank",
+  "prompt": "You went to the market yesterday, and tomorrow you're going again. Finish the Spanish.",
+  "template": "Ayer yo {{1}} al mercado. Mañana yo {{2}} a ir otra vez.",
+  "answers": ["fui", "voy"],
+  "distractors": ["fue", "va"],
+  "code": false,
+  "explanation": "`Fui` is \"I went\". `Voy a` plus a verb is \"I'm going to\". `Fue` and `va` belong to he, she or formal you, so they don't fit after `yo`."
+}
+```
+
+### match: terms that get confused (history)
+
+The explanation deals with the pair most people mix up.
+
+```json
+{
+  "id": "ending-wars",
+  "type": "match",
+  "prompt": "Match each term from the history of war to what it does.",
+  "pairs": [
+    { "id": "armistice", "left": "Armistice", "right": "Stops the fighting" },
+    { "id": "treaty", "left": "Peace treaty", "right": "Formally ends the war" },
+    { "id": "blockade", "left": "Blockade", "right": "Cuts off supplies" },
+    { "id": "annexation", "left": "Annexation", "right": "Claims land as your own" }
+  ],
+  "explanation": "The easy mix-up is armistice and peace treaty. An armistice is an agreement to stop shooting. The war is legally over with the treaty: fighting on the Western Front stopped in November 1918, and the Treaty of Versailles was signed in June 1919."
+}
+```
+
+### order: each step needs the last (cooking)
+
+```json
+{
+  "id": "white-sauce",
+  "type": "order",
+  "prompt": "Put the steps of a classic white sauce, made with a butter and flour paste, in order.",
+  "items": [
+    { "id": "melt", "text": "Melt the butter" },
+    { "id": "flour", "text": "Stir in the flour to make a paste" },
+    { "id": "milk", "text": "Whisk milk into the paste, bit by bit" },
+    { "id": "simmer", "text": "Simmer the smooth sauce until it thickens" }
+  ],
+  "explanation": "Fat coats the flour first, so its grains stay apart when the milk arrives. Pour in the milk before the flour and dry flour clumps on contact: hello, lumps."
+}
+```
+
+### spot: find the error (finance, no code)
+
+One line is wrong in itself. The total looks suspicious too, so the explanation clears it.
+
+```json
+{
+  "id": "invoice-slip",
+  "type": "spot",
+  "prompt": "A freelancer's invoice has one mistake. Tap the line where the maths first goes wrong.",
+  "language": "text",
+  "code": [
+    "Design      10 h x 50 =  500",
+    "Revisions    2 h x 50 =  100",
+    "Subtotal              =  600",
+    "VAT at 20%            =  100",
+    "Total to pay          =  700"
+  ],
+  "targets": [4],
+  "explanation": "20% of 600 is 120, not 100. The total does add up, given the line above it. It inherited the mistake, which is why you check from the top."
+}
+```
+
+### scenario: people and consequences (language)
+
+```json
+{
+  "id": "munich-meeting",
+  "type": "scenario",
+  "prompt": "Meet a new client in Munich and get the German formality right.",
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "text": "Anna Keller, a client you've never met, holds out her hand. You say:",
+      "choices": [
+        { "text": "Guten Tag, Frau Keller. Freut mich, Sie kennenzulernen.", "next": "offer", "quality": "good", "feedback": "Surname and `Sie`: the safe start with a new client." },
+        { "text": "Hallo Anna! Schön, dich endlich kennenzulernen.", "next": "chilly", "quality": "bad", "feedback": "First name and `dich` before she offered it." }
+      ]
+    },
+    {
+      "id": "offer",
+      "text": "After an hour she smiles: \"Wir können uns gern duzen. Ich bin Anna.\"",
+      "choices": [
+        { "text": "Gern! Ich bin Sam.", "next": "warm", "quality": "good", "feedback": "She offered `du`, you accepted, names swapped." },
+        { "text": "Vielen Dank, Frau Keller.", "next": "chilly", "quality": "bad", "feedback": "She opened a door and you politely closed it." }
+      ]
+    }
+  ],
+  "endings": [
+    { "id": "warm", "title": "Per du", "text": "You're on first-name terms, and it was her idea.", "success": true },
+    { "id": "chilly", "title": "A bit of a draught", "text": "Nobody is offended. It's just cooler than it needed to be.", "success": false }
+  ],
+  "explanation": "Start with `Sie` and the surname. Wait for the other person to offer `du`, then take it. Some workplaces use `du` from day one, but with a new client, formal is the safer guess."
+}
+```
+
+### simulate: cause and effect (finance)
+
+Every failing result teaches something, and two of them are nearly equal on purpose. All outcomes use the same picture, so the learner sees one bar move. Work out numbers with a tool, never in your head.
+
+```json
+{
+  "id": "compound-lab",
+  "type": "simulate",
+  "prompt": "Turn 1,000 into more than 5,000 without adding a penny.",
+  "intro": "Interest is added once a year and left alone. Choose a rate and a time.",
+  "controls": [
+    { "id": "rate", "label": "Yearly growth", "options": [{ "id": "low", "label": "2%" }, { "id": "high", "label": "6%" }] },
+    { "id": "years", "label": "Leave it for", "options": [{ "id": "ten", "label": "10 years" }, { "id": "thirty", "label": "30 years" }] }
+  ],
+  "outcomes": [
+    {
+      "when": { "rate": "low", "years": "ten" },
+      "output": "1,219\nA nice dinner.",
+      "visual": { "kind": "bars", "items": [{ "label": "You start with", "value": 1000 }, { "label": "You end with", "value": 1219, "tone": "warn" }, { "label": "Goal", "value": 5000 }] },
+      "success": false
+    },
+    {
+      "when": { "rate": "high", "years": "ten" },
+      "output": "1,791\nThree times the rate. Not there yet.",
+      "visual": { "kind": "bars", "items": [{ "label": "You start with", "value": 1000 }, { "label": "You end with", "value": 1791, "tone": "warn" }, { "label": "Goal", "value": 5000 }] },
+      "success": false
+    },
+    {
+      "when": { "rate": "low", "years": "thirty" },
+      "output": "1,811\nThree times the wait. Almost the same as 6% for 10 years.",
+      "visual": { "kind": "bars", "items": [{ "label": "You start with", "value": 1000 }, { "label": "You end with", "value": 1811, "tone": "warn" }, { "label": "Goal", "value": 5000 }] },
+      "success": false
+    },
+    {
+      "when": { "rate": "high", "years": "thirty" },
+      "output": "5,743\nEach one alone added about 800. Together: over 4,700.",
+      "visual": { "kind": "bars", "items": [{ "label": "You start with", "value": 1000 }, { "label": "You end with", "value": 5743, "tone": "good" }, { "label": "Goal", "value": 5000 }] },
+      "success": true
+    }
+  ],
+  "explanation": "Interest earns interest, so rate and time multiply each other. Real returns go up and down, and inflation and tax take a share, so treat this as the shape of growth and not a promise."
+}
+```
+
+## Visuals
+
+Sizes that work on a 360px screen: a `flow` of up to about 4 nodes, labels of 1 to 3 short words, code lines under about 40 characters.
+
+Attach one to the step it explains. In a graded step it is visible before the answer, so show the situation there and not the result. Use neutral tones and no highlight on the decisive part (see "gives away the answer" in writing.md).
+
+| To show | Use |
+|---|---|
+| something moving between people or parts | `flow` (example in `concept`) |
+| sizes worth comparing | `bars` (example in `simulate`) |
+| two things side by side | `compare` |
+| what happened when | `timeline` |
+| things inside each other, or one after the other as barriers | `layers` |
+| exact text, a formula or a document, with lines to point at | `code` |
+| a real command and its output | `terminal` |
+
+```json
+{
+  "kind": "compare",
+  "left": { "title": "ser: what it is", "tone": "info", "lines": ["`Soy de Leeds.` I'm from Leeds.", "`Es médica.` She's a doctor."] },
+  "right": { "title": "estar: how or where it is", "tone": "neutral", "lines": ["`Estoy cansado.` I'm tired.", "`Está en casa.` She's at home."] }
+}
+```
+
+```json
+{
+  "kind": "timeline",
+  "events": [
+    { "label": "October 1957", "detail": "Sputnik 1 orbits the Earth", "icon": "🛰️" },
+    { "label": "April 1961", "detail": "Yuri Gagarin orbits the Earth", "icon": "👨‍🚀" },
+    { "label": "July 1969", "detail": "Apollo 11 lands on the Moon", "icon": "🌕" }
+  ]
+}
+```
+
+```json
+{
+  "kind": "layers",
+  "layers": [
+    { "label": "Moat", "icon": "🌊", "detail": "Keeps ladders and diggers away from the wall" },
+    { "label": "Outer wall", "icon": "🧱", "detail": "Holds attackers in range of archers" },
+    { "label": "Keep", "icon": "🏰", "detail": "The last place to hold out", "tone": "good" }
+  ]
+}
+```
+
+```json
+{
+  "kind": "code",
+  "language": "text",
+  "lines": ["B1  1000   amount", "B2  0.06   yearly rate", "B3  30     years", "B4  =B1*(1+B2)^B3"],
+  "highlight": [4],
+  "caption": "Compound growth in one spreadsheet cell"
+}
+```
+
+```json
+{
+  "kind": "terminal",
+  "lines": [
+    { "kind": "input", "text": "git switch feature" },
+    { "kind": "output", "text": "Switched to branch 'feature'" }
+  ]
+}
+```
+
+## mission: optional, one per lesson file (language)
+
+```json
+{
+  "title": "Order in Spanish, start to finish",
+  "brief": "Ordering is the same short script every time. Do it once for real and the next ten are easy.",
+  "minutes": 15,
+  "steps": [
+    "Pick a café where someone speaks Spanish, or ask a friend to play the waiter.",
+    "Say your order out loud three times before you go in.",
+    "Order, ask what it costs and say thank you, all without switching to English."
+  ],
+  "done": "You are holding what you meant to order.",
+  "caution": "If there is a queue behind you, let it pass first. You will want the time."
+}
+```
+
+## module.json
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "home-cooking",
+  "title": "Cook Without a Recipe",
+  "tagline": "Heat, salt and a bit of nerve",
+  "description": "Learn what heat, salt and acid really do, so you can rescue a bland soup and improvise dinner from whatever is in the fridge.",
+  "icon": "🍳",
+  "color": "amber",
+  "category": "Food",
+  "order": 110,
+  "prerequisites": [],
+  "units": [
+    {
+      "id": "heat",
+      "title": "Playing With Fire",
+      "description": "Why food browns, dries out and carries on cooking.",
+      "icon": "🔥",
+      "lessons": ["why-food-browns", "carryover-cooking", "gentle-or-fierce"],
+      "boss": "heat-boss"
+    }
+  ],
+  "glossary": [
+    { "term": "Carryover cooking", "definition": "Cooking that continues after food leaves the heat." }
+  ],
+  "sources": [
+    { "title": "Food Standards Agency: Cooking your food", "url": "https://www.food.gov.uk/safety-hygiene/cooking-your-food" }
+  ]
+}
+```
+
+A lesson file wraps steps like the ones above. `content/modules/web-security/lessons/sqli-basics.json` is a complete one.

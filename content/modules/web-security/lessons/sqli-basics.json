@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "id": "sqli-basics",
+  "kind": "lesson",
+  "title": "The magic apostrophe",
+  "goal": "You'll be able to explain how typed text can rewrite a database query.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Glue makes a mess",
+      "body": "**Wagtime** books dog walkers. Its login glues what you type straight into a database query. If you type a name, fine. But the database can't tell which bits *you* typed and which bits the developer wrote.",
+      "visual": {
+        "kind": "code",
+        "language": "sql",
+        "lines": [
+          "SELECT * FROM users",
+          "WHERE name='sam' AND hash='9c1f'"
+        ],
+        "highlight": [
+          2
+        ],
+        "caption": "`sam` was typed. The rest is code. The database sees one string."
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Log in as `admin` without knowing the password.",
+      "intro": "This is your own test copy of Wagtime. Your password gets hashed, then glued in. Watch the query change.",
+      "controls": [
+        {
+          "id": "name",
+          "label": "Type a name",
+          "options": [
+            {
+              "id": "norm",
+              "label": "admin"
+            },
+            {
+              "id": "tick",
+              "label": "admin'"
+            },
+            {
+              "id": "dash",
+              "label": "admin' --"
+            }
+          ]
+        },
+        {
+          "id": "pw",
+          "label": "Type a password",
+          "options": [
+            {
+              "id": "x",
+              "label": "wrong-guess"
+            },
+            {
+              "id": "y",
+              "label": "biscuits?"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "name": "dash"
+          },
+          "output": "Welcome back, admin!\nEverything after -- became a comment, password check included.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users WHERE",
+              "name='admin' --' AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ],
+            "caption": "Everything after `--` is ignored"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "name": "tick"
+          },
+          "output": "500: syntax error near '77ab''\nInteresting. Your apostrophe reached the database and broke something.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users WHERE",
+              "name='admin'' AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ],
+            "caption": "One quote too many"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "name": "norm"
+          },
+          "output": "Wrong name or password.\nThe query did exactly what the developer meant.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users WHERE",
+              "name='admin' AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Try a name.",
+      "explanation": "The apostrophe *closed* the text early, so what followed was read as SQL. `--` turned the password check into a comment. That's **SQL injection**.",
+      "hint": "Get rid of the part of the query that checks the password."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match each bit of an injected input to its job.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "`'`",
+          "right": "Closes the text early"
+        },
+        {
+          "id": "p2",
+          "left": "`--`",
+          "right": "Turns the rest into a comment"
+        },
+        {
+          "id": "p3",
+          "left": "`OR '1'='1'`",
+          "right": "Makes every row match"
+        },
+        {
+          "id": "p4",
+          "left": "`UNION SELECT`",
+          "right": "Adds results from another table"
+        }
+      ],
+      "explanation": "First escape from the text, then add your own SQL. Nearly every textbook example is a mix of these four."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Wagtime's search shows bookings where `owner=7 AND code='...'`. Someone enters `' OR '1'='1` as the code. What comes back?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing, since no code matches",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Everyone's bookings",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Only owner 7's bookings",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Bookings whose code is `1`",
+          "correct": false
+        }
+      ],
+      "explanation": "`'1'='1'` is always true, and `OR` lets it override everything before it. The owner check is still in the query. It just doesn't matter any more.",
+      "visual": {
+        "kind": "code",
+        "language": "sql",
+        "lines": [
+          "SELECT * FROM bookings",
+          "WHERE owner=7 AND code='' OR '1'='1'"
+        ]
+      }
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line where typed text becomes part of the SQL.",
+      "language": "javascript",
+      "code": [
+        "app.get('/walkers', async (req, res) => {",
+        "  const town = req.query.town.trim();",
+        "  const sql = 'SELECT * FROM walkers'",
+        "    + \" WHERE town = '\" + town + \"'\";",
+        "  const rows = await db.query(sql);",
+        "  res.json(rows);",
+        "});"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Reading the town on line 2 is harmless. Running a query on line 5 is normal. The trouble is the `+`: it mixes data into code."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Could an attacker use this to inject SQL, if it's glued into a query?",
+      "leftLabel": "Yes, they choose it",
+      "rightLabel": "No, we choose it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A search box",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A cookie value",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "The `?page=` in a URL",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "The browser name header",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A constant in your code",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "The server's own clock",
+          "side": "right"
+        }
+      ],
+      "explanation": "It isn't only text boxes. Anything in the request can be edited by the sender, including the parts with no visible field."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A tester types one `'` in a search box and gets a 500 error. Typing `''` works fine. What does that suggest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The search box has a length limit",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The site is blocking apostrophes",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The server is struggling with the traffic",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The input is reaching the SQL as code",
+          "correct": true
+        }
+      ],
+      "explanation": "One quote breaks the syntax. Two make a valid escaped quote. That difference is a strong clue that input is being glued in. It also means a customer called O'Brien can't search."
+    }
+  ],
+  "takeaway": "Search your code for SQL built with `+` or string templates. Each one is a candidate for the magic apostrophe."
+}

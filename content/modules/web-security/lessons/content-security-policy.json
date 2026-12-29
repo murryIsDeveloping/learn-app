@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "id": "content-security-policy",
+  "kind": "lesson",
+  "title": "A guest list for scripts",
+  "goal": "You'll be able to explain what a Content Security Policy does and roll one out safely.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Your second layer",
+      "body": "You'll fix every XSS hole. Then someone adds a new one on a Friday. A **Content Security Policy** (CSP) is a header that tells the browser which scripts may run. An injected script isn't on the list, so it doesn't.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Encoding",
+            "icon": "🔤",
+            "detail": "stops script getting in",
+            "tone": "good"
+          },
+          {
+            "label": "CSP",
+            "icon": "📋",
+            "detail": "stops it running if it does",
+            "tone": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "The secret handshake",
+      "body": "A strong CSP uses a **nonce**: a random value, new for every page load. The header names it, and your real script tags carry it. An attacker can inject a tag but can't guess today's nonce.",
+      "visual": {
+        "kind": "code",
+        "language": "html",
+        "lines": [
+          "Content-Security-Policy:",
+          "  script-src 'nonce-r4Nd0m'",
+          "",
+          "<script nonce=\"r4Nd0m\">  runs",
+          "<script>                 blocked"
+        ],
+        "highlight": [
+          2,
+          4
+        ],
+        "caption": "The value changes on every response"
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "There's an XSS hole on the page. Find a policy that stops the attack *and* keeps the site working.",
+      "intro": "The page has one real inline script, tagged with the nonce when there is one. The attacker injects `<img src=x onerror=...>`.",
+      "controls": [
+        {
+          "id": "csp",
+          "label": "script-src",
+          "options": [
+            {
+              "id": "none",
+              "label": "No CSP at all"
+            },
+            {
+              "id": "uns",
+              "label": "'unsafe-inline'"
+            },
+            {
+              "id": "non",
+              "label": "A fresh nonce"
+            },
+            {
+              "id": "zero",
+              "label": "'none'"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "csp": "non"
+          },
+          "output": "The hole is still there, so go and fix it. But nobody got hurt.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Your script",
+              "tone": "good",
+              "lines": [
+                "Runs"
+              ]
+            },
+            "right": {
+              "title": "Injected handler",
+              "tone": "good",
+              "lines": [
+                "Blocked"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "csp": "none"
+          },
+          "output": "No policy, no bouncer. Everything runs.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Your script",
+              "tone": "good",
+              "lines": [
+                "Runs"
+              ]
+            },
+            "right": {
+              "title": "Injected handler",
+              "tone": "bad",
+              "lines": [
+                "**Runs**"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "csp": "uns"
+          },
+          "output": "Any inline script is welcome, theirs included. \"Unsafe\" was a hint.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Your script",
+              "tone": "good",
+              "lines": [
+                "Runs"
+              ]
+            },
+            "right": {
+              "title": "Injected handler",
+              "tone": "bad",
+              "lines": [
+                "**Runs**"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "csp": "zero"
+          },
+          "output": "Nothing runs at all. The menu no longer opens. Support is typing...",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Your script",
+              "tone": "bad",
+              "lines": [
+                "**Blocked**"
+              ]
+            },
+            "right": {
+              "title": "Injected handler",
+              "tone": "good",
+              "lines": [
+                "Blocked"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a policy.",
+      "explanation": "`'unsafe-inline'` allows *any* inline script, including the attacker's, so it gives most of the protection away. The nonce separates yours from theirs."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Why must the nonce change on every response?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It has to match the user's current session ID",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Browsers only cache a nonce for a day",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Old nonces make pages load slowly",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A fixed one could be copied into an attack",
+          "correct": true
+        }
+      ],
+      "explanation": "Anyone can view the page source. If the value never changes, the attacker just adds it to their own tag, and the bouncer waves them in.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Mon  script-src 'nonce-abc123'",
+          "Tue  script-src 'nonce-abc123'",
+          "Wed  script-src 'nonce-abc123'"
+        ],
+        "caption": "One site's header, three days running"
+      }
+    },
+    {
+      "id": "scenario-1",
+      "type": "scenario",
+      "prompt": "Roll out a CSP on a five-year-old site.",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "text": "You've written a strict policy. The site has scripts from everywhere. How do you ship it?",
+          "choices": [
+            {
+              "text": "Straight to everyone",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "Checkout used an inline script. *Used.*"
+            },
+            {
+              "text": "Report-only mode first",
+              "next": "b",
+              "quality": "good",
+              "feedback": "The browser reports what it *would* block, and blocks nothing."
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "text": "Reports arrive. The chat widget and an old inline script would break.",
+          "choices": [
+            {
+              "text": "Add the nonce to scripts you trust",
+              "next": "c",
+              "quality": "good",
+              "feedback": "Known scripts tagged, unknown ones left out."
+            },
+            {
+              "text": "Add `'unsafe-inline'` to silence them",
+              "next": "x2",
+              "quality": "bad",
+              "feedback": "The reports stop. So does the protection."
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "text": "A week with no surprises in the reports.",
+          "choices": [
+            {
+              "text": "Enforce it, and keep the reports on",
+              "next": "w",
+              "quality": "good",
+              "feedback": "Now you'll hear about the next problem too."
+            },
+            {
+              "text": "Leave it in report-only forever",
+              "next": "x2",
+              "quality": "bad",
+              "feedback": "A smoke alarm with the siren unplugged."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "w",
+          "title": "Policy live",
+          "text": "Scripts you trust still run. Everything else doesn't.",
+          "success": true
+        },
+        {
+          "id": "x",
+          "title": "Rolled back by lunch",
+          "text": "You broke checkout. The team now winces when you say CSP.",
+          "success": false
+        },
+        {
+          "id": "x2",
+          "title": "Policy in name only",
+          "text": "There's a CSP header. It just doesn't stop anything.",
+          "success": false
+        }
+      ],
+      "explanation": "Watch first, then enforce. `Content-Security-Policy-Report-Only` lets you find what would break without breaking it."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Your CSP is excellent. A tester finds an XSS hole that it blocks. Do you still fix the hole?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, but only for users without CSP",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "No, the browser is already handling it for you",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "No, unless the page has a login form",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Yes, the CSP is the backup, not the fix",
+          "correct": true
+        }
+      ],
+      "explanation": "Attackers may still inject misleading HTML, and someone might loosen the policy next month. Two layers are only two layers if both work."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Does this make the policy stronger or weaker?",
+      "leftLabel": "Stronger",
+      "rightLabel": "Weaker",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A random nonce per response",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The same nonce every day",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "`object-src 'none'`",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "`base-uri 'none'`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "`'unsafe-inline'` for scripts",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Allowing scripts from any `https:` site",
+          "side": "right"
+        }
+      ],
+      "explanation": "`base-uri` stops an injected tag redirecting your relative script links, and `object-src` closes off old plugins. \"Any https site\" includes the attacker's."
+    }
+  ],
+  "takeaway": "Try `Content-Security-Policy-Report-Only` on one page this week, and read what it reports."
+}

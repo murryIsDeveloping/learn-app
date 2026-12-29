@@ -1,0 +1,442 @@
+{
+  "schemaVersion": 1,
+  "id": "webview-traps",
+  "kind": "lesson",
+  "title": "A Browser in Your App",
+  "goal": "You'll be able to use WebViews without giving websites the keys to the phone.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "a-window",
+      "type": "concept",
+      "title": "A window you cut in the wall",
+      "body": "A **WebView** shows web pages inside your app. Handy for help pages.\n\nBut you're now running a browser with no address bar, inside your app. If the wrong page gets in, Maya can't tell. And if you've connected it to native code, the page can use that too.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "web",
+            "label": "Web page",
+            "icon": "🌐",
+            "tone": "warn"
+          },
+          {
+            "id": "br",
+            "label": "Bridge",
+            "icon": "🌉",
+            "tone": "warn"
+          },
+          {
+            "id": "nat",
+            "label": "Phone features",
+            "icon": "📷",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "br",
+            "label": "JavaScript",
+            "animated": true
+          },
+          {
+            "from": "br",
+            "to": "nat",
+            "label": "native calls",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fool-the-check",
+      "type": "simulate",
+      "prompt": "Your test app only allows PawPal pages in its WebView. Get the wrong page in.",
+      "intro": "Pick how the app checks the address, and what you send it.",
+      "controls": [
+        {
+          "id": "chk",
+          "label": "App checks",
+          "options": [
+            {
+              "id": "exact",
+              "label": "https, host is exact"
+            },
+            {
+              "id": "ends",
+              "label": "Host ends with name"
+            },
+            {
+              "id": "has",
+              "label": "URL contains name"
+            }
+          ]
+        },
+        {
+          "id": "url",
+          "label": "You send",
+          "options": [
+            {
+              "id": "real",
+              "label": "https://pawpal.example/help"
+            },
+            {
+              "id": "pre",
+              "label": "https://evilpawpal.example"
+            },
+            {
+              "id": "sub",
+              "label": "https://pawpal.example.evil.test"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "url": "real"
+          },
+          "output": "Help page loads. As it should.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "good",
+              "lines": [
+                "Allowed"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "good",
+              "lines": [
+                "pawpal.example"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "chk": "ends",
+            "url": "pre"
+          },
+          "output": "Host: evilpawpal.example\nEnds with \"pawpal.example\"? Yes!\n\nYour page is in. A dot was missing from the check.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "bad",
+              "lines": [
+                "Ends with the name",
+                "Allowed"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "bad",
+              "lines": [
+                "evilpawpal\n.example"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "chk": "has",
+            "url": "pre"
+          },
+          "output": "Contains \"pawpal.example\"? Yes!\n\nYour page is in. The name appears, just not where it counts.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "bad",
+              "lines": [
+                "Contains the name",
+                "Allowed"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "bad",
+              "lines": [
+                "evilpawpal\n.example"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "chk": "has",
+            "url": "sub"
+          },
+          "output": "Contains \"pawpal.example\"? Yes!\n\nYour page is in. The name appears, just not where it counts.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "bad",
+              "lines": [
+                "Contains the name",
+                "Allowed"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "bad",
+              "lines": [
+                "pawpal.example\n.evil.test",
+                "Owner: `evil.test`"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "chk": "ends",
+            "url": "sub"
+          },
+          "output": "Blocked. That host is not on the list.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "good",
+              "lines": [
+                "Ends with evil.test",
+                "Blocked"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "neutral",
+              "lines": [
+                "pawpal.example\n.evil.test",
+                "Owner: `evil.test`"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "chk": "exact",
+            "url": "pre"
+          },
+          "output": "Blocked. That host is not on the list.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "good",
+              "lines": [
+                "Not an exact match",
+                "Blocked"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "neutral",
+              "lines": [
+                "evilpawpal\n.example"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "chk": "exact",
+            "url": "sub"
+          },
+          "output": "Blocked. That host is not on the list.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The check",
+              "tone": "good",
+              "lines": [
+                "Not an exact match",
+                "Blocked"
+              ]
+            },
+            "right": {
+              "title": "The real host",
+              "tone": "neutral",
+              "lines": [
+                "pawpal.example\n.evil.test",
+                "Owner: `evil.test`"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Blocked. That host is not on the list.",
+      "explanation": "Parse the address, then compare the scheme and the *whole* host. If you must allow subdomains, check for `.pawpal.example` with the leading dot."
+    },
+    {
+      "id": "settings",
+      "type": "match",
+      "prompt": "Match each Android WebView feature to its danger.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "`addJavascriptInterface`",
+          "right": "Any frame can call your native code"
+        },
+        {
+          "id": "p2",
+          "left": "JavaScript enabled",
+          "right": "Injected scripts can run"
+        },
+        {
+          "id": "p3",
+          "left": "File access allowed",
+          "right": "A page may read app files"
+        },
+        {
+          "id": "p4",
+          "left": "Loading `http://` pages",
+          "right": "The Wi-Fi can rewrite the page"
+        }
+      ],
+      "explanation": "JavaScript is off by default. So is file access, if your app targets Android 11 (API 30) or later. With an older target it's on, so call `setAllowFileAccess(false)` yourself. Turn on only what that page needs."
+    },
+    {
+      "id": "spot-webview",
+      "type": "spot",
+      "prompt": "Tap the two riskiest lines.",
+      "language": "kotlin",
+      "code": [
+        "val web = WebView(this)",
+        "web.settings.javaScriptEnabled = true",
+        "web.addJavascriptInterface(PhoneTools(), \"phone\")",
+        "web.webViewClient = HelpClient()",
+        "setContentView(web)",
+        "web.loadUrl(intent.getStringExtra(\"url\") ?: HELP_URL)"
+      ],
+      "targets": [
+        3,
+        6
+      ],
+      "explanation": "`loadUrl` opens whatever address the intent gave it, unchecked. The bridge then hands that page `PhoneTools`. JavaScript alone is common. It's this combination that hurts.",
+      "hint": "One line gives power away. One lets a stranger in to collect it."
+    },
+    {
+      "id": "better-bridge",
+      "type": "choice",
+      "prompt": "Your help page really does need to call one native function. What is the safer design?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "`addJavascriptInterface`, but only inside an iframe",
+          "correct": false,
+          "feedback": "It is given to every frame, including adverts."
+        },
+        {
+          "id": "o1",
+          "text": "A message listener limited to your own origin",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "`addJavascriptInterface` with a hard-to-guess name",
+          "correct": false,
+          "feedback": "Pages can list the names they were given."
+        },
+        {
+          "id": "o4",
+          "text": "A message listener that accepts messages from `*`",
+          "correct": false,
+          "feedback": "Close! But the star means \"anyone\"."
+        }
+      ],
+      "explanation": "Android's `addWebMessageListener` takes a list of allowed origins, so only your pages can talk to it. Keep the function small: `openWalk(id)`, not `run(anything)`.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "page",
+            "label": "Your help page",
+            "icon": "📄"
+          },
+          {
+            "id": "ad",
+            "label": "Advert frame",
+            "icon": "📢"
+          },
+          {
+            "id": "web",
+            "label": "WebView",
+            "icon": "🪟"
+          },
+          {
+            "id": "fn",
+            "label": "openWalk()",
+            "icon": "⚙️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "page",
+            "to": "web",
+            "animated": false
+          },
+          {
+            "from": "ad",
+            "to": "web",
+            "animated": false
+          },
+          {
+            "from": "web",
+            "to": "fn",
+            "label": "calls",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-browser",
+      "type": "swipe",
+      "prompt": "WebView or the system browser?",
+      "leftLabel": "System browser",
+      "rightLabel": "WebView is fine",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "Your own terms and conditions",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Your own help pages over HTTPS",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "An external link in a user's review",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Signing in with another company",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A partner site you do not control",
+          "side": "left"
+        }
+      ],
+      "explanation": "Keep the WebView for content you control. Other pages belong in the system browser, with its address bar, its protections and no bridge into your app."
+    }
+  ],
+  "takeaway": "For each WebView: which pages can it load, and what can those pages call? If you can't answer, check today."
+}

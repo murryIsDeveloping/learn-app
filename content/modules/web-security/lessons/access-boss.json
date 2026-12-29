@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "id": "access-boss",
+  "kind": "boss",
+  "title": "Boss: The Boundary Pusher",
+  "goal": "No clever payloads. Just a user who keeps asking \"what if?\"",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Read someone else's library loans.",
+      "intro": "The town library lets you test its new site. You're member 20. Neighbour is member 21.",
+      "controls": [
+        {
+          "id": "path",
+          "label": "Request",
+          "options": [
+            {
+              "id": "a",
+              "label": "/loans?member=20"
+            },
+            {
+              "id": "b",
+              "label": "/loans?member=21"
+            }
+          ]
+        },
+        {
+          "id": "as",
+          "label": "Logged in as",
+          "options": [
+            {
+              "id": "no",
+              "label": "Nobody"
+            },
+            {
+              "id": "me",
+              "label": "Member 20"
+            }
+          ]
+        },
+        {
+          "id": "srv",
+          "label": "Server uses the member ID from",
+          "options": [
+            {
+              "id": "url",
+              "label": "The URL"
+            },
+            {
+              "id": "ses",
+              "label": "The session"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "as": "no"
+          },
+          "output": "401. Please log in.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Nobody",
+                "icon": "👤",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Library",
+                "icon": "📚",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Loans",
+                "icon": "📖",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any request",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ log in",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "b",
+            "as": "me",
+            "srv": "url"
+          },
+          "output": "200 OK. Neighbour has borrowed \"How to Tell If Your Neighbour Is Reading Your Loans\".",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Member 20",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Library",
+                "icon": "📚",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Member 21's loans",
+                "icon": "📖",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "member=21",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "trusts the URL",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "path": "b",
+            "as": "me",
+            "srv": "ses"
+          },
+          "output": "200 OK. Your OWN loans. The server ignored the number in the URL.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Member 20",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Library",
+                "icon": "📚",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Member 20's loans",
+                "icon": "📖",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "member=21",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "uses the session",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "path": "a",
+            "as": "me"
+          },
+          "output": "200 OK. Your own loans. Overdue, by the way.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Member 20",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Library",
+                "icon": "📚",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Member 20's loans",
+                "icon": "📖",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "member=20",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "fine",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "200 OK. Your own loans. Overdue, by the way.",
+      "explanation": "Taking the ID from the session makes the attack meaningless: there's no number left to change."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Sideways or upwards?",
+      "leftLabel": "Sideways",
+      "rightLabel": "Upwards",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Opening the librarian's fines page",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Editing another reader's review",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Reading another member's loans",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Renewing a neighbour's book",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Adding a new staff account",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Changing the opening hours",
+          "side": "right"
+        }
+      ],
+      "explanation": "Sideways is another user's stuff at your own level. Upwards is powers your level never had."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the two lines a reviewer should question.",
+      "language": "javascript",
+      "code": [
+        "app.patch('/members/me', requireLogin,",
+        "  async (req, res) => {",
+        "    const id = req.session.memberId;",
+        "    await db.members.update(id, req.body);",
+        "    res.sendStatus(204);",
+        "  });",
+        "",
+        "app.delete('/books/:id', requireLogin, removeBook);"
+      ],
+      "targets": [
+        4,
+        8
+      ],
+      "explanation": "Line 4 saves any field sent, including `role`. Line 8 lets any logged-in reader delete books. Line 3 is right: the ID comes from the session.",
+      "hint": "One saves too much. One checks too little."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "The library hides the staff page and leaves it out of `robots.txt`. Is that enough?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, search engines can't list it",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "No, the page still needs a server check",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "No, it should be blocked in robots.txt too",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Yes, if the address is hard to guess",
+          "correct": false
+        }
+      ],
+      "explanation": "URLs leak. Leaving it out of `robots.txt` is sensible, because that file is public, but it's still a hidden door with no lock."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Members can reserve up to 5 books. What should a tester try?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reserving -1 books",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Reserving a sixth book without the form",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Sending 20 reservations at the same moment",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Reading the rules page twice",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Reserving one book and returning it",
+          "correct": false
+        }
+      ],
+      "explanation": "Below the limit, past the limit, and all at once. Ordinary use only proves the happy path works."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the flaw to the fix.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "IDOR",
+          "right": "Check who owns the record"
+        },
+        {
+          "id": "p2",
+          "left": "Mass assignment",
+          "right": "List of fields users may set"
+        },
+        {
+          "id": "p3",
+          "left": "Hidden admin page",
+          "right": "Check the role on the server"
+        },
+        {
+          "id": "p4",
+          "left": "Double-spent voucher",
+          "right": "Database allows it only once"
+        }
+      ],
+      "explanation": "None of these need encryption or a firewall. They need the server to ask one more question."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Which test would catch an IDOR automatically, every time you deploy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "User A types a wrong password, expects an error",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "User A asks for user B's record, expects a refusal",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "User A asks for their own record, expects success",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A visitor opens the homepage, expects success",
+          "correct": false
+        }
+      ],
+      "explanation": "The happy-path test passes whether or not the bug exists. You have to test that the *wrong* person gets a no."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "Random IDs replace 1, 2, 3 in every URL. What still has to be there?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A limit on URL length",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The ownership check",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Encryption of the IDs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A redirect to the homepage",
+          "correct": false
+        }
+      ],
+      "explanation": "Random IDs make guessing hard. They do nothing about an ID that was shared, logged or shown on a page.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "GET /loans/f47ac10b-58cc"
+          },
+          {
+            "kind": "output",
+            "text": "200 OK: your loans"
+          },
+          {
+            "kind": "input",
+            "text": "GET /loans/9b1deb4d-3b7d"
+          },
+          {
+            "kind": "output",
+            "text": "200 OK: neighbour's loans"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Complete the access control policy.",
+      "template": "Access is {{1}} by default, and checked on {{2}} request.",
+      "answers": [
+        "denied",
+        "every"
+      ],
+      "distractors": [
+        "allowed",
+        "the first"
+      ],
+      "code": false,
+      "explanation": "Checking only the first request is how step 2 gets skipped. Allowing by default is how the forgotten route goes public."
+    }
+  ],
+  "takeaway": "Test as the wrong person. If user A can do user B's things, nothing else on the checklist matters much."
+}

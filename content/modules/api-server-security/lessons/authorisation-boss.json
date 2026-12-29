@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "id": "authorisation-boss",
+  "kind": "boss",
+  "title": "Boss: The Cookie Heist",
+  "goal": "You'll be able to find and fix object, function and field level gaps in an API.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-valid-token",
+      "type": "choice",
+      "prompt": "A logged-in customer reads another customer's invoice by changing its ID. Which check is missing?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Function level authorisation",
+          "correct": false,
+          "feedback": "Reading invoices is fine for customers. This invoice is not theirs."
+        },
+        {
+          "id": "o3",
+          "text": "Token signature validation",
+          "correct": false,
+          "feedback": "The token is genuine."
+        },
+        {
+          "id": "o1",
+          "text": "Object level authorisation",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Transport encryption",
+          "correct": false,
+          "feedback": "The attacker is the sender. TLS works for them too."
+        }
+      ],
+      "explanation": "Right kind of action, wrong record. The fix is to tie the lookup to the caller.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "c",
+            "label": "Customer",
+            "icon": "😈"
+          },
+          {
+            "id": "api",
+            "label": "API",
+            "icon": "🛂",
+            "tone": "warn"
+          },
+          {
+            "id": "i",
+            "label": "Someone's invoice",
+            "icon": "🧾",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "c",
+            "to": "api",
+            "label": "valid token",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "api",
+            "to": "i",
+            "label": "invoice 2292",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-level",
+      "type": "swipe",
+      "prompt": "Function level gap or object level gap?",
+      "leftLabel": "Function level",
+      "rightLabel": "Object level",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A customer calls `POST /admin/coupons`",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A viewer uses the delete-project endpoint",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A seller edits a rival's product",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A tenant downloads another tenant's report",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A driver opens another driver's payslip",
+          "side": "right"
+        }
+      ],
+      "explanation": "Function level: this role should never do this. Object level: they may do it, just not to that record."
+    },
+    {
+      "id": "b-code",
+      "type": "spot",
+      "prompt": "Tap the two lines that need fixing.",
+      "language": "javascript",
+      "code": [
+        "app.patch('/shops/:id', requireLogin, async (req, res) => {",
+        "  const id = req.params.id;",
+        "  const shop = await db.shops.findOne({ id });",
+        "  if (!shop) return res.sendStatus(404);",
+        "  Object.assign(shop, req.body);",
+        "  await shop.save();",
+        "  res.json({ name: shop.name, hours: shop.hours });",
+        "});"
+      ],
+      "targets": [
+        3,
+        5
+      ],
+      "explanation": "The lookup has no owner, so any shop can be edited. Then `Object.assign` accepts any field, such as `ownerId` or `verified`. The response is fine: it names its fields."
+    },
+    {
+      "id": "b-blank",
+      "type": "blank",
+      "prompt": "A user updates their own profile. Complete the rule for the server.",
+      "template": "Take the user ID from the {{1}}, never from the {{2}}. List allowed fields with an {{3}}.",
+      "answers": [
+        "verified session",
+        "request body",
+        "allowlist"
+      ],
+      "distractors": [
+        "blocklist",
+        "URL bar"
+      ],
+      "code": false,
+      "explanation": "The session is something you verified. The body is something they typed. Allowlists stay safe as fields are added. Blocklists rot."
+    },
+    {
+      "id": "b-sim",
+      "type": "simulate",
+      "prompt": "Test a parcel API with a driver account. Find the hole.",
+      "intro": "Your driver is assigned parcel P-10. P-11 belongs to another driver.",
+      "controls": [
+        {
+          "id": "parcel",
+          "label": "Parcel",
+          "options": [
+            {
+              "id": "p10",
+              "label": "P-10"
+            },
+            {
+              "id": "p11",
+              "label": "P-11"
+            }
+          ]
+        },
+        {
+          "id": "ep",
+          "label": "Endpoint",
+          "options": [
+            {
+              "id": "view",
+              "label": "GET /parcels/:id"
+            },
+            {
+              "id": "photo",
+              "label": "GET /parcels/:id/photo"
+            },
+            {
+              "id": "done",
+              "label": "POST /parcels/:id/deliver"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "parcel": "p10"
+          },
+          "output": "200 OK\nYour parcel, your job.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "Parcel API",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Your parcel",
+                "icon": "📦",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "P-10",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "assigned to you",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "parcel": "p11",
+            "ep": "photo"
+          },
+          "output": "200 OK\n[image: front door of 12 Elm Road]\n\nNot your parcel. Not your photo.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "Parcel API",
+                "icon": "🛂",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Stranger's door",
+                "icon": "📸",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "P-11 photo",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no check",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "parcel": "p11"
+          },
+          "output": "403 Forbidden\nNot assigned to you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🚚"
+              },
+              {
+                "id": "n2",
+                "label": "Parcel API",
+                "icon": "🛂",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "P-11",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "403",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "403 Forbidden\nNot assigned to you.",
+      "explanation": "The main endpoints check the driver, but the photo route was forgotten. Nested and file routes are classic hiding places. Test every path that accepts the ID."
+    },
+    {
+      "id": "b-uuid",
+      "type": "choice",
+      "prompt": "Which change actually fixes a missing owner check?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Replace sequential IDs with long random ones",
+          "correct": false,
+          "feedback": "It slows guessing. A leaked ID still opens the record."
+        },
+        {
+          "id": "o1",
+          "text": "Add the caller's ID to the database query",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Hide other people's IDs in the mobile app",
+          "correct": false,
+          "feedback": "The API is still open."
+        },
+        {
+          "id": "o4",
+          "text": "Require users to log in again every hour",
+          "correct": false,
+          "feedback": "A fresh login has the same access."
+        }
+      ],
+      "explanation": "Only one of these makes the server compare caller and record. The others move the problem somewhere harder to see."
+    },
+    {
+      "id": "b-tests",
+      "type": "multi",
+      "prompt": "Which tests would catch broken authorisation?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Each endpoint is called with no token",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The owner loads their own record",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "User B requests an ID that doesn't exist",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "User B requests an ID that user A created",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A customer token calls each staff route",
+          "correct": true
+        }
+      ],
+      "explanation": "Tests must try something that *should* fail, using a record that really exists. Happy paths and imaginary IDs pass with or without the check."
+    },
+    {
+      "id": "b-match",
+      "type": "match",
+      "prompt": "Match the symptom to its cause.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Response contains `resetToken`",
+          "right": "Whole row returned"
+        },
+        {
+          "id": "p2",
+          "left": "Sending `isAdmin: true` works",
+          "right": "Mass assignment"
+        },
+        {
+          "id": "p3",
+          "left": "Changing an ID shows new data",
+          "right": "No owner check"
+        },
+        {
+          "id": "p4",
+          "left": "Any user can approve refunds",
+          "right": "No role check"
+        }
+      ],
+      "explanation": "Four symptoms, one habit: decide on the server, and name exactly what is allowed."
+    }
+  ],
+  "takeaway": "Authorisation is three questions: may you do this, to this record, with these fields? Ask all three on the server."
+}

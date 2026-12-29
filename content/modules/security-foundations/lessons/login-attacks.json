@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "id": "login-attacks",
+  "kind": "lesson",
+  "title": "Three ways to guess a password",
+  "goal": "You'll be able to tell the login attacks apart and choose defences that work on each.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Same door, three burglars",
+      "body": "**Brute force**: many passwords, one account.\n**Spraying**: one common password, many accounts.\n**Credential stuffing**: real email and password pairs leaked from *another* site, tried on yours.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Brute force",
+          "tone": "warn",
+          "lines": [
+            "sam: 123456",
+            "sam: qwerty",
+            "sam: letmein"
+          ]
+        },
+        "right": {
+          "title": "Spraying",
+          "tone": "bad",
+          "lines": [
+            "sam: Winter2026",
+            "ana: Winter2026",
+            "raj: Winter2026"
+          ]
+        }
+      }
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the login log to the attack.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "One account, 5,000 different passwords",
+          "right": "Brute force"
+        },
+        {
+          "id": "p2",
+          "left": "5,000 accounts, all trying `Summer1`",
+          "right": "Spraying"
+        },
+        {
+          "id": "p3",
+          "left": "5,000 accounts, each with its own password, and some work",
+          "right": "Credential stuffing"
+        }
+      ],
+      "explanation": "Stuffing is the sneaky one. The passwords are *correct*, just stolen elsewhere, so each looks like a customer with a good memory."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Accounts lock after 5 wrong guesses. Get in anyway.",
+      "intro": "You're testing your own login page. The lockout counts failures **per account**.",
+      "controls": [
+        {
+          "id": "attack",
+          "label": "Attack",
+          "options": [
+            {
+              "id": "brute",
+              "label": "All guesses on one account"
+            },
+            {
+              "id": "spray",
+              "label": "One guess on each account"
+            }
+          ]
+        },
+        {
+          "id": "pw",
+          "label": "Password to try",
+          "options": [
+            {
+              "id": "rand",
+              "label": "Random gibberish"
+            },
+            {
+              "id": "common",
+              "label": "A very common one"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "attack": "spray",
+            "pw": "common"
+          },
+          "output": "3,000 accounts, 1 guess each. Lockouts: 0.\nThe lockout never noticed.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lockout",
+                "icon": "😴",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Accounts",
+                "icon": "👥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "1 try each",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "4 opened",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "attack": "spray",
+            "pw": "rand"
+          },
+          "output": "3,000 accounts, 1 guess each.\nLockouts: 0. Accounts opened: 0. Nobody picked gibberish.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lockout",
+                "icon": "😴",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Accounts",
+                "icon": "👥",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "1 try each",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "0 opened",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "attack": "brute"
+          },
+          "output": "Guess 6: ACCOUNT LOCKED.\nThe lockout did its job.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Attacker",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Lockout",
+                "icon": "🔒",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Accounts",
+                "icon": "👥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "6 on one",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ stopped",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Guess 6: ACCOUNT LOCKED.\nThe lockout did its job.",
+      "explanation": "Per-account lockout stops brute force only. Spraying uses one try per account, so you also need limits across accounts and a block on common passwords."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A login page says \"No account with that email\". Why is that a gift to attackers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It shows how passwords are stored",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "It reveals who has an account",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "It lets them skip the lockout",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It tells them which passwords are common",
+          "correct": false
+        }
+      ],
+      "explanation": "Attackers can test a list of emails and keep the ones that exist. \"Email or password is incorrect\" gives nothing away.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "login dana@mail.example"
+          },
+          {
+            "kind": "error",
+            "text": "No account with that email"
+          },
+          {
+            "kind": "input",
+            "text": "login sam@mail.example"
+          },
+          {
+            "kind": "error",
+            "text": "Wrong password"
+          }
+        ]
+      }
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Which defence does the most against stuffing, when the attacker already has the right password?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Locking accounts after 5 failures",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Asking for a second factor",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Hiding whether the email exists",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Requiring a longer password",
+          "correct": false
+        }
+      ],
+      "explanation": "The stolen password is right first time, so length and lockouts never come into play. A second factor makes the password alone useless."
+    },
+    {
+      "id": "scenario-1",
+      "type": "scenario",
+      "prompt": "3am. Your phone buzzes. Failed logins are up 50 times.",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "text": "Thousands of accounts, one try each. A few succeed. What is it?",
+          "choices": [
+            {
+              "text": "A very popular biscuit",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "At 3am? With mostly failures?"
+            },
+            {
+              "text": "Credential stuffing",
+              "next": "b",
+              "quality": "good",
+              "feedback": "One try each, some hits: that's a leaked list."
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "text": "It's still running. What do you do first?",
+          "choices": [
+            {
+              "text": "Lock every account in the company",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "You've finished the attack for them. Availability: gone."
+            },
+            {
+              "text": "Slow it down and challenge odd logins",
+              "next": "c",
+              "quality": "good",
+              "feedback": "It buys time and real customers still get in."
+            },
+            {
+              "text": "Block the one busiest IP address",
+              "next": "b2",
+              "quality": "ok",
+              "feedback": "It helps for about a minute. They have more."
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "text": "The traffic moves to 400 other addresses. Rude.",
+          "choices": [
+            {
+              "text": "Challenge suspicious logins everywhere",
+              "next": "c",
+              "quality": "good",
+              "feedback": "Now it isn't about the address."
+            },
+            {
+              "text": "Block 400 addresses by hand",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "They have more. You have two hands."
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "text": "The attack fades. What about the accounts that were opened?",
+          "choices": [
+            {
+              "text": "Nothing, the attack is over",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "The thieves are still logged in."
+            },
+            {
+              "text": "End their sessions and force a reset",
+              "next": "w",
+              "quality": "good",
+              "feedback": "This is exactly when a forced change is right."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "w",
+          "title": "Back to bed",
+          "text": "Attack slowed, stolen accounts closed, customers told. Monday's ticket: add a second factor.",
+          "success": true
+        },
+        {
+          "id": "x",
+          "title": "A long night",
+          "text": "Customers are locked out or robbed. Have another go.",
+          "success": false
+        }
+      ],
+      "explanation": "Recognise the pattern, slow it without hurting real users, then clean up the accounts that fell."
+    }
+  ],
+  "takeaway": "Check your login limits count attempts across accounts, not just per account."
+}

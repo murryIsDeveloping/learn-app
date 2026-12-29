@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-security",
+  "title": "AI Security",
+  "tagline": "Outsmart the smooth talkers",
+  "description": "Build AI features that stay safe when the model gets fooled, and hold your own in a world of AI-written code, invented packages and very convincing fakes.",
+  "icon": "🤖",
+  "color": "teal",
+  "category": "Cybersecurity",
+  "order": 50,
+  "prerequisites": [
+    "security-foundations"
+  ],
+  "units": [
+    {
+      "id": "prompt-injection",
+      "title": "Words That Give Orders",
+      "description": "Why models obey strangers, and how to make that boring.",
+      "icon": "🗣️",
+      "lessons": [
+        "one-big-prompt",
+        "direct-injection",
+        "indirect-injection",
+        "reduce-not-cure"
+      ],
+      "boss": "injection-boss"
+    },
+    {
+      "id": "outputs-and-data",
+      "title": "What Goes In, What Leaks Out",
+      "description": "Handle replies, documents and private data without spills.",
+      "icon": "💧",
+      "lessons": [
+        "untrusted-output",
+        "leaky-pictures",
+        "rag-permissions",
+        "less-in-the-prompt"
+      ],
+      "boss": "data-boss"
+    },
+    {
+      "id": "agents-and-tools",
+      "title": "Give It Hands, Carefully",
+      "description": "Tools, permissions and approvals for agents that act.",
+      "icon": "🦾",
+      "lessons": [
+        "too-much-power",
+        "rule-of-two",
+        "approvals-that-work",
+        "plugged-in-tools"
+      ],
+      "boss": "agents-boss"
+    },
+    {
+      "id": "living-with-ai",
+      "title": "Everyone Has AI Now",
+      "description": "Review AI code, dodge fake packages and people, patch faster.",
+      "icon": "🌍",
+      "lessons": [
+        "reviewing-ai-code",
+        "imaginary-packages",
+        "the-boss-on-the-phone",
+        "the-patch-race"
+      ],
+      "boss": "ai-world-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Prompt injection",
+      "definition": "Text that makes a model do something its developer did not intend."
+    },
+    {
+      "term": "Direct injection",
+      "definition": "Prompt injection typed by the person using the model."
+    },
+    {
+      "term": "Indirect injection",
+      "definition": "Prompt injection hidden in content the model reads, such as an email or web page."
+    },
+    {
+      "term": "System prompt",
+      "definition": "The developer's standing instructions to a model. Assume users can get to read it."
+    },
+    {
+      "term": "Context",
+      "definition": "Everything the model can see for one reply: instructions, chat, documents and tool results."
+    },
+    {
+      "term": "Confused deputy",
+      "definition": "Something with power that is tricked into using it for someone without that power."
+    },
+    {
+      "term": "Agent",
+      "definition": "A model that can use tools to take actions, often over several steps."
+    },
+    {
+      "term": "Excessive agency",
+      "definition": "Giving an AI system more tools, rights or freedom than its job needs."
+    },
+    {
+      "term": "Rule of Two",
+      "definition": "Meta's guideline: without supervision, an agent should have at most two of untrusted input, private data, and the ability to act or send."
+    },
+    {
+      "term": "RAG",
+      "definition": "Retrieval-augmented generation. The app finds relevant documents and gives them to the model to answer from."
+    },
+    {
+      "term": "MCP",
+      "definition": "Model Context Protocol, a common way to connect tools and data to AI apps."
+    },
+    {
+      "term": "Tool poisoning",
+      "definition": "Hiding instructions in a tool's description so the model follows them."
+    },
+    {
+      "term": "Slopsquatting",
+      "definition": "Registering a package name that AI models tend to invent, then waiting for people to install it."
+    },
+    {
+      "term": "Approval fatigue",
+      "definition": "Being asked to confirm so often that you stop reading."
+    },
+    {
+      "term": "KEV",
+      "definition": "CISA's Known Exploited Vulnerabilities catalog: flaws with evidence of real attacks."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP GenAI LLM Top 10 2026 (source repository)",
+      "url": "https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026/final"
+    },
+    {
+      "title": "OWASP Top 10 for Agentic Applications",
+      "url": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/"
+    },
+    {
+      "title": "OWASP LLM Prompt Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "NCSC: Prompt injection is not SQL injection (it may be worse)",
+      "url": "https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection"
+    },
+    {
+      "title": "NCSC: Impact of AI on cyber threat from now to 2027",
+      "url": "https://www.ncsc.gov.uk/report/impact-ai-cyber-threat-now-2027"
+    },
+    {
+      "title": "NCSC Annual Review 2026: AI impact on cyber threat",
+      "url": "https://www.ncsc.gov.uk/collection/annual-review-2026/understanding-threat/ai-impact-cyber-threat"
+    },
+    {
+      "title": "NCSC: How to spot a scam",
+      "url": "https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams"
+    },
+    {
+      "title": "Meta: Agents Rule of Two",
+      "url": "https://ai.meta.com/blog/practical-ai-agent-security/"
+    },
+    {
+      "title": "Model Context Protocol specification",
+      "url": "https://modelcontextprotocol.io/specification/latest"
+    },
+    {
+      "title": "PortSwigger Web Security Academy: Web LLM attacks",
+      "url": "https://portswigger.net/web-security/llm-attacks"
+    },
+    {
+      "title": "EchoLeak case study (arXiv 2509.10540)",
+      "url": "https://arxiv.org/abs/2509.10540v1"
+    },
+    {
+      "title": "USENIX: Package hallucinations by code generating LLMs",
+      "url": "https://www.usenix.org/publications/loginonline/we-have-package-you-comprehensive-analysis-package-hallucinations-code"
+    },
+    {
+      "title": "Veracode: 2026 GenAI Code Security Report",
+      "url": "https://www.veracode.com/blog/2026-genai-code-security-report-ai-risk"
+    },
+    {
+      "title": "npm ci documentation",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci"
+    },
+    {
+      "title": "CISA Known Exploited Vulnerabilities catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities"
+    }
+  ]
+}

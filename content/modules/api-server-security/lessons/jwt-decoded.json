@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "jwt-decoded",
+  "kind": "lesson",
+  "title": "Tokens Are Postcards",
+  "goal": "You'll be able to explain what a signed token protects, and verify one properly.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-parts",
+      "type": "concept",
+      "title": "A postcard with a wax seal",
+      "body": "A JWT (JSON Web Token) has three parts: header, payload, signature.\n\nThe payload is only *encoded*. Anyone holding a normal signed token can read it, like a postcard. The signature is the wax seal: it shows whether anyone changed the message.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Header",
+            "icon": "🏷️",
+            "detail": "Which algorithm signed this",
+            "tone": "neutral"
+          },
+          {
+            "label": "Payload",
+            "icon": "📮",
+            "detail": "user: maya, role: customer",
+            "tone": "warn"
+          },
+          {
+            "label": "Signature",
+            "icon": "🔏",
+            "detail": "Breaks if the rest is edited",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ok-in-payload",
+      "type": "swipe",
+      "prompt": "Fine to put in a signed JWT, or keep it out?",
+      "leftLabel": "Keep it out",
+      "rightLabel": "Fine",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Home address",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Expiry time",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Password reset code",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Name of the API it is for",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "User ID",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Database password",
+          "side": "left"
+        }
+      ],
+      "explanation": "Assume every payload gets read: it sits in apps, logs and proxies. Identifiers and rules are fine. Secrets and personal details are not. \"But it looks scrambled\" is base64url, not encryption."
+    },
+    {
+      "id": "forge-a-token",
+      "type": "simulate",
+      "prompt": "Maya edits her own token on a test API. Find the setup that lets her become staff.",
+      "intro": "Choose what Maya changes and how the server reads the token.",
+      "controls": [
+        {
+          "id": "edit",
+          "label": "Maya's edit",
+          "options": [
+            {
+              "id": "none",
+              "label": "Nothing"
+            },
+            {
+              "id": "role",
+              "label": "role: staff"
+            }
+          ]
+        },
+        {
+          "id": "server",
+          "label": "Server code",
+          "options": [
+            {
+              "id": "verify",
+              "label": "verify(token, key)"
+            },
+            {
+              "id": "decode",
+              "label": "decode(token)"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "edit": "none"
+          },
+          "output": "200 OK\nHello Maya, role: customer.\n\nBoth setups look identical when nobody cheats.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's token",
+                "icon": "🎟️"
+              },
+              {
+                "id": "n2",
+                "label": "Server",
+                "icon": "🖥️"
+              },
+              {
+                "id": "n3",
+                "label": "Customer access",
+                "icon": "🙋",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "role: customer",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "as issued",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "edit": "role",
+            "server": "verify"
+          },
+          "output": "401 Unauthorized\ninvalid signature\n\nThe seal is broken. Token rejected.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Edited token",
+                "icon": "✏️",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "verify()",
+                "icon": "🔏",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Refused",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "role: staff",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "seal broken",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "edit": "role",
+            "server": "decode"
+          },
+          "output": "200 OK\nHello Maya, role: staff.\n\nNobody looked at the seal.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "m",
+                "label": "Edited token",
+                "icon": "✏️",
+                "tone": "bad"
+              },
+              {
+                "id": "d",
+                "label": "decode()",
+                "icon": "👓",
+                "tone": "warn"
+              },
+              {
+                "id": "s",
+                "label": "Staff access",
+                "icon": "👑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "m",
+                "to": "d",
+                "label": "role: staff",
+                "animated": true
+              },
+              {
+                "from": "d",
+                "to": "s",
+                "label": "seal ignored",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "401 Unauthorized",
+      "explanation": "`decode` reads the postcard. `verify` checks the seal first. With honest users you cannot tell them apart, so this bug sails through happy-path tests."
+    },
+    {
+      "id": "dont-ask-the-token",
+      "type": "concept",
+      "title": "Don't ask the token how to check itself",
+      "body": "The header names an algorithm, but the caller wrote that header. A gullible server may accept `none`, or be tricked into using a *public* key as if it were a shared secret.\n\nSo *your* config picks the algorithm. The token doesn't get a vote.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "The token says",
+          "tone": "warn",
+          "lines": [
+            "alg: none",
+            "\"No need to check me!\""
+          ]
+        },
+        "right": {
+          "title": "Your config says",
+          "tone": "good",
+          "lines": [
+            "RS256 only",
+            "Anything else: refuse"
+          ]
+        }
+      }
+    },
+    {
+      "id": "verify-properly",
+      "type": "blank",
+      "prompt": "Pin down everything the server should insist on.",
+      "template": "jwt.verify(token, publicKey, {\n  algorithms: ['{{1}}'],\n  issuer: 'https://login.example.com',\n  {{2}}: 'orders-api'\n});",
+      "answers": [
+        "RS256",
+        "audience"
+      ],
+      "distractors": [
+        "none",
+        "header.alg",
+        "nickname"
+      ],
+      "code": true,
+      "explanation": "A fixed algorithm stops the header from steering. `audience` stops a token meant for the newsletter API from working on orders. Issuer says who you trust to mint tokens."
+    },
+    {
+      "id": "spot-gullible",
+      "type": "spot",
+      "prompt": "Tap the line that trusts the caller too much.",
+      "language": "javascript",
+      "code": [
+        "function readToken(token, key) {",
+        "  const header = JSON.parse(fromB64(token.split('.')[0]));",
+        "  const algorithms = [header.alg];",
+        "  const issuer = 'https://login.example.com';",
+        "  return jwt.verify(token, key, { algorithms, issuer });",
+        "}"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "It builds the allowed list from the token's own header, so the list always agrees. That's a bouncer asking guests to write the guest list. Hard-code the algorithm you use."
+    },
+    {
+      "id": "valid-but",
+      "type": "choice",
+      "prompt": "A token has a valid signature, issuer and audience. What do you know?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "That nobody else has read what is inside it",
+          "correct": false,
+          "feedback": "Postcard, remember?"
+        },
+        {
+          "id": "o3",
+          "text": "That the person holding it is its rightful owner",
+          "correct": false,
+          "feedback": "A stolen bearer token verifies perfectly."
+        },
+        {
+          "id": "o2",
+          "text": "That the caller may read any order they name",
+          "correct": false,
+          "feedback": "That is authorisation. You still need the owner check."
+        },
+        {
+          "id": "o1",
+          "text": "Who it was issued to, for this API",
+          "correct": true
+        }
+      ],
+      "explanation": "Verification proves the token is genuine and meant for you. It says nothing about theft, and nothing about whether this user may touch order 1043.",
+      "visual": {
+        "kind": "code",
+        "language": "json",
+        "lines": [
+          "{",
+          "  \"iss\": \"login.example.com\",",
+          "  \"aud\": \"orders-api\",",
+          "  \"sub\": \"maya\"",
+          "}"
+        ],
+        "caption": "The verified payload"
+      }
+    }
+  ],
+  "takeaway": "Find where your API reads tokens. Check it calls verify, not decode, with a fixed algorithm, issuer and audience."
+}

@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "id": "rate-limits",
+  "kind": "lesson",
+  "title": "The Robot at the Door",
+  "goal": "You'll be able to choose limits that stop abuse without annoying real people.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "no-limits",
+      "type": "concept",
+      "title": "Robots don't get bored",
+      "body": "A person tries three passwords, then sighs. A script tries thousands and doesn't even need a coffee.\n\nWithout limits, an API gives away passwords one guess at a time, and money one text message at a time. OWASP calls the second problem **unrestricted resource consumption**.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Maya",
+            "value": 2,
+            "tone": "good"
+          },
+          {
+            "label": "Busy office",
+            "value": 30,
+            "tone": "neutral"
+          },
+          {
+            "label": "Script",
+            "value": 900,
+            "tone": "bad"
+          }
+        ],
+        "unit": "requests a minute",
+        "caption": "Made-up but typical shape of a login endpoint"
+      }
+    },
+    {
+      "id": "limit-key",
+      "type": "simulate",
+      "prompt": "An attacker guesses passwords for Maya's account, using hundreds of IP addresses. Find the limit that holds.",
+      "intro": "Choose what you count, and what happens at the limit.",
+      "controls": [
+        {
+          "id": "key",
+          "label": "Count tries per",
+          "options": [
+            {
+              "id": "ip",
+              "label": "IP address"
+            },
+            {
+              "id": "account",
+              "label": "Account"
+            },
+            {
+              "id": "both",
+              "label": "Account and IP"
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "label": "At the limit",
+          "options": [
+            {
+              "id": "lock",
+              "label": "Lock until support calls"
+            },
+            {
+              "id": "slow",
+              "label": "Slow down, then challenge"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "key": "ip"
+          },
+          "output": "Each address makes 2 polite guesses. The limit never trips.\n\nThe guessing continues all night.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Attacker",
+              "tone": "bad",
+              "lines": [
+                "Many IPs: **get through**"
+              ]
+            },
+            "right": {
+              "title": "Maya",
+              "tone": "warn",
+              "lines": [
+                "Logs in as usual",
+                "Under attack"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "act": "lock"
+          },
+          "output": "The guessing stops.\n\nSo does Maya. Anyone can now lock her out on purpose, just by typing her email.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Attacker",
+              "tone": "warn",
+              "lines": [
+                "Guessing: stopped"
+              ]
+            },
+            "right": {
+              "title": "Maya",
+              "tone": "bad",
+              "lines": [
+                "Locked out too",
+                "Waits for support"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "account",
+            "act": "slow"
+          },
+          "output": "Maya's account is safer. But the attacker switches to trying one common password on every account, and no single account sees much.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Attacker",
+              "tone": "bad",
+              "lines": [
+                "Many IPs: caught",
+                "Many accounts: **get through**"
+              ]
+            },
+            "right": {
+              "title": "Maya",
+              "tone": "good",
+              "lines": [
+                "Slowed at most"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "key": "both",
+            "act": "slow"
+          },
+          "output": "Many addresses on one account, or one address on many accounts: either way, one of your counters notices.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Attacker",
+              "tone": "good",
+              "lines": [
+                "Many IPs: caught",
+                "Many accounts: caught"
+              ]
+            },
+            "right": {
+              "title": "Maya",
+              "tone": "good",
+              "lines": [
+                "One challenge",
+                "Then she is in"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Attackers spread out on whichever axis you don't count. Count several, and slow things down rather than lock hard, or your defence becomes a way to lock people out."
+    },
+    {
+      "id": "batching",
+      "type": "choice",
+      "prompt": "Login allows 5 requests a minute. One GraphQL request can carry 100 login attempts. What is the real limit?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Zero, since GraphQL blocks batches",
+          "correct": false,
+          "feedback": "Many servers allow it, or allow aliases that do the same."
+        },
+        {
+          "id": "o1",
+          "text": "500 guesses a minute",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "5 guesses a minute",
+          "correct": false,
+          "feedback": "You are counting envelopes, not letters."
+        },
+        {
+          "id": "o3",
+          "text": "100 guesses a minute",
+          "correct": false,
+          "feedback": "That is one request. They get five."
+        }
+      ],
+      "explanation": "The limiter counts HTTP requests, but the attacker cares about guesses. Count the operation that matters, or refuse batches for sensitive ones.",
+      "visual": {
+        "kind": "code",
+        "language": "graphql",
+        "lines": [
+          "mutation {",
+          "  a1: login(pass: \"biscuit1\")",
+          "  a2: login(pass: \"biscuit2\")",
+          "  # ... and so on",
+          "  a100: login(pass: \"biscuit100\")",
+          "}"
+        ],
+        "caption": "One HTTP request"
+      }
+    },
+    {
+      "id": "spot-unbounded",
+      "type": "spot",
+      "prompt": "This endpoint has a request limit, but one call can still flatten the database. Tap the culprit.",
+      "language": "javascript",
+      "code": [
+        "app.get('/orders', requireLogin, rateLimit(60), handler);",
+        "",
+        "async function handler(req, res) {",
+        "  const page = Number(req.query.page) || 1;",
+        "  const size = Number(req.query.size) || 20;",
+        "  const mine = { customerId: req.session.userId };",
+        "  res.json(await db.orders.find(mine, { page, size }));",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "20 is only the *default*. Ask for `size=5000000` and you get your wish. Clamp it: `Math.min(size, 100)`. Limiting how often is not the same as limiting how much."
+    },
+    {
+      "id": "right-limit",
+      "type": "match",
+      "prompt": "Match the abuse to the limit that fits.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Endless password guesses",
+          "right": "Tries per account and IP"
+        },
+        {
+          "id": "p2",
+          "left": "Text messages at your cost",
+          "right": "Codes sent per phone number"
+        },
+        {
+          "id": "p3",
+          "left": "A 4 GB \"avatar\"",
+          "right": "Maximum upload size"
+        },
+        {
+          "id": "p4",
+          "left": "A nested monster query",
+          "right": "Query depth and cost"
+        }
+      ],
+      "explanation": "There is no single rate limit. Think about what each endpoint spends: guesses, money, memory or database time. Then cap that."
+    },
+    {
+      "id": "drop-day",
+      "type": "scenario",
+      "prompt": "Crumbly releases 200 golden cookie tins at noon. Protect the drop.",
+      "start": "noon",
+      "nodes": [
+        {
+          "id": "noon",
+          "text": "It is 11:00. Last time, one reseller's bots bought every tin in four seconds. No bug was used. They just clicked faster. What now?",
+          "choices": [
+            {
+              "text": "Raise the server count so everyone gets a fast response",
+              "next": "bigger",
+              "quality": "bad",
+              "feedback": "The bots thank you for the extra speed."
+            },
+            {
+              "text": "Limit tins per customer and per payment card",
+              "next": "rules",
+              "quality": "good",
+              "feedback": "You limited the thing that matters: tins, not clicks."
+            },
+            {
+              "text": "Allow 10 requests a minute from each IP address",
+              "next": "iponly",
+              "quality": "ok",
+              "feedback": "Helps a little, but bots rent lots of addresses."
+            }
+          ]
+        },
+        {
+          "id": "iponly",
+          "text": "At 11:30 the bots test your limit from 800 addresses. Each one stays politely under it.",
+          "choices": [
+            {
+              "text": "Cut it to 1 request a minute from each address",
+              "next": "angry",
+              "quality": "bad",
+              "feedback": "Now a whole office shares one click."
+            },
+            {
+              "text": "Add a limit of two tins per customer and card",
+              "next": "rules",
+              "quality": "good",
+              "feedback": "Addresses are cheap. Payment cards are less so."
+            }
+          ]
+        },
+        {
+          "id": "rules",
+          "text": "The bots start making new accounts. You have 20 minutes left.",
+          "choices": [
+            {
+              "text": "Use a queue with a random draw at noon",
+              "next": "won",
+              "quality": "good",
+              "feedback": "Being fast no longer wins anything."
+            },
+            {
+              "text": "Hide the buy endpoint under a secret name",
+              "next": "bigger",
+              "quality": "bad",
+              "feedback": "It is in the web page. They will find it by 12:01."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "won",
+          "title": "Tins for humans",
+          "text": "Real fans get most of the tins. One of them cries a bit. Lovely.",
+          "success": true
+        },
+        {
+          "id": "bigger",
+          "title": "Sold out in three seconds",
+          "text": "All 200 tins are on a resale site by 12:05.",
+          "success": false
+        },
+        {
+          "id": "angry",
+          "title": "Everybody is blocked",
+          "text": "Offices and students share addresses. Bots rent more. You blocked the fans.",
+          "success": false
+        }
+      ],
+      "explanation": "The bots used the API exactly as designed. OWASP lists this as **unrestricted access to sensitive business flows**. The fix is a business rule, like limits per customer and a fair draw, not only a technical limit."
+    }
+  ],
+  "takeaway": "Pick your most expensive endpoint. Cap its page size, its cost and its calls per account, not only per IP address."
+}

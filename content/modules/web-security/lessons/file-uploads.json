@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "id": "file-uploads",
+  "kind": "lesson",
+  "title": "Definitely a cat photo",
+  "goal": "You'll be able to accept files from strangers without regretting it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Everything about a file is a claim",
+      "body": "The name, the extension, the `Content-Type`: the sender picks all of them. `cat.jpg` might be a script. It might be named `../../app/config`. It might be 40 GB. Treat an upload like a parcel with no return address.",
+      "visual": {
+        "kind": "code",
+        "language": "http",
+        "lines": [
+          "filename=\"cat.jpg\"",
+          "Content-Type: image/jpeg",
+          "",
+          "<?php echo 'hello'; ?>"
+        ],
+        "caption": "Every line here was typed by the sender"
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get your script to run on the server.",
+      "intro": "It's a test server, and it runs `.php` files. You have a harmless script that prints *hello*.",
+      "controls": [
+        {
+          "id": "file",
+          "label": "You send",
+          "options": [
+            {
+              "id": "jpg",
+              "label": "hello.php renamed to hello.jpg"
+            },
+            {
+              "id": "php",
+              "label": "hello.php, labelled image/jpeg"
+            }
+          ]
+        },
+        {
+          "id": "chk",
+          "label": "The server checks",
+          "options": [
+            {
+              "id": "ct",
+              "label": "The Content-Type label"
+            },
+            {
+              "id": "ext",
+              "label": "Extension is jpg or png"
+            }
+          ]
+        },
+        {
+          "id": "dir",
+          "label": "And stores it",
+          "options": [
+            {
+              "id": "web",
+              "label": "In the public web folder"
+            },
+            {
+              "id": "out",
+              "label": "Outside the web folder"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "file": "php",
+            "chk": "ct",
+            "dir": "web"
+          },
+          "output": "GET /uploads/hello.php\nhello\nThe label said \"image\". You wrote the label. Anyone could now run code here.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "hello.php",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Label check",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Web folder",
+                "icon": "📂",
+                "tone": "bad"
+              },
+              {
+                "id": "n4",
+                "label": "Script runs",
+                "icon": "⚙️",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"an image\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "saved",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "opened",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "file": "php",
+            "chk": "ct",
+            "dir": "out"
+          },
+          "output": "Accepted, but there's no URL that runs it. The second layer saved them.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "hello.php",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Label check",
+                "icon": "🔎",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Outside web",
+                "icon": "📂",
+                "tone": "good"
+              },
+              {
+                "id": "n4",
+                "label": "Never runs",
+                "icon": "⚙️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "\"an image\"",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "saved",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "⛔ no URL",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "file": "php",
+            "chk": "ext"
+          },
+          "output": "Rejected: .php isn't on the list.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "hello.php",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Extension check",
+                "icon": "🔎",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Storage",
+                "icon": "📂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n4",
+                "label": "Never runs",
+                "icon": "⚙️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": ".php",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ no",
+                "tone": "good"
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "⛔ no",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "file": "jpg"
+          },
+          "output": "Stored as hello.jpg. Opening it shows a broken image. This server won't run a .jpg.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "hello.jpg",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Check",
+                "icon": "🔎",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Storage",
+                "icon": "📂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n4",
+                "label": "Never runs",
+                "icon": "⚙️",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": ".jpg",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "saved",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "⛔ no",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Nothing ran.",
+      "explanation": "`Content-Type` is just text the sender typed. An extension *allowlist* and storage outside the web folder each stop this attack. Use both."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Match the nasty upload to the defence.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A script called `x.php`",
+          "right": "Allow only listed extensions"
+        },
+        {
+          "id": "p2",
+          "left": "A file named `../../app.js`",
+          "right": "Make up your own filename"
+        },
+        {
+          "id": "p3",
+          "left": "A 40 GB \"photo\"",
+          "right": "Size limit"
+        },
+        {
+          "id": "p4",
+          "left": "Someone else's private file",
+          "right": "Permission check on download"
+        }
+      ],
+      "explanation": "Generating your own filename, such as a random ID, removes a whole family of tricks. Keep the original name as plain text for display."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "Dot dot slash",
+      "body": "`../` means \"up one folder\". If your code joins a folder and a user-supplied name, enough of those climb out to anywhere. That's **path traversal**, and it works on downloads as well as uploads.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "GET /download?file=rex.jpg"
+          },
+          {
+            "kind": "success",
+            "text": "/srv/uploads/rex.jpg"
+          },
+          {
+            "kind": "input",
+            "text": "GET /download?file=../../etc/passwd"
+          },
+          {
+            "kind": "error",
+            "text": "/etc/passwd"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line where the user gets to choose the path.",
+      "language": "javascript",
+      "code": [
+        "app.post('/photo', requireLogin, async (req, res) => {",
+        "  const f = req.files.photo;",
+        "  if (f.size > MAX_BYTES) return res.sendStatus(413);",
+        "  const ext = checkImage(f); // 'jpg' or 'png'",
+        "  const to = path.join(UPLOADS, f.name);",
+        "  await f.mv(to);",
+        "  res.sendStatus(201);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`f.name` came from the sender, so it may contain `../`, or overwrite someone's file. Use `crypto.randomUUID() + '.' + ext`. The size and type checks are good."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Users can upload SVG logos. Why are SVGs trickier than PNGs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SVGs are always larger files",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "An SVG can contain script",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Browsers can't display them safely as images",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "SVGs can't be checked for size",
+          "correct": false
+        }
+      ],
+      "explanation": "An SVG is a text file of drawing instructions, and script is allowed in it. Opened directly on your site, that's stored XSS. Serve uploads from another origin, or convert them to PNG."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Reviewing an upload feature. Keep it or change it?",
+      "leftLabel": "Keep",
+      "rightLabel": "Change",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Trusts the `Content-Type` label",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Images re-saved by our own code",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Blocks `.php` and allows the rest",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Checks file size in the browser only",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Files kept outside the web folder",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Random filename on the server",
+          "side": "left"
+        }
+      ],
+      "explanation": "Block lists miss `.phtml`, `.PHP` and whatever comes next. Re-saving an image drops most hidden extras, as long as your image library is kept up to date."
+    }
+  ],
+  "takeaway": "For uploads: allow only listed types, make up the name, limit the size, and store it where nothing can run it."
+}

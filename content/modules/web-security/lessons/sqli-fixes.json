@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "sqli-fixes",
+  "kind": "lesson",
+  "title": "Send the order, then the data",
+  "goal": "You'll be able to shut SQL injection down properly, including the awkward cases.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Two envelopes",
+      "body": "A **parameterised query** sends the SQL and the values separately. The database reads the SQL first, with gaps in it. Then the values drop into the gaps as plain data. They can't become code, whatever they contain.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Glued",
+          "tone": "bad",
+          "lines": [
+            "`\"... name='\" + n + \"'\"`",
+            "One envelope",
+            "Input can become SQL"
+          ]
+        },
+        "right": {
+          "title": "Parameters",
+          "tone": "good",
+          "lines": [
+            "`\"... name=$1\", [n]`",
+            "Two envelopes",
+            "Input stays data"
+          ]
+        }
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Stop an attacker logging in as `admin` with SQL injection.",
+      "intro": "You're the developer. The login query uses whatever name is typed. Pick how to build it, then attack it.",
+      "controls": [
+        {
+          "id": "how",
+          "label": "Build the query by",
+          "options": [
+            {
+              "id": "glue",
+              "label": "Gluing strings"
+            },
+            {
+              "id": "strip",
+              "label": "Removing the word OR"
+            },
+            {
+              "id": "param",
+              "label": "Using a placeholder"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "label": "Attacker types",
+          "options": [
+            {
+              "id": "dash",
+              "label": "admin' --"
+            },
+            {
+              "id": "low",
+              "label": "' OORR '1'='1"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "how": "param"
+          },
+          "output": "No user is called that. Login failed.\nThe database really did look for someone with that ridiculous name.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users WHERE",
+              "name = $1 AND hash = $2"
+            ],
+            "highlight": [
+              2
+            ],
+            "caption": "The attack sits in `$1`, being a harmless string"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "how": "glue",
+            "name": "dash"
+          },
+          "output": "Welcome back, admin!",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users WHERE",
+              "name='admin' --' AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "glue",
+            "name": "low"
+          },
+          "output": "Syntax error near 'OORR'. But the glue is still there for a better attempt.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users",
+              "WHERE name='' OORR '1'='1'",
+              "AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "strip",
+            "name": "dash"
+          },
+          "output": "Welcome back, admin!\nThere was no OR in it to remove.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users WHERE",
+              "name='admin' --' AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "strip",
+            "name": "low"
+          },
+          "output": "Your filter took OR out of the middle of OORR...\nand left OR. Now it reads: ' OR '1'='1\nThe filter built the attack for them.",
+          "visual": {
+            "kind": "code",
+            "language": "sql",
+            "lines": [
+              "SELECT * FROM users",
+              "WHERE name='' OR '1'='1'",
+              "AND hash='77ab'"
+            ],
+            "highlight": [
+              2
+            ],
+            "caption": "`OR` is live SQL again. Add `--` to skip the hash check, and they're in"
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Choose how to build it.",
+      "explanation": "Filters play whack-a-mole with bad words. A placeholder doesn't care what's typed, because nothing typed is ever read as SQL."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Make this query safe.",
+      "template": "db.query(\"SELECT * FROM dogs WHERE id = {{1}}\", {{2}})",
+      "answers": [
+        "$1",
+        "[id]"
+      ],
+      "distractors": [
+        "'id'",
+        "\" + id + \""
+      ],
+      "code": true,
+      "explanation": "The marker goes in the SQL and the value travels beside it. Some databases use `?` instead of `$1`. Don't put quotes around the marker, or it becomes ordinary text."
+    },
+    {
+      "id": "concept-2",
+      "type": "concept",
+      "title": "The gap placeholders can't fill",
+      "body": "Placeholders hold **values**. They can't hold a column name or `ASC`/`DESC`, because those are part of the SQL itself. So if users pick the sorting, look their choice up in a list *you* wrote.",
+      "visual": {
+        "kind": "code",
+        "language": "javascript",
+        "lines": [
+          "const SORTS = {",
+          "  name: 'name ASC',",
+          "  newest: 'created_at DESC' };",
+          "const by = SORTS[choice] ?? SORTS.name;"
+        ],
+        "highlight": [
+          1,
+          4
+        ],
+        "caption": "The user picks a key. You own the SQL."
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "Users can sort walkers by price, rating or name. How do you build the `ORDER BY`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reject choices longer than 10 letters",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Pass the column name as a placeholder",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Map their choice to a fixed column name",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Escape the quotes in their choice",
+          "correct": false
+        }
+      ],
+      "explanation": "A placeholder would sort by a constant *string* instead of a column, or fail. Escaping quotes misses the point: no quotes are needed there. A fixed list leaves nothing to attack."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "This project uses a database library (an ORM). One line still isn't safe. Tap it.",
+      "language": "javascript",
+      "code": [
+        "const dog = await Dog.findById(req.params.id);",
+        "",
+        "const list = await Dog.where({ owner: me.id });",
+        "",
+        "orm.raw(`SELECT * FROM dogs WHERE breed='${breed}'`);",
+        "",
+        "await dog.update({ name: req.body.name });"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "ORMs use parameters for you, until someone reaches for `raw`. Then it's string glue again. Most ORMs let you pass parameters to raw queries too."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Reviewing a pull request. Real fix, or just makes it harder?",
+      "leftLabel": "Real fix",
+      "rightLabel": "Just a speed bump",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Look sort columns up in a fixed list",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Block the word `SELECT`",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Hide the database error",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Limit the box to 30 characters",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Check it with browser JavaScript",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Use placeholders for values",
+          "side": "left"
+        }
+      ],
+      "explanation": "Speed bumps can be useful extras, and hiding errors is good manners. But the query is still being built from typed text, so the bug is still there."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "All your queries use parameters. Why also stop the app's database account from reading the `salaries` table?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It makes the queries run faster",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Placeholders need limited accounts",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Parameters don't work on large tables",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "In case one query gets missed",
+          "correct": true
+        }
+      ],
+      "explanation": "That's defence in depth plus least privilege. Across hundreds of queries, one slip is likely some day. Make sure that slip finds nothing worth reading."
+    }
+  ],
+  "takeaway": "Values go in placeholders. Names and sort orders come from a list you wrote. Ban everything else in review."
+}

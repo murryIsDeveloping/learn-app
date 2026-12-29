@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "id": "cloud-identity",
+  "kind": "lesson",
+  "title": "The Cloud Runs on Permissions",
+  "goal": "You'll be able to shrink cloud permissions so one bug stays one bug.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "role-is-power",
+      "type": "concept",
+      "title": "Your server has an ID card",
+      "body": "In the cloud, a server often has a **role**: permission to use other services without a stored key.\n\nLovely, until the app is hacked. Then the attacker has that role as well. So the role's size is the size of your bad day.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Hacked app",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "role",
+            "label": "Its role",
+            "icon": "🪪",
+            "tone": "warn"
+          },
+          {
+            "id": "b1",
+            "label": "Its bucket",
+            "icon": "🪣"
+          },
+          {
+            "id": "all",
+            "label": "Everything?",
+            "icon": "💥",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "app",
+            "to": "role",
+            "label": "uses",
+            "animated": true
+          },
+          {
+            "from": "role",
+            "to": "b1",
+            "label": "needed",
+            "tone": "good",
+            "animated": true
+          },
+          {
+            "from": "role",
+            "to": "all",
+            "label": "if \"*\"",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "blast-radius",
+      "type": "simulate",
+      "prompt": "The receipts service stores PDFs. Find a policy that lets it work, but leaves a hacker bored.",
+      "intro": "Choose what the role may do, and where.",
+      "controls": [
+        {
+          "id": "act",
+          "label": "Actions",
+          "options": [
+            {
+              "id": "star",
+              "label": "s3:*"
+            },
+            {
+              "id": "put",
+              "label": "s3:PutObject"
+            },
+            {
+              "id": "list",
+              "label": "s3:ListBucket"
+            }
+          ]
+        },
+        {
+          "id": "res",
+          "label": "Resource",
+          "options": [
+            {
+              "id": "all",
+              "label": "Every bucket"
+            },
+            {
+              "id": "one",
+              "label": "receipts bucket"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "act": "star",
+            "res": "all"
+          },
+          "output": "Service: works.\nHacker: reads backups, deletes photos, opens a bucket to the public. A lovely day out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Receipts",
+              "tone": "bad",
+              "lines": [
+                "Read",
+                "Delete",
+                "Make public"
+              ]
+            },
+            "right": {
+              "title": "Other buckets",
+              "tone": "bad",
+              "lines": [
+                "Read",
+                "Delete",
+                "Make public"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "act": "star",
+            "res": "one"
+          },
+          "output": "Service: works.\nHacker: downloads every receipt, then deletes them all.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Receipts",
+              "tone": "bad",
+              "lines": [
+                "Read",
+                "Delete",
+                "Make public"
+              ]
+            },
+            "right": {
+              "title": "Other buckets",
+              "tone": "good",
+              "lines": [
+                "No access"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "act": "put",
+            "res": "all"
+          },
+          "output": "Service: works.\nHacker: can overwrite files in any bucket, including your website.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Receipts",
+              "tone": "warn",
+              "lines": [
+                "Add, overwrite",
+                "No reading"
+              ]
+            },
+            "right": {
+              "title": "Other buckets",
+              "tone": "bad",
+              "lines": [
+                "Add, overwrite",
+                "No reading"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "act": "put",
+            "res": "one"
+          },
+          "output": "Service: works.\nHacker: can add or overwrite receipts, but not read or list any. Dull. Turn on versioning and even that is undoable.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Receipts",
+              "tone": "warn",
+              "lines": [
+                "Add, overwrite",
+                "No reading"
+              ]
+            },
+            "right": {
+              "title": "Other buckets",
+              "tone": "good",
+              "lines": [
+                "No access"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "act": "list",
+            "res": "all"
+          },
+          "output": "Service: broken. It can list files, but not save one.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Receipts",
+              "tone": "warn",
+              "lines": [
+                "See file names",
+                "No saving"
+              ]
+            },
+            "right": {
+              "title": "Other buckets",
+              "tone": "warn",
+              "lines": [
+                "See file names"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "act": "list",
+            "res": "one"
+          },
+          "output": "Service: broken. It can list files, but not save one.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Receipts",
+              "tone": "warn",
+              "lines": [
+                "See file names",
+                "No saving"
+              ]
+            },
+            "right": {
+              "title": "Other buckets",
+              "tone": "good",
+              "lines": [
+                "No access"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Service: broken. It can list files, but not save one.",
+      "explanation": "Least privilege has two dials: *what* and *where*. Turning only one leaves a big hole. Start from what the service does (\"saves a PDF\"), not from what might be handy."
+    },
+    {
+      "id": "metadata",
+      "type": "concept",
+      "title": "The magic address",
+      "body": "Cloud servers get their role's credentials from a local address, `169.254.169.254`. Only the server itself can call it.\n\nUnless your app fetches URLs that users give it. Then a stranger can ask your server to ask. That trick is **SSRF** (server-side request forgery).",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "Attacker",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "app",
+            "label": "Your app",
+            "icon": "🖼️",
+            "tone": "warn"
+          },
+          {
+            "id": "meta",
+            "label": "169.254...",
+            "icon": "🪪"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "app",
+            "label": "fetch this URL",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "app",
+            "to": "meta",
+            "label": "give me keys",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "imds-v2",
+      "type": "choice",
+      "prompt": "AWS's newer metadata service (IMDSv2) wants a `PUT` request for a token first. Why does that blunt many SSRF bugs?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The token is sent to the owner by email",
+          "correct": false,
+          "feedback": "No email. It is returned to the caller."
+        },
+        {
+          "id": "o4",
+          "text": "It works only from the AWS web console",
+          "correct": false,
+          "feedback": "It is for code on the server."
+        },
+        {
+          "id": "o3",
+          "text": "It encrypts the credentials with your key",
+          "correct": false,
+          "feedback": "They come back in plain form."
+        },
+        {
+          "id": "o1",
+          "text": "Most of them can only send a plain `GET`",
+          "correct": true
+        }
+      ],
+      "explanation": "A simple \"fetch this URL\" bug usually controls the address, not the method or headers. It isn't a full cure, so still validate URLs. But make IMDSv2 required, not optional."
+    },
+    {
+      "id": "bucket-check",
+      "type": "swipe",
+      "prompt": "Storage buckets: relax or investigate?",
+      "leftLabel": "Investigate",
+      "rightLabel": "Relax",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "`website-assets` allows public read",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "`backups` allows public read",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A test bucket holds a copy of production data",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Users get links that expire in 5 minutes",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Anyone with an AWS account may list `invoices`",
+          "side": "left"
+        }
+      ],
+      "explanation": "Public is fine for things you meant to publish. \"Any AWS account\" sounds limited, but anyone can open one. And a copy of real data needs real protection, whatever its name."
+    },
+    {
+      "id": "need-it-now",
+      "type": "scenario",
+      "prompt": "A deploy fails at 17:40 with \"Access Denied\". Get it out safely.",
+      "start": "deny",
+      "nodes": [
+        {
+          "id": "deny",
+          "text": "The new version cannot read `config/prod.json` from its bucket. The team is staring at you.",
+          "choices": [
+            {
+              "text": "Give the service the administrator role for tonight",
+              "next": "admin",
+              "quality": "bad",
+              "feedback": "\"For tonight\" has a way of lasting three years."
+            },
+            {
+              "text": "Read the error to see which action was denied",
+              "next": "read",
+              "quality": "good",
+              "feedback": "The error usually names the exact permission."
+            }
+          ]
+        },
+        {
+          "id": "admin",
+          "text": "It works! Everyone goes home. A ticket says \"tidy up role\". It is Tuesday, eight months later.",
+          "choices": [
+            {
+              "text": "Leave it, since nothing has broken so far",
+              "next": "worse",
+              "quality": "bad",
+              "feedback": "Nothing has been noticed so far."
+            },
+            {
+              "text": "Check which permissions it used, and trim to those",
+              "next": "fixed",
+              "quality": "ok",
+              "feedback": "Better late than never. Cloud tools can report what was used."
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "text": "It says: `s3:GetObject` denied on `config/prod.json`.",
+          "choices": [
+            {
+              "text": "Allow `s3:GetObject` on every bucket we have",
+              "next": "worse",
+              "quality": "bad",
+              "feedback": "Right verb, far too much \"where\"."
+            },
+            {
+              "text": "Allow `s3:GetObject` on that one file",
+              "next": "fixed",
+              "quality": "good",
+              "feedback": "One action, one place, one relieved team."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "fixed",
+          "title": "Deployed, and still small",
+          "text": "The service works and its role still fits on one screen.",
+          "success": true
+        },
+        {
+          "id": "worse",
+          "title": "A role with room for guests",
+          "text": "It works today. A bug in this service can now read far more than it should.",
+          "success": false
+        }
+      ],
+      "explanation": "\"Access Denied\" is good news: it tells you the one thing missing. Add that action on that resource. Broad roles are given in a hurry and almost never taken back."
+    }
+  ],
+  "takeaway": "Pick one production service and read its role. If you see a star in actions or resources, find out why."
+}

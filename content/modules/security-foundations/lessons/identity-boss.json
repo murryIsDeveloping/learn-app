@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "id": "identity-boss",
+  "kind": "boss",
+  "title": "Boss: The Impostor",
+  "goal": "Tell the real users from the fakes, and the allowed from the merely logged in.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "A gym app checks your password perfectly. Then any member can open any other member's health notes. What's missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encryption",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Availability",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Authorisation",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Authentication",
+          "correct": false
+        }
+      ],
+      "explanation": "The app knows who you are and never asks whether you may. Encryption wouldn't help: the app itself is happily showing the notes."
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get into a staff account at the gym.",
+      "intro": "You're testing the gym's own login, with permission. Staff have MFA by text. Members have none. Accounts lock after 5 failures.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "Target",
+          "options": [
+            {
+              "id": "mem",
+              "label": "Member accounts"
+            },
+            {
+              "id": "staff",
+              "label": "Staff accounts"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "Method",
+          "options": [
+            {
+              "id": "brute",
+              "label": "5,000 guesses on one"
+            },
+            {
+              "id": "stuff",
+              "label": "Leaked passwords, one try each"
+            },
+            {
+              "id": "phish",
+              "label": "Fake site that relays codes"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "staff",
+            "how": "phish"
+          },
+          "output": "A trainer types password and code into your fake page.\nYou pass both on. You're in. Reported to the gym.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Trainer",
+                "icon": "🏋️",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Gym login",
+                "icon": "🏢",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "password + code",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "passed on",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "staff",
+            "how": "stuff"
+          },
+          "output": "Two passwords are correct! Then: \"Enter the code we sent.\"\nStuck. MFA earned its keep.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Old leak",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Gym login",
+                "icon": "🏢",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "right password",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ code?",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "mem",
+            "how": "stuff"
+          },
+          "output": "12 member accounts opened. But the target was staff.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Old leak",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Gym login",
+                "icon": "🏢",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "right passwords",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "12 opened",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "mem",
+            "how": "phish"
+          },
+          "output": "It works, but members aren't the target.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Member",
+                "icon": "🧘",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Gym login",
+                "icon": "🏢",
+                "tone": "warn"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "password",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "passed on",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "brute"
+          },
+          "output": "Guess 6: locked out.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Word list",
+                "icon": "📄",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈",
+                "tone": "neutral"
+              },
+              {
+                "id": "n3",
+                "label": "Gym login",
+                "icon": "🏢",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "5,000 guesses",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ locked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Guess 6: locked out.",
+      "explanation": "Text codes stop stolen passwords but not a fake site relaying in real time. Passkeys for staff would close that gap."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Audit the gym's password policy.",
+      "leftLabel": "Keep",
+      "rightLabel": "Bin",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Minimum 15 characters",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Favourite-film reset question",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Change it every month",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "One capital, one digit",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Password managers welcome",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Block leaked passwords",
+          "side": "left"
+        }
+      ],
+      "explanation": "Length and leak checks help. Calendars, character recipes and trivia questions mostly annoy people into bad habits."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A visitor who isn't logged in requests their profile page. Which status code fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "403",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "404",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "401",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "500",
+          "correct": false
+        }
+      ],
+      "explanation": "The server doesn't know who's asking: log in and try again. 403 means it knows, and the answer is no.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "GET /profile"
+          },
+          {
+            "kind": "output",
+            "text": "Cookie: (none)"
+          },
+          {
+            "kind": "output",
+            "text": "Status: ???"
+          }
+        ]
+      }
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Name the attack.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Same weak password, every account",
+          "right": "Spraying"
+        },
+        {
+          "id": "p2",
+          "left": "Every weak password, same account",
+          "right": "Brute force"
+        },
+        {
+          "id": "p3",
+          "left": "Real pairs from someone else's leak",
+          "right": "Credential stuffing"
+        },
+        {
+          "id": "p4",
+          "left": "Endless approve prompts",
+          "right": "MFA fatigue"
+        }
+      ],
+      "explanation": "Different patterns, different fixes. A per-account lockout only touches one of these."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Which of these stop a fake login page from getting usable credentials?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A passkey",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A text message code",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A 30-character password",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A hardware security key made for web login",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "A six-digit app code",
+          "correct": false
+        }
+      ],
+      "explanation": "Passkeys and web security keys check the site's address for you. Anything a person can type or read out can go to the wrong place."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Trainers can edit their own classes. This lets them edit anyone's. Tap the line where the rule is too weak.",
+      "language": "javascript",
+      "code": [
+        "app.put('/classes/:id', async (req, res) => {",
+        "  const me = req.session.user;",
+        "  const c = await db.classes.get(req.params.id);",
+        "  if (!me) return res.sendStatus(401);",
+        "  if (!me.isTrainer) return res.sendStatus(403);",
+        "  await db.classes.save(c.id, req.body);",
+        "  res.sendStatus(204);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Being *a* trainer isn't being *this class's* trainer. The check should also compare `c.trainerId` with `me.id`. Line 4 is right: it handles not being logged in."
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Fix this login error so it doesn't reveal who has an account.",
+      "template": "Sorry, the email {{1}} password is incorrect.",
+      "answers": [
+        "or"
+      ],
+      "distractors": [
+        "exists but the",
+        "is fine, the"
+      ],
+      "code": false,
+      "explanation": "\"Or\" is doing real security work: it never confirms which half was wrong, so nobody learns who has an account."
+    },
+    {
+      "id": "choice-3",
+      "type": "choice",
+      "prompt": "Members say \"we have passwords, why bother with MFA?\" What's the strongest answer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Passwords leak elsewhere, and people reuse them",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "MFA means that passwords can be short and simple again",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "MFA stops every kind of phishing attack",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Passwords stop working after a few years",
+          "correct": false
+        }
+      ],
+      "explanation": "Your site can do everything right and still be opened with a password stolen elsewhere. MFA doesn't stop all phishing, as relayed codes show."
+    }
+  ],
+  "takeaway": "Ask who, then ask whether. And give people a login that can't be typed into a fake site."
+}

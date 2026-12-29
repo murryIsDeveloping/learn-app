@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "id": "device-data-boss",
+  "kind": "boss",
+  "title": "Boss: The Lost Phone",
+  "goal": "You'll be able to protect data on a phone that ends up in the wrong hands.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "b-home",
+      "type": "swipe",
+      "prompt": "Is this a reasonable place for it?",
+      "leftLabel": "No",
+      "rightLabel": "Yes",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Refresh token in `UserDefaults`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Refresh token in the Keychain",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Passport scan in shared storage",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Password in an encrypted file \"for quick login\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Font size in plain preferences",
+          "side": "right"
+        }
+      ],
+      "explanation": "Match the drawer to the value. As for the password: a token you can revoke does the same job, and does not open her other accounts."
+    },
+    {
+      "id": "b-deprecated",
+      "type": "choice",
+      "prompt": "A new Android project needs to encrypt a small file. What should you build on?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A key written in the code",
+          "correct": false,
+          "feedback": "You unzipped an app earlier. So can they."
+        },
+        {
+          "id": "o2",
+          "text": "`EncryptedSharedPreferences`",
+          "correct": false,
+          "feedback": "Deprecated in 2025. Fine to recognise, not to start with."
+        },
+        {
+          "id": "o4",
+          "text": "Base64",
+          "correct": false,
+          "feedback": "That is a costume, not a lock."
+        },
+        {
+          "id": "o1",
+          "text": "Android Keystore",
+          "correct": true
+        }
+      ],
+      "explanation": "Create a key in the Keystore and encrypt with a standard mode such as AES-GCM. The key stays out of your code and out of your files."
+    },
+    {
+      "id": "b-code",
+      "type": "spot",
+      "prompt": "Tap the two lines that leak.",
+      "language": "kotlin",
+      "code": [
+        "fun showDoorCode(walk: Walk) {",
+        "  val code = vault.decrypt(walk.codeBlob)",
+        "  Log.d(TAG, \"code for ${walk.id} is $code\")",
+        "  codeView.text = code",
+        "  clipboard.setText(code)",
+        "  analytics.track(\"code_shown\", walk.id)",
+        "}"
+      ],
+      "targets": [
+        3,
+        5
+      ],
+      "explanation": "The log keeps a copy, and copying automatically puts the code where other apps can find it. Let the user tap \"copy\" if they want it. The analytics line only sends an ID."
+    },
+    {
+      "id": "b-lost",
+      "type": "simulate",
+      "prompt": "Maya left her phone on a bus. Find the setup that leaves the finder with nothing.",
+      "intro": "The phone locked itself a minute later. The finder is good with computers.",
+      "controls": [
+        {
+          "id": "acc",
+          "label": "Keychain setting",
+          "options": [
+            {
+              "id": "first",
+              "label": "AfterFirstUnlock"
+            },
+            {
+              "id": "unl",
+              "label": "WhenUnlockedThisDeviceOnly"
+            }
+          ]
+        },
+        {
+          "id": "srv",
+          "label": "After Maya calls",
+          "options": [
+            {
+              "id": "no",
+              "label": "Nothing happens"
+            },
+            {
+              "id": "rev",
+              "label": "Server revokes her tokens"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "acc": "first",
+            "srv": "no"
+          },
+          "output": "Locked screen, but this token has been readable since the phone was last started. And it still works.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Token in the Keychain",
+                "icon": "🔐",
+                "detail": "Readable, though the screen is locked",
+                "tone": "bad"
+              },
+              {
+                "label": "Server",
+                "icon": "🏠",
+                "detail": "Still accepts the token",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "acc": "first",
+            "srv": "rev"
+          },
+          "output": "They might get the token out, but it is dead. Though they had an hour before she called.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Token in the Keychain",
+                "icon": "🔐",
+                "detail": "Readable, though the screen is locked",
+                "tone": "bad"
+              },
+              {
+                "label": "Server",
+                "icon": "🏠",
+                "detail": "Refuses it after her call",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "acc": "unl",
+            "srv": "no"
+          },
+          "output": "Unreadable while locked. Good! But if they guess her PIN, the token works for weeks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Token in the Keychain",
+                "icon": "🔐",
+                "detail": "Unreadable while locked",
+                "tone": "good"
+              },
+              {
+                "label": "Server",
+                "icon": "🏠",
+                "detail": "Still accepts the token",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "acc": "unl",
+            "srv": "rev"
+          },
+          "output": "Unreadable while locked, and useless even if they get in.\n\nThe finder hands it to the bus driver.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Token in the Keychain",
+                "icon": "🔐",
+                "detail": "Unreadable while locked",
+                "tone": "good"
+              },
+              {
+                "label": "Server",
+                "icon": "🏠",
+                "detail": "Refuses it after her call",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "One layer on the phone, one on the server. That is defence in depth: each covers the hours when the other does not."
+    },
+    {
+      "id": "b-bio",
+      "type": "blank",
+      "prompt": "Complete the sentence.",
+      "template": "A fingerprint check should unlock a {{1}}, not just return {{2}}. Then faking the {{3}} gains nothing.",
+      "answers": [
+        "hardware key",
+        "true",
+        "callback"
+      ],
+      "distractors": [
+        "colour",
+        "invoice"
+      ],
+      "code": false,
+      "explanation": "If success is only a value in your code, it can be flipped. If success is a key that the hardware releases, there is nothing to flip."
+    },
+    {
+      "id": "b-doors",
+      "type": "match",
+      "prompt": "Match the leak to its fix.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "App switcher preview",
+          "right": "Cover the screen on exit"
+        },
+        {
+          "id": "p2",
+          "left": "Token in a cloud backup",
+          "right": "Exclude it from backups"
+        },
+        {
+          "id": "p3",
+          "left": "Code on the lock screen",
+          "right": "Vague notification text"
+        },
+        {
+          "id": "p4",
+          "left": "Token in crash reports",
+          "right": "Keep secrets out of logs"
+        }
+      ],
+      "explanation": "None of these is a clever attack. They are helpful features doing exactly what they are built to do, with your data.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Seen",
+            "icon": "👀",
+            "detail": "Previews, notifications",
+            "tone": "warn"
+          },
+          {
+            "label": "Copied",
+            "icon": "📋",
+            "detail": "Clipboard, backups",
+            "tone": "warn"
+          },
+          {
+            "label": "Written",
+            "icon": "📜",
+            "detail": "Logs, crash reports",
+            "tone": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-hw",
+      "type": "choice",
+      "prompt": "Why keep an encryption key in secure hardware, if a hacked app can still use it?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The key then also works on the user's new phone",
+          "correct": false,
+          "feedback": "It is the opposite. It cannot move."
+        },
+        {
+          "id": "o1",
+          "text": "They can use it only while they control that phone",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The hardware notices and wipes the hacked app",
+          "correct": false,
+          "feedback": "It has no opinion about your app."
+        },
+        {
+          "id": "o3",
+          "text": "It makes the encryption itself much stronger",
+          "correct": false,
+          "feedback": "The maths is the same."
+        }
+      ],
+      "explanation": "A stolen key works anywhere, forever. A key that cannot leave limits the attacker to that phone, for as long as they control it."
+    },
+    {
+      "id": "b-offline",
+      "type": "scenario",
+      "prompt": "Walkers complain: \"I had no signal, so I couldn't get the door code. The dog was very disappointed.\"",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "text": "The team wants an offline mode by Monday.",
+          "choices": [
+            {
+              "text": "Store every client's codes in a local database",
+              "next": "fail",
+              "quality": "bad",
+              "feedback": "One lost phone now opens forty homes."
+            },
+            {
+              "text": "Refuse, because offline access can never be safe",
+              "next": "fail",
+              "quality": "bad",
+              "feedback": "Then walkers will write codes on paper."
+            },
+            {
+              "text": "Store codes for today's walks only, encrypted",
+              "next": "more",
+              "quality": "good",
+              "feedback": "Small, short-lived and useful."
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "text": "Good. How do walkers open the codes, and when do they go?",
+          "choices": [
+            {
+              "text": "Fingerprint unlocks the key. Codes go after the walk",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Tied to a person, and gone by teatime."
+            },
+            {
+              "text": "A hidden button. Codes are deleted at the next update",
+              "next": "fail",
+              "quality": "bad",
+              "feedback": "Hidden is not locked. And updates can take months."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Happy dogs, safe doors",
+          "text": "It works in the countryside. A lost phone exposes nothing by evening.",
+          "success": true
+        },
+        {
+          "id": "fail",
+          "title": "Not quite walkies",
+          "text": "Either a lost phone opens too many doors, or walkers find a worse way.",
+          "success": false
+        }
+      ],
+      "explanation": "Security that stops people working gets worked around. Give them what they need today, lock it properly, and clean up afterwards."
+    }
+  ],
+  "takeaway": "Store less, use the system's safe for what remains, and check the side doors: logs, pictures, clipboard, backups."
+}

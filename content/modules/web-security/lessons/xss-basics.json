@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "id": "xss-basics",
+  "kind": "lesson",
+  "title": "Script in the comments",
+  "goal": "You'll be able to explain cross-site scripting and recognise its three types.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "When a comment comes alive",
+      "body": "Wagtime shows reviews. If a review contains `<script>` and the page pastes it in as HTML, every reader's browser *runs* it. As far as the browser knows, Wagtime wrote it. That's **cross-site scripting**, or **XSS**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Attacker",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "w",
+            "label": "Wagtime",
+            "icon": "🐕",
+            "tone": "warn"
+          },
+          {
+            "id": "v",
+            "label": "Reader",
+            "icon": "🙂",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "w",
+            "label": "posts script",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "w",
+            "to": "v",
+            "label": "serves script",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Get an alert box to pop up in the reviews page.",
+      "intro": "It's your own test site. `alert(1)` is the traditional, harmless way to prove script ran.",
+      "controls": [
+        {
+          "id": "text",
+          "label": "Your review",
+          "options": [
+            {
+              "id": "b",
+              "label": "<b>Good dog</b>"
+            },
+            {
+              "id": "s",
+              "label": "<script>alert(1)</script>"
+            },
+            {
+              "id": "i",
+              "label": "<img src=x onerror=alert(1)>"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "label": "The page adds it with",
+          "options": [
+            {
+              "id": "html",
+              "label": "Server pastes into HTML"
+            },
+            {
+              "id": "inner",
+              "label": "innerHTML"
+            },
+            {
+              "id": "text",
+              "label": "textContent"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "text": "s",
+            "show": "html"
+          },
+          "output": "[ alert: 1 ]\nThe browser met a script tag and did its job.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "bad",
+              "lines": [
+                "HTML",
+                "Script tag: **run it**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "bad",
+              "lines": [
+                "🔔 An alert box"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "text": "i",
+            "show": "html"
+          },
+          "output": "[ alert: 1 ]\nThe image failed to load, so its error handler ran. No script tag needed.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "bad",
+              "lines": [
+                "HTML",
+                "Image fails: **run `onerror`**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "bad",
+              "lines": [
+                "🔔 An alert box"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "text": "i",
+            "show": "inner"
+          },
+          "output": "[ alert: 1 ]\nThe image failed to load, so its error handler ran.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "bad",
+              "lines": [
+                "HTML",
+                "Image fails: **run `onerror`**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "bad",
+              "lines": [
+                "🔔 An alert box"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "text": "s",
+            "show": "inner"
+          },
+          "output": "No alert. Browsers don't run script tags added with innerHTML.\nDon't relax: there are other ways to run script.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "warn",
+              "lines": [
+                "HTML",
+                "Script tag: **ignored**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "warn",
+              "lines": [
+                "An empty review"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "b",
+            "show": "text"
+          },
+          "output": "Shown exactly as typed, angle brackets and all.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "good",
+              "lines": [
+                "Plain text"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "good",
+              "lines": [
+                "`<b>Good dog</b>`"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "s",
+            "show": "text"
+          },
+          "output": "Your code appears on the page as text. Everyone can admire it. Nothing runs.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "good",
+              "lines": [
+                "Plain text"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "good",
+              "lines": [
+                "`<script>alert(1)</script>`"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "i",
+            "show": "text"
+          },
+          "output": "Your code appears on the page as text. Everyone can admire it. Nothing runs.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "good",
+              "lines": [
+                "Plain text"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "good",
+              "lines": [
+                "`<img src=x onerror=alert(1)>`"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "b"
+          },
+          "output": "Good dog, in bold. Your HTML was accepted as HTML. That's a clue.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Browser gets",
+              "tone": "warn",
+              "lines": [
+                "HTML",
+                "Bold tag: **make it bold**"
+              ]
+            },
+            "right": {
+              "title": "Reader sees",
+              "tone": "warn",
+              "lines": [
+                "**Good dog**"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Good dog, in bold. Your HTML was accepted as HTML. That's a clue.",
+      "explanation": "Two of these ways turn text into HTML, and HTML can carry script. `textContent` keeps text as text. Notice that blocking `<script>` alone wouldn't have saved you.",
+      "hint": "Bold text means your HTML got through. What other HTML can run script?"
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "What can an attacker's script do once it's running on Wagtime?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anything the logged-in user can do there",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Only change how the page looks",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Only read what the attacker posted",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Read the user's other open websites as well",
+          "correct": false
+        }
+      ],
+      "explanation": "It can book walks, read messages or change the email address, all as the victim. The same-origin policy still protects *other* sites, just not this one."
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "XSS comes in three types. Match each to its story.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "**Stored**",
+          "right": "Saved in a review, hits everyone who reads it"
+        },
+        {
+          "id": "p2",
+          "left": "**Reflected**",
+          "right": "Sits in a link, bounced back by the server"
+        },
+        {
+          "id": "p3",
+          "left": "**DOM-based**",
+          "right": "Page's own script puts part of the URL into the HTML"
+        }
+      ],
+      "explanation": "The difference is where the bad text comes from. The result is the same: script running as your site."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "Tap the line that lets a crafted link run script.",
+      "language": "javascript",
+      "code": [
+        "const params = new URLSearchParams(location.search);",
+        "const name = params.get('name') ?? 'friend';",
+        "",
+        "const box = document.querySelector('#hello');",
+        "box.innerHTML = 'Hello ' + name;",
+        "document.title = 'Wagtime';"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`?name=<img src=x onerror=...>` goes from the URL into HTML. That's DOM-based XSS: the page's own script did it, not the server. `box.textContent` would fix it."
+    },
+    {
+      "id": "swipe-1",
+      "type": "swipe",
+      "prompt": "Will this treat the text as HTML or keep it as text?",
+      "leftLabel": "Treats it as HTML",
+      "rightLabel": "Keeps it as text",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "React's `{msg}`",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "`dangerouslySetInnerHTML`",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "`el.textContent = msg`",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "`el.innerHTML = msg`",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "`document.write(msg)`",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "`document.createTextNode(msg)`",
+          "side": "right"
+        }
+      ],
+      "explanation": "React named theirs `dangerouslySetInnerHTML` so you'd feel something when typing it. Good naming is a security feature."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "Which type is worst news for a busy site?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stored, on a page everyone visits",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "They're all exactly as bad",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Reflected, in a link nobody has clicked",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "DOM-based, on a page being retired",
+          "correct": false
+        }
+      ],
+      "explanation": "Stored XSS needs no trickery: people just visit the page. Reflected and DOM-based usually need the victim to follow a crafted link."
+    }
+  ],
+  "takeaway": "Search for `innerHTML` and `dangerouslySetInnerHTML`. For each, ask where the text came from."
+}

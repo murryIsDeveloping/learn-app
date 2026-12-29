@@ -1,0 +1,58 @@
+import { BOSS_SHIELDS, sessionProgress, type Session } from '../../engine/index.ts'
+import { Icon } from '../components/Icon.tsx'
+import { Snuffer, type SnufferMood } from '../components/Mascot.tsx'
+import { taunt } from './quips.ts'
+
+/** Below this share of its strength the Snuffer loses its nerve. */
+const DESPERATE_BELOW = 0.35
+
+export type BossMood = Exclude<SnufferMood, 'won'>
+
+/** How the Snuffer feels about it. `correct` is null while a question is open. */
+export function bossMood(session: Session, correct: boolean | null): BossMood {
+  const left = 1 - sessionProgress(session)
+  if (correct === false) return 'gloat'
+  if (left <= 0) return 'beaten'
+  if (correct) return 'hit'
+  return left <= DESPERATE_BELOW ? 'desperate' : 'smug'
+}
+
+/** The fight at a glance. It only shows what the session already knows. */
+export function BossBanner({ name, session, correct, seed }: { name: string; session: Session; correct: boolean | null; seed: number }) {
+  const shields = session.shields ?? 0
+  const left = 1 - sessionProgress(session)
+  const mood = bossMood(session, correct)
+  const width = { width: `${left * 100}%` }
+  return (
+    <div className={`boss-banner is-${mood}`}>
+      <div className="boss-figure">
+        {/* A new key restarts the reaction, also for two hits in a row. */}
+        <Snuffer key={`${mood}-${seed}`} mood={mood} size={76} />
+        {(mood === 'hit' || mood === 'beaten') && <span key={seed} className="boss-impact" aria-hidden="true" />}
+      </div>
+      <div className="boss-health">
+        <strong>{name}</strong>
+        <div className="boss-health-track" aria-hidden="true">
+          <span className="boss-health-lost" style={width} />
+          <span className="boss-health-left" style={width} />
+        </div>
+        <p className="boss-taunt">{taunt(mood === 'smug' ? 'start' : mood, seed)}</p>
+      </div>
+      <div className="boss-shields">
+        <div className="shields" role="img" aria-label={`${shields} of ${BOSS_SHIELDS} shields left`}>
+          {Array.from({ length: BOSS_SHIELDS }, (_, index) => {
+            const isUp = index < shields
+            const justBroke = correct === false && index === shields
+            return (
+              <span key={index} className={isUp ? 'is-up' : 'is-broken'}>
+                <Icon name="shield" size={22} />
+                {justBroke && <><i className="shield-half is-left" /><i className="shield-half is-right" /></>}
+              </span>
+            )
+          })}
+        </div>
+        {shields === 1 && <span className="boss-last">Last one!</span>}
+      </div>
+    </div>
+  )
+}

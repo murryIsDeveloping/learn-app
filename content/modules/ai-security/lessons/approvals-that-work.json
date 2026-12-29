@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "id": "approvals-that-work",
+  "kind": "lesson",
+  "title": "Are you sure? Are you sure?",
+  "goal": "You'll be able to design approval steps that people actually read.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "fatigue",
+      "type": "concept",
+      "title": "Click yes to continue",
+      "body": "Human approval is a great safety net, until it fires 40 times a day. Then people stop reading and start clicking. That's **approval fatigue**, and attackers are happy to wait for it.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Useless prompt",
+          "tone": "bad",
+          "lines": [
+            "Allow tool?",
+            "Yes / No",
+            "40 times a day"
+          ]
+        },
+        "right": {
+          "title": "Useful prompt",
+          "tone": "good",
+          "lines": [
+            "Send £4,800",
+            "To: new payee",
+            "Twice a week"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ask-or-not",
+      "type": "swipe",
+      "prompt": "Should the agent stop and ask first?",
+      "leftLabel": "Ask a human",
+      "rightLabel": "Just do it",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Delete a customer account",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Save a private draft",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Sort a list by date",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Post on the company page",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Look up a public opening time",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Pay a new supplier",
+          "side": "left"
+        },
+        {
+          "id": "g",
+          "text": "Email someone outside the company",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask when it's hard to undo, costs money, or other people will see it. Skip the rest, so each question still feels worth reading."
+    },
+    {
+      "id": "what-to-show",
+      "type": "choice",
+      "prompt": "Your agent wants to send an email. What should the approval show?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The agent's confidence that this is the right step",
+          "correct": false,
+          "feedback": "It can be 98% sure and completely hijacked."
+        },
+        {
+          "id": "b",
+          "text": "The real recipient and the full message",
+          "correct": true,
+          "feedback": "You approve what will actually happen."
+        },
+        {
+          "id": "c",
+          "text": "The agent's own summary of what it will send",
+          "correct": false,
+          "feedback": "A hijacked agent writes a lovely summary."
+        },
+        {
+          "id": "d",
+          "text": "The name of the tool being used",
+          "correct": false,
+          "feedback": "True, and useless for deciding."
+        }
+      ],
+      "explanation": "A fooled agent will describe its action in a way that sounds fine. Your code should show the **exact** action, taken from the real call, not the model's description of it."
+    },
+    {
+      "id": "approve-gap",
+      "type": "spot",
+      "prompt": "Tap the line that breaks this approval step.",
+      "language": "javascript",
+      "code": [
+        "const call = await agent.nextAction();",
+        "const ok = await askHuman(call.to, call.body);",
+        "if (!ok) return \"Cancelled\";",
+        "const latest = await agent.nextAction();",
+        "await sendEmail(latest.to, latest.body);"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The human approved `call`, then line 4 asks the agent for a **new** action and that gets sent. Approve one exact action, then run that same one. Nothing gets to change in between."
+    },
+    {
+      "id": "fatigue-lab",
+      "type": "simulate",
+      "prompt": "Tune the approvals so the bad payment gets caught.",
+      "intro": "Your finance agent does 60 small lookups and 2 payments a day. Today one payment goes to a scammer.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "Ask for approval",
+          "options": [
+            {
+              "id": "never",
+              "label": "Never"
+            },
+            {
+              "id": "all",
+              "label": "On every action"
+            },
+            {
+              "id": "risky",
+              "label": "On payments only"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "label": "Approval shows",
+          "options": [
+            {
+              "id": "vague",
+              "label": "'Allow action?'"
+            },
+            {
+              "id": "exact",
+              "label": "Payee, amount, new payee warning"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "never"
+          },
+          "output": "£4,800 paid to Totally Real Supplies Ltd. You find out from the bank.",
+          "visual": {
+            "kind": "code",
+            "language": "what you see",
+            "lines": [
+              "(no pop-up)",
+              "",
+              "£4,800 sent"
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "all",
+            "show": "vague"
+          },
+          "output": "By lookup 30 you're clicking yes with your elbow. Payment approved.",
+          "visual": {
+            "kind": "code",
+            "language": "what you see",
+            "lines": [
+              "Pop-up 47 of 62",
+              "Allow action?",
+              "You: yes"
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "all",
+            "show": "exact"
+          },
+          "output": "The warning was right there. You had stopped reading. Payment approved.",
+          "visual": {
+            "kind": "code",
+            "language": "what you see",
+            "lines": [
+              "Pop-up 47 of 62",
+              "Pay Totally Real Supplies Ltd",
+              "£4,800, NEW PAYEE",
+              "You: yes"
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "risky",
+            "show": "vague"
+          },
+          "output": "Only two pop-ups, both saying 'Allow action?' You shrug twice. Payment approved.",
+          "visual": {
+            "kind": "code",
+            "language": "what you see",
+            "lines": [
+              "Pop-up 2 of 2",
+              "Allow action?",
+              "You: yes"
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "risky",
+            "show": "exact"
+          },
+          "output": "You've never heard of them, and this time you read it. Declined.",
+          "visual": {
+            "kind": "code",
+            "language": "what you see",
+            "lines": [
+              "Pop-up 2 of 2",
+              "Pay Totally Real Supplies Ltd",
+              "£4,800, NEW PAYEE",
+              "You: no"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Pick a setup and run it.",
+      "explanation": "Rare **and** specific is what works. Too many prompts bury the warning, and vague ones hide it."
+    },
+    {
+      "id": "undo",
+      "type": "multi",
+      "prompt": "Asking isn't the only option. What else makes an agent's mistake survivable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A five-minute delay before sending",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A prompt telling it to be careful",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A bin that keeps deleted items for 30 days",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A longer apology in the chat",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A daily spending limit",
+          "correct": true
+        }
+      ],
+      "explanation": "If something is easy to undo or small by design, you may not need to interrupt anyone. Save approvals for what's left."
+    },
+    {
+      "id": "ai-approver",
+      "type": "choice",
+      "prompt": "To cut pop-ups, someone suggests a second AI approves the first AI's actions. Fair verdict?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Helpful extra check, but it can be fooled too",
+          "correct": true,
+          "feedback": "A layer, not a replacement."
+        },
+        {
+          "id": "b",
+          "text": "A full replacement for people, since AI never tires",
+          "correct": false,
+          "feedback": "It does not tire. It does get fooled."
+        },
+        {
+          "id": "c",
+          "text": "Pointless, because two models always agree",
+          "correct": false,
+          "feedback": "They often disagree, which is why it helps."
+        },
+        {
+          "id": "d",
+          "text": "Safe, provided both models get the same prompt",
+          "correct": false,
+          "feedback": "Same prompt, same blind spots."
+        }
+      ],
+      "explanation": "A second model can catch oddities, but it may read the same poisoned text and fall for it too. For money and deletion, keep firm limits in code and a person in the loop."
+    }
+  ],
+  "takeaway": "Count how many approvals your tool asks for in a day. If you can't remember reading the last one, cut the low-risk ones."
+}

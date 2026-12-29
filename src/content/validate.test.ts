@@ -1,0 +1,250 @@
+import { describe, expect, it } from 'vitest'
+import { fixtureFiles, fixtureLesson } from '../../tests/helpers/content.ts'
+import type { Lesson } from './schema.ts'
+import {
+  checkCanFail, checkLengthTells, checkMission, checkPositionReferences, checkTextLengths, checkVariety, countVisuals,
+  findPositionReference, lengthTell, validateContent, type ModuleFiles,
+} from './validate.ts'
+
+type Json = Record<string, any>
+const COFFEE = 'tests/fixtures/content/coffee'
+
+/** Validates the fixtures after changing one file. */
+function withFile(name: string, change: (json: Json) => void) {
+  const files = fixtureFiles()
+  const coffee = files[0]!
+  const file = name === 'module' ? coffee.module! : coffee.lessons.find((lesson) => lesson.name === name)!
+  const json = JSON.parse(file.text) as Json
+  change(json)
+  file.text = JSON.stringify(json)
+  return validateContent(files).findings
+}
+function withFiles(change: (coffee: ModuleFiles) => void) {
+  const files = fixtureFiles()
+  change(files[0]!)
+  return validateContent(files).findings
+}
+
+it('accepts the fixtures without any finding', () => {
+  const report = validateContent(fixtureFiles())
+  expect(report.findings).toEqual([])
+  expect([...report.modules.keys()]).toEqual(['coffee', 'espresso', 'tea'])
+  expect(report.modules.get('coffee')?.lessons.size).toBe(5)
+})
+
+describe('messages say where, what and how to fix it', () => {
+  it('for a problem inside a step', () => {
+    expect(withFile('taste', (lesson) => { lesson['steps'][1].explanation = 'x'.repeat(330) })).toEqual([{
+      severity: 'error', module: 'coffee', file: `${COFFEE}/lessons/taste.json`, step: 'step "s2" (choice)', field: 'explanation',
+      problem: 'is 330 characters long, must be at most 320', fix: 'cut at least 10 characters',
+    }])
+  })
+  it('for the common mistakes', () => {
+    const first = (change: (lesson: Json) => void) => {
+      const { step, field, problem, fix } = withFile('taste', change)[0]!
+      return `${step ?? ''}|${field ?? ''}|${problem}|${fix}`
+    }
+    expect(first((l) => { l['steps'][1].opts = [] })).toBe('step "s2" (choice)||unknown field "opts"|remove it, or check the spelling against docs/PRODUCT_SPEC.md section 4')
+    expect(first((l) => { delete l['steps'][1].prompt })).toBe('step "s2" (choice)|prompt|is missing|add it, it must be of type string')
+    expect(first((l) => { l['steps'][1].options[0].correct = 'yes' })).toBe('step "s2" (choice)|options[0].correct|must be of type boolean, found a string|change it to type boolean')
+    expect(first((l) => { l['steps'][1].type = 'quiz' })).toContain('step "s2" (quiz)|type|"quiz" is not a known type|')
+    expect(first((l) => { delete l['steps'][1].id })).toContain('step number 2 (choice)|id|is missing')
+    expect(first((l) => { l['kind'] = 'exam' })).toBe('|kind|has the value "exam"|use "lesson" or "boss"')
+    expect(first((l) => { l['steps'][1].options.pop(); l['steps'][1].options.pop() })).toBe('step "s2" (choice)|options|has 1 entry, must have at least 2|add 1 more')
+    expect(first((l) => { l['steps'][5].template = 'no gaps' })).toContain('step "s6" (blank)|template|the template has markers [] but 2 answer(s) need [1, 2]|use {{1}}')
+    expect(first((l) => { l['steps'].pop() })).toBe('|steps|a lesson needs 6 to 10 steps, found 5|add 1 or more')
+  })
+  it('for broken JSON', () => {
+    const [finding] = withFiles((coffee) => { coffee.lessons[0]!.text = '{ "a": 1, }' })
+    expect(finding?.problem).toContain('is not valid JSON')
+    expect(finding?.fix).toContain('trailing commas')
+  })
+})
+
+describe('files and ids', () => {
+  it('must match', () => {
+    expect(withFile('module', (m) => { m['id'] = 'cocoa' })).toMatchObject([{ field: 'id', problem: 'is "cocoa", but the folder is "coffee"' }])
+    expect(withFile('taste', (l) => { l['id'] = 'tasty' })).toMatchObject([{ file: `${COFFEE}/lessons/taste.json`, problem: 'is "tasty", but the filename is "taste"' }])
+  })
+  it('reports missing and unused lessons', () => {
+    expect(withFiles((coffee) => { coffee.lessons = coffee.lessons.filter((file) => file.name !== 'tools') })).toMatchObject([
+      { severity: 'error', field: 'units[0].lessons[1]', problem: 'lists "tools", but there is no lessons/tools.json' },
+    ])
+    expect(withFiles((coffee) => { coffee.lessons = coffee.lessons.filter((file) => file.name !== 'brewing-boss') })).toMatchObject([{ field: 'units[1].boss' }])
+    expect(withFile('module', (m) => { m['units'][0].lessons = ['taste'] })).toMatchObject([
+      { severity: 'error', file: `${COFFEE}/lessons/tools.json`, problem: 'is not used by any unit' },
+    ])
+  })
+  it('does not call a listed lesson missing because it is invalid', () => {
+    const findings = withFile('taste', (l) => { l['title'] = '' })
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.field).toBe('title')
+  })
+  it('needs the kind that the unit gives a lesson', () => {
+    expect(withFile('basics-boss', (l) => { l['kind'] = 'lesson' })).toMatchObject([{ field: 'kind', problem: 'is "lesson", but module.json uses this lesson as a boss' }])
+    expect(withFile('module', (m) => { m['units'][1] = { ...m['units'][1], lessons: ['brewing-boss'], boss: 'recipes' } }).map((f) => f.field)).toEqual(['kind', 'kind'])
+  })
+  it('reports a missing module.json and stray files', () => {
+    expect(withFiles((coffee) => { coffee.module = null })).toContainEqual(expect.objectContaining({ file: `${COFFEE}/module.json`, problem: 'does not exist' }))
+    expect(withFiles((coffee) => { coffee.unexpected = ['x/notes.md'] })).toMatchObject([{ severity: 'error', file: 'x/notes.md' }])
+  })
+})
+
+describe('across modules', () => {
+  it('needs existing prerequisites', () => {
+    expect(withFile('module', (m) => { m['prerequisites'] = ['cocoa'] })).toMatchObject([{ severity: 'error', field: 'prerequisites[0]', problem: 'there is no module "cocoa"' }])
+    expect(withFile('module', (m) => { m['prerequisites'] = ['coffee'] })).toMatchObject([{ problem: 'the module lists itself' }])
+  })
+  it('accepts a prerequisite that has errors of its own', () => {
+    const findings = withFiles((coffee) => { coffee.module = null })
+    expect(findings.filter((finding) => finding.module === 'tea')).toEqual([])
+  })
+  it('rejects circles', () => {
+    expect(withFile('module', (m) => { m['prerequisites'] = ['tea'] })).toMatchObject([{ severity: 'error', problem: 'modules recommend each other in a circle: coffee -> tea -> coffee' }])
+  })
+  describe('for side quests', () => {
+    const grow = (changes: Record<string, object>, omit: string[] = []) => {
+      const files = fixtureFiles().filter((entry) => !omit.includes(entry.folder))
+      for (const [folder, sideQuest] of Object.entries(changes)) {
+        const file = files.find((entry) => entry.folder === folder)!.module!
+        file.text = JSON.stringify({ ...JSON.parse(file.text), prerequisites: [], sideQuest })
+      }
+      return validateContent(files).findings
+    }
+    const from = (module: string, lesson: string, more = {}) => ({ from: { module, lesson }, question: 'Q', ...more })
+    it('accept lessons, bosses and other side quests', () => {
+      expect(grow({ espresso: from('coffee', 'basics-boss'), tea: from('espresso', 'grind') })).toEqual([])
+    })
+    it('need a lesson that exists', () => {
+      expect(grow({ espresso: from('cocoa', 'a') })).toMatchObject([{ severity: 'error', module: 'espresso', field: 'sideQuest.from.module', problem: 'there is no module "cocoa"' }])
+      expect(grow({ espresso: from('coffee', 'nope') })).toMatchObject([{ severity: 'error', field: 'sideQuest.from.lesson', fix: expect.stringContaining('taste') }])
+    })
+    it('do not blame a side quest for errors in the lesson it grows from', () => {
+      const files = fixtureFiles()
+      const coffee = files.find((entry) => entry.folder === 'coffee')!
+      coffee.module!.text = '{'
+      coffee.lessons.find((lesson) => lesson.name === 'taste')!.text = '{'
+      expect(validateContent(files).findings.filter((finding) => finding.module === 'espresso')).toEqual([])
+    })
+    it('may not grow in a circle, and only the circle is blamed', () => {
+      expect(grow({ espresso: from('espresso', 'grind') })).toMatchObject([{ problem: 'side quests grow from each other in a circle: espresso -> espresso' }])
+      const circle = grow({ espresso: from('tea', 'steeping'), tea: from('espresso', 'grind'), coffee: from('tea', 'steeping') })
+      expect(circle).toMatchObject([
+        { module: 'espresso', field: 'sideQuest.from', problem: expect.stringContaining('espresso -> tea -> espresso') },
+        { module: 'tea', problem: expect.stringContaining('tea -> espresso -> tea') },
+      ])
+    })
+  })
+  it('warns about the same order', () => {
+    expect(withFile('module', (m) => { m['order'] = 2 })).toMatchObject([{ severity: 'warning', module: 'tea', field: 'order' }])
+  })
+})
+
+describe('one lesson', () => {
+  const lesson = () => fixtureLesson('coffee', 'taste')
+  const boss = () => fixtureLesson('coffee', 'basics-boss')
+  const strip = (l: Lesson): Lesson => ({ ...l, steps: l.steps.filter((s) => s.type !== 'simulate').map(({ visual: _, ...step }) => step as Lesson['steps'][number]) })
+
+  it('needs a visual, a boss is only warned', () => {
+    expect(countVisuals(boss().steps)).toBe(7)
+    expect(checkVariety(strip(lesson()))).toMatchObject([{ severity: 'error', problem: 'has no visual' }])
+    expect(checkVariety(strip(boss()))).toMatchObject([{ severity: 'warning', problem: 'has no visual' }])
+  })
+  it('counts visuals in simulator outcomes', () => {
+    expect(countVisuals(boss().steps.filter((step) => step.type === 'simulate'))).toBe(2)
+  })
+  it('needs three graded types', () => {
+    const l = lesson()
+    l.steps = l.steps.filter((step) => step.type !== 'swipe' && step.type !== 'blank')
+    expect(checkVariety(l)).toMatchObject([{ severity: 'error', problem: 'uses 2 graded step type(s) (choice, multi), needs at least 3' }])
+  })
+  it('warns about explore in a boss', () => {
+    const b = boss()
+    b.steps.push(lesson().steps.find((step) => step.type === 'explore')!)
+    expect(checkVariety(b)).toMatchObject([{ severity: 'warning', problem: expect.stringContaining('explore') }])
+  })
+  it('warns about long texts', () => {
+    const l = lesson()
+    const choice = l.steps.find((step) => step.type === 'choice')!
+    choice.options[0]!.text = 'x'.repeat(120)
+    expect(checkTextLengths(l)).toEqual([])
+    choice.options[0]!.text = 'x'.repeat(121)
+    expect(checkTextLengths(l)).toMatchObject([{ severity: 'warning', step: 'step "s2" (choice)', field: 'options[0].text', fix: 'aim for 120 or fewer' }])
+  })
+  it('warns about a mission that takes over an hour', () => {
+    const mission = lesson().mission!
+    expect(checkMission({ mission: undefined })).toEqual([])
+    expect(checkMission({ mission: { ...mission, minutes: 60 } })).toEqual([])
+    expect(checkMission({ mission: { ...mission, minutes: 61 } })).toMatchObject([{ severity: 'warning', field: 'mission.minutes' }])
+    expect(withFile('taste', (l) => (l['mission'].minutes = 90))).toMatchObject([{ severity: 'warning', field: 'mission.minutes' }])
+  })
+  it('says where a mission is wrong', () => {
+    expect(withFile('taste', (l) => (l['mission'].steps[1] = 'x'.repeat(205)))).toMatchObject([
+      { severity: 'error', field: 'mission.steps[1]', fix: 'cut at least 5 characters' },
+    ])
+    expect(withFile('taste', (l) => (l['mission'].notes = 'x'))).toMatchObject([{ severity: 'error', problem: 'unknown field "notes"' }])
+  })
+  it('warns about wording that depends on position', () => {
+    for (const text of ['Option A is right', 'pick option 2', 'The first option wins', 'the last answer', 'All of the above', 'None of the above']) {
+      expect(findPositionReference(text)).not.toBeNull()
+    }
+    for (const text of ['The first step is to breathe', 'An option about tea', 'That answer fails']) expect(findPositionReference(text)).toBeNull()
+    const l = lesson()
+    const choice = l.steps.find((step) => step.type === 'choice')!
+    choice.options[1]!.feedback = 'No, option A.'
+    expect(checkPositionReferences(l)).toMatchObject([{ severity: 'warning', field: 'options[1].feedback' }])
+  })
+  it('warns when nothing can go wrong', () => {
+    const b = boss()
+    expect(checkCanFail(b)).toEqual([])
+    b.steps.forEach((step) => {
+      if (step.type === 'scenario') step.endings.forEach((ending) => { ending.success = true })
+      if (step.type === 'simulate') step.outcomes = [
+        { when: { grind: 'fine' }, output: 'x', success: true }, { when: { grind: 'coarse' }, output: 'x', success: true },
+      ]
+    })
+    expect(checkCanFail(b).map((finding) => finding.field)).toEqual(['endings', 'outcomes'])
+  })
+})
+
+describe('guessing by length', () => {
+  const step = (correct: number, ...wrong: number[]) => ({
+    options: [{ id: 'a', text: 'x'.repeat(correct), correct: true }, ...wrong.map((n, i) => ({ id: `w${i}`, text: 'x'.repeat(n), correct: false }))],
+  })
+  it('compares the correct option with all others', () => {
+    expect(lengthTell(step(11, 10, 5))).toBe('longest')
+    expect(lengthTell(step(10, 10, 5))).toBeNull()
+    expect(lengthTell(step(7, 10, 5))).toBeNull()
+    expect(lengthTell(step(5, 10, 5))).toBeNull()
+    expect(lengthTell(step(4, 10, 5))).toBe('shortest')
+  })
+  /** `tells` steps with a correct option of the given length, the rest in the middle. */
+  const lesson = (tells: number, total: number, length = 60): Lesson => {
+    const base = fixtureLesson('coffee', 'taste')
+    const choice = base.steps.find((s) => s.type === 'choice')!
+    base.steps = Array.from({ length: total }, (_, i) => ({ ...choice, id: `q${i}`, ...step(i < tells ? length : 20, 10, 30) }))
+    return base
+  }
+  it('warns above 40%, in either direction', () => {
+    expect(checkLengthTells([lesson(8, 20)])).toEqual([])
+    expect(checkLengthTells([lesson(9, 20)])[0]?.problem).toContain('is the longest in 9 of 20 choice steps')
+    expect(checkLengthTells([lesson(9, 20, 2)])[0]?.problem).toContain('is the shortest in 9 of 20 choice steps')
+    expect(checkLengthTells([lesson(39, 83)])).toHaveLength(1)
+  })
+  it('needs 8 choice steps to say anything, over all lessons together', () => {
+    expect(checkLengthTells([lesson(7, 7)])).toEqual([])
+    expect(checkLengthTells([lesson(4, 4), lesson(4, 4)])).toHaveLength(1)
+  })
+  it('names the steps to rewrite, on the module', () => {
+    const findings = withFile('taste', (l) => {
+      const base = l['steps'][1]
+      l['steps'] = [...l['steps'], ...['a', 'b', 'c', 'd'].map((id) => ({ ...base, id, visual: undefined }))]
+      for (const s of l['steps']) if (s.type === 'choice') s.options[0].text = 'A much longer answer than the others'
+    })
+    // The four untouched choice steps of the fixture happen to have the shortest option correct.
+    expect(findings).toMatchObject([
+      { severity: 'warning', file: `${COFFEE}/module.json`, problem: expect.stringContaining('5 of 9 choice steps, so learners can guess by length: taste/s2, taste/a') },
+      { severity: 'warning', problem: expect.stringContaining('the shortest in 4 of 9') },
+    ])
+  })
+})

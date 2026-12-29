@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "id": "hidden-doors",
+  "kind": "lesson",
+  "title": "Hidden isn't locked",
+  "goal": "You'll be able to protect admin features properly, and design checks that aren't forgotten.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Sideways and upwards",
+      "body": "Last lesson was a **sideways** move: same powers, someone else's stuff. This one goes **up**: a normal user reaches admin features. The usual cause is an admin page that's *hidden* and not *locked*.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "User",
+            "icon": "🙂",
+            "tone": "neutral"
+          },
+          {
+            "id": "d",
+            "label": "Dana's stuff",
+            "icon": "🐶",
+            "tone": "warn"
+          },
+          {
+            "id": "a",
+            "label": "Admin powers",
+            "icon": "👑",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "d",
+            "label": "sideways",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "u",
+            "to": "a",
+            "label": "up",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "How secret pages get found",
+      "body": "\"Nobody knows the URL\" has a short shelf life. Tap each.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Guessing",
+          "icon": "🎯",
+          "detail": "`/admin`, `/manage`, `/dashboard`. Bots try long lists of these."
+        },
+        {
+          "id": "h2",
+          "label": "robots.txt",
+          "icon": "🤖",
+          "detail": "\"Please don't look at /secret-admin\" is a very helpful sign."
+        },
+        {
+          "id": "h3",
+          "label": "JavaScript",
+          "icon": "📜",
+          "detail": "The code sent to every browser often contains every route."
+        },
+        {
+          "id": "h4",
+          "label": "History",
+          "icon": "🕰️",
+          "detail": "Old links, shared screens, docs, browser history."
+        }
+      ]
+    },
+    {
+      "id": "simulate-1",
+      "type": "simulate",
+      "prompt": "Become an admin.",
+      "intro": "Test site, your account, normal user. The admin page decides who's an admin in one of three ways.",
+      "controls": [
+        {
+          "id": "by",
+          "label": "Site checks admin by",
+          "options": [
+            {
+              "id": "link",
+              "label": "Hiding the link"
+            },
+            {
+              "id": "cookie",
+              "label": "A cookie: admin=false"
+            },
+            {
+              "id": "db",
+              "label": "The role in its database"
+            }
+          ]
+        },
+        {
+          "id": "try",
+          "label": "You try",
+          "options": [
+            {
+              "id": "url",
+              "label": "Opening /admin directly"
+            },
+            {
+              "id": "edit",
+              "label": "Setting admin=true"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "by": "link",
+            "try": "url"
+          },
+          "output": "Welcome, administrator!\nThe link was hidden. The page wasn't locked.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Hidden link",
+                "icon": "🫥",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Admin page",
+                "icon": "👑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "/admin",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no lock",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "by": "cookie",
+            "try": "edit"
+          },
+          "output": "Welcome, administrator!\nYou told the site you're an admin, and it said OK.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Reads cookie",
+                "icon": "🍪",
+                "tone": "bad"
+              },
+              {
+                "id": "n3",
+                "label": "Admin page",
+                "icon": "👑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "admin=true",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "come in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "by": "cookie",
+            "try": "url"
+          },
+          "output": "403. The cookie says admin=false. Hmm. Whose cookie is it, though?",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Reads cookie",
+                "icon": "🍪",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Admin page",
+                "icon": "👑",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "admin=false",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ 403",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "by": "link",
+            "try": "edit"
+          },
+          "output": "You set admin=true, but nothing reads it. Try something simpler.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Hidden link",
+                "icon": "🫥",
+                "tone": "warn"
+              },
+              {
+                "id": "n3",
+                "label": "Admin page",
+                "icon": "👑",
+                "tone": "neutral"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "admin=true",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ ignored",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "by": "db"
+          },
+          "output": "403. The server looked up your role itself. There's nothing on your side to change.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "You",
+                "icon": "🙂",
+                "tone": "neutral"
+              },
+              {
+                "id": "n2",
+                "label": "Role lookup",
+                "icon": "🗄️",
+                "tone": "good"
+              },
+              {
+                "id": "n3",
+                "label": "Admin page",
+                "icon": "👑",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "any trick",
+                "tone": "neutral",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "⛔ 403",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "403. The server looked up your role itself. There's nothing on your side to change.",
+      "explanation": "Anything stored in the browser is the user's to edit. The server must look the role up in its own records, on every request."
+    },
+    {
+      "id": "spot-1",
+      "type": "spot",
+      "prompt": "The delete button only shows for admins. Tap the route that's missing its lock.",
+      "language": "javascript",
+      "code": [
+        "const admin = [requireLogin, requireAdmin];",
+        "",
+        "app.get('/admin/users', admin, listUsers);",
+        "app.post('/admin/users', admin, addUser);",
+        "app.delete('/admin/users/:id', requireLogin, removeUser);",
+        "app.get('/admin/stats', admin, showStats);"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "One route in four has the wrong check, and it's the destructive one. The button is hidden, but anyone logged in can send the DELETE themselves."
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "How do you stop the *next* developer forgetting the check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Review all the routes once a year",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Write it in the team's wiki",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Add the check to every route by hand, carefully",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Block every route unless a rule allows it",
+          "correct": true
+        }
+      ],
+      "explanation": "Deny by default turns forgetting into a harmless bug: the page doesn't work, someone notices, they add a rule. The others rely on memory."
+    },
+    {
+      "id": "choice-2",
+      "type": "choice",
+      "prompt": "A two-step form checks for admin on step 1 only: \"nobody reaches step 2 without step 1\". What would you try?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sending the step 2 request directly",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Opening step 1 on a phone",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Waiting for step 1 to time out, then retrying",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Doing step 1 twice in a row",
+          "correct": false
+        }
+      ],
+      "explanation": "Requests don't have to arrive in your order. Every step has to check for itself, because every step is a door.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Pick a user",
+            "icon": "1️⃣",
+            "tone": "neutral"
+          },
+          {
+            "id": "n2",
+            "label": "Confirm",
+            "icon": "2️⃣",
+            "tone": "neutral"
+          },
+          {
+            "id": "n3",
+            "label": "User deleted",
+            "icon": "🗑️",
+            "tone": "neutral"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "admin? yes",
+            "tone": "neutral",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "submit",
+            "tone": "neutral",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "blank-1",
+      "type": "blank",
+      "prompt": "Only admins should delete things. Finish the rule.",
+      "template": "Hide the button to be {{1}}. Check on the {{2}}, every time, to be safe.",
+      "answers": [
+        "tidy",
+        "server"
+      ],
+      "distractors": [
+        "secure",
+        "page"
+      ],
+      "code": false,
+      "explanation": "Same rule as the trust boundary lesson, wearing a crown. Hiding admin buttons is good design. It just isn't a lock."
+    }
+  ],
+  "takeaway": "Log in as a normal user and request your admin URLs directly, including the POST and DELETE ones."
+}

@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "id": "the-patch-race",
+  "kind": "lesson",
+  "title": "The patch race",
+  "goal": "You'll be able to decide what to patch first when attackers move faster.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "days",
+      "type": "concept",
+      "title": "The gap is closing",
+      "body": "A patch tells everyone where the hole was. The NCSC says the time from disclosure to attack has already **shrunk to days**, and AI will almost certainly cut it further. Mostly it speeds up old tricks.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Patch released",
+            "detail": "The flaw is now public",
+            "icon": "📢",
+            "tone": "info"
+          },
+          {
+            "label": "Attackers compare",
+            "detail": "Old code vs new code",
+            "icon": "🔬",
+            "tone": "warn"
+          },
+          {
+            "label": "Attack ready",
+            "detail": "Days, not months",
+            "icon": "⚡",
+            "tone": "bad"
+          },
+          {
+            "label": "Your patch day",
+            "detail": "Hopefully before that",
+            "icon": "🗓️",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "patch-clue",
+      "type": "choice",
+      "prompt": "How does releasing a fix help attackers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Comparing versions shows what was broken",
+          "correct": true,
+          "feedback": "The fix is a map to the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Patches usually include a working attack",
+          "correct": false,
+          "feedback": "Not normally. They have to work it out."
+        },
+        {
+          "id": "c",
+          "text": "Updating switches off your defences for a day",
+          "correct": false,
+          "feedback": "It should not. Skipping updates is the bigger risk."
+        },
+        {
+          "id": "d",
+          "text": "Vendors publish a list of who has not updated",
+          "correct": false,
+          "feedback": "They do not. Attackers scan the internet to find out."
+        }
+      ],
+      "explanation": "Attackers compare the old and new versions to find the flaw, and AI helps them do it faster. The fix isn't the problem. Being the one who hasn't installed it is."
+    },
+    {
+      "id": "patch-now",
+      "type": "swipe",
+      "prompt": "Friday, 14:00. Patch today or in the normal cycle?",
+      "leftLabel": "Patch today",
+      "rightLabel": "Normal cycle",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Internet-facing login server, attacks reported",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Unused feature on an isolated test box",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "VPN gateway flaw on the exploited list",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Medium flaw in a build-only tool",
+          "side": "right"
+        }
+      ],
+      "explanation": "Three questions: can attackers **reach** it, are they **using** it already, and what happens if it falls? CISA's Known Exploited Vulnerabilities list answers the middle one for free."
+    },
+    {
+      "id": "triage-four",
+      "type": "order",
+      "prompt": "You have one team and four flaws. Which goes first?",
+      "items": [
+        {
+          "id": "a",
+          "text": "Exploited now, on your public site"
+        },
+        {
+          "id": "b",
+          "text": "High severity, public site, no attacks seen"
+        },
+        {
+          "id": "c",
+          "text": "High severity, internal tool, staff only"
+        },
+        {
+          "id": "d",
+          "text": "Low severity, switched-off feature"
+        }
+      ],
+      "explanation": "Exposure and evidence beat a scary score alone. A 'critical' on something nobody can reach can wait behind a 'high' on your front door.",
+      "hint": "For each flaw, ask who can reach it and whether anyone is trying."
+    },
+    {
+      "id": "race-lab",
+      "type": "simulate",
+      "prompt": "Win the race against a new flaw in a web library you use.",
+      "intro": "Attackers will have this working in 4 days. How does your team run updates?",
+      "controls": [
+        {
+          "id": "know",
+          "label": "Finding out",
+          "options": [
+            {
+              "id": "news",
+              "label": "Someone sees it on social media"
+            },
+            {
+              "id": "auto",
+              "label": "Automatic dependency alerts"
+            }
+          ]
+        },
+        {
+          "id": "ship",
+          "label": "Shipping the fix",
+          "options": [
+            {
+              "id": "monthly",
+              "label": "Monthly release, tested by hand"
+            },
+            {
+              "id": "daily",
+              "label": "Automated tests, release any day"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "know": "auto",
+            "ship": "daily"
+          },
+          "output": "The attackers arrive to find the door bricked up.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Day 0",
+                "detail": "Alert arrives",
+                "icon": "🔔",
+                "tone": "good"
+              },
+              {
+                "label": "Day 1",
+                "detail": "Fix is live",
+                "icon": "🔧",
+                "tone": "good"
+              },
+              {
+                "label": "Day 4",
+                "detail": "Attack fails",
+                "icon": "🧱",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "know": "auto",
+            "ship": "monthly"
+          },
+          "output": "You knew on day 0! Then you waited for the monthly release. Breached, fully informed.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Day 0",
+                "detail": "Alert arrives",
+                "icon": "🔔",
+                "tone": "good"
+              },
+              {
+                "label": "Day 4",
+                "detail": "Breached",
+                "icon": "💥",
+                "tone": "bad"
+              },
+              {
+                "label": "Day 19",
+                "detail": "Fix is live",
+                "icon": "🔧",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "know": "news",
+            "ship": "daily"
+          },
+          "output": "You can ship in a day. Shame nobody noticed in time.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Day 4",
+                "detail": "Breached",
+                "icon": "💥",
+                "tone": "bad"
+              },
+              {
+                "label": "Day 6",
+                "detail": "Someone notices",
+                "icon": "📱",
+                "tone": "warn"
+              },
+              {
+                "label": "Day 7",
+                "detail": "Fix is live",
+                "icon": "🔧",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "know": "news",
+            "ship": "monthly"
+          },
+          "output": "Late to notice, and late to ship. The attackers were neither.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Day 4",
+                "detail": "Breached",
+                "icon": "💥",
+                "tone": "bad"
+              },
+              {
+                "label": "Day 23",
+                "detail": "'Has anyone seen this?'",
+                "icon": "📱",
+                "tone": "warn"
+              },
+              {
+                "label": "Next release",
+                "detail": "Fix is live, eventually",
+                "icon": "🔧",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "defaultOutput": "Pick a setup and run it.",
+      "explanation": "You need to **know** quickly and **ship** quickly. Good automated tests are a security feature, because they're what let you release on a Tuesday without fear."
+    },
+    {
+      "id": "ai-defender",
+      "type": "choice",
+      "prompt": "Your team uses AI to scan your own code. It reports 200 possible flaws. What next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fix all 200 in the order the tool listed them",
+          "correct": false,
+          "feedback": "List order is not risk order, and some are not real."
+        },
+        {
+          "id": "b",
+          "text": "Ignore them, because AI findings are mostly invented",
+          "correct": false,
+          "feedback": "Some are wrong. Some are your next incident."
+        },
+        {
+          "id": "c",
+          "text": "Ask the AI to fix all of them and merge the result",
+          "correct": false,
+          "feedback": "Now you have 200 unreviewed changes."
+        },
+        {
+          "id": "d",
+          "text": "Confirm which are real and reachable, then fix those",
+          "correct": true,
+          "feedback": "Finding is cheap now. Deciding is the job."
+        }
+      ],
+      "explanation": "Defenders get the speed-up too. But not every flaw found is exploitable, so your bottleneck moves from **finding** to **checking and fixing**. Reachable and high impact goes first."
+    },
+    {
+      "id": "buy-time",
+      "type": "multi",
+      "prompt": "You can't patch until tomorrow. What buys you time tonight?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restrict who can reach the server",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Post that you are not affected",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Turn off the affected feature",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Hide the version number in the footer",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Watch the logs for attacks",
+          "correct": true
+        }
+      ],
+      "explanation": "Shrink what's reachable and keep watch. Hiding the version barely slows anyone, because attackers often just fire the exploit at everything and see what falls over."
+    }
+  ],
+  "takeaway": "Time your last urgent update: from the alert to live in production. If the answer is weeks, that's your next security project."
+}

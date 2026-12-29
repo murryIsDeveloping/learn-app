@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "id": "safe-transport",
+  "kind": "lesson",
+  "title": "Coffee Shop Wi-Fi",
+  "goal": "You'll be able to keep app traffic private, and test it without breaking it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "someone-in-the-middle",
+      "type": "concept",
+      "title": "Someone in the middle",
+      "body": "Maya joins \"Free_Cafe_WiFi\". The person who runs it can see and change anything that isn't protected.\n\n**TLS** (the S in HTTPS) does two jobs: it scrambles the traffic, and it proves you're talking to the real server. Skip the second job and the first is pointless.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "m",
+            "label": "Maya's app",
+            "icon": "📱"
+          },
+          {
+            "id": "w",
+            "label": "Cafe Wi-Fi",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "id": "s",
+            "label": "Real server",
+            "icon": "🏠",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "m",
+            "to": "w",
+            "label": "hello, server?",
+            "animated": true
+          },
+          {
+            "from": "w",
+            "to": "s",
+            "label": "passes it on",
+            "tone": "warn",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cafe-attack",
+      "type": "simulate",
+      "prompt": "Your own test network. Read the app's login traffic.",
+      "intro": "You control the Wi-Fi. Pick what you do, and how the app was built.",
+      "controls": [
+        {
+          "id": "you",
+          "label": "You",
+          "options": [
+            {
+              "id": "listen",
+              "label": "Just listen"
+            },
+            {
+              "id": "fake",
+              "label": "Show a fake certificate"
+            }
+          ]
+        },
+        {
+          "id": "app",
+          "label": "App build",
+          "options": [
+            {
+              "id": "normal",
+              "label": "Default TLS checks"
+            },
+            {
+              "id": "http",
+              "label": "Plain HTTP"
+            },
+            {
+              "id": "trust",
+              "label": "\"Trust all\" for testing"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "app": "http"
+          },
+          "output": "POST /login\nemail=maya@example.com&password=biscuit7\n\nYou barely had to try.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's app",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Password",
+                "icon": "🔑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "plain text",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "just read it",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "you": "listen"
+          },
+          "output": "17 03 03 01 a4 9c 02 ...\n\nScrambled. Listening is not enough.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's app",
+                "icon": "📱"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Scrambled bytes",
+                "icon": "🧩",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "encrypted",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "no key",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "you": "fake",
+            "app": "normal"
+          },
+          "output": "App: \"Cannot connect securely.\"\n\nNobody it trusts has signed your certificate. It hung up.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's app",
+                "icon": "📱",
+                "tone": "good"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "No password",
+                "icon": "🚫",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "hangs up",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "nothing sent",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "you": "fake",
+            "app": "trust"
+          },
+          "output": "POST /login\n{ \"email\": \"maya@example.com\", \"password\": \"biscuit7\" }\n\nIt was encrypted perfectly... to you.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n1",
+                "label": "Maya's app",
+                "icon": "📱",
+                "tone": "bad"
+              },
+              {
+                "id": "n2",
+                "label": "You",
+                "icon": "😈"
+              },
+              {
+                "id": "n3",
+                "label": "Password",
+                "icon": "🔑",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "encrypted to you",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "your key fits",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "defaultOutput": "Nothing interesting. Try another combination.",
+      "explanation": "Encryption without checking the certificate means a private chat with a stranger. \"Trust all\" code is often added for one test server, then shipped to everyone."
+    },
+    {
+      "id": "trust-all",
+      "type": "spot",
+      "prompt": "Tap the line that turns off protection.",
+      "language": "kotlin",
+      "code": [
+        "val client = OkHttpClient.Builder()",
+        "  .connectTimeout(10, TimeUnit.SECONDS)",
+        "  .addInterceptor(authInterceptor)",
+        "  .hostnameVerifier { _, _ -> true }",
+        "  .retryOnConnectionFailure(true)",
+        "  .build()"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The verifier says yes to every host. So a valid certificate for *any* site would be accepted as yours. If a test fails on certificates, fix the certificate, not the check."
+    },
+    {
+      "id": "defaults",
+      "type": "swipe",
+      "prompt": "What do the platform defaults do for a modern app?",
+      "leftLabel": "Not covered",
+      "rightLabel": "Covered by default",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "Tokens you write to the log",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Blocking plain HTTP on iOS with ATS",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Rejecting unknown certificate authorities",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Attacks on your server's API",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Blocking plain HTTP on current Android",
+          "side": "right"
+        }
+      ],
+      "explanation": "Android 9+ apps refuse plain HTTP by default, and so does iOS, through App Transport Security. Your main job is not to switch the defaults off."
+    },
+    {
+      "id": "test-traffic",
+      "type": "choice",
+      "prompt": "You want to inspect your Android app's HTTPS traffic with a proxy. What is the clean way?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Trust user-installed certificates in all builds",
+          "correct": false,
+          "feedback": "Release users would then trust more than they should."
+        },
+        {
+          "id": "o2",
+          "text": "Turn off certificate checks until the tests are done",
+          "correct": false,
+          "feedback": "\"Until\" is doing a lot of work in that sentence."
+        },
+        {
+          "id": "o3",
+          "text": "Switch the app to HTTP while you are testing",
+          "correct": false,
+          "feedback": "Then you are testing a different app."
+        },
+        {
+          "id": "o1",
+          "text": "Trust the proxy's certificate in debug builds only",
+          "correct": true
+        }
+      ],
+      "explanation": "Android has `debug-overrides` in its network security config for this. It is ignored unless the build is debuggable, so it can't follow you into production."
+    },
+    {
+      "id": "ats",
+      "type": "blank",
+      "prompt": "An iOS app must load images from one old partner that only supports HTTP. Keep the hole small.",
+      "template": "Add an ATS exception for {{1}}. Do not set {{2}}, as that drops the protection for {{3}}.",
+      "answers": [
+        "that one domain",
+        "NSAllowsArbitraryLoads",
+        "every connection"
+      ],
+      "distractors": [
+        "the login page",
+        "NSHappyMode"
+      ],
+      "code": false,
+      "explanation": "Narrow exceptions keep the rest protected. Apple also asks you to justify the broad ones in review. Better still, fetch those images through your own HTTPS server."
+    }
+  ],
+  "takeaway": "Search your app for custom certificate code and \"allow all\" network settings. If you find any, ask who added it and why."
+}

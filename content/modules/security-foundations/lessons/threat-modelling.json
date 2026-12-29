@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "id": "threat-modelling",
+  "kind": "lesson",
+  "title": "Worry on purpose",
+  "goal": "You'll be able to run a ten-minute threat model on a new feature.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "concept-1",
+      "type": "concept",
+      "title": "Four questions, one whiteboard",
+      "body": "**Threat modelling** is structured worrying. Ask four questions, ideally before writing code, when changing your mind is free.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "What are we building?",
+            "detail": "Sketch it and mark the trust boundaries",
+            "icon": "✏️",
+            "tone": "info"
+          },
+          {
+            "label": "What can go wrong?",
+            "detail": "Think like a cheat",
+            "icon": "😈",
+            "tone": "bad"
+          },
+          {
+            "label": "What will we do about it?",
+            "detail": "Fix, drop or accept each one",
+            "icon": "🛡️",
+            "tone": "warn"
+          },
+          {
+            "label": "Did it work?",
+            "detail": "Test it, and revisit later",
+            "icon": "✅",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "choice-1",
+      "type": "choice",
+      "prompt": "When does a threat model give you the most for the least effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "While the feature is still a sketch",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Right after the first breach",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The week before a big launch",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Once all the code is written and working",
+          "correct": false
+        }
+      ],
+      "explanation": "Moving a box on a whiteboard takes seconds. Moving it in production takes a quarter. Later is still better than never, just pricier."
+    },
+    {
+      "id": "explore-1",
+      "type": "explore",
+      "title": "Stuck? Try STRIDE",
+      "body": "Question two is the hard one. **STRIDE** is six prompts for it. Tap each.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Spoofing",
+          "icon": "🎭",
+          "detail": "Pretending to be someone else."
+        },
+        {
+          "id": "h2",
+          "label": "Tampering",
+          "icon": "✂️",
+          "detail": "Changing data you shouldn't."
+        },
+        {
+          "id": "h3",
+          "label": "Repudiation",
+          "icon": "🤷",
+          "detail": "\"Wasn't me\", and there's no record to prove it."
+        },
+        {
+          "id": "h4",
+          "label": "Info disclosure",
+          "icon": "👀",
+          "detail": "Seeing data you shouldn't."
+        },
+        {
+          "id": "h5",
+          "label": "Denial of service",
+          "icon": "🧱",
+          "detail": "Making it unusable for everyone."
+        },
+        {
+          "id": "h6",
+          "label": "Elevation",
+          "icon": "🪜",
+          "detail": "Gaining powers you weren't given."
+        }
+      ]
+    },
+    {
+      "id": "match-1",
+      "type": "match",
+      "prompt": "Biscuitly is adding gift cards. Match each worry to its STRIDE prompt.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Editing a £5 card to say £500",
+          "right": "Tampering"
+        },
+        {
+          "id": "p2",
+          "left": "Staff spend a card, and no log shows who",
+          "right": "Repudiation"
+        },
+        {
+          "id": "p3",
+          "left": "Card codes visible in a public URL",
+          "right": "Info disclosure"
+        },
+        {
+          "id": "p4",
+          "left": "A shopper reaches the \"issue card\" page",
+          "right": "Elevation"
+        }
+      ],
+      "explanation": "You don't get points for perfect labels in real life. STRIDE is there to jog your brain, and some threats fit two boxes."
+    },
+    {
+      "id": "scenario-1",
+      "type": "scenario",
+      "prompt": "Run the gift card meeting without wrecking lunch.",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "text": "Ten minutes to lunch. The team wants to build gift cards: type an 8-digit code, get money. Where do you start?",
+          "choices": [
+            {
+              "text": "Ask which encryption library to use",
+              "next": "b2",
+              "quality": "ok",
+              "feedback": "That's an answer. You don't have a question yet."
+            },
+            {
+              "text": "Sketch how a code travels from browser to balance",
+              "next": "b",
+              "quality": "good",
+              "feedback": "Now everyone is looking at the same thing."
+            },
+            {
+              "text": "Say it's fine, it's only biscuits",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "It's biscuits *and money*. Gift cards are cash with a bow on."
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "text": "Everyone debates libraries for five minutes. Nobody knows what's being protected. Lunch gets closer.",
+          "choices": [
+            {
+              "text": "Pick the library with the most stars",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "You encrypted something. Nobody can say what, or why."
+            },
+            {
+              "text": "Stop and draw the flow",
+              "next": "b",
+              "quality": "good",
+              "feedback": "Five minutes left. Still plenty."
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "text": "The sketch shows the code crossing a trust boundary. What can go wrong?",
+          "choices": [
+            {
+              "text": "A user forgets their code",
+              "next": "c2",
+              "quality": "ok",
+              "feedback": "True, but that's a support ticket. Think like a cheat."
+            },
+            {
+              "text": "A bot tries every 8-digit code",
+              "next": "c",
+              "quality": "good",
+              "feedback": "Yes. There are only 100 million, and bots don't get bored."
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "\"And what would a thief do?\" asks the intern, who deserves a pay rise.",
+          "choices": [
+            {
+              "text": "Guess codes until one works",
+              "next": "c",
+              "quality": "good",
+              "feedback": "There it is."
+            },
+            {
+              "text": "Steal the intern's sandwich",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "A real threat, but out of scope."
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "text": "So bots can guess codes. What do you do about it?",
+          "choices": [
+            {
+              "text": "Hide the page from search engines",
+              "next": "x",
+              "quality": "bad",
+              "feedback": "Bots don't need a search engine. They need the URL."
+            },
+            {
+              "text": "Longer random codes, plus a limit on attempts",
+              "next": "w",
+              "quality": "good",
+              "feedback": "Harder to guess, and fewer guesses. Two fixes, one sentence."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "w",
+          "title": "Lunch, on time",
+          "text": "One real threat, two cheap fixes, zero code thrown away. That was a threat model.",
+          "success": true
+        },
+        {
+          "id": "x",
+          "title": "Free biscuits for everyone",
+          "text": "Gift cards launch. A bot finds the working codes by Tuesday. Try the meeting again.",
+          "success": false
+        }
+      ],
+      "explanation": "Sketch first, then think like a cheat, then pick fixes. You found the worst problem in ten minutes without opening an editor."
+    },
+    {
+      "id": "multi-1",
+      "type": "multi",
+      "prompt": "Next feature: \"share my order\" links that anyone can open. Which questions belong in the threat model?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Does the link ever stop working?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Is the link shorter than our rival's?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Could someone guess another person's link?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Is the button in our brand colour?",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Does the page show the home address?",
+          "correct": true
+        }
+      ],
+      "explanation": "Good threat questions ask what a stranger could see, change or break. The others are fine questions for a different meeting.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "open biscuitly.example/share/1043"
+          },
+          {
+            "kind": "output",
+            "text": "Dana, 4 Elm Road, Leeds"
+          },
+          {
+            "kind": "output",
+            "text": "Shortbread x 3"
+          },
+          {
+            "kind": "output",
+            "text": "Shared: two years ago"
+          }
+        ]
+      }
+    },
+    {
+      "id": "order-1",
+      "type": "order",
+      "prompt": "Put a quick threat model in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Sketch how data moves"
+        },
+        {
+          "id": "i2",
+          "text": "List ways to abuse it"
+        },
+        {
+          "id": "i3",
+          "text": "Choose what to do about each"
+        },
+        {
+          "id": "i4",
+          "text": "Test that the fixes hold"
+        }
+      ],
+      "explanation": "Each step feeds the next: you can't list abuses of something you haven't sketched, or test a fix you haven't chosen."
+    }
+  ],
+  "takeaway": "Next feature kick-off, spend ten minutes on: what are we building, what can go wrong, what will we do, did it work?"
+}
