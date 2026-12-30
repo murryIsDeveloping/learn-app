@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "too-hot-too-cold",
+  "kind": "lesson",
+  "title": "Too hot, too cold",
+  "goal": "You'll be able to cool someone down or warm them up, and know who needs it done differently.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "cool-first",
+      "type": "concept",
+      "title": "Cool first, drive later",
+      "body": "Hot **and** confused, drowsy, or having a fit: **heatstroke. Call, then cool at once.** Over five, awake, held by helpers: cold water up to the neck, 15 minutes. **Drowsy, frail or no bath?** Lying down: hose, wet cloths, fan. Dizzy, but clear in the head? Shade, lie down, drink. Not better in 30 minutes: call.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Clear in the head",
+          "tone": "neutral",
+          "lines": [
+            "Shade, lie down",
+            "Drink",
+            "Watch"
+          ]
+        },
+        "right": {
+          "title": "Confused, drowsy, fit",
+          "tone": "bad",
+          "lines": [
+            "Call",
+            "Cool hard, now",
+            "No drink"
+          ]
+        }
+      }
+    },
+    {
+      "id": "runner-in-the-park",
+      "type": "choice",
+      "prompt": "A fun run, 31 degrees. Theo's running partner stumbles, talks nonsense and doesn't know the date. He's soaked in sweat. \"He's SWEATING!\" cheers the Kerfuffle. \"So it can't be heatstroke!\" What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Believe the sweat: heatstroke always means dry skin",
+          "correct": false,
+          "feedback": "That's in many old books. Runners often sweat right through it."
+        },
+        {
+          "id": "o2",
+          "text": "Call, then hose, wet shirts and a fan, right here",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Drive him to hospital first, they'll cool him there",
+          "correct": false,
+          "feedback": "Every hot minute counts. Cool first, drive later."
+        },
+        {
+          "id": "o4",
+          "text": "Get a litre of water into him quickly",
+          "correct": false,
+          "feedback": "He's confused, so he could choke on it. The water belongs on him, not in him."
+        }
+      ],
+      "explanation": "Confusion is the alarm, not the skin. And the place where he's lying is the best place: with a hose, a shirt and three people to fan. The ambulance finds you there."
+    },
+    {
+      "id": "small-and-hot",
+      "type": "concept",
+      "title": "Small children: gentler",
+      "body": "For children **of five and under**, the guideline from Australia and New Zealand leaves out the cold bath: **lukewarm water, damp skin, a fan.** You call just the same. A baby too. In the bath, a hand always stays on the child. All this is for heat from **outside**. Fever is another matter, and comes in unit 3."
+    },
+    {
+      "id": "dogs-pant",
+      "type": "concept",
+      "title": "And the dog?",
+      "body": "A dog cools itself mainly by panting. Panting hard, drooling, staggering, vomiting? **Cool first, then the vet, and ring ahead.** Cool water over neck, belly and thighs, not over the head. A healthy dog may stand in it. An old, ill or unconscious one: pour or spray gently.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Shade",
+            "icon": "🌳"
+          },
+          {
+            "id": "n2",
+            "label": "Cool water on it",
+            "icon": "🚿"
+          },
+          {
+            "id": "n3",
+            "label": "Ring the vet",
+            "icon": "📞"
+          },
+          {
+            "id": "n4",
+            "label": "Then drive",
+            "icon": "🚗"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "four-hot-ones",
+      "type": "match",
+      "prompt": "Four of them, all too hot. What fits?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A runner of 30, confused",
+          "right": "Call, then cold water up to the neck"
+        },
+        {
+          "id": "p2",
+          "left": "A two-year-old, hot and drowsy",
+          "right": "Call, then lukewarm water and a fan"
+        },
+        {
+          "id": "p3",
+          "left": "A gardener, dizzy but clear",
+          "right": "Shade, lie down, drink"
+        },
+        {
+          "id": "p4",
+          "left": "A dog, panting and staggering",
+          "right": "Cool water on the belly, then the vet"
+        }
+      ],
+      "explanation": "The two-year-old is the one people treat like a small runner. The call is the same, the water is gentler. And the gardener stays in sight: if he starts talking nonsense, he moves up a line."
+    },
+    {
+      "id": "gently-warm",
+      "type": "concept",
+      "title": "Cold: like a full glass",
+      "body": "Dry, wrap up, warm sweet drink if awake: you know that. New: **handle a very cold person gently, and let them lie.** Warmth goes to **chest, armpits and back**. Warm bottle, not hot, with a cloth around it. Slurring, very sleepy? Call. A baby who is cold and quiet: call at once."
+    },
+    {
+      "id": "one-hot-water-bottle",
+      "type": "choice",
+      "prompt": "A canoe trip in April. Lew's friend fell in. He's in dry clothes now, shivering, and clear in the head. You have one warm water bottle. Where does it go?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "On his feet, as they're the coldest",
+          "correct": false,
+          "feedback": "They feel the coldest. But what counts is the middle, where the heart is."
+        },
+        {
+          "id": "o2",
+          "text": "Wrapped in a cloth, on his chest",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Straight onto the skin of his back, it works best that way",
+          "correct": false,
+          "feedback": "Cold skin doesn't feel properly, and burns easily."
+        },
+        {
+          "id": "o4",
+          "text": "Give it to him to carry, and walk up and down",
+          "correct": false,
+          "feedback": "He should lie still. Walking brings cold blood back from the legs."
+        }
+      ],
+      "explanation": "Warm the middle first, then the rest follows. Hands and feet complain the loudest, like the Kerfuffle, and are right about as often."
+    },
+    {
+      "id": "frozen-skin",
+      "type": "concept",
+      "title": "White, hard, numb",
+      "body": "That's frozen skin. Rings off, then warm it slowly against warm skin. **Don't rub it, and no fire or heater:** numb skin doesn't feel a burn. **Only thaw it if it can stay thawed**, as freezing twice harms far more. Still white, hard or numb afterwards, or on a small child? A doctor, today."
+    },
+    {
+      "id": "frozen-fingers",
+      "type": "multi",
+      "prompt": "A snowball fight that went on too long: Bo's fingertips are white, hard and numb. What helps?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Into someone's warm armpit",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Rub them hard with snow",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Ring off",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Hold them over the campfire",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Make sure they don't freeze again",
+          "correct": true
+        }
+      ],
+      "explanation": "Numb fingers don't notice when they burn, and rubbing damages frozen skin. If they stay white and numb, he needs a doctor. The armpit is embarrassing, and exactly right. It takes a true friend."
+    }
+  ],
+  "takeaway": "The head decides: clear means shade and a drink, confused means call and cool."
+}

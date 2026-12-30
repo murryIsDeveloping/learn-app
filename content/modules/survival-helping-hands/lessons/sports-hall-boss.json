@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "id": "sports-hall-boss",
+  "kind": "boss",
+  "title": "Boss: the sports hall",
+  "goal": "Everything from this module, one hall, one night, and a cloud under the roof.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "the-doors-open",
+      "type": "choice",
+      "prompt": "Flood. A hundred and forty people in a school sports hall. Under the roof hangs the Kerfuffle, as wide as the basketball court. \"THEY'LL TRAMPLE EACH OTHER! LOCK THE DOORS!\" What do you do first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Lock the doors before panic breaks out",
+          "correct": false,
+          "feedback": "Shut doors turn a rare danger into a real one."
+        },
+        {
+          "id": "o2",
+          "text": "Say what's known, when there's news, and who does what",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Say nothing yet, so as not to frighten anyone",
+          "correct": false,
+          "feedback": "Silence gets filled, and you can see who by."
+        },
+        {
+          "id": "o4",
+          "text": "Say that everything is under control",
+          "correct": false,
+          "feedback": "People are standing here in wet socks. They'd notice."
+        }
+      ],
+      "explanation": "People rarely panic, but they do like to know what's going on. \"The next news is at eight, by the wall bars\" shrinks the cloud by a metre. And the red hat is here again."
+    },
+    {
+      "id": "first-round",
+      "type": "multi",
+      "prompt": "You walk along the mats. Who do you go to first, before anyone else?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "An old man, confused, cold, no longer shivering",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A woman who's loudly cross about the soup",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A child breathing very fast, with skin sucking in under the ribs",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Two teenagers arguing over a socket",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Someone with a pressure in his chest, \"just the excitement\"",
+          "correct": true
+        }
+      ],
+      "explanation": "Look comes before listen. Three of them need the emergency number, and all three are quieter than the soup. The soup really is bad, by the way."
+    },
+    {
+      "id": "cold-old-man",
+      "type": "choice",
+      "prompt": "The old man, confused and icy, doesn't shiver any more. The ambulance has been called. \"BRANDY! AND RUB HIM!\" rasps the Kerfuffle. What does he get meanwhile?",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "An hour ago",
+          "tone": "neutral",
+          "lines": [
+            "Shivering",
+            "Grumbling"
+          ]
+        },
+        "right": {
+          "title": "Now",
+          "tone": "warn",
+          "lines": [
+            "No longer shivering",
+            "Confused"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Two people walk him up and down",
+          "correct": false,
+          "feedback": "He should lie still. A very cold heart doesn't like to be shaken up."
+        },
+        {
+          "id": "o2",
+          "text": "Dry clothes, lying flat, wrapped warm bottle on chest",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A hot shower in the changing room",
+          "correct": false,
+          "feedback": "Too much, too fast, and he's not steady on his feet."
+        },
+        {
+          "id": "o4",
+          "text": "A hot sweet tea, as long as he can still hold the cup",
+          "correct": false,
+          "feedback": "He's confused, so he could choke on it."
+        }
+      ],
+      "explanation": "Dry, wrapped, lying down, warm in the middle. Nothing to drink until he's clear in the head. And someone stays next to him: if he stops breathing normally, the plan is a different one."
+    },
+    {
+      "id": "mats-one-to-four",
+      "type": "match",
+      "prompt": "On four mats, four questions. What fits?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Baby, nine weeks, 38.3, drinking",
+          "right": "To hospital now, tonight"
+        },
+        {
+          "id": "p2",
+          "left": "Boy of two, sick three times, awake",
+          "right": "A few sips every few minutes"
+        },
+        {
+          "id": "p3",
+          "left": "Woman, asleep on her side, can't be woken",
+          "right": "Check breathing, call, stay with her"
+        },
+        {
+          "id": "p4",
+          "left": "Man, burn from the soup pot",
+          "right": "Twenty minutes under the tap"
+        }
+      ],
+      "explanation": "The baby has the most harmless face and the most urgent number. The sleeping woman is the one everybody tiptoes past. Someone who can't be woken isn't sleeping."
+    },
+    {
+      "id": "bread-roll",
+      "type": "choice",
+      "prompt": "By the serving hatch, a pregnant woman grabs her throat. No sound, no cough. Marta calls. Five blows between the shoulder blades didn't help. What comes next?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pull inwards and upwards on her belly, five times over",
+          "correct": false,
+          "feedback": "Not when someone is pregnant. The place is higher up."
+        },
+        {
+          "id": "o2",
+          "text": "Up to five thrusts on the middle of her chest",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Soup, so that it slips down",
+          "correct": false,
+          "feedback": "There's no room for soup. Not even for this soup."
+        },
+        {
+          "id": "o4",
+          "text": "Only blows from now on, until the ambulance is here",
+          "correct": false,
+          "feedback": "In turns works better: what the blow doesn't loosen, the thrust may."
+        }
+      ],
+      "explanation": "Pregnant: chest, in every country. With a baby under one it's the chest, too. On the second round, the bread flies past the red hat. She gets checked by a doctor all the same."
+    },
+    {
+      "id": "hall-notebook",
+      "type": "spot",
+      "prompt": "Hattie keeps a notebook about the people on the mats. In which line does someone need help straight away?",
+      "language": "text",
+      "code": [
+        "20:10 Otto: tired, had soup",
+        "20:30 Twin: grazed elbow, rinsed",
+        "20:45 Lale: sting, lips swelling",
+        "21:00 Bo: hand cooled 20 min",
+        "21:10 Noor: 38.6, wants a story"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "Swelling lips after a sting: adrenaline pen into the thigh if she has one, call, no walking about. Noor's number looks louder. But a two-year-old who wants a story has time for one."
+    },
+    {
+      "id": "corner-for-the-small",
+      "type": "simulate",
+      "prompt": "Set up a corner in which eleven children, and their parents, calm down.",
+      "intro": "In one corner, eleven children between one and nine are getting shriller by the minute. The Kerfuffle hangs right above them. The big screen is showing the flood on a loop.",
+      "controls": [
+        {
+          "id": "screen",
+          "label": "The screen…",
+          "options": [
+            {
+              "id": "on",
+              "label": "stays on, everyone wants to know"
+            },
+            {
+              "id": "off",
+              "label": "is off here; news for adults is by the wall bars"
+            }
+          ]
+        },
+        {
+          "id": "word",
+          "label": "You tell the children…",
+          "options": [
+            {
+              "id": "nothing",
+              "label": "nothing, they're too small"
+            },
+            {
+              "id": "short",
+              "label": "what's happening, what we're doing, who's with them"
+            },
+            {
+              "id": "promise",
+              "label": "that they'll all be home tomorrow"
+            }
+          ]
+        },
+        {
+          "id": "job",
+          "label": "And then…",
+          "options": [
+            {
+              "id": "still",
+              "label": "they should sit quietly"
+            },
+            {
+              "id": "jobs",
+              "label": "each one gets a job: torch, blankets, bears"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "screen": "on",
+            "word": "nothing",
+            "job": "still"
+          },
+          "output": "For the fourteenth time the same\nhouse floats past. For the smallest,\nthat's fourteen houses.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "on",
+            "word": "nothing",
+            "job": "jobs"
+          },
+          "output": "For the fourteenth time the same\nhouse floats past. For the smallest,\nthat's fourteen houses.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "on",
+            "word": "short",
+            "job": "still"
+          },
+          "output": "For the fourteenth time the same\nhouse floats past. For the smallest,\nthat's fourteen houses.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "on",
+            "word": "short",
+            "job": "jobs"
+          },
+          "output": "For the fourteenth time the same\nhouse floats past. For the smallest,\nthat's fourteen houses.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "on",
+            "word": "promise",
+            "job": "still"
+          },
+          "output": "For the fourteenth time the same\nhouse floats past. For the smallest,\nthat's fourteen houses.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "on",
+            "word": "promise",
+            "job": "jobs"
+          },
+          "output": "For the fourteenth time the same\nhouse floats past. For the smallest,\nthat's fourteen houses.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "off",
+            "word": "nothing",
+            "job": "still"
+          },
+          "output": "\"Is our cat dead?\" asks one. They\nmake up the answers themselves.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "off",
+            "word": "nothing",
+            "job": "jobs"
+          },
+          "output": "\"Is our cat dead?\" asks one. They\nmake up the answers themselves.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "off",
+            "word": "short",
+            "job": "still"
+          },
+          "output": "Three minutes. Then somebody is\nsitting on somebody.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "off",
+            "word": "short",
+            "job": "jobs"
+          },
+          "output": "\"Rain in the houses. We're sleeping\nhere. Your people are with you.\"\nThe bears get the best mat.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Busy with bears"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "As big as a pillow"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "screen": "off",
+            "word": "promise",
+            "job": "still"
+          },
+          "output": "Quiet until tomorrow evening. Then\nnobody believes you any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "screen": "off",
+            "word": "promise",
+            "job": "jobs"
+          },
+          "output": "Quiet until tomorrow evening. Then\nnobody believes you any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Corner",
+              "tone": "neutral",
+              "lines": [
+                "Shriller by the minute"
+              ]
+            },
+            "right": {
+              "title": "Kerfuffle",
+              "tone": "neutral",
+              "lines": [
+                "Growing"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Turn off the pictures, a few true words, a job. Going home tomorrow would be lovely, and that's exactly why you don't say it. When the children get quieter, so does the rest of the hall."
+    },
+    {
+      "id": "who-asks-me",
+      "type": "choice",
+      "prompt": "Half past eleven. Faisal has carried mats for six hours, and Noor is asleep. He's sitting on the steps, his hands trembling. \"I'm fine, others have it worse.\" What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Believe him, he knows best how he is",
+          "correct": false,
+          "feedback": "He knows. He just isn't saying it."
+        },
+        {
+          "id": "o2",
+          "text": "\"You did so much! Think of everything you've achieved!\"",
+          "correct": false,
+          "feedback": "Meant kindly. It sounds like the end of the conversation."
+        },
+        {
+          "id": "o3",
+          "text": "Soup for him, and someone else takes the mats",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Ask him what the worst thing was today",
+          "correct": false,
+          "feedback": "Only if he brings it up himself. Now he needs soup."
+        }
+      ],
+      "explanation": "Look, listen, link works for helpers as well. Trembling after six hours is a normal thing for a body to do. He gets soup, sleep, and tomorrow someone to talk to if he wants to. A month from now it should be better."
+    },
+    {
+      "id": "kerfuffle-last-list",
+      "type": "swipe",
+      "prompt": "The Kerfuffle, now the size of a gym mat, is reading out its rules. True or nonsense?",
+      "leftLabel": "Nonsense",
+      "rightLabel": "True",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"A baby choking? By the feet and shake!\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"No answer and gasping? Then push!\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Fit? A spoon between the teeth!\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"Bump on the head, all well? Sleep is allowed!\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"Snake? Suck it out!\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"The voice on the phone is right!\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "It got half of them right. That's what happens to a cloud when you ask it questions for a whole night. With the bump, \"all well\" counts: hard to wake, or sick again and again, would be a different drawer."
+    },
+    {
+      "id": "until-morning",
+      "type": "scenario",
+      "prompt": "Ten to six. It's getting light. The Kerfuffle is the size of a football and has one more idea. Bring the hall through to breakfast.",
+      "start": "down",
+      "nodes": [
+        {
+          "id": "down",
+          "text": "By the wall bars, the man in the red hat has collapsed. He doesn't answer. Every few seconds, a loud gasp. \"HE'S SNORING!\" says the Kerfuffle. \"LET HIM SLEEP!\"",
+          "choices": [
+            {
+              "text": "Onto his side, he's breathing",
+              "next": "side",
+              "quality": "bad",
+              "feedback": "Gasps with long gaps aren't normal breathing."
+            },
+            {
+              "text": "Call, speaker on, push in the middle of the chest",
+              "next": "push",
+              "quality": "good",
+              "feedback": "\"I'm counting with you,\" says the voice. \"One, two, three…\""
+            },
+            {
+              "text": "Run and look for a doctor in the hall",
+              "next": "run",
+              "quality": "bad",
+              "feedback": "For two minutes nobody is with him."
+            }
+          ]
+        },
+        {
+          "id": "push",
+          "text": "Forty people are standing around. \"SOMEBODY DO SOMETHING!\" squeaks the ball.",
+          "choices": [
+            {
+              "text": "\"Bo: the box by the entrance! Marta: swap with me in two minutes!\"",
+              "next": "box",
+              "quality": "good",
+              "feedback": "Bo runs. Marta kneels down. Everyone else steps back."
+            },
+            {
+              "text": "\"Can somebody fetch the box?\"",
+              "next": "someone",
+              "quality": "ok",
+              "feedback": "Forty heads turn to look at each other. In the end Bo goes, after a minute."
+            }
+          ]
+        },
+        {
+          "id": "box",
+          "text": "The box says: \"Shock delivered. Continue.\" Bo looks at you, white as a sheet.",
+          "choices": [
+            {
+              "text": "Keep pushing, as the box says",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Thirty pushes later he coughs. He's breathing. Onto his side, hat next to him."
+            },
+            {
+              "text": "Stop and see whether it worked",
+              "next": "stop",
+              "quality": "ok",
+              "feedback": "The voice: \"Go on, please!\" You go on."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Pancakes in the hall",
+          "text": "He'll be back at work in the spring. Under the roof there's nothing left but a balloon from the last school party.",
+          "success": true
+        },
+        {
+          "id": "side",
+          "title": "Turned too soon",
+          "text": "The voice asks how he's breathing, and puts you right. You start pushing a minute late, and minutes count here. Next time you'll hear the gaps.",
+          "success": false
+        },
+        {
+          "id": "run",
+          "title": "A detour",
+          "text": "There was no doctor, but there was a phone in your pocket. He made it. Your hands would have been faster.",
+          "success": false
+        },
+        {
+          "id": "someone",
+          "title": "One minute later",
+          "text": "He's breathing again. Names are faster than Somebody: that's the whole trick.",
+          "success": false
+        },
+        {
+          "id": "stop",
+          "title": "Nearly without a pause",
+          "text": "He's breathing again. The box and the voice tell you when to look. Until then, hands on the chest.",
+          "success": false
+        }
+      ],
+      "explanation": "Look, call, push, give out names. None of it was new, only all of it at once. The app can't take the course off your hands. But you'll walk into it knowing why you're there."
+    }
+  ],
+  "takeaway": "Look, call, give out names. And one of these days: the course."
+}

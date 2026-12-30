@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "id": "barbecue-boss",
+  "kind": "boss",
+  "title": "Boss: the barbecue",
+  "goal": "Keep your head at a party where everything happens at once.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "sausage-and-hand",
+      "type": "choice",
+      "prompt": "Marta's garden, thirty guests, 33 degrees. Bo has grabbed the grill instead of the sausage. \"MUSTARD!\" thunders the Kerfuffle from above the salad. \"MUSTARD COOLS!\" Where do you send Bo?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "To the cool box, hand in the ice, ten minutes",
+          "correct": false,
+          "feedback": "It's next to the drinks and it's nice and cold. Too cold for a burn."
+        },
+        {
+          "id": "o2",
+          "text": "To the garden tap for twenty minutes, ring off",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "To the mustard, as it can't do any harm",
+          "correct": false,
+          "feedback": "It keeps the heat in and has to come off again in hospital."
+        },
+        {
+          "id": "o4",
+          "text": "To the sofa, with a clean cloth over it, and some rest",
+          "correct": false,
+          "feedback": "A cloth is right after the water. Without water it stays hot inside."
+        }
+      ],
+      "explanation": "Cool, running, twenty. The ring comes off before the finger swells. Someone brings him a chair and a sausage. The mustard goes on that one."
+    },
+    {
+      "id": "who-is-loud",
+      "type": "swipe",
+      "prompt": "One look across the garden. Who needs you right now?",
+      "leftLabel": "Can wait a bit",
+      "rightLabel": "Now",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Theo is coughing loudly and cursing the pickle",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A boy has a splinter and is telling everyone about it",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Otto is standing by the hedge, silent, hand at his throat",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A runner from next door is asking what year it is",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "One of the twins is crying over a grazed knee",
+          "side": "left"
+        }
+      ],
+      "explanation": "The two you have to go to aren't making a sound. The Kerfuffle only ever points at whoever is loudest. That's not mean, it just can't do any better."
+    },
+    {
+      "id": "otto-at-the-hedge",
+      "type": "choice",
+      "prompt": "Otto can't cough and can't speak. Marta is already calling. \"WATER!\" bellows the Kerfuffle. \"WASH IT DOWN!\" What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Give him water in small sips",
+          "correct": false,
+          "feedback": "There's no room for it. It would run down the wrong way."
+        },
+        {
+          "id": "o2",
+          "text": "Up to five firm blows between the shoulder blades",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Reach in with two fingers and fish it out",
+          "correct": false,
+          "feedback": "Unless you can see it, you push it further in."
+        },
+        {
+          "id": "o4",
+          "text": "Thrusts straight away, as blows only push it in deeper",
+          "correct": false,
+          "feedback": "An old worry. Bent forward, the blows help it out, and they hurt less."
+        }
+      ],
+      "explanation": "Bend him forward, hit firmly, look after each blow. On the third one an olive flies into the hedge. If it had taken thrusts, Otto would now be off to the doctor."
+    },
+    {
+      "id": "kids-and-dogs",
+      "type": "match",
+      "prompt": "The four smallest guests. What fits?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Baby of eight months chokes in silence",
+          "right": "Face down on your thigh, head lower"
+        },
+        {
+          "id": "p2",
+          "left": "Toddler, hot and drowsy",
+          "right": "Call, lukewarm water, a fan"
+        },
+        {
+          "id": "p3",
+          "left": "Dog, panting and staggering",
+          "right": "Cool water on the belly, then the vet"
+        },
+        {
+          "id": "p4",
+          "left": "Girl of six, bee sting in her thumb",
+          "right": "Sting out, then a cold pack"
+        }
+      ],
+      "explanation": "Two of them are hot, and only the dog may go straight into cool water. In both cases someone rings: for the toddler the emergency number, for the dog the vet."
+    },
+    {
+      "id": "runner-next-door",
+      "type": "simulate",
+      "prompt": "Help the confused runner until the ambulance is here.",
+      "intro": "He's 35, hot, sweating, and thinks it's Tuesday. It's Sunday. The ambulance has been called. It'll be ten minutes.",
+      "controls": [
+        {
+          "id": "place",
+          "label": "He…",
+          "options": [
+            {
+              "id": "car",
+              "label": "goes to hospital in Lew's car"
+            },
+            {
+              "id": "shade",
+              "label": "stays here in the shade"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "The water…",
+          "options": [
+            {
+              "id": "drink",
+              "label": "goes into him, a big glass"
+            },
+            {
+              "id": "on",
+              "label": "goes on him: hose and wet shirts"
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "label": "You stop…",
+          "options": [
+            {
+              "id": "five",
+              "label": "after a minute, so he doesn't catch cold"
+            },
+            {
+              "id": "clear",
+              "label": "when the ambulance takes over"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "place": "car",
+            "water": "drink",
+            "stop": "five"
+          },
+          "output": "The car was in the sun: 50 degrees.\nThe ambulance arrives at an empty\ngarden.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In a hot car",
+                "Coughing"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Can't find him"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "car",
+            "water": "drink",
+            "stop": "clear"
+          },
+          "output": "The car was in the sun: 50 degrees.\nThe ambulance arrives at an empty\ngarden.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In a hot car",
+                "Coughing"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Can't find him"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "car",
+            "water": "on",
+            "stop": "five"
+          },
+          "output": "The car was in the sun: 50 degrees.\nThe ambulance arrives at an empty\ngarden.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In a hot car",
+                "Wet all over"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Can't find him"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "car",
+            "water": "on",
+            "stop": "clear"
+          },
+          "output": "The car was in the sun: 50 degrees.\nThe ambulance arrives at an empty\ngarden.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In a hot car",
+                "Wet all over"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Can't find him"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "shade",
+            "water": "drink",
+            "stop": "five"
+          },
+          "output": "He coughs and coughs. Swallowing\ndoesn't work well when the head\nisn't clear.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In the shade",
+                "Coughing"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Finds him at once"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "shade",
+            "water": "drink",
+            "stop": "clear"
+          },
+          "output": "He coughs and coughs. Swallowing\ndoesn't work well when the head\nisn't clear.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In the shade",
+                "Coughing"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Finds him at once"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "shade",
+            "water": "on",
+            "stop": "five"
+          },
+          "output": "The skin is cool, inside he's still\nhot. He starts talking nonsense again.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In the shade",
+                "Wet all over"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Finds him at once"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "place": "shade",
+            "water": "on",
+            "stop": "clear"
+          },
+          "output": "Hose, shirts, three people fanning\nwith paper plates. \"Is it Sunday?\"\nhe asks. Yes. Keep going.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Runner",
+              "tone": "neutral",
+              "lines": [
+                "In the shade",
+                "Wet all over"
+              ]
+            },
+            "right": {
+              "title": "Ambulance",
+              "tone": "neutral",
+              "lines": [
+                "Finds him at once"
+              ]
+            }
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Cool first, drive later. A question about the date is a good thermometer for the head. And catching cold is what grandmothers worry about, at 33 degrees and with heatstroke it isn't your problem."
+    },
+    {
+      "id": "wasp-on-the-cake",
+      "type": "order",
+      "prompt": "A wasp has stung Lale. Her lips are swelling, and she's wheezing. Her adrenaline pen is on the table. Put it in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Sit her down, legs stretched out"
+        },
+        {
+          "id": "i2",
+          "text": "Pen into her outer thigh, straight away"
+        },
+        {
+          "id": "i3",
+          "text": "Call, with the speaker on"
+        },
+        {
+          "id": "i4",
+          "text": "No better after five minutes: the second pen"
+        },
+        {
+          "id": "i5",
+          "text": "She stays sitting or lying until the crew take her"
+        }
+      ],
+      "explanation": "Sitting takes one second, then the pen. If there are two of you, one is calling meanwhile. At the end comes the hardest part: she feels wonderful and wants to stand up. She mustn't."
+    },
+    {
+      "id": "biscuit-under-the-table",
+      "type": "choice",
+      "prompt": "Biscuit the dog has emptied a bowl under the table: grapes and a skewer of onions. He's wagging. \"He's a DOG!\" hoots the Kerfuffle. \"Dogs eat ANYTHING!\" What does Hattie do?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Grapes: about twenty",
+          "Onions: one skewer",
+          "Skewer: missing",
+          "Time: ten minutes ago"
+        ],
+        "caption": "What was in the bowl"
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Make him sick, before it gets into his blood",
+          "correct": false,
+          "feedback": "Only if the vet says so. The wooden skewer alone would be a problem on the way up."
+        },
+        {
+          "id": "o2",
+          "text": "Watch him until evening, and ring if he's unwell",
+          "correct": false,
+          "feedback": "Grapes work quietly. By the time you see it, his kidneys have already noticed."
+        },
+        {
+          "id": "o3",
+          "text": "Ring the vet: what, how much, and when",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Give him plenty of milk to thin it down",
+          "correct": false,
+          "feedback": "That gives him a tummy ache on top."
+        }
+      ],
+      "explanation": "The Kerfuffle is right: dogs eat anything. That's exactly why. Grapes and onions can poison them, and the skewer goes into the call as well."
+    },
+    {
+      "id": "the-note-for-the-crew",
+      "type": "spot",
+      "prompt": "The first ambulance arrives. You've written everything down. Which line must the crew hear straight away?",
+      "language": "text",
+      "code": [
+        "15:02 Bo: burn, 20 min water",
+        "15:09 Otto: olive out, only blows",
+        "15:14 Runner: hose, clearer now",
+        "15:20 Lale: second pen given",
+        "15:25 Biscuit: vet knows"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Two pens in twenty minutes means the allergy was strong, and it can come back. The runner needs them as well, and he's getting better. Without the note, you'd have told them about the olive first."
+    },
+    {
+      "id": "and-far-away",
+      "type": "multi",
+      "prompt": "In the evening they imagine it: the same party, but in a hut, and the road is closed until tomorrow. What would they still do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Bo's hand: cover it loosely, look at it every day",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Open Bo's blisters, so that they dry",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Write down times, and call again when something changes",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Lale takes Lew's leftover tablets, just in case",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Take turns to sit with whoever is worst",
+          "correct": true
+        }
+      ],
+      "explanation": "Far away, it's the same rules, only longer. What changes is the patience, not the tools. The blisters stay shut, and other people's tablets stay in their drawer."
+    },
+    {
+      "id": "last-round",
+      "type": "scenario",
+      "prompt": "Seven o'clock. The Kerfuffle is as grey and wide as the garden. It has one more go. Bring the party to an end.",
+      "start": "boy",
+      "nodes": [
+        {
+          "id": "boy",
+          "text": "\"Somebody ate something! Somebody!\" One of the twins, five, is standing by the shed. He has blue dishwasher gel on his lips. He's grinning.",
+          "choices": [
+            {
+              "text": "Rinse nothing, ask nothing, off to hospital in the car",
+              "next": "rush",
+              "quality": "ok",
+              "feedback": "You arrive, but nobody there knows what it was. The bottle is still by the shed."
+            },
+            {
+              "text": "Bottle in hand, call the poisons line at once",
+              "next": "line",
+              "quality": "good",
+              "feedback": "\"How much is missing? How heavy is he?\" You read it off the label."
+            },
+            {
+              "text": "He's grinning, so wait and see",
+              "next": "wait",
+              "quality": "bad",
+              "feedback": "Some cleaners burn quietly at first. Grinning is no all-clear."
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "text": "\"He's NOT EVEN CRYING!\" whispers the Kerfuffle, smaller now. The voice on the phone says what to do. Marta wants to make him sick, to be safe.",
+          "choices": [
+            {
+              "text": "Do only what the voice says, and tell Marta why not",
+              "next": "calm",
+              "quality": "good",
+              "feedback": "What burned on the way down would burn on the way up as well. Marta nods."
+            },
+            {
+              "text": "Let Marta do it, two methods are safer than one",
+              "next": "sick",
+              "quality": "bad",
+              "feedback": "He could choke, and it could burn a second time."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "calm",
+          "title": "Fireflies",
+          "text": "All well: a tiny lick, much fuss. The Kerfuffle hangs over the grill, the size of a sausage, and goes out with a hiss.",
+          "success": true
+        },
+        {
+          "id": "rush",
+          "title": "There, but without the bottle",
+          "text": "In the end somebody drives back to fetch the bottle. One call would have told you whether you needed to go at all.",
+          "success": false
+        },
+        {
+          "id": "wait",
+          "title": "A long evening",
+          "text": "He was lucky. The next one may not be. Call first, wait afterwards.",
+          "success": false
+        },
+        {
+          "id": "sick",
+          "title": "Meant well, done twice",
+          "text": "He's all right again after a night in hospital. Making him sick is only for when the poisons line says so.",
+          "success": false
+        }
+      ],
+      "explanation": "An evening of eight emergencies, and one beginning for all of them: look, call, do what the voice says. The Kerfuffle needs noise. Questions make it small."
+    }
+  ],
+  "takeaway": "Go to the quiet ones first, then call. The mustard is for the sausage."
+}

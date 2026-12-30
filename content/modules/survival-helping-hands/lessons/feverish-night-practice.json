@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "id": "feverish-night-practice",
+  "kind": "boss",
+  "title": "Practice: a night with a fever",
+  "goal": "Bring this unit together: one long night, one child, one baby.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "ten-in-the-evening",
+      "type": "choice",
+      "prompt": "Juno is looking after a neighbour's children: Emil, 3, and his sister Ida, ten weeks. At ten in the evening Emil has 39.2. He drinks, complains about the pyjamas, and wants the book with the digger. What does Emil need?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The emergency number, because of the 39",
+          "correct": false,
+          "feedback": "The number is high. The boy isn't very ill at the moment: he's drinking and complaining."
+        },
+        {
+          "id": "o2",
+          "text": "Drinks, a light cover, and someone who looks in",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A cool bath until it's below 38",
+          "correct": false,
+          "feedback": "He would shiver, and get hotter inside."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing more than sleep: once he's asleep, he's fine",
+          "correct": false,
+          "feedback": "Things can change at night. Looking in belongs to it."
+        }
+      ],
+      "explanation": "Look at the child first. Emil has air, strength and an opinion. Juno tells his parents, and puts a chair next to his bed."
+    },
+    {
+      "id": "next-to-the-bed",
+      "type": "multi",
+      "prompt": "Juno puts together what she needs for the night with Emil, 3. What belongs next to the bed?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pen and paper, for the times",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A drink with a straw",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Aspirin from her own bag",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "The number for the night",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A second duvet, in case he sweats",
+          "correct": false
+        }
+      ],
+      "explanation": "Paper beats memory at three in the morning. The aspirin stays in the bag: not under 16. Sweating isn't a treatment."
+    },
+    {
+      "id": "the-fridge-note",
+      "type": "spot",
+      "prompt": "There's a note about Emil on the fridge. Two people have written on it. Which line needs a call to a pharmacist or the poisons line?",
+      "language": "text",
+      "code": [
+        "17:00 Emil 38.8, tired",
+        "18:00 Fever syrup, as on the pack",
+        "18:30 Half a cup of soup",
+        "19:00 Fever syrup, Dad",
+        "20:00 38.6, played"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Twice within one hour: the second time, nobody had looked at the note. That's how it happens in the best of families. Emil is well, and the call takes four minutes. They say what to watch for, and when he may have some again."
+    },
+    {
+      "id": "ida-is-warm",
+      "type": "choice",
+      "prompt": "Juno picks up Ida, ten weeks old. She feels warm. The thermometer says 38.1. Ida has been drinking and smiles at the lamp. What does Juno do?",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Emil, 3 years",
+          "tone": "neutral",
+          "lines": [
+            "39.2 earlier this evening",
+            "Drinks, complains"
+          ]
+        },
+        "right": {
+          "title": "Ida, 10 weeks",
+          "tone": "neutral",
+          "lines": [
+            "38.1",
+            "Drinks, smiles"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Wait and measure again in the morning",
+          "correct": false,
+          "feedback": "For Emil that would do. Not for Ida."
+        },
+        {
+          "id": "o2",
+          "text": "To hospital with her now",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Give her a little of Emil's syrup",
+          "correct": false,
+          "feedback": "It's measured for Emil. At ten weeks, a doctor decides about any medicine."
+        },
+        {
+          "id": "o4",
+          "text": "Undress her and open the window",
+          "correct": false,
+          "feedback": "That cools the skin and doesn't answer the question where it comes from."
+        }
+      ],
+      "explanation": "Under three months, 38 is enough, smile or not. On the same evening, 39.2 in one child means a story, and 38.1 in the other means hospital. The parents are ten minutes away and drive Ida there. If they were further off, Juno would call and not wait for them. Juno stays with Emil."
+    },
+    {
+      "id": "through-the-night",
+      "type": "simulate",
+      "prompt": "Set up the night so that Emil can sleep and Juno would still notice a change.",
+      "intro": "Emil, 3, is asleep. It's midnight. Ida is at the doctor's with her parents, and everything there is going well.",
+      "controls": [
+        {
+          "id": "cover",
+          "label": "Emil is wearing…",
+          "options": [
+            {
+              "id": "thick",
+              "label": "thick pyjamas and two covers"
+            },
+            {
+              "id": "light",
+              "label": "a shirt and a light cover"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "label": "To drink…",
+          "options": [
+            {
+              "id": "wake",
+              "label": "she wakes him every half hour for it"
+            },
+            {
+              "id": "offer",
+              "label": "he gets sips whenever he stirs"
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "label": "Juno looks at…",
+          "options": [
+            {
+              "id": "number",
+              "label": "the thermometer, every ten minutes"
+            },
+            {
+              "id": "child",
+              "label": "his breathing and colour, whenever she passes"
+            },
+            {
+              "id": "door",
+              "label": "the door: if he's quiet, he's fine"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cover": "thick",
+            "drink": "wake",
+            "look": "number"
+          },
+          "output": "By one o'clock he's soaked and hot.\nThe two covers couldn't let it out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Hot and wet"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "A row of numbers"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "thick",
+            "drink": "wake",
+            "look": "child"
+          },
+          "output": "By one o'clock he's soaked and hot.\nThe two covers couldn't let it out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Hot and wet"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "How he breathes"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "thick",
+            "drink": "wake",
+            "look": "door"
+          },
+          "output": "By one o'clock he's soaked and hot.\nThe two covers couldn't let it out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Hot and wet"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "That it's quiet"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "thick",
+            "drink": "offer",
+            "look": "number"
+          },
+          "output": "By one o'clock he's soaked and hot.\nThe two covers couldn't let it out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Hot and wet"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "A row of numbers"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "thick",
+            "drink": "offer",
+            "look": "child"
+          },
+          "output": "By one o'clock he's soaked and hot.\nThe two covers couldn't let it out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Hot and wet"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "How he breathes"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "thick",
+            "drink": "offer",
+            "look": "door"
+          },
+          "output": "By one o'clock he's soaked and hot.\nThe two covers couldn't let it out.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Hot and wet"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "That it's quiet"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "light",
+            "drink": "wake",
+            "look": "number"
+          },
+          "output": "At two he's crying with tiredness, and\nwon't drink at all any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Awake and cross"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "A row of numbers"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "light",
+            "drink": "wake",
+            "look": "child"
+          },
+          "output": "At two he's crying with tiredness, and\nwon't drink at all any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Awake and cross"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "How he breathes"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "light",
+            "drink": "wake",
+            "look": "door"
+          },
+          "output": "At two he's crying with tiredness, and\nwon't drink at all any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Awake and cross"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "That it's quiet"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "light",
+            "drink": "offer",
+            "look": "number"
+          },
+          "output": "38.9, 39.0, 38.9. Emil is awake,\nannoyed, and has a cold armpit.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Awake and cross"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "A row of numbers"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "light",
+            "drink": "offer",
+            "look": "child"
+          },
+          "output": "One o'clock: calm, pink, warm hands.\nThree o'clock: two sips, \"digger\",\nand asleep again.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Asleep"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "How he breathes"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cover": "light",
+            "drink": "offer",
+            "look": "door"
+          },
+          "output": "Quiet can mean asleep. It can also\nmean limp. From the door, both\nlook the same.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Emil",
+              "tone": "neutral",
+              "lines": [
+                "Asleep"
+              ]
+            },
+            "right": {
+              "title": "Juno knows",
+              "tone": "neutral",
+              "lines": [
+                "That it's quiet"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A look at his breathing and colour says more than ten measurements, and doesn't wake him. Doing too much costs him sleep, and that's what is helping him right now."
+    },
+    {
+      "id": "stiff-at-four",
+      "type": "choice",
+      "prompt": "Four in the morning. Emil, 3, goes stiff and starts to jerk. He has never had this before. Juno moves the bed table away. What next?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Hold him tight until it stops",
+          "correct": false,
+          "feedback": "It doesn't end sooner, and it can hurt him."
+        },
+        {
+          "id": "o2",
+          "text": "Cushion under his head, check the clock, call",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A finger between his teeth, so he can breathe",
+          "correct": false,
+          "feedback": "He can bite very hard now. And it doesn't give him air."
+        },
+        {
+          "id": "o4",
+          "text": "Quickly give him syrup against the fever",
+          "correct": false,
+          "feedback": "Nothing in his mouth while he's jerking, or just after."
+        }
+      ],
+      "explanation": "His first fit, so she calls while it's still going on, with the speaker on. The clock matters: two minutes feel like twenty."
+    },
+    {
+      "id": "after-two-minutes",
+      "type": "order",
+      "prompt": "Emil's jerking has stopped after two minutes. Juno is on the phone, on speaker. Put it in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Turn him onto his side and check his breathing"
+        },
+        {
+          "id": "i2",
+          "text": "Say into the phone how long it lasted"
+        },
+        {
+          "id": "i3",
+          "text": "He opens his eyes: talk to him softly"
+        },
+        {
+          "id": "i4",
+          "text": "The crew is here: give them the note"
+        }
+      ],
+      "explanation": "Side and breathing come first, then everything else. If he weren't breathing normally, the voice would guide her through what unit 1 taught. He's allowed to be sleepy and confused. The digger can come along."
+    },
+    {
+      "id": "in-the-waiting-room",
+      "type": "match",
+      "prompt": "In the waiting room, Juno sorts the others in her head. Which drawer?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Boy of one, ate from an open toy, battery missing",
+          "right": "To the front: don't wait for signs"
+        },
+        {
+          "id": "p2",
+          "left": "Girl of two, cold blotchy hands, very sleepy",
+          "right": "To the front: badly dried out"
+        },
+        {
+          "id": "p3",
+          "left": "Baby of five months, fewer wet nappies",
+          "right": "Seen today, keep giving milk"
+        },
+        {
+          "id": "p4",
+          "left": "Boy of four, bump an hour ago, playing",
+          "right": "Watch for 24 hours, sleep allowed"
+        }
+      ],
+      "explanation": "The boy with the battery and the girl with the cold hands both come first. He would look well for a while, and she looks merely tired. The one who plays in the waiting room can usually wait."
+    },
+    {
+      "id": "back-home",
+      "type": "choice",
+      "prompt": "At eight Emil is back at home. The doctor has found an ear infection. Now he's been sick twice. He's awake and thirsty. How does Juno give him a drink?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A big glass of apple juice, he likes that",
+          "correct": false,
+          "feedback": "A lot at once, and very sweet: that easily comes back up."
+        },
+        {
+          "id": "o2",
+          "text": "A few sips every few minutes, sachet as on the pack",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A sachet in half the water, so he has to drink less",
+          "correct": false,
+          "feedback": "Then it's too salty for him."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing until midday, so his stomach can rest",
+          "correct": false,
+          "feedback": "He has a fever, and is losing water. Rest alone dries him out."
+        }
+      ],
+      "explanation": "Little and often. If he hardly pees, or gets sleepy at the wrong time, she calls again. The first visit doesn't use up the second."
+    },
+    {
+      "id": "parents-are-back",
+      "type": "scenario",
+      "prompt": "Nine in the morning. The mother comes home. She knows about the fit from the phone. Ida is staying in hospital for a day, with her father. She's drinking well. Finish the night properly.",
+      "start": "handover",
+      "nodes": [
+        {
+          "id": "handover",
+          "text": "\"How was it?\" asks the mother. She hasn't slept either.",
+          "choices": [
+            {
+              "text": "\"Fine!\" and off home to bed",
+              "next": "fine",
+              "quality": "ok",
+              "feedback": "It's kindly meant. But the double syrup and all the times are missing."
+            },
+            {
+              "text": "Give them the note: times, syrup, fit, drinks",
+              "next": "note",
+              "quality": "good",
+              "feedback": "She sits down with it. Then she writes the next line herself."
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "text": "The mother reads the line about the fit twice. \"I should have been here,\" she says quietly.",
+          "choices": [
+            {
+              "text": "\"It would have come anyway. He was never alone\"",
+              "next": "true",
+              "quality": "good",
+              "feedback": "That's true, and it's short. She breathes out."
+            },
+            {
+              "text": "\"You really mustn't think like that\"",
+              "next": "dont",
+              "quality": "ok",
+              "feedback": "Well meant. But nobody stops feeling something because they're told to."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "true",
+          "title": "Digger, page one",
+          "text": "Emil sleeps until noon. Ida comes home the next day. Juno sleeps with her shoes on.",
+          "success": true
+        },
+        {
+          "id": "fine",
+          "title": "A phone call at nine",
+          "text": "\"Did he have any syrup?\" The note was in your pocket. No harm done: now it's on the fridge.",
+          "success": false
+        },
+        {
+          "id": "dont",
+          "title": "Nearly",
+          "text": "She nods and goes on thinking it. A true sentence would have helped more: a fit like this can't be prevented.",
+          "success": false
+        }
+      ],
+      "explanation": "Whoever takes over needs the times. And parents who weren't there often need one sentence that is true. How to find sentences like that is what the next unit is about."
+    }
+  ],
+  "takeaway": "Look at the child, write down the time, and call one time too many."
+}

@@ -1,0 +1,620 @@
+{
+  "schemaVersion": 1,
+  "id": "twenty-minutes-of-water",
+  "kind": "lesson",
+  "title": "Twenty minutes of water",
+  "goal": "You'll be able to cool a burn properly, on big arms and on small ones.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "cool-it",
+      "type": "concept",
+      "title": "Cool, running, twenty",
+      "body": "A burn goes on burning under the skin. So: **cool running water, for 20 minutes**, straight away. Even up to three hours later it can still help. Not ice, not ice water: they hurt the skin a second time. (The American Red Cross says 5 to 20 minutes. With 20 you're right everywhere.)",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Burn",
+            "icon": "🔥"
+          },
+          {
+            "id": "n2",
+            "label": "Cool tap",
+            "icon": "🚿"
+          },
+          {
+            "id": "n3",
+            "label": "20 minutes",
+            "icon": "⏱️"
+          },
+          {
+            "id": "n4",
+            "label": "Cover loosely",
+            "icon": "🩹"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "five-minutes-in",
+      "type": "choice",
+      "prompt": "Theo has poured tea over his arm. After five minutes under the tap it hardly hurts. \"BUTTER!\" roars the Kerfuffle. \"ICE! TOOTHPASTE! AND YOU'RE LATE!\" What does Theo do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Stop, since the pain has gone",
+          "correct": false,
+          "feedback": "Water takes the pain away first. The heat deeper down takes longer."
+        },
+        {
+          "id": "o2",
+          "text": "Fifteen more minutes, with a podcast",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Swap to a bag of ice, as it works faster",
+          "correct": false,
+          "feedback": "It does feel faster. Ice harms skin that's already hurt."
+        },
+        {
+          "id": "o4",
+          "text": "Butter on it, as his gran always did",
+          "correct": false,
+          "feedback": "Grease keeps the heat in. Gran was right about many other things."
+        }
+      ],
+      "explanation": "Twenty minutes feel ridiculous, and that's the hard part. The Kerfuffle can't stand boredom, so it always knows something quicker. Being late for work because of a tap is a perfectly good excuse."
+    },
+    {
+      "id": "around-the-tap",
+      "type": "explore",
+      "title": "While the water runs",
+      "body": "There is something to do in those twenty minutes. Tap five things.",
+      "hotspots": [
+        {
+          "id": "ring",
+          "label": "Rings, watch",
+          "icon": "💍",
+          "detail": "Off, before the finger swells. In ten minutes it may be too late."
+        },
+        {
+          "id": "cloth",
+          "label": "Clothes",
+          "icon": "👕",
+          "detail": "Off, as wet cloth holds the heat. **Is it stuck to the skin? Then leave it.**"
+        },
+        {
+          "id": "rest",
+          "label": "The rest of the person",
+          "icon": "🧣",
+          "detail": "Keep it dry and warm. Only the burn gets the water."
+        },
+        {
+          "id": "film",
+          "label": "Afterwards: cling film",
+          "icon": "🩹",
+          "detail": "Lay it **over** the burn, don't wind it round. Not on the face. A clean cloth that doesn't stick will do too."
+        },
+        {
+          "id": "leave",
+          "label": "Leave alone",
+          "icon": "🚫",
+          "detail": "Blisters stay shut. No cream, no powder, no butter."
+        }
+      ]
+    },
+    {
+      "id": "coffee-pot",
+      "type": "order",
+      "prompt": "Bo has knocked over the coffee pot. It ran over his hand and sleeve. Put it in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Step back from the hot pot"
+        },
+        {
+          "id": "i2",
+          "text": "Hand under the tap, sleeve and ring off"
+        },
+        {
+          "id": "i3",
+          "text": "Twenty minutes, with someone to talk to"
+        },
+        {
+          "id": "i4",
+          "text": "Lay cling film over it"
+        },
+        {
+          "id": "i5",
+          "text": "Blisters on the hand: show it to a doctor"
+        }
+      ],
+      "explanation": "Away from the heat, then water at once. The sleeve and ring come off while it's running, not after. Film too early is the classic mistake: it keeps the heat in, and it looks so tidy."
+    },
+    {
+      "id": "small-bodies-get-cold",
+      "type": "concept",
+      "title": "Cool the burn, warm the child",
+      "body": "Small children get cold very quickly under water. **Water only on the burn, the rest wrapped up warm.** Is the child getting cold and pale? Warm them first, and call. And: **a burn on a baby or small child gets seen by a doctor**, even a small one. On the way, it stays covered loosely."
+    },
+    {
+      "id": "soup-on-the-arm",
+      "type": "simulate",
+      "prompt": "Find the way to cool a small arm without freezing the rest.",
+      "intro": "Noor, 2, has pulled a bowl of hot soup over her forearm. She's screaming, so she has air. The wet sleeve is off, and Faisal has called for advice.",
+      "controls": [
+        {
+          "id": "water",
+          "label": "On the arm…",
+          "options": [
+            {
+              "id": "ice",
+              "label": "a bowl of ice water"
+            },
+            {
+              "id": "tap",
+              "label": "cool water from the tap"
+            }
+          ]
+        },
+        {
+          "id": "time",
+          "label": "For…",
+          "options": [
+            {
+              "id": "two",
+              "label": "two minutes"
+            },
+            {
+              "id": "twenty",
+              "label": "twenty minutes"
+            },
+            {
+              "id": "hour",
+              "label": "a full hour"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "label": "The rest of Noor is…",
+          "options": [
+            {
+              "id": "bare",
+              "label": "undressed, in the bath"
+            },
+            {
+              "id": "wrap",
+              "label": "wrapped in a towel on his lap"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "water": "ice",
+            "time": "two",
+            "rest": "bare"
+          },
+          "output": "The ice water hurts her skin a\nsecond time. She pulls her arm away.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Ice cold",
+                "Still hot inside"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "ice",
+            "time": "two",
+            "rest": "wrap"
+          },
+          "output": "The ice water hurts her skin a\nsecond time. She pulls her arm away.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Ice cold",
+                "Still hot inside"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Warm, on his lap"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "ice",
+            "time": "twenty",
+            "rest": "bare"
+          },
+          "output": "The ice water hurts her skin a\nsecond time. She pulls her arm away.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Ice cold",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "ice",
+            "time": "twenty",
+            "rest": "wrap"
+          },
+          "output": "The ice water hurts her skin a\nsecond time. She pulls her arm away.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Ice cold",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Warm, on his lap"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "ice",
+            "time": "hour",
+            "rest": "bare"
+          },
+          "output": "The ice water hurts her skin a\nsecond time. She pulls her arm away.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Ice cold",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "ice",
+            "time": "hour",
+            "rest": "wrap"
+          },
+          "output": "The ice water hurts her skin a\nsecond time. She pulls her arm away.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Ice cold",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "tap",
+            "time": "two",
+            "rest": "bare"
+          },
+          "output": "It stops hurting for a moment.\nThen the pain is back.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Cool",
+                "Still hot inside"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "tap",
+            "time": "two",
+            "rest": "wrap"
+          },
+          "output": "It stops hurting for a moment.\nThen the pain is back.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Cool",
+                "Still hot inside"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Warm, on his lap"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "tap",
+            "time": "twenty",
+            "rest": "bare"
+          },
+          "output": "The arm is cool. The rest of her\nis too: she shivers, her lips are pale.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Cool",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "tap",
+            "time": "twenty",
+            "rest": "wrap"
+          },
+          "output": "She cries, then she complains, then\nshe wants to spray. Twenty minutes\nare over. Cling film, and off you go.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Cool",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Warm, on his lap"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "water": "tap",
+            "time": "hour",
+            "rest": "bare"
+          },
+          "output": "The arm is cool. The rest of her\nis too: she shivers, her lips are pale.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Cool",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "tap",
+            "time": "hour",
+            "rest": "wrap"
+          },
+          "output": "After twenty minutes there's little\nmore to gain. The doctor is waiting,\nand Noor is getting cold.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The arm",
+              "tone": "neutral",
+              "lines": [
+                "Cool",
+                "Heat is out"
+              ]
+            },
+            "right": {
+              "title": "The rest of Noor",
+              "tone": "neutral",
+              "lines": [
+                "Getting cold"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Two jobs at the same time: take heat out of the arm, keep heat in the child. More isn't better here: after twenty minutes the doctor can do more than the tap."
+    },
+    {
+      "id": "now-not-later",
+      "type": "concept",
+      "title": "These need help now",
+      "body": "**Call the emergency number:** a large or deep burn, a burn on the face, smoke breathed in, or **electricity**. Power off first: the mark is small, the harm may be inside. **Chemicals:** brush dry powder off, then rinse and keep rinsing, and call. **In the eye:** rinse for at least 15 minutes with the lid held open."
+    },
+    {
+      "id": "kitchen-or-hospital",
+      "type": "swipe",
+      "prompt": "It's been cooled. Does it need medical help now, or is home enough?",
+      "leftLabel": "Home is enough",
+      "rightLabel": "Get help now",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A grown man's fingertip from the pan: red, no blister",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Soup on a baby's leg, only a small patch",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Drain cleaner splashed in the eye",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A shock from an old lamp, a tiny mark on the finger",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "The iron touched her thumb: red, no blister",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Steam in the face",
+          "side": "right"
+        }
+      ],
+      "explanation": "The tiny mark is the liar here: electricity goes in small and may do its damage inside. With a baby, even a small patch counts. Red without a blister, on a grown-up, may be boring in peace."
+    },
+    {
+      "id": "no-tap-no-stream",
+      "type": "choice",
+      "prompt": "A campsite. Juno has touched the hot stove. The washroom is shut, there's no running water. There are six bottles of drinking water and a cool box full of ice. What does she do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Hold the hand in the ice in the cool box",
+          "correct": false,
+          "feedback": "So close and so tempting. Ice harms burnt skin."
+        },
+        {
+          "id": "o2",
+          "text": "Pour cool bottled water over it, bit by bit",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Wait until there's a tap at home, in two hours",
+          "correct": false,
+          "feedback": "It might still help a little then. Now it helps a lot."
+        },
+        {
+          "id": "o4",
+          "text": "Cool it with mud, as that's natural",
+          "correct": false,
+          "feedback": "So are bacteria."
+        }
+      ],
+      "explanation": "Any clean, cool water will do, for the same twenty minutes. In between, a wet cloth. And in summer somebody always has more bottles. Asking around the campsite is a plan, too."
+    }
+  ],
+  "takeaway": "Twenty minutes under the tap. Not ice, not butter, not five minutes."
+}

@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "bites-and-poisons",
+  "kind": "lesson",
+  "title": "Bites and poisons",
+  "goal": "You'll know what to do with bites, stings and poison, and what to keep your hands off.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "snake-still",
+      "type": "concept",
+      "title": "Snake: be boring",
+      "body": "Step away from it. **Then hardly move at all:** sit or lie, keep the bitten limb still, **call at once**. Rings and watch off. Even if it doesn't hurt and you see no marks. **Don't cut, don't suck, no belt or strap, no ice, don't catch it.** In Australia there's one more step: next card.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Step away",
+            "icon": "👣"
+          },
+          {
+            "id": "n2",
+            "label": "Sit, keep still",
+            "icon": "🪨"
+          },
+          {
+            "id": "n3",
+            "label": "Call",
+            "icon": "📞"
+          },
+          {
+            "id": "n4",
+            "label": "Rings off",
+            "icon": "💍"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "bandage-or-not",
+      "type": "concept",
+      "title": "Bandage or not?",
+      "body": "**Australia: yes.** Firm stretchy bandage over the bite, then the whole limb from toes or fingers up, over clothes, too tight for a finger to slip under. Splint it, keep still, leave it on. No signal? Do it anyway. **Europe, UK, USA, Canada: no, it can do harm.** Don't wash the bite. Anywhere else: ask on the phone.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Everywhere",
+          "tone": "good",
+          "lines": [
+            "Keep still, call",
+            "No cutting, no sucking",
+            "No belt, no strap"
+          ]
+        },
+        "right": {
+          "title": "Australia only",
+          "tone": "neutral",
+          "lines": [
+            "Bandage the whole limb",
+            "Splint it",
+            "Leave it on"
+          ]
+        }
+      }
+    },
+    {
+      "id": "on-the-path",
+      "type": "choice",
+      "prompt": "On a path in the woods, a snake has bitten Juno in the ankle, and gone. It hardly hurts. \"SUCK IT OUT!\" yells the Kerfuffle. \"AND CATCH IT, AS PROOF!\" What does Juno do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Walk quickly to the car, twenty minutes away",
+          "correct": false,
+          "feedback": "Every step pumps. The help comes to her, if she stays and calls."
+        },
+        {
+          "id": "o2",
+          "text": "Tie a belt around her calf until help comes",
+          "correct": false,
+          "feedback": "It feels logical. It can harm the leg, and it doesn't hold the poison back safely."
+        },
+        {
+          "id": "o3",
+          "text": "Sit down, keep the leg still, and call",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Wait to see whether it swells before calling anyone",
+          "correct": false,
+          "feedback": "Some bites are quiet for a long time, and then they aren't."
+        }
+      ],
+      "explanation": "Sit, be still, call. In Australia the bandage goes on as well, straight away. No bandage? Torn clothes will do. No signal there, and nobody will come by? Bandage first, then go for help, slowly. A description of the snake is enough. Nobody has to bring it, and nobody has ever been thanked for it."
+    },
+    {
+      "id": "small-biters",
+      "type": "explore",
+      "title": "Five small ones",
+      "body": "Tap five that bite or sting.",
+      "hotspots": [
+        {
+          "id": "bee",
+          "label": "Bee",
+          "icon": "🐝",
+          "detail": "**Sting out at once**, never mind how. Then a cold pack in a cloth. Stung in the mouth, or many stings? Call."
+        },
+        {
+          "id": "tick",
+          "label": "Tick",
+          "icon": "🕷️",
+          "detail": "**Don't burn, grease or squeeze it.** Europe, America: fine tweezers right at the skin, pull slowly and straight. **Australia: don't pull it.** Freeze it with an ether spray from the pharmacy, then show a doctor. Swelling, wheezing or weak legs? Call."
+        },
+        {
+          "id": "dog",
+          "label": "Dog, cat, wild animal",
+          "icon": "🐕",
+          "detail": "**Wash for 15 minutes with soap and running water, then a doctor, today.** Pouring blood: press first. It can be about rabies, and the injections have to come early. **Bats: even a tiny scratch counts**, in Australia too."
+        },
+        {
+          "id": "spider",
+          "label": "Spider",
+          "icon": "🕸️",
+          "detail": "Usually a cold pack is enough. **Australia, a big black spider (funnel-web): call, and do as for a snake there: bandage, keep still.** Redback: cold pack, no bandage. Unwell, a small child, or very bad pain? Call."
+        },
+        {
+          "id": "jellyfish",
+          "label": "Jellyfish",
+          "icon": "🪼",
+          "detail": "Rinse with **sea water**, not fresh. Lift tentacles off, don't rub. Then hot water, 45 degrees at most, for 20 minutes. **Tropical Australia: call, vinegar on it for 30 seconds, then a cold pack.** Elsewhere no vinegar."
+        }
+      ]
+    },
+    {
+      "id": "who-was-it",
+      "type": "match",
+      "prompt": "What goes with which bite?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Bee sting in the thumb",
+          "right": "Get the sting out, then a cold pack"
+        },
+        {
+          "id": "p2",
+          "left": "A strange dog nipped the hand",
+          "right": "15 minutes with soap, then a doctor"
+        },
+        {
+          "id": "p3",
+          "left": "A snake, no pain so far",
+          "right": "Stay still and call"
+        },
+        {
+          "id": "p4",
+          "left": "A tick on the calf",
+          "right": "No burning, no squeezing, local advice"
+        }
+      ],
+      "explanation": "The dog is the one people underrate, as it's only a scratch. But teeth are dirty, and against rabies you have to be early. With the snake, it's the lack of pain that fools you."
+    },
+    {
+      "id": "bandage-or-none",
+      "type": "swipe",
+      "prompt": "Pressure bandage, or none?",
+      "leftLabel": "No bandage",
+      "rightLabel": "Bandage",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Australia: a snake, bitten in the ankle",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "England: an adder, bitten in the hand",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Australia: a redback spider",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Sydney: a big black funnel-web spider",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Arizona: a rattlesnake",
+          "side": "left"
+        }
+      ],
+      "explanation": "Australia bandages two: snakes and the big black funnel-web. With a redback, pressure only makes the pain worse. With an adder or a rattlesnake, it can harm the limb. Not sure which country's rule fits? Keep still, and ask on the phone."
+    },
+    {
+      "id": "swollen-face",
+      "type": "concept",
+      "title": "When the whole body joins in",
+      "body": "After a sting, food or medicine: **swollen face or tongue, wheezing, faint, or a child goes floppy.** Lie down, legs up. Hard to breathe? Sit, legs out. **Their adrenaline pen into the outer thigh, now. Then call. No better after five minutes: a second pen.** **No standing, no walking**, not even when it's better.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Down, legs out",
+            "icon": "🛋️"
+          },
+          {
+            "id": "n2",
+            "label": "Pen: outer thigh",
+            "icon": "💉"
+          },
+          {
+            "id": "n3",
+            "label": "Call",
+            "icon": "📞"
+          },
+          {
+            "id": "n4",
+            "label": "Stay down",
+            "icon": "✋"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "wasp-at-lunch",
+      "type": "choice",
+      "prompt": "A wasp has stung a friend. Her lips are swelling and she's wheezing. Her adrenaline pen is in her bag. \"I'd like some air,\" she says, and gets up. What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Walk her outside slowly, fresh air is good",
+          "correct": false,
+          "feedback": "Standing up is the danger: the blood can drop out of her head."
+        },
+        {
+          "id": "o2",
+          "text": "Sit her back down, legs out, pen into her thigh, call",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Cold pack on the sting first, then see how it goes",
+          "correct": false,
+          "feedback": "That's right for the thumb. Here it's about her breath."
+        },
+        {
+          "id": "o4",
+          "text": "Call, but leave the pen for the ambulance crew to use",
+          "correct": false,
+          "feedback": "It was prescribed for exactly this moment. Minutes count."
+        }
+      ],
+      "explanation": "Pen and phone, one straight after the other. She wheezes, so she may sit, but with her legs out and not on her feet. No better after five minutes, and she has a second pen? Then that one too."
+    },
+    {
+      "id": "swallowed-spilled",
+      "type": "concept",
+      "title": "Swallowed, spilled, breathed in",
+      "body": "**Swallowed:** pack in hand, call the poisons line (UK: 999, or 111 if unsure). **Never make them sick**, no food or drink unless they say so. **On skin:** clothes off, rinse. **In the eye:** rinse 15 minutes. **Fumes:** fresh air, if safe for you. Collapse, a fit, hard to breathe: emergency number. **The dog: vet.**"
+    },
+    {
+      "id": "kerfuffles-remedies",
+      "type": "swipe",
+      "prompt": "The Kerfuffle is handing out advice about poison. Do it, or don't?",
+      "leftLabel": "Don't",
+      "rightLabel": "Do it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"Salt water, so that he's sick!\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"Take the bottle to the phone!\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"A glass of milk helps against everything!\"",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"Eye under the tap, fifteen minutes!\"",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"He looks fine! Wait for symptoms!\"",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "\"The dog ate raisins! Ring the vet!\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "Even a storm cloud gets it right sometimes. Milk is the stubborn one: with some poisons it helps, with others it does harm, and only the poisons line knows which is which. Vomiting burns or chokes on the way back up."
+    }
+  ],
+  "takeaway": "Bitten or poisoned: be still, be quick with the phone, and leave the film tricks alone.",
+  "mission": {
+    "title": "Numbers on the wall",
+    "brief": "In an emergency nobody remembers numbers, and guests never knew them.",
+    "minutes": 15,
+    "steps": [
+      "Look up your emergency number, your poisons line and a night number for medical advice. If you have a pet, add the vet's.",
+      "Write them in big letters on one sheet. Below them: your full address, floor and door.",
+      "Practise switching the phone to speaker. No real call for that.",
+      "Hang the sheet where guests and babysitters can see it."
+    ],
+    "done": "A sheet on the wall that a stranger could use.",
+    "caution": "Don't ring the emergency number to test it. No door code, and nobody's medical details."
+  }
+}
