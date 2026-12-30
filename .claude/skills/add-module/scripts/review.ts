@@ -54,11 +54,14 @@ function printStats(lessons: readonly Lesson[]): void {
       const name = `${lesson.id}/${step.id}`
       typeTotals.set(step.type, (typeTotals.get(step.type) ?? 0) + 1)
       if (!isGraded(step)) continue
-      const hint = NEEDS_CONTEXT.exec(step.prompt)
-      if (hint) look.push(`${name}: the prompt says "${hint[0]}". Does it make sense alone in Quick review?`)
-      const twin = prompts.get(step.prompt)
-      if (twin) look.push(`${name}: same prompt as ${twin}`)
-      prompts.set(step.prompt, name)
+      // The questions of a scene are about what was just heard, so they may be the same in each.
+      if (step.type !== 'scene') {
+        const hint = NEEDS_CONTEXT.exec(step.prompt)
+        if (hint) look.push(`${name}: the prompt says "${hint[0]}". Does it make sense alone in Quick review?`)
+        const twin = prompts.get(step.prompt)
+        if (twin) look.push(`${name}: same prompt as ${twin}`)
+        prompts.set(step.prompt, name)
+      }
       if (step.type === 'choice') {
         choices++
         expected += 1 / step.options.length
@@ -132,6 +135,12 @@ function questionBody(step: GradedStep, name: string): string[] {
       ])
     case 'build':
       return [`Hear the phrase "${step.phrase}" and build what it means from:`, ...list(buildTiles(step))]
+    case 'scene':
+      return [
+        step.setting,
+        ...step.lines.map((line) => `  ${step.people.find(({ id }) => id === line.who)?.name}: hear the phrase "${line.phrase}"`),
+        ...step.questions.flatMap((question) => [question.prompt, ...list(question.options.map((option) => option.text))]),
+      ]
     case 'simulate': {
       // As in the app: either way round, and nothing chosen yet.
       const rng = createRng(hashString(name))

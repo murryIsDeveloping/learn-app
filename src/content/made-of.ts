@@ -41,9 +41,9 @@ export function checkMadeOf(phrases: readonly Phrase[]): { field: string; proble
     }
     const pieces = phrase.madeOf.flatMap((id) => {
       const piece = byId.get(id)
-      return piece ? [piece.text, ...partsOf(piece).flatMap(({ accept }) => accept)] : []
+      return piece ? [piece.text, ...partsOf(piece).flatMap(({ accept }) => accept)].map((text) => plainSpeech(text, piece.lang)) : []
     })
-    const left = uncovered(plainSpeech(phrase.text), pieces.map(plainSpeech)).filter((piece) => !isSmallWord(piece))
+    const left = uncovered(plainSpeech(phrase.text, phrase.lang), pieces).filter((piece) => !isSmallWord(piece))
     return left.length === 0
       ? []
       : [{ field, problem: `does not cover ${left.map((piece) => `"${piece}"`).join(', ')} in "text", so a word may be new`, fix: 'add the phrase that teaches it, or list this spelling in "accept" of the part that does' }]

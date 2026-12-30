@@ -1,12 +1,13 @@
+import trial from '../ui/speech/trial/trial.json'
 import { describe, expect, it } from 'vitest'
 import { JUDGE, judge, plainSpeech, type Judged } from './judge.ts'
 
 const station: Judged = {
-  say: 'Eki wa doko desu ka', text: '駅はどこですか。',
+  lang: 'ja-JP', say: 'Eki wa doko desu ka', text: '駅はどこですか。',
   parts: [{ say: 'eki wa', accept: ['駅', 'えき'] }, { say: 'doko', accept: ['どこ', '何処'] }, { say: 'desu ka', accept: ['ですか'] }],
 }
 const coffee: Judged = {
-  say: 'Ashita, tomodachi to kōhī o nomimasu', text: '明日、友達とコーヒーを飲みます。',
+  lang: 'ja-JP', say: 'Ashita, tomodachi to kōhī o nomimasu', text: '明日、友達とコーヒーを飲みます。',
   parts: [
     { say: 'ashita', accept: ['明日', 'あした'] }, { say: 'tomodachi to', accept: ['友達と', 'ともだちと'] },
     { say: 'kōhī', accept: ['コーヒー', '珈琲'] }, { say: 'nomimasu', accept: ['飲みます', 'のみます'] },
@@ -26,16 +27,16 @@ describe('the same sounds, written differently', () => {
     ['駅は何処ですか', 'with a rare spelling that is listed'],
   ])('accepts %s, %s', (heard) => expect(says(station, heard)).toBe('understood +++ 1'))
   it('makes texts comparable', () => {
-    expect(plainSpeech(' コーヒー、2杯！ ')).toBe('こーひー2杯')
-    expect(plainSpeech('ＯＫ, ¿Qué tal?')).toBe('okquétal')
-    expect(plainSpeech('ァヶヴ')).toBe('ぁゖゔ')
-    expect(plainSpeech('。！ ')).toBe('')
+    expect(plainSpeech(' コーヒー、2杯！ ', 'ja-JP')).toBe('こーひー2杯')
+    expect(plainSpeech('ＯＫ, ¿Qué tal?', 'ja-JP')).toBe('okquétal')
+    expect(plainSpeech('ァヶヴ', 'ja-JP')).toBe('ぁゖゔ')
+    expect(plainSpeech('。！ ', 'ja-JP')).toBe('')
   })
   it('keeps long and short vowels, and doubled letters, apart', () => {
-    const beer: Judged = { say: 'bīru', text: 'ビール' }
+    const beer: Judged = { lang: 'ja-JP', say: 'bīru', text: 'ビール' }
     expect(says(beer, 'びーる')).toBe('understood + 1')
     expect(says(beer, 'ビル')).toBe('other - 0')
-    expect(says({ say: 'kitte', text: '切手', parts: [{ say: 'kitte', accept: ['切手', 'きって'] }] }, 'きて')).toBe('other - 0')
+    expect(says({ lang: 'ja-JP', say: 'kitte', text: '切手', parts: [{ say: 'kitte', accept: ['切手', 'きって'] }] }, 'きて')).toBe('other - 0')
   })
 })
 
@@ -55,15 +56,15 @@ describe('what is wrong', () => {
     expect(says(station, '', '  ')).toBe('other --- 0')
   })
   it('never counts a spelling that is only a sign', () => {
-    expect(says({ say: 'x', text: '。' }, '駅', '')).toBe('other - 0')
+    expect(says({ lang: 'ja-JP', say: 'x', text: '。' }, '駅', '')).toBe('other - 0')
   })
   it('does not use the same sounds for two parts', () => {
-    const twice: Judged = { say: 'dōmo dōmo', text: 'どうもどうも', parts: [{ say: 'dōmo', accept: ['どうも'] }, { say: 'dōmo', accept: ['どうも'] }] }
+    const twice: Judged = { lang: 'ja-JP', say: 'dōmo dōmo', text: 'どうもどうも', parts: [{ say: 'dōmo', accept: ['どうも'] }, { say: 'dōmo', accept: ['どうも'] }] }
     expect(says(twice, 'どうもどうも')).toBe('understood ++ 1')
     expect(says(twice, 'どうも')).toBe('partly +- 1')
   })
   it('finds the most parts when one spelling is inside another', () => {
-    const phrase: Judged = { say: 'a b', text: 'ababc', parts: [{ say: 'a', accept: ['abab', 'ab'] }, { say: 'b', accept: ['abc'] }] }
+    const phrase: Judged = { lang: 'ja-JP', say: 'a b', text: 'ababc', parts: [{ say: 'a', accept: ['abab', 'ab'] }, { say: 'b', accept: ['abc'] }] }
     expect(says(phrase, 'ababc')).toBe('understood ++ 1')
   })
 })
@@ -87,7 +88,7 @@ describe('the order of the parts', () => {
 })
 
 describe('extra speech', () => {
-  const yes: Judged = { say: 'abcdefghij', text: 'abcdefghij' }
+  const yes: Judged = { lang: 'en', say: 'abcdefghij', text: 'abcdefghij' }
   it('may be 30% of the phrase, and no more', () => {
     expect(JUDGE).toEqual({ guesses: 3, extra: 0.3 })
     expect(says(yes, 'abcdefghij123')).toBe('understood + 1')
@@ -95,7 +96,7 @@ describe('extra speech', () => {
     expect(says(yes, 'abcdefghij1234')).toBe('partly + 1')
   })
   it('allows what the phrase itself has besides its parts', () => {
-    const loose: Judged = { say: 'x', text: 'ab123cd456', parts: [{ say: 'a', accept: ['ab'] }, { say: 'c', accept: ['cd'] }] }
+    const loose: Judged = { lang: 'ja-JP', say: 'x', text: 'ab123cd456', parts: [{ say: 'a', accept: ['ab'] }, { say: 'c', accept: ['cd'] }] }
     expect(says(loose, 'ab123cd456789')).toBe('understood ++ 1')
     expect(says(loose, 'ab123cd4567890')).toBe('partly ++ 1')
   })
@@ -108,7 +109,7 @@ describe('extra speech', () => {
 describe('several guesses', () => {
   it('counts the first three and says which one it was', () => {
     expect(says(station, 'x', 'y', '駅はどこですか')).toBe('understood +++ 3')
-    expect(says(station, 'x', 'y', 'z', '駅はどこですか')).toBe('other --- 0')
+    expect(says(station, 'か', 'き', 'く', '駅はどこですか')).toBe('other --- 0')
   })
   it('prefers one that was understood, then the most parts, then the first', () => {
     expect(says(station, '駅はどこですか、すみません、ありがとう', '駅はどこですか')).toBe('understood +++ 2')
@@ -119,7 +120,7 @@ describe('several guesses', () => {
 
 describe('what else was heard', () => {
   const drink: Judged = {
-    say: 'nomimasu', text: '飲みます', parts: [{ say: 'nomimasu', accept: ['飲みます'] }],
+    lang: 'ja-JP', say: 'nomimasu', text: '飲みます', parts: [{ say: 'nomimasu', accept: ['飲みます'] }],
     mixUps: [{ say: 'ka (a question)', accept: ['か'] }, { say: 'karai', accept: ['からい'] }, { say: 'tabemasu', accept: ['食べます', 'たべます'] }],
   }
   it('names a small ending that still passes', () => {
@@ -146,7 +147,54 @@ describe('what else was heard', () => {
 })
 
 it('works for a language with spaces', () => {
-  const hola: Judged = { say: '¿Dónde está la estación?', text: '¿Dónde está la estación?', parts: [{ say: 'dónde está', accept: ['dónde está'] }, { say: 'la estación', accept: ['la estación'] }] }
+  const hola: Judged = { lang: 'es-ES', say: '¿Dónde está la estación?', text: '¿Dónde está la estación?', parts: [{ say: 'dónde está', accept: ['dónde está'] }, { say: 'la estación', accept: ['la estación'] }] }
   expect(says(hola, 'dónde está la estación')).toBe('understood ++ 1')
   expect(says(hola, 'Dónde está la playa')).toBe('partly +- 1')
+})
+
+describe('the first seven tries on a phone, with one guess each', () => {
+  const [hello, water, thanks] = trial.phrases as unknown as [Judged, Judged, Judged]
+  const others = [hello, water, thanks]
+  const tried = (phrase: Judged, heard: string) => short(judge(phrase, [heard], others.filter((other) => other !== phrase)))
+  it.each([
+    [1, hello, 'こんにちは', 'understood + 1'],
+    [2, water, 'お水ください', 'understood ++ 1'],
+    [3, thanks, 'ありがとうございます', 'understood ++ 1'],
+    // Said wrong on purpose. づ sounds like ず, so the water was heard.
+    [4, water, 'おみづき さえ', 'partly +- 1'],
+    [5, water, 'I need you a CRAY why', 'unclear -- 0'],
+    [6, thanks, '水ください', 'other -- kudasai 0'],
+    [7, thanks, 'ありがとうございます', 'understood ++ 1'],
+  ])('%i', (_, phrase, heard, verdict) => expect(tried(phrase, heard)).toBe(verdict))
+})
+
+describe('letters with the same sound', () => {
+  it('are the same in their language only', () => {
+    expect(plainSpeech('つづく ハナヂ', 'ja')).toBe(plainSpeech('つずく はなじ', 'ja'))
+    expect(plainSpeech('つづく', 'ja')).not.toBe(plainSpeech('つすく', 'ja'))
+    expect(plainSpeech('づ カ', 'es-ES')).toBe('づカ')
+  })
+})
+
+describe('an answer in another script', () => {
+  const kinds = (lang: string, text: string, ...guesses: string[]) => judge({ lang, say: 'x', text }, guesses).kind
+  it('is unclear, not wrong', () => {
+    expect(kinds('ja-JP', '水', 'me zoo')).toBe('unclear')
+    expect(kinds('ru', 'вода', 'vodka')).toBe('unclear')
+    expect(kinds('es-ES', 'agua', '水')).toBe('unclear')
+    expect(kinds('ko-KR', '물', 'mool')).toBe('unclear')
+  })
+  it('needs letters, and none of the language', () => {
+    expect(kinds('ja-JP', '水', '123')).toBe('other')
+    expect(kinds('ja-JP', '水', 'OK です')).toBe('other')
+    expect(kinds('ko-KR', '물', '水')).toBe('other')
+    expect(kinds('es-ES', 'agua', 'water')).toBe('other')
+    expect(kinds('xx', 'agua', '水')).toBe('other')
+  })
+  it('counts when an author listed it, and gives way to any better guess', () => {
+    expect(judge({ lang: 'ja-JP', say: 'OK', text: 'オッケー', parts: [{ say: 'OK', accept: ['オッケー', 'OK'] }] }, ['ok']).kind).toBe('understood')
+    expect(judge({ lang: 'ja-JP', say: 'mizu', text: '水', mixUps: [{ say: 'tea', accept: ['tea'] }] }, ['tea'])).toMatchObject({ kind: 'other', also: ['tea'] })
+    expect(kinds('ja-JP', '水', 'me zoo', '猫')).toBe('other')
+    expect(kinds('ja-JP', '水', 'me zoo', '水')).toBe('understood')
+  })
 })

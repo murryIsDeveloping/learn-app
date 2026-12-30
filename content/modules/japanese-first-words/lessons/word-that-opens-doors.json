@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "word-that-opens-doors",
+  "kind": "lesson",
+  "title": "The word that opens doors",
+  "goal": "Get someone's attention, and know what their answer means.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "how-it-works",
+      "type": "concept",
+      "title": "Ears first",
+      "body": "Each phrase comes the same way: you meet it, you recognise it, then you use it. You never have to read Japanese script, and you can skip speaking any time. The voices are computer-made and speak standard Tokyo Japanese.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "meet",
+            "label": "Meet it",
+            "icon": "👋"
+          },
+          {
+            "id": "hear",
+            "label": "Hear it",
+            "icon": "👂"
+          },
+          {
+            "id": "use",
+            "label": "Use it",
+            "icon": "🗣️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "meet",
+            "to": "hear",
+            "label": "then"
+          },
+          {
+            "from": "hear",
+            "to": "use",
+            "label": "then"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meet-sumimasen",
+      "type": "concept",
+      "phrase": "excuse-me",
+      "title": "One word, two jobs",
+      "body": "Call a waiter with it, stop a stranger with it, squeeze past people with it. It also says sorry when you bump into someone."
+    },
+    {
+      "id": "say-sumimasen",
+      "type": "say",
+      "phrase": "excuse-me",
+      "mode": "repeat",
+      "listenFor": "Five even beats: *su-mi-ma-se-n*. The last *n* gets a beat of its own."
+    },
+    {
+      "id": "meet-hai",
+      "type": "concept",
+      "phrase": "yes",
+      "title": "Yes, or just: go on",
+      "body": "*Hai* answers a question with yes. People also say it to show that they are listening. Then it does not mean that they agree.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "After a question",
+          "tone": "info",
+          "lines": [
+            "Is this your bag?",
+            "*Hai*: yes, it is"
+          ]
+        },
+        "right": {
+          "title": "After your call",
+          "tone": "neutral",
+          "lines": [
+            "*Sumimasen!*",
+            "*Hai*: I'm listening"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-hai",
+      "type": "choice",
+      "phrase": "yes",
+      "prompt": "Which one did you hear?",
+      "options": [
+        {
+          "id": "excuse",
+          "text": "Excuse me",
+          "correct": false,
+          "feedback": "That one is much longer: *su-mi-ma-se-n*."
+        },
+        {
+          "id": "yes",
+          "text": "Yes",
+          "correct": true
+        }
+      ],
+      "explanation": "*Hai* is short and sounds close to the English word \"high\"."
+    },
+    {
+      "id": "which-word",
+      "type": "swipe",
+      "prompt": "Which word do you need?",
+      "leftLabel": "Sumimasen",
+      "rightLabel": "Hai",
+      "cards": [
+        {
+          "id": "waiter",
+          "text": "You want the waiter to come over",
+          "side": "left"
+        },
+        {
+          "id": "ready",
+          "text": "The waiter asks if you are ready. You are",
+          "side": "right"
+        },
+        {
+          "id": "foot",
+          "text": "You step on someone's foot",
+          "side": "left"
+        },
+        {
+          "id": "name",
+          "text": "The doctor calls your name",
+          "side": "right"
+        },
+        {
+          "id": "past",
+          "text": "You need to get past people on a train",
+          "side": "left"
+        },
+        {
+          "id": "seat",
+          "text": "Someone asks if this is your seat. It is",
+          "side": "right"
+        }
+      ],
+      "explanation": "*Sumimasen* starts things: you need something, or you are sorry. *Hai* answers: yes, or here I am."
+    },
+    {
+      "id": "waiter-answers",
+      "type": "choice",
+      "phrase": "yes",
+      "prompt": "You call the waiter with *sumimasen*. She turns around and says this. What does she mean?",
+      "options": [
+        {
+          "id": "listening",
+          "text": "I'm listening, go ahead",
+          "correct": true
+        },
+        {
+          "id": "agree",
+          "text": "Yes, I agree with you",
+          "correct": false,
+          "feedback": "You have not said anything yet that she could agree with."
+        },
+        {
+          "id": "sorry",
+          "text": "Sorry, I'm busy",
+          "correct": false,
+          "feedback": "That would not be *hai*. She is ready for you."
+        }
+      ],
+      "explanation": "You called, she answered. Now it is your turn to say what you want."
+    },
+    {
+      "id": "your-stop",
+      "type": "blank",
+      "phrase": "excuse-me",
+      "prompt": "A full train. This is your stop, and a man is standing in front of the door. What do you say to him?",
+      "template": "{{1}}!",
+      "answers": [
+        "Sumimasen"
+      ],
+      "distractors": [
+        "Hai"
+      ],
+      "code": false,
+      "explanation": "One word is enough. People hear it and make room."
+    },
+    {
+      "id": "call-waiter",
+      "type": "say",
+      "phrase": "excuse-me",
+      "mode": "recall",
+      "situation": "A busy café. The waiter is looking the other way, and you would like to order.",
+      "listenFor": "All five beats, and loud enough to cross a room."
+    }
+  ],
+  "takeaway": "*Sumimasen* gets you attention. A *hai* that comes back means: go ahead."
+}

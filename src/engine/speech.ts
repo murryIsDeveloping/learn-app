@@ -1,5 +1,6 @@
-/** Rules for build steps. How speech is judged is in judge.ts. */
-import type { StepOf } from '../content/schema.ts'
+/** Rules for build and scene steps. How speech is judged is in judge.ts. */
+import type { GradedStep, StepOf } from '../content/schema.ts'
+import { createRng, hashString } from './random.ts'
 
 /** Every tile on screen: those of the answer, plus the ones that do not belong. */
 export const buildTiles = (step: Pick<StepOf<'build'>, 'answers' | 'distractors'>): string[] => [
@@ -22,4 +23,11 @@ export function closestAnswer(
     (best, answer) => (differences(tiles, answer).length < differences(tiles, best).length ? answer : best),
     answers[0] ?? [],
   )
+}
+
+/** A scene comes back whole in a review, but asks only one of its questions. The same seed asks the same one. */
+export function stepForReview(step: GradedStep, seed: number): GradedStep {
+  if (step.type !== 'scene') return step
+  const pick = Math.floor(createRng(seed + hashString(step.id))() * step.questions.length)
+  return { ...step, questions: step.questions.filter((_, index) => index === pick) }
 }

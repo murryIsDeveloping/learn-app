@@ -2,6 +2,7 @@
  * Decides whether a speech service understood a phrase. The service writes what it heard in the normal
  * script of the language, and may write the same sounds in several ways, so authors list the spellings.
  */
+import { foldLetters, isOtherScript } from '../content/languages.ts'
 import type { Phrase } from '../content/schema.ts'
 
 /** Starting values. Change them here, after trying them with real speech. */
@@ -12,7 +13,8 @@ export const JUDGE = {
   extra: 0.3,
 } as const
 
-export type VerdictKind = 'understood' | 'partly' | 'other'
+/** `unclear`: the answer is not even in the script of the language, so it says nothing about what was said. */
+export type VerdictKind = 'understood' | 'partly' | 'other' | 'unclear'
 
 export interface HeardPart {
   /** In the learner's letters. */
@@ -30,21 +32,17 @@ export interface Verdict {
   guess: number
 }
 
-export type Judged = Pick<Phrase, 'say' | 'text' | 'parts' | 'orders' | 'mixUps'>
+export type Judged = Pick<Phrase, 'lang' | 'say' | 'text' | 'parts' | 'orders' | 'mixUps'>
 interface Known {
   say: string
   accept: readonly string[]
 }
 
-/** Two texts that are the same after this sound the same: width, case, spaces, signs and the two kinds of kana. */
-export const plainSpeech = (text: string): string =>
-  text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\s\p{P}\p{S}]/gu, '')
-    .replace(/[\u30a1-\u30f6]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60))
+/** Two texts that are the same after this sound the same: width, case, spaces, signs, and letters that share a sound in the language. */
+export const plainSpeech = (text: string, lang: string): string =>
+  foldLetters(text.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, ''), lang)
 
-const formsOf = ({ accept }: Known): string[] => accept.map(plainSpeech).filter((form) => form !== '')
+const formsOf = ({ accept }: Known, lang: string): string[] => accept.map((form) => plainSpeech(form, lang)).filter((form) => form !== '')
 
 interface Match {
   /** Which parts were found. */
@@ -89,8 +87,8 @@ function gaps(text: string, spans: Match['spans']): string[] {
 }
 
 /** The known words in these pieces of text, from left to right, the longest first. */
-function wordsIn(pieces: readonly string[], known: readonly Known[]): string[] {
-  const forms = known.flatMap((word) => formsOf(word).map((form) => ({ form, say: word.say }))).toSorted((a, b) => b.form.length - a.form.length)
+function wordsIn(pieces: readonly string[], known: readonly Known[], lang: string): string[] {
+  const forms = known.flatMap((word) => formsOf(word, lang).map((form) => ({ form, say: word.say }))).toSorted((a, b) => b.form.length - a.form.length)
   return pieces.flatMap((piece) => {
     const words: string[] = []
     let position = 0
@@ -112,31 +110,33 @@ export const partsOf = (phrase: Pick<Judged, 'say' | 'text' | 'parts'>): readonl
  */
 export function judge(phrase: Judged, guesses: readonly string[], others: readonly Judged[] = [], limits: { guesses: number; extra: number } = JUDGE): Verdict {
   const parts = partsOf(phrase)
-  const forms = parts.map(formsOf)
+  const forms = parts.map((part) => formsOf(part, phrase.lang))
   const orders = [parts.map((_, index) => index), ...(phrase.orders ?? []).map((order) => order.map((place) => place - 1))]
   const bestMatch = (heard: string) =>
     orders
       .map((order) => matchInOrder(heard, forms, order))
       .reduce((best, match) => (match.found.length > best.found.length || (match.found.length === best.found.length && match.length > best.length) ? match : best))
 
-  const text = plainSpeech(phrase.text)
+  const text = plainSpeech(phrase.text, phrase.lang)
   // What the phrase itself has besides its parts, such as small words that may be left out.
   const allowed = text.length - bestMatch(text).length + limits.extra * text.length
 
   const verdicts = guesses.slice(0, limits.guesses).map((guess, index) => {
-    const heard = plainSpeech(guess)
+    const heard = plainSpeech(guess, phrase.lang)
     const { found, spans, length } = bestMatch(heard)
-    const kind: VerdictKind = found.length === 0 ? 'other' : found.length === parts.length && heard.length - length <= allowed ? 'understood' : 'partly'
+    const matched: VerdictKind = found.length === 0 ? 'other' : found.length === parts.length && heard.length - length <= allowed ? 'understood' : 'partly'
     // An understood phrase only names what the author warned about. The rest would be noise.
-    const words = [...(phrase.mixUps ?? []), ...(kind === 'understood' ? [] : others.flatMap(partsOf))]
+    const words = [...(phrase.mixUps ?? []), ...(matched === 'understood' ? [] : others.flatMap(partsOf))]
+    const also = wordsIn(gaps(heard, [...spans].sort(([a], [b]) => a - b)), words, phrase.lang)
+    const kind: VerdictKind = matched === 'other' && also.length === 0 && isOtherScript(heard, phrase.lang) ? 'unclear' : matched
     return {
       kind,
       parts: parts.map(({ say }, part) => ({ say, isHeard: found.includes(part) })),
-      also: wordsIn(gaps(heard, [...spans].sort(([a], [b]) => a - b)), words),
+      also,
       guess: found.length === 0 ? 0 : index + 1,
     }
   })
-  const rank = ({ kind, parts: heard }: Verdict) => (kind === 'understood' ? Infinity : heard.filter(({ isHeard }) => isHeard).length)
+  const rank = ({ kind, parts: heard }: Verdict) => (kind === 'understood' ? Infinity : kind === 'unclear' ? -1 : heard.filter(({ isHeard }) => isHeard).length)
   return verdicts.reduce<Verdict>(
     (best, verdict) => (rank(verdict) > rank(best) ? verdict : best),
     verdicts[0] ?? { kind: 'other', parts: parts.map(({ say }) => ({ say, isHeard: false })), also: [], guess: 0 },

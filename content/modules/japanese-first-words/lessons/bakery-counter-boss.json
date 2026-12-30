@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "id": "bakery-counter-boss",
+  "kind": "boss",
+  "title": "The bakery counter",
+  "goal": "Buy the thing you can only point at, and follow what happens at the door.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "get-attention",
+      "type": "say",
+      "phrase": "excuse-me",
+      "mode": "recall",
+      "situation": "A small bakery in Yokohama. The baker is filling a shelf, with her back to you."
+    },
+    {
+      "id": "she-turns",
+      "type": "choice",
+      "phrase": "yes",
+      "prompt": "She turns around and says this. What do you do now?",
+      "options": [
+        {
+          "id": "wait",
+          "text": "Wait, she is busy",
+          "correct": false,
+          "feedback": "She said *hai*. She is ready for you."
+        },
+        {
+          "id": "ask",
+          "text": "Tell her what you want",
+          "correct": true
+        },
+        {
+          "id": "pay",
+          "text": "Pay, she agreed",
+          "correct": false,
+          "feedback": "You have not asked for anything yet."
+        }
+      ],
+      "explanation": "After your call, *hai* means \"I'm listening\". The next line is yours.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "you",
+            "label": "You",
+            "icon": "🧍"
+          },
+          {
+            "id": "baker",
+            "label": "Baker",
+            "icon": "👩‍🍳"
+          }
+        ],
+        "edges": [
+          {
+            "from": "you",
+            "to": "baker",
+            "label": "Sumimasen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask-for-it",
+      "type": "say",
+      "phrase": "this-please",
+      "mode": "recall",
+      "situation": "The bun you want is right in front of you. You have no idea what it is called."
+    },
+    {
+      "id": "confirm-it",
+      "type": "say",
+      "phrase": "yes-please",
+      "mode": "recall",
+      "replyTo": "is-it-this",
+      "situation": "She holds the tongs over a bun and looks at you. It is the one you want."
+    },
+    {
+      "id": "coins",
+      "type": "build",
+      "phrase": "are-you-ok",
+      "prompt": "You drop your change, and it rolls everywhere. What does the man behind you ask?",
+      "answers": [
+        [
+          "Are you",
+          "all right?"
+        ]
+      ],
+      "distractors": [
+        "Is it",
+        "this one?"
+      ],
+      "explanation": "Both questions in this shop end in *desu ka?* The word in front decides: *kore* or *daijōbu*."
+    },
+    {
+      "id": "answer-coins",
+      "type": "say",
+      "phrase": "yes-im-fine",
+      "mode": "recall",
+      "replyTo": "are-you-ok",
+      "situation": "The man behind you looks worried. You have all your coins back, and nothing hurts except your pride."
+    },
+    {
+      "id": "right-for-her",
+      "type": "swipe",
+      "prompt": "You talk to the baker. Does this line fit?",
+      "leftLabel": "Not here",
+      "rightLabel": "Fits",
+      "cards": [
+        {
+          "id": "bag",
+          "text": "She offers a bag, you don't want it: *Daijōbu desu*",
+          "side": "right"
+        },
+        {
+          "id": "want",
+          "text": "You want a second bun: *Daijōbu desu*",
+          "side": "left"
+        },
+        {
+          "id": "yeah",
+          "text": "She asks if it is this one: *Un*",
+          "side": "left"
+        },
+        {
+          "id": "thanks",
+          "text": "She hands you the bun: *Arigatō gozaimasu*",
+          "side": "right"
+        },
+        {
+          "id": "again",
+          "text": "She has turned away, you need her again: *Sumimasen*",
+          "side": "right"
+        },
+        {
+          "id": "please",
+          "text": "You hold the door for her: *Onegai shimasu*",
+          "side": "left"
+        }
+      ],
+      "explanation": "*Daijōbu desu* turns things down. *Un* is for friends. *Onegai shimasu* asks for something and does not offer it.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "You call",
+            "detail": "She listens",
+            "icon": "👋"
+          },
+          {
+            "label": "You point",
+            "detail": "She checks",
+            "icon": "🥐"
+          },
+          {
+            "label": "Coins fall",
+            "detail": "A man asks, you answer",
+            "icon": "🪙"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thank-her",
+      "type": "say",
+      "phrase": "thank-you",
+      "mode": "recall",
+      "situation": "She hands you a warm paper bag and your change."
+    },
+    {
+      "id": "at-the-door",
+      "type": "scene",
+      "setting": "You are at the door. Behind you something hits the floor, and two people talk.",
+      "people": [
+        {
+          "id": "first",
+          "name": "First voice",
+          "icon": "👩"
+        },
+        {
+          "id": "second",
+          "name": "Second voice",
+          "icon": "👨"
+        }
+      ],
+      "lines": [
+        {
+          "who": "first",
+          "phrase": "ok-friends",
+          "voice": "f2"
+        },
+        {
+          "who": "second",
+          "phrase": "yeah-ok-thanks",
+          "voice": "m1"
+        }
+      ],
+      "allowSlow": true,
+      "questions": [
+        {
+          "id": "who",
+          "prompt": "Who are these two, most likely?",
+          "evidence": 1,
+          "options": [
+            {
+              "id": "staff",
+              "text": "The baker and a customer",
+              "correct": false,
+              "feedback": "Staff would keep the polite ending."
+            },
+            {
+              "id": "friends",
+              "text": "Friends",
+              "correct": true
+            },
+            {
+              "id": "strangers",
+              "text": "Strangers who bumped into each other",
+              "correct": false,
+              "feedback": "Then you would expect *desu ka?* at the end."
+            }
+          ],
+          "explanation": "*Daijōbu?* without *desu ka*: people who know each other."
+        },
+        {
+          "id": "what",
+          "prompt": "How is the second one?",
+          "evidence": 2,
+          "options": [
+            {
+              "id": "hurt",
+              "text": "Hurt, asking for help",
+              "correct": false,
+              "feedback": "You would expect *onegai shimasu* then."
+            },
+            {
+              "id": "wants",
+              "text": "Fine, wants a bun",
+              "correct": false,
+              "feedback": "There was no *kore*."
+            },
+            {
+              "id": "fine",
+              "text": "Fine, and thankful",
+              "correct": true
+            }
+          ],
+          "explanation": "*Un, daijōbu. Arigatō.* Yeah, I'm OK, thanks."
+        }
+      ]
+    },
+    {
+      "id": "last-answer",
+      "type": "choice",
+      "phrase": "are-you-ok",
+      "prompt": "You step outside and walk straight into a man with an umbrella. He says this to you. Which answer fits best?",
+      "options": [
+        {
+          "id": "friends",
+          "text": "Un, daijōbu",
+          "correct": false,
+          "feedback": "The meaning is right, but he spoke politely. This is how friends answer."
+        },
+        {
+          "id": "this",
+          "text": "Hai, onegai shimasu",
+          "correct": false,
+          "feedback": "That says \"yes, please\". You would be asking for something."
+        },
+        {
+          "id": "fine",
+          "text": "Hai, daijōbu desu",
+          "correct": true
+        },
+        {
+          "id": "ask",
+          "text": "Kore, onegai shimasu",
+          "correct": false,
+          "feedback": "You just asked him for his umbrella."
+        }
+      ],
+      "explanation": "He asked politely, so answer politely. You understood a question, chose the words and chose the tone."
+    }
+  ],
+  "takeaway": "Call, point, confirm, thank. Four short lines, and you have your bun."
+}

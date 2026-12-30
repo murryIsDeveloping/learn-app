@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "friends-say-less",
+  "kind": "lesson",
+  "title": "Anime ear: friends say less",
+  "goal": "Hear whether people are friends or strangers.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "warm-up",
+      "type": "say",
+      "phrase": "this-please",
+      "mode": "recall",
+      "situation": "A ticket machine has beaten you. At the counter there is a picture of the pass you want. You point at it."
+    },
+    {
+      "id": "meet-thanks-friends",
+      "type": "concept",
+      "phrase": "thanks-friends",
+      "title": "The polite half falls off",
+      "body": "You will hear this a lot in anime. It is the long thank-you with its end cut off. With staff and strangers, stay with the long one.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "To anyone",
+          "tone": "info",
+          "lines": [
+            "*Arigatō gozaimasu*"
+          ]
+        },
+        "right": {
+          "title": "To friends",
+          "tone": "neutral",
+          "lines": [
+            "*Arigatō*"
+          ]
+        }
+      }
+    },
+    {
+      "id": "meet-ok-friends",
+      "type": "concept",
+      "phrase": "ok-friends",
+      "title": "No ka, but still a question",
+      "body": "Between friends *desu ka* disappears. The voice goes up at the end, and that does the asking.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "To anyone",
+          "tone": "info",
+          "lines": [
+            "*Daijōbu desu ka?*"
+          ]
+        },
+        "right": {
+          "title": "To friends",
+          "tone": "neutral",
+          "lines": [
+            "*Daijōbu?*"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-ok",
+      "type": "choice",
+      "phrase": "ok-friends",
+      "prompt": "A boy drops his tray. His friend turns around. What does the friend say?",
+      "options": [
+        {
+          "id": "ok",
+          "text": "You OK?",
+          "correct": true
+        },
+        {
+          "id": "thanks",
+          "text": "Thanks!",
+          "correct": false,
+          "feedback": "That would be *arigatō*."
+        },
+        {
+          "id": "this",
+          "text": "This one?",
+          "correct": false,
+          "feedback": "That would have *kore* in it."
+        }
+      ],
+      "explanation": "One word, and a rising voice. The polite ending is gone."
+    },
+    {
+      "id": "meet-un",
+      "type": "concept",
+      "phrase": "yeah",
+      "title": "Barely a word",
+      "body": "The *hai* of friends. The mouth hardly opens: it is close to a hummed *mm*. Easy to miss, so listen for it right after a question.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "ask",
+            "label": "Daijōbu?",
+            "icon": "🙋"
+          },
+          {
+            "id": "answer",
+            "label": "Un",
+            "icon": "🙂"
+          }
+        ],
+        "edges": [
+          {
+            "from": "ask",
+            "to": "answer",
+            "label": "yeah"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-or-strangers",
+      "type": "swipe",
+      "prompt": "Who talks like this?",
+      "leftLabel": "Friends",
+      "rightLabel": "Strangers",
+      "cards": [
+        {
+          "id": "thanks-long",
+          "text": "*Arigatō gozaimasu*",
+          "side": "right"
+        },
+        {
+          "id": "ok-short",
+          "text": "*Daijōbu?*",
+          "side": "left"
+        },
+        {
+          "id": "yeah",
+          "text": "*Un*",
+          "side": "left"
+        },
+        {
+          "id": "ok-long",
+          "text": "*Daijōbu desu ka?*",
+          "side": "right"
+        },
+        {
+          "id": "thanks-short",
+          "text": "*Arigatō*",
+          "side": "left"
+        },
+        {
+          "id": "this-long",
+          "text": "*Kore desu ka?*",
+          "side": "right"
+        }
+      ],
+      "explanation": "Listen to the end. *Gozaimasu*, *desu* and *desu ka* keep a polite distance. Without them, people are usually close."
+    },
+    {
+      "id": "same-meaning",
+      "type": "match",
+      "prompt": "Match what a friend says to the polite version.",
+      "pairs": [
+        {
+          "id": "yes",
+          "left": "*Un*",
+          "right": "*Hai*"
+        },
+        {
+          "id": "ok",
+          "left": "*Daijōbu?*",
+          "right": "*Daijōbu desu ka?*"
+        },
+        {
+          "id": "thanks",
+          "left": "*Arigatō*",
+          "right": "*Arigatō gozaimasu*"
+        }
+      ],
+      "explanation": "Two of them only lose their ending. *Un* is the odd one: a different word for the same yes."
+    },
+    {
+      "id": "build-answer",
+      "type": "build",
+      "phrase": "yeah-ok-thanks",
+      "prompt": "The boy with the tray answers his friend. What does he say?",
+      "answers": [
+        [
+          "Yeah,",
+          "I'm OK.",
+          "Thanks!"
+        ]
+      ],
+      "distractors": [
+        "Excuse me,",
+        "this one"
+      ],
+      "explanation": "*Un*, then *daijōbu*, then *arigatō*. This time *daijōbu* does not rise, so it tells and does not ask."
+    },
+    {
+      "id": "glove",
+      "type": "choice",
+      "prompt": "A stranger on the train hands you the glove you dropped. What do you say?",
+      "options": [
+        {
+          "id": "short",
+          "text": "Arigatō",
+          "correct": false,
+          "feedback": "She would understand. To a stranger it can sound too familiar."
+        },
+        {
+          "id": "yeah",
+          "text": "Un",
+          "correct": false,
+          "feedback": "That is \"yeah\", and only for people you know well."
+        },
+        {
+          "id": "long",
+          "text": "Arigatō gozaimasu",
+          "correct": true
+        }
+      ],
+      "explanation": "Understand the short forms, say the long ones. The polite form is safe with anyone."
+    }
+  ],
+  "takeaway": "Short endings: friends. *Desu* and *gozaimasu*: polite. Understand both, say the polite one."
+}

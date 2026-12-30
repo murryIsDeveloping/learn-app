@@ -130,8 +130,8 @@ export function checkVariety(lesson: Lesson): LessonFinding[] {
       fix: 'turn some questions into another type, e.g. swipe, blank, match, spot or simulate',
     })
   }
-  // Meeting a phrase by ear, with its meaning and parts, explains more than a picture of it would.
-  if (countVisuals(lesson.steps) === 0 && !lesson.steps.some((step) => step.type === 'concept' && step.phrase !== undefined)) {
+  // Meeting a phrase by ear, with its meaning and parts, explains more than a picture of it would, and a scene shows its people.
+  if (countVisuals(lesson.steps) === 0 && !lesson.steps.some((step) => step.type === 'scene' || (step.type === 'concept' && step.phrase !== undefined))) {
     findings.push({
       severity,
       problem: 'has no visual',
@@ -164,7 +164,13 @@ const COMFORTABLE = {
 function stepTexts(step: Step): { field: string; text: string; limit: number }[] {
   const texts: { field: string; text: string; limit: number }[] = []
   const add = (field: string, text: string, limit: number) => texts.push({ field, text, limit })
-  if (isGraded(step)) add('prompt', step.prompt, COMFORTABLE.prompt)
+  if ('prompt' in step) add('prompt', step.prompt, COMFORTABLE.prompt)
+  if (step.type === 'scene') {
+    step.questions.forEach((question, q) => {
+      add(`questions[${q}].prompt`, question.prompt, COMFORTABLE.prompt)
+      question.options.forEach((option, i) => add(`questions[${q}].options[${i}].text`, option.text, COMFORTABLE.option))
+    })
+  }
   if (step.type === 'choice' || step.type === 'multi') {
     step.options.forEach((option, i) => add(`options[${i}].text`, option.text, COMFORTABLE.option))
   }
@@ -259,11 +265,21 @@ export function findAnswerPlace(text: string, type: GradedStep['type']): string 
 
 export function checkPositionReferences(lesson: Lesson): LessonFinding[] {
   return lesson.steps.filter(isGraded).flatMap((step) => {
-    const texts: [string, string | undefined][] = [
-      ['prompt', step.prompt],
-      ['explanation', step.explanation],
-      ['hint', step.hint],
-    ]
+    const texts: [string, string | undefined][] =
+      step.type === 'scene'
+        ? step.questions.flatMap((question, q): [string, string | undefined][] => [
+            [`questions[${q}].prompt`, question.prompt],
+            [`questions[${q}].explanation`, question.explanation],
+            ...question.options.flatMap((option, i): [string, string | undefined][] => [
+              [`questions[${q}].options[${i}].text`, option.text],
+              [`questions[${q}].options[${i}].feedback`, option.feedback],
+            ]),
+          ])
+        : [
+            ['prompt', step.prompt],
+            ['explanation', step.explanation],
+            ['hint', step.hint],
+          ]
     if (step.type === 'choice' || step.type === 'multi') {
       step.options.forEach((option, i) => texts.push([`options[${i}].text`, option.text]))
     }
@@ -279,7 +295,7 @@ export function checkPositionReferences(lesson: Lesson): LessonFinding[] {
     }
     return texts.flatMap(([field, text]) => {
       if (text === undefined) return []
-      const isAfterAnswer = field === 'explanation' || field.endsWith('feedback')
+      const isAfterAnswer = /(?:explanation|feedback)$/.test(field)
       const reference = findPositionReference(text) ?? (isAfterAnswer ? findAnswerPlace(text, step.type) : null)
       if (!reference) return []
       return [
@@ -370,9 +386,11 @@ export function lengthTell(step: Pick<StepOf<'choice'>, 'options'>): 'longest' |
 /** Warns when picking the longest or the shortest option is a good way to guess. */
 export function checkLengthTells(lessons: readonly Lesson[]): Pick<Finding, 'problem' | 'fix'>[] {
   const choices = lessons.flatMap((lesson) =>
-    lesson.steps
-      .filter((step) => step.type === 'choice')
-      .map((step) => ({ name: `${lesson.id}/${step.id}`, tell: lengthTell(step) })),
+    lesson.steps.flatMap((step) => {
+      const name = `${lesson.id}/${step.id}`
+      if (step.type === 'choice') return [{ name, tell: lengthTell(step) }]
+      return step.type === 'scene' ? step.questions.map((question) => ({ name: `${name}/${question.id}`, tell: lengthTell(question) })) : []
+    }),
   )
   if (choices.length < LENGTH_TELL_MIN_STEPS) return []
   return (['longest', 'shortest'] as const).flatMap((tell) => {

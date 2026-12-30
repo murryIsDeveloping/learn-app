@@ -76,20 +76,67 @@ export function recordingsOf(phrase: Pick<Phrase, 'audio' | 'slow' | 'voices'>):
   })
 }
 
+/** Before a line of a scene that has no `pauseMs`. */
+export const LINE_PAUSE_MS = 300
+
+/** A scene names the voice, so within a phrase each name stands for one recording. */
+export function checkVoiceNames(phrase: { voice?: string | undefined; voices?: readonly { voice?: string | undefined }[] | undefined }): Problem[] {
+  const names = [phrase.voice, ...(phrase.voices ?? []).map(({ voice }) => voice)]
+  return names.flatMap((name, index) =>
+    name === undefined || names.indexOf(name) === index
+      ? []
+      : [{ path: ['voices', index - 1, 'voice'], problem: `"${name}" is the name of an earlier voice of this phrase`, fix: 'give every voice its own name, and the same person the same name in all phrases' }],
+  )
+}
+
+/** Everyone in a scene speaks, with one voice that is only theirs, and every question has a line that answers it. */
+export function checkScene(step: {
+  people: readonly { id: string }[]
+  lines: readonly { who: string; voice: string }[]
+  questions: readonly { evidence: number }[]
+}): Problem[] {
+  const problems: Problem[] = []
+  const people = step.people.map(({ id }) => id)
+  const voices = new Map<string, string>()
+  step.lines.forEach(({ who, voice }, index) => {
+    if (!people.includes(who)) {
+      problems.push({ path: ['lines', index, 'who'], problem: `there is no "${who}" in "people"`, fix: `use one of: ${people.join(', ')}` })
+      return
+    }
+    const own = voices.get(who)
+    if (own === undefined) {
+      const other = [...voices].find(([, taken]) => taken === voice)?.[0]
+      if (other !== undefined) problems.push({ path: ['lines', index, 'voice'], problem: `"${voice}" is already the voice of "${other}"`, fix: 'give every person a voice of their own' })
+      voices.set(who, voice)
+    } else if (own !== voice) {
+      problems.push({ path: ['lines', index, 'voice'], problem: `"${who}" spoke with the voice "${own}" before`, fix: 'keep one voice for each person' })
+    }
+  })
+  people.forEach((id, index) => {
+    if (!voices.has(id)) problems.push({ path: ['people', index], problem: `"${id}" never speaks`, fix: 'give them a line, or remove them' })
+  })
+  step.questions.forEach(({ evidence }, index) => {
+    if (evidence > step.lines.length) problems.push({ path: ['questions', index, 'evidence'], problem: `is ${evidence}, but there are ${step.lines.length} lines`, fix: 'use the number of the line that holds the answer, from 1' })
+  })
+  return problems
+}
+
 export interface PhraseUse<S> {
   step: S
-  field: 'phrase' | 'replyTo'
+  /** `phrase`, `replyTo`, or `lines[0].phrase` in a scene. */
+  field: string
   phrase: string
 }
 
 /** Every phrase that a step plays or asks for. The line to answer comes before the answer. */
-export function phraseUses<S extends { id: string; type: string; phrase?: string | undefined; replyTo?: string | undefined }>(
+export function phraseUses<S extends { id: string; type: string; phrase?: string | undefined; replyTo?: string | undefined; lines?: readonly { phrase: string }[] }>(
   steps: readonly S[],
 ): PhraseUse<S>[] {
-  return steps.flatMap((step) =>
-    (['replyTo', 'phrase'] as const).flatMap((field) => {
+  return steps.flatMap((step) => [
+    ...(['replyTo', 'phrase'] as const).flatMap((field) => {
       const phrase = step[field]
       return phrase === undefined ? [] : [{ step, field, phrase }]
     }),
-  )
+    ...(step.lines ?? []).map(({ phrase }, index) => ({ step, field: `lines[${index}].phrase`, phrase })),
+  ])
 }

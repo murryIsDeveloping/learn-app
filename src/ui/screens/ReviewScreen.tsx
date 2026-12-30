@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { catalog } from '../../content/index.ts'
-import { countOnce, dueSteps, finishReview, localDay, pickQuickReview, type Rewards, type Session } from '../../engine/index.ts'
+import { countOnce, dueSteps, finishReview, localDay, pickQuickReview, stepForReview, type Rewards, type Session } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import { readClock, useClock } from '../lib/clock.ts'
 import { navigate } from '../lib/router.ts'
@@ -42,10 +42,11 @@ export function ReviewScreen({
   }, [isImmersive, onImmersive])
 
   const start = async () => {
+    const fresh = newRun(place)
     setStage({ name: 'loading' })
     try {
-      const items = await loadItems(pickQuickReview(due))
-      setStage(items.length === 0 ? { name: 'overview' } : { name: 'playing', items, start: newRun(place) })
+      const items = await loadItems(pickQuickReview(due), fresh.seed)
+      setStage(items.length === 0 ? { name: 'overview' } : { name: 'playing', items, start: fresh })
     } catch {
       setStage({ name: 'failed', onRetry: start })
     }
@@ -55,7 +56,7 @@ export function ReviewScreen({
     if (!saved) return setStage({ name: 'overview' })
     setStage({ name: 'loading' })
     try {
-      const items = await loadItems(saved.keys)
+      const items = await loadItems(saved.keys, saved.seed)
       setStage(
         restoreRun('review', items, saved)
           ? { name: 'playing', items, start: saved }
@@ -142,7 +143,8 @@ export function ReviewScreen({
   }
 }
 
-async function loadItems(keys: readonly string[]): Promise<PlayItem[]> {
+/** The seed of the run decides what is asked, so a run that is picked up again asks the same. */
+async function loadItems(keys: readonly string[], seed: number): Promise<PlayItem[]> {
   const steps = await catalog.loadReviewSteps(keys)
-  return steps.map(({ key, step, module, lesson }) => ({ key, step, source: `${module.icon} ${shortTitle(lesson.title)}` }))
+  return steps.map(({ key, step, module, lesson }) => ({ key, step: stepForReview(step, seed), source: `${module.icon} ${shortTitle(lesson.title)}` }))
 }

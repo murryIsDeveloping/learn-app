@@ -16,6 +16,7 @@ import { MatchStep } from './MatchStep.tsx'
 import { OrderStep } from './OrderStep.tsx'
 import { sayTitle, SayStep } from './SayStep.tsx'
 import { ScenarioStep } from './ScenarioStep.tsx'
+import { SceneStep } from './SceneStep.tsx'
 import { SimulateStep } from './SimulateStep.tsx'
 import { SpotStep } from './SpotStep.tsx'
 import { SwipeStep } from './SwipeStep.tsx'
@@ -36,6 +37,7 @@ const RENDERERS: { [T in StepType]: ComponentType<StepProps<StepOf<T>>> } = {
   simulate: SimulateStep,
   say: SayStep,
   build: BuildStep,
+  scene: SceneStep,
 }
 
 /** A step's text and visual, followed by its interaction. Give it a new `key` for every try. */
@@ -49,7 +51,7 @@ export function StepView({ autoFocus = true, ...props }: StepProps<Step> & { aut
     if (autoFocus) heading.current?.focus({ preventScroll: true })
   }, [autoFocus])
 
-  const title = isGraded(step) ? step.prompt : step.type === 'say' ? sayTitle(step) : step.title
+  const title = step.type === 'say' ? sayTitle(step) : step.type === 'scene' ? step.setting : isGraded(step) ? step.prompt : step.title
   const body = step.type === 'simulate' ? step.intro : 'body' in step ? step.body : null
   return (
     <article className={`step step-${step.type}`}>
@@ -64,7 +66,7 @@ export function StepView({ autoFocus = true, ...props }: StepProps<Step> & { aut
         {step.type === 'choice' && step.phrase && <ListenFirst phraseId={step.phrase} isDone={result !== null} />}
         <Renderer {...props} />
         {step.type === 'blank' && step.phrase && result && <PhraseAfter phraseId={step.phrase} />}
-        {isGraded(step) && step.hint && !result && <Hint text={step.hint} />}
+        {'hint' in step && step.hint && !result && <Hint text={step.hint} />}
       </div>
     </article>
   )

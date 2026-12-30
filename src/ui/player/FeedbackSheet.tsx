@@ -4,6 +4,7 @@ import type { Session } from '../../engine/index.ts'
 import { announce } from '../components/Announcer.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { RichText } from '../components/RichText.tsx'
+import { explanationOf } from '../steps/explanation.ts'
 import type { StepResult } from '../steps/types.ts'
 import { useScene } from '../lib/world.ts'
 import { reactTo } from './quips.ts'
@@ -63,7 +64,7 @@ export function FeedbackSheet({
       </div>
       <div className="feedback-text" id={textId} tabIndex={0} role="group" aria-label="Explanation">
         {own && <p><RichText text={own} /></p>}
-        <p><RichText text={step.explanation} /></p>
+        <p><RichText text={explanationOf(step, result.grade)} /></p>
         {comesBack && (
           <p className="feedback-note">
             {session.shields === null ? 'It comes back at the end.' : 'That cost a shield. It comes back at the end.'}

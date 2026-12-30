@@ -123,6 +123,11 @@ function stepLines(step: Step): string[] {
       return [...(step.situation ? [step.situation] : []), `say "${step.phrase}"${step.replyTo ? ` to answer "${step.replyTo}"` : ''}${step.listenFor ? `, listen for: ${step.listenFor}` : ''}`]
     case 'build':
       return [`hear "${step.phrase}"`, ...step.answers.map((answer) => `+ ${answer.join(' | ')}`), `not: ${step.distractors.join(', ')}`]
+    case 'scene':
+      return [
+        ...step.lines.map((line, index) => `${index + 1}. ${line.who}: "${line.phrase}"`),
+        ...step.questions.flatMap((question) => [`${question.prompt} (line ${question.evidence})`, ...question.options.map((option) => `${tick(option.correct)} ${option.text}${option.feedback ? ` (${option.feedback})` : ''}`), `why: ${question.explanation}`]),
+      ]
     case 'match':
       return step.pairs.map((pair) => `${pair.left} = ${pair.right}`)
     case 'order':
@@ -151,7 +156,7 @@ function stepLines(step: Step): string[] {
 function lessonText(lesson: Lesson): string {
   const steps = lesson.steps.map((step) =>
     [
-      `\n#${step.id} ${step.type}: ${'prompt' in step ? step.prompt : step.type === 'say' ? step.mode : step.title}`,
+      `\n#${step.id} ${step.type}: ${'prompt' in step ? step.prompt : step.type === 'say' ? step.mode : step.type === 'scene' ? step.setting : step.title}`,
       ...(step.visual ? [`(${step.visual.kind}: ${visualText(step.visual)})`] : []),
       ...stepLines(step),
       ...('explanation' in step ? [`why: ${step.explanation}`] : []),

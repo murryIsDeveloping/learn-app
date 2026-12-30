@@ -10,6 +10,7 @@ import { useConsent } from '../speech/consent.ts'
 import { AllPhrases, PhraseContext, SpeechLog, type SpeechEvent } from '../speech/context.ts'
 import { describeDevice, summariseTrial } from '../speech/trial/results.ts'
 import { TRIAL } from '../speech/trial/trial.ts'
+import { explanationOf } from '../steps/explanation.ts'
 import { StepView } from '../steps/index.tsx'
 import { ActionBarContext } from '../steps/StepAction.tsx'
 import type { StepResult } from '../steps/types.ts'
@@ -120,7 +121,7 @@ function Exercise({ step, number, onGraded, onNext, onClose }: {
         {result && isGraded(step) && (
           <section className={`feedback speaking-feedback ${result.grade.correct ? 'is-right' : 'is-wrong'}`} aria-label={result.grade.correct ? 'Correct' : 'Not right'}>
             <h2>{result.grade.correct ? 'Correct' : 'Not right'}</h2>
-            <p><RichText text={step.explanation} /></p>
+            <p><RichText text={explanationOf(step, result.grade)} /></p>
             <button ref={next} type="button" className="button is-primary" onClick={onNext}>Continue</button>
           </section>
         )}

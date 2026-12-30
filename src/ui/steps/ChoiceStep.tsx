@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { pinnedIds } from '../../content/drawing.ts'
 import type { StepOf } from '../../content/index.ts'
-import { createRng, shuffle } from '../../engine/index.ts'
+import { createRng, shuffle, type Grade } from '../../engine/index.ts'
 import { RichText } from '../components/RichText.tsx'
 import { cue } from '../lib/feel.ts'
 import { DrawingVisual, letterFor, pinFor, pinnedDrawing } from '../visuals/DrawingVisual.tsx'
@@ -10,7 +10,7 @@ import type { StepProps } from './types.ts'
 import { markFor, Verdict } from './Verdict.tsx'
 
 /** Used for one answer (radio buttons) and for several (checkboxes). */
-function OptionList({
+export function OptionList({
   step,
   options,
   type,
@@ -18,16 +18,17 @@ function OptionList({
   result,
   onPick,
 }: {
-  step: StepOf<'choice' | 'multi'>
+  /** Without it, no drawing has the options pinned to it. */
+  step?: StepOf<'choice' | 'multi'>
   options: readonly { id: string; text: string }[]
   type: 'radio' | 'checkbox'
   picked: readonly string[]
-  result: StepProps<StepOf<'choice'>>['result']
+  result: { grade: Grade } | null
   onPick: (id: string) => void
 }) {
-  const drawing = pinnedDrawing(step)
+  const drawing = step && pinnedDrawing(step)
   // In the order of the list, so that the letters read A, B, C from top to bottom.
-  const pinned = drawing ? pinnedIds(step) : []
+  const pinned = step && drawing ? pinnedIds(step) : []
   const lettered = options.filter(({ id }) => pinned.includes(id)).map(({ id }) => id)
   const pick = (id: string) => {
     cue('tap')

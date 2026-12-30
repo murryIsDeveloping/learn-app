@@ -19,11 +19,13 @@ export type Answer =
   | { type: 'simulate'; settings: Readonly<Record<string, string>> }
   /** Tile texts in the order they were placed. */
   | { type: 'build'; tiles: readonly string[] }
+  /** The first option picked for each question, by question id. */
+  | { type: 'scene'; picks: Readonly<Record<string, string>> }
 
 export interface Grade {
   correct: boolean
   /**
-   * What the learner got wrong: option, card, pair, item or ending ids. For `blank` the marker
+   * What the learner got wrong: option, card, pair, item, question or ending ids. For `blank` the marker
    * numbers, for `spot` the line numbers and for `build` the places counted from 1, as strings.
    */
   wrong: string[]
@@ -109,6 +111,11 @@ export function gradeBuild(step: Pick<StepOf<'build'>, 'answers'>, tiles: readon
   return toGrade(differences(tiles, closestAnswer(step.answers, tiles)).map(String))
 }
 
+/** Right when every question was. The wrong ones are marked. */
+export function gradeScene(step: Pick<StepOf<'scene'>, 'questions'>, picks: Readonly<Record<string, string>>): Grade {
+  return toGrade(step.questions.filter((question) => !gradeChoice(question, picks[question.id] ?? '').correct).map(({ id }) => id))
+}
+
 export type SimulationResult = {
   output: string
   success: boolean
@@ -170,6 +177,7 @@ export function gradeStep(step: GradedStep, answer: Answer): Grade {
     return gradeScenario(step, answer.endingId)
   }
   if (step.type === 'build' && answer.type === 'build') return gradeBuild(step, answer.tiles)
+  if (step.type === 'scene' && answer.type === 'scene') return gradeScene(step, answer.picks)
   if (step.type === 'simulate' && answer.type === 'simulate') {
     return toGrade(runSimulation(step, answer.settings).success ? [] : Object.keys(answer.settings))
   }

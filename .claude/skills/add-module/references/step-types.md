@@ -18,6 +18,7 @@ Every JSON block here is valid against the real schema (`node .claude/skills/add
 | meet a new phrase | `concept` with `phrase` | testing it first |
 | say something aloud | `say`, after the phrase was met | |
 | understand something by ear | `choice` with `phrase`, then `build` | |
+| follow people who talk | `scene`, once every line was taught | |
 | know the parts of a thing | `explore`, then a graded step on them | a list in a `concept` |
 | get one idea they cannot work out alone | `concept` | two ideas in one card |
 
@@ -304,18 +305,19 @@ In `module.json`, next to `units`. `audioCredit` is shown in the app. `text` is 
 ]
 ```
 
-- **`use`** is required: `say` is right for the learner to say, `hear` is for understanding others, `hear-rude` is understood and never said. A `say` step only takes `say`.
+- **`use`** is required: `say` is right for the learner to say to anyone, `say-friends` only to friends, `hear` is for understanding others, `hear-rude` is understood and never said. A `say` step only takes `say`, or `say-friends` with a `situation` that says it is a friend.
+- **`sayInstead`** on the other three is the id of the phrase that is safe to say. It is shown after a `scene`, and must be taught before it.
 - **`parts`** decide the verdict, so give them to every phrase that is said and has more than one word. In `accept` list every way a speech service may write that part: numbers, other spellings, for Japanese kanji and kana. Leave out small words that can be dropped. A `meaning` is shown when the phrase is met.
 - **`orders`** lists other orders that are right as well, for example `[[2, 1]]`.
 - **`mixUps`** names likely wrong words, in the learner's letters. The app never shows the script of the service, so what is not listed cannot be named. When one phrase is another plus a small word, the validator asks for that word here.
 - **`madeOf`** is for a new sentence of known phrases. It counts as taught when they all were, and no word in it may be new. Ids are of this module, so a phrase from an earlier module needs a copy.
-- **`voices`** are the same words by other people. The app takes turns. Different words are a different phrase.
+- **`voices`** are the same words by other people. The app takes turns. For a `scene`, name each recording: `"voice": "f1"` next to the main `audio` and in each entry. The same person has the same name in all phrases. Different words are a different phrase.
 - Ogg Opus, mono, about 32 kbit/s: 5 to 10 KB for a short phrase. Every phone downloads all of it, so record only what steps use.
 - Let someone who speaks the language check every recording. A wrong model is worse than none.
 
 **Teach first, in small steps:** `concept` with the phrase, `choice` by ear, `say` with `repeat`, `build` or `blank`, later `say` with `recall`, then an answer with `replyTo`. The validator refuses any use of a phrase that no earlier `concept` introduced, in this lesson, this module or one it requires.
 
-`say` is not graded, so it does not count towards the 3 graded step types and never comes back in a review. `choice`, `build` and `blank` do.
+`say` is not graded, so it does not count towards the 3 graded step types and never comes back in a review. `choice`, `build`, `blank` and `scene` do.
 
 ### concept with a phrase: meet it (language)
 
@@ -369,6 +371,38 @@ With `replyTo` the other person speaks first. `situation` sets the scene, also w
   "answers": [["tomorrow", "I'm having", "coffee", "with Ana"], ["I'm having", "coffee", "with Ana", "tomorrow"]],
   "distractors": ["yesterday", "tea"],
   "explanation": "*Mañana* is tomorrow here. With *la* in front, *la mañana* is the morning."
+}
+```
+
+### scene: follow people who talk (language)
+
+Nobody sees the words until every question is answered. Each line is a taught phrase, or `madeOf` taught ones, in a named `voice`. One person keeps one voice. `evidence` is the number of the line with the answer, from 1: it can be heard again after a mistake. Ask for the gist first, then for a detail. Hide the questions' answers from `setting`: if someone can answer without listening, change it. Aim for under 45 seconds. `pauseMs` is the silence before a line, 300 without it.
+
+```json
+{
+  "id": "at-the-corner",
+  "type": "scene",
+  "setting": "Two people at a street corner in Seville.",
+  "people": [{ "id": "ana", "name": "Ana", "icon": "👩" }, { "id": "man", "name": "Man", "icon": "👨" }],
+  "lines": [
+    { "who": "ana", "phrase": "where-station", "voice": "f1" },
+    { "who": "man", "phrase": "straight-on", "voice": "m1", "pauseMs": 600 },
+    { "who": "ana", "phrase": "thanks", "voice": "f1" }
+  ],
+  "allowSlow": true,
+  "questions": [
+    {
+      "id": "goal",
+      "prompt": "What is Ana looking for?",
+      "evidence": 1,
+      "options": [
+        { "id": "station", "text": "The station", "correct": true },
+        { "id": "hotel", "text": "Her hotel", "correct": false, "feedback": "Listen for *estación*." },
+        { "id": "food", "text": "Somewhere to eat", "correct": false }
+      ],
+      "explanation": "She asks *¿Dónde está la estación?*"
+    }
+  ]
 }
 ```
 

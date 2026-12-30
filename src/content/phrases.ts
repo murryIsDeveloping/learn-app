@@ -3,6 +3,8 @@ import { phraseSchema, type Phrase } from './schema.ts'
 import { z } from './zod.ts'
 
 export interface Voice {
+  /** Who speaks, when the author named them. */
+  voice?: string | undefined
   audioUrl: string
   /** Null when the normal recording is played slower instead. */
   slowUrl: string | null
@@ -23,7 +25,8 @@ export interface PhraseFile {
 export type PhraseLoaders = Readonly<Record<string, () => Promise<PhraseFile>>>
 
 export function parsePhrases(file: PhraseFile | undefined): ReadonlyMap<string, PlayablePhrase> {
-  const address = ({ audio, slow }: { audio: string; slow?: string | undefined }): Voice => ({
+  const address = ({ voice, audio, slow }: { voice?: string | undefined; audio: string; slow?: string | undefined }): Voice => ({
+    voice,
     audioUrl: file?.audio[audio] ?? '',
     slowUrl: slow === undefined ? null : (file?.audio[slow] ?? null),
   })

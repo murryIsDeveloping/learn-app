@@ -126,7 +126,7 @@ A mission appears after the lesson and in the Missions screen. `title` is plain 
 ### Steps
 
 Every step has `id` (unique in the lesson) and `type`, and may have `visual`.
-Every step except `concept`, `explore` and `say` is **graded** and also has `prompt`, `explanation` (why the answer is right, max 320 chars), and optional `hint`.
+Every step except `concept`, `explore` and `say` is **graded**. All of those but `scene` also have `prompt`, `explanation` (why the answer is right, max 320 chars), and optional `hint`.
 
 Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` and line breaks. No HTML, no links.
 
@@ -144,6 +144,7 @@ Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` an
 | `scenario` | `start`, `nodes: [{id, text, choices: [{text, next, quality: "good"/"ok"/"bad", feedback}]}]`, `endings: [{id, title, text, success}]` | Branching story. `next` is a node or ending id. No cycles, all reachable. Correct when a success ending is reached |
 | `simulate` | `intro`, `controls: [{id, label, options: [{id, label}]}]` (1-3 controls, 2-4 options each), `outcomes: [{when: {controlId: optionId}, output, visual?, success}]`, `defaultOutput` | Playground: change controls, run, see what happens. Correct once a success outcome is found. First matching outcome wins; `when` may be partial. Every control starts with nothing chosen, and its options are shown in the written or reversed order. Run works once every control has a choice; choices stay after a run. Trying things is not a mistake |
 | `say` | `phrase`, `mode: "repeat"/"recall"`, `listenFor?` and `situation?` (max 160 chars each), `replyTo?` (a phrase) | Say a phrase and see whether it was understood. With `replyTo`, answer that phrase. See section 12 |
+| `scene` | `setting` (max 160), `people` (1-4: `id`, `name`, `icon`), `lines` (2-12: `who`, `phrase`, `voice`, `pauseMs?`), `allowSlow`, `questions` (1-3: `id`, `prompt`, `evidence`, `options`, `explanation`) | Listen to people without seeing the words, and answer questions. See section 12 |
 | `build` | `phrase`, `answers: [[string]]` (1-8 orders of the same 2-8 tiles), `distractors: [string]` (1-4) | Hear a phrase, build its meaning from tiles. Any listed order is right |
 
 Options, cards, banks, pairs and order items are shuffled by the app. Never refer to "option A" or "the first one".
@@ -388,10 +389,12 @@ The learner meets a phrase, recognises it, says it and gets a verdict, then uses
   "text": "駅はどこですか。",       // as normally written. Never shown
   "say": "Eki wa doko desu ka",   // in Latin letters, max 80 chars
   "meaning": "Where is the station?", // max 120 chars
-  "use": "say",                   // "say", "hear" (understand it, others say it) or "hear-rude" (never say it)
+  "use": "say",                   // "say" (to anyone), "say-friends", "hear" (understand it, others say it) or "hear-rude" (never say it)
+  "sayInstead": "other-id",        // optional, not with "say": the phrase that is safe to say, shown after a scene
   "audio": "where-station.ogg",   // in audio/, .ogg or .mp3
   "slow": "where-station-slow.ogg", // optional. Without it, the normal one plays at 70% speed
-  "voices": [{ "audio": "where-station-2.ogg" }], // optional, 1-5: the same words in other voices, each with its own "slow?"
+  "voice": "f1",                   // optional: who speaks in "audio". A scene picks a recording by this name
+  "voices": [{ "voice": "m1", "audio": "where-station-2.ogg" }], // optional, 1-5: the same words in other voices, each with its own "slow?"
   "parts": [                      // optional, 1-8, in the order they are said: what the verdict is about
     { "say": "eki wa", "meaning": "the station", "accept": ["駅", "えき"] }, // meaning is optional, max 60 chars
     { "say": "doko", "meaning": "where", "accept": ["どこ", "何処"] },
@@ -407,7 +410,7 @@ The validator refuses: a missing or unused audio file, an unused or unknown phra
 
 Phrases are built into the file with the module's lessons, not into the index, so they do not slow down opening the app.
 
-- **`use`** has no default, because a guess could teach someone to be rude. It is shown wherever the words are. A `say` step may only ask for a phrase with `"use": "say"`. Its `replyTo` may be any.
+- **`use`** has no default, because a guess could teach someone to be rude. It is shown wherever the words are. A `say` step may only ask for a phrase with `"use": "say"`, or for `say-friends` when its `situation` says that it is a friend. Its `replyTo` may be any.
 - **`voices`** take turns each time the phrase comes back, starting with the main one. Within a step the voice stays. The turn is kept until the app closes.
 
 ### Taught first
@@ -419,6 +422,8 @@ A phrase with `madeOf` also counts as taught once all of those are, so a learner
 ### Steps
 
 - `say` is not graded. `repeat` hides the words until the first listen. `recall` shows only the meaning until the learner has tried or asked. `situation` sets the scene, and with `replyTo` the other person speaks first.
+- `scene` is graded. The conversation plays when the learner asks for it, with a moving face for who speaks and no words. The questions come after the first full listen, one at a time, each with its verdict. After a mistake the line with the answer (`evidence`, from 1) plays again, or waits for a tap when Sound is off. The words, meanings, uses and `sayInstead` show once all questions are answered. It is right when every first answer was. Pausing and going on starts the current line again. When the phone interrupts the sound, or a file is missing, the app says so. In a review it asks one question.
+- **Checks of `scene`:** everyone speaks, with one voice that is only theirs, and each line has a recording in that voice. Every line and its `sayInstead` were taught. More than 45 seconds is a warning. A reviewer checks that the setting does not answer a question.
 - `build` is graded. After a mistake the closest correct order is shown.
 - `choice` with a `phrase` plays it first and shows its words after the answer. `blank` with a `phrase` offers it only after the answer.
 - **Review:** graded steps come back with their phrase. `say` never does.
@@ -427,10 +432,10 @@ A phrase with `madeOf` also counts as taught once all of those are, so a learner
 
 ### The verdict
 
-One button: Speak. Then "Understood", "Partly understood" with the parts that were and were not heard, or "It heard something else". The next move is the main button: continue, or try again. After two misses it is continue. A part that was missed is marked while the whole phrase plays slowly.
+One button: Speak. Then "Understood", "Partly understood" with the parts that were and were not heard, "It heard something else", or "I didn't catch that" when the answer is not in the script of the language at all. That last one names no parts, because it says nothing about what was said. The next move is the main button: continue, or try again. After two misses it is continue. A part that was missed is marked while the whole phrase plays slowly.
 
 - It says whether a machine understood the words, and says so on screen. It does not judge accent or pitch.
-- **The rule** (`src/engine/judge.ts`): all parts, in the order of the phrase or one of `orders`, with little else. The first 3 guesses of the service count, and what is left over may be 30% of the phrase. Both limits are in `JUDGE`. Case, width, spaces, signs, and katakana or hiragana make no difference. Long and short vowels do.
+- **The rule** (`src/engine/judge.ts`): all parts, in the order of the phrase or one of `orders`, with little else. The first 3 guesses of the service count, and what is left over may be 30% of the phrase. Both limits are in `JUDGE`. Case, width, spaces and signs make no difference, nor do letters that share a sound in the language, such as katakana and hiragana, or づ and ず. Those letters and the scripts are data in `src/content/languages.ts`. Long and short vowels do.
 - **`accept`** lists every way a service may write the part. The validator refuses parts that would reject the phrase's own `text`, and a phrase that would also pass as another one of the module. When two differ by one small word, name it in `mixUps` of the shorter one: it still passes, and the app says what else it heard.
 - **What was heard** is shown only in letters that an author gave, from `parts` and `mixUps`. Otherwise it is left out. The learner never sees the script of the service, except in the result box of Try speaking.
 - **Points:** 1 XP per phrase that was understood, once per phrase in a run. It can only add: not speaking never costs stars, the perfect bonus or the way on.

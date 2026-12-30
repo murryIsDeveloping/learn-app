@@ -62,6 +62,7 @@ function comfortableLengths(): string {
   const fields = { prompt: text, options: [item], cards: [item], pairs: [item], items: [item], answers: [text], distractors: [text], hotspots: [item] }
   const steps = stepSchema.options.map((option) => {
     const type = option.shape.type.value
+    if (type === 'scene') return { id: 'x', type, questions: [{ prompt: text, options: [{ text }] }] }
     return { ...fields, ...(type === 'build' && { answers: [[text]] }), id: 'x', type }
   })
   const flow = { ...fields, id: 'x', type: 'concept', visual: { kind: 'flow', nodes: [{ label: text }] } }

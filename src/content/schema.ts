@@ -19,7 +19,7 @@ import {
   checkUniqueTexts,
   type Problem,
 } from './step-checks.ts'
-import { checkBuild, checkOrders } from './speech-checks.ts'
+import { checkBuild, checkOrders, checkScene, checkVoiceNames } from './speech-checks.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
 
@@ -279,18 +279,18 @@ const exploreStep = z
   })
   .superRefine(verify((step) => checkUniqueIds(step.hotspots, 'hotspots')))
 
+const answerOptions = z
+  .array(z.strictObject({ id, text: richText, correct: z.boolean(), feedback: richText.optional() }))
+  .min(2)
+  .max(4)
+
 const choiceStep = z
   .strictObject({
     ...gradedBase,
     type: z.literal('choice'),
     /** Played before the answer: hear it, then pick what it means. */
     phrase: id.optional(),
-    options: z
-      .array(
-        z.strictObject({ id, text: richText, correct: z.boolean(), feedback: richText.optional() }),
-      )
-      .min(2)
-      .max(4),
+    options: answerOptions,
   })
   .superRefine(
     verify(
@@ -478,6 +478,59 @@ const buildStep = z
   })
   .superRefine(verify(checkBuild))
 
+/** Follow people who talk, without words on the screen, and answer questions about it. */
+const sceneStep = z
+  .strictObject({
+    ...stepBase,
+    type: z.literal('scene'),
+    /** Where it is. Never what the questions are about. */
+    setting: richText.max(160),
+    people: z.array(z.strictObject({ id, name: plainText.max(16), icon })).min(1).max(4),
+    lines: z
+      .array(
+        z.strictObject({
+          who: id,
+          phrase: id,
+          /** The `voice` of one of the phrase's recordings. */
+          voice: id,
+          /** Silence before the line. */
+          pauseMs: z.number().int().min(0).max(3000).optional(),
+        }),
+      )
+      .min(2)
+      .max(12),
+    /** Offers the slower button after the first full listen. */
+    allowSlow: z.boolean(),
+    questions: z
+      .array(
+        z
+          .strictObject({
+            id,
+            prompt: richText,
+            /** The number of the line that holds the answer, from 1. It plays after a mistake. */
+            evidence: lineNumber,
+            options: answerOptions,
+            explanation: richText.max(320),
+          })
+          .superRefine(
+            verify(
+              checkChoice,
+              (question) => checkUniqueIds(question.options, 'options'),
+              (question) => checkUniqueTexts(question.options, 'options'),
+            ),
+          ),
+      )
+      .min(1)
+      .max(3),
+  })
+  .superRefine(
+    verify(
+      checkScene,
+      (step) => checkUniqueIds(step.people, 'people'),
+      (step) => checkUniqueIds(step.questions, 'questions'),
+    ),
+  )
+
 export const stepSchema = z.discriminatedUnion('type', [
   conceptStep,
   exploreStep,
@@ -492,6 +545,7 @@ export const stepSchema = z.discriminatedUnion('type', [
   simulateStep,
   sayStep,
   buildStep,
+  sceneStep,
 ]).superRefine(verify(checkPins))
 
 // --- Lessons ----------------------------------------------------------------
@@ -689,8 +743,8 @@ export const worldSchema = z.strictObject({
 
 const audioName = z.string().regex(AUDIO_NAME, { error: 'must be a kebab-case file name ending in .ogg or .mp3' })
 
-/** What a learner does with a phrase: say it, understand it when others say it, or understand it and never say it. */
-export const PHRASE_USES = ['say', 'hear', 'hear-rude'] as const
+/** What a learner does with a phrase: say it to anyone, say it to friends only, understand it when others say it, or understand it and never say it. */
+export const PHRASE_USES = ['say', 'say-friends', 'hear', 'hear-rude'] as const
 
 /** Something to hear and say. Any language: nothing here is about one of them. */
 export const phraseSchema = z.strictObject({
@@ -705,10 +759,14 @@ export const phraseSchema = z.strictObject({
   /** File names in the module's audio folder. Without `slow`, the normal one is played slower. */
   audio: audioName,
   slow: audioName.optional(),
+  /** Who speaks in `audio`, such as "f1". Only a scene needs it. */
+  voice: id.optional(),
   /** The same words in other voices. The app takes turns when the phrase comes back. */
-  voices: z.array(z.strictObject({ audio: audioName, slow: audioName.optional() })).min(1).max(5).optional(),
+  voices: z.array(z.strictObject({ voice: id.optional(), audio: audioName, slow: audioName.optional() })).min(1).max(5).optional(),
   /** Shown with the phrase. Required, because a guess could teach someone to be rude. */
   use: z.enum(PHRASE_USES),
+  /** For what is not for the learner to say: the phrase they would say. Shown after a scene. */
+  sayInstead: id.optional(),
   /** Other phrases of this module that it is put together from. It counts as taught when they all were. */
   madeOf: z.array(id).min(1).max(8).optional(),
   /** The phrase in pieces, so that the speech check can say which ones it understood. */
@@ -727,7 +785,7 @@ export const phraseSchema = z.strictObject({
   orders: z.array(z.array(z.number().int().min(1)).min(2).max(8)).min(1).max(6).optional(),
   /** Words that are easily said or heard instead or on top. When they are heard, the result names them. */
   mixUps: z.array(z.strictObject({ say: plainText.max(40), accept: z.array(plainText).min(1) })).min(1).max(8).optional(),
-}).superRefine(verify(checkOrders))
+}).superRefine(verify(checkOrders, checkVoiceNames))
 
 export const moduleSchema = z
   .strictObject({

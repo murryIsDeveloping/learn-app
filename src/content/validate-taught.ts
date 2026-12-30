@@ -8,7 +8,7 @@ export interface Untaught {
   /** File name of the lesson. */
   lesson: string
   step: Pick<Step, 'id' | 'type'>
-  field: 'phrase' | 'replyTo'
+  field: string
   phrase: string
 }
 
@@ -18,6 +18,8 @@ export function findUntaught(
   isKnown: (phraseId: string) => boolean = () => false,
   /** What a phrase is put together from, if anything. */
   madeOf: (phraseId: string) => readonly string[] | undefined = () => undefined,
+  /** What the learner would say instead. A scene shows it, so it must be known by then. */
+  sayInstead: (phraseId: string) => string | undefined = () => undefined,
 ): Untaught[] {
   const taught = new Set<string>()
   /** `trail` stops a circle, which is an error of its own. */
@@ -29,7 +31,8 @@ export function findUntaught(
   return lessons.flatMap(({ name, steps }) =>
     phraseUses(steps).flatMap(({ step, field, phrase }) => {
       if (step.type === 'concept') taught.add(phrase)
-      return isTaught(phrase) ? [] : [{ lesson: name, step, field, phrase }]
+      const partner = step.type === 'scene' ? sayInstead(phrase) : undefined
+      return [phrase, ...(partner === undefined ? [] : [partner])].filter((id) => !isTaught(id)).map((id) => ({ lesson: name, step, field, phrase: id }))
     }),
   )
 }
@@ -55,7 +58,7 @@ export function modulesBefore(folder: string, modules: Modules): string[] {
 }
 
 /** Ids are only unique in a module, so across modules the same phrase is the one that is said the same way. */
-const soundOf = ({ lang, text }: Phrase): string => `${lang.toLowerCase()} ${plainSpeech(text)}`
+const soundOf = ({ lang, text }: Phrase): string => `${lang.toLowerCase()} ${plainSpeech(text, lang)}`
 
 function taughtSounds(entry: { module: Module; lessons: ReadonlyMap<string, Pick<Lesson, 'steps'>> }): string[] {
   const phrases = new Map((entry.module.phrases ?? []).map((phrase) => [phrase.id, phrase]))
@@ -88,7 +91,7 @@ export function checkTaught(modules: Modules, pathOf: (folder: string) => string
       // An unknown phrase is an error of its own.
       return !phrase || sounds.has(soundOf(phrase))
     }
-    return findUntaught(order.map((name) => ({ name, steps: lessons.get(name)?.steps ?? [] })), isKnown, (id) => phrases.get(id)?.madeOf).map(({ lesson, step, field, phrase }) => ({
+    return findUntaught(order.map((name) => ({ name, steps: lessons.get(name)?.steps ?? [] })), isKnown, (id) => phrases.get(id)?.madeOf, (id) => phrases.get(id)?.sayInstead).map(({ lesson, step, field, phrase }) => ({
       severity: 'error' as const,
       module: folder,
       file: `${pathOf(folder)}/lessons/${lesson}.json`,

@@ -2,7 +2,7 @@ import type { Verdict } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import type { Voice } from './useVoice.ts'
 
-const TITLE = { understood: 'Understood', partly: 'Partly understood', other: 'It heard something else' } as const
+const TITLE = { understood: 'Understood', partly: 'Partly understood', other: 'It heard something else', unclear: 'I didn’t catch that' } as const
 
 /** What the speech service understood, part by part, and never more than that. */
 export function HeardVerdict({ verdict, voice }: { verdict: Verdict; voice: Voice }) {
@@ -13,14 +13,14 @@ export function HeardVerdict({ verdict, voice }: { verdict: Verdict; voice: Voic
     <section className={`heard is-${kind}`}>
       <div role="status">
         <h2><Icon name={kind === 'understood' ? 'check' : kind === 'partly' ? 'hint' : 'cross'} size={22} />{TITLE[kind]}</h2>
-        <ul className="heard-parts">
+        {kind === 'unclear' ? <p>The answer came back in another language, so it says nothing about how you spoke. Try once more.</p> : <ul className="heard-parts">
           {parts.map((part, index) => (
             <li key={index} className={`${part.isHeard ? 'is-heard' : ''} ${isSlow && !part.isHeard ? 'is-now' : ''}`}>
               <Icon name={part.isHeard ? 'check' : 'cross'} size={16} />
               <span><span className="sr-only">{part.isHeard ? 'Heard: ' : 'Not heard: '}</span>{part.say}</span>
             </li>
           ))}
-        </ul>
+        </ul>}
         {also.length > 0 && <p>It {kind === 'other' ? '' : 'also '}heard: <strong>{also.join(', ')}</strong></p>}
         {kind === 'partly' && !hasMissed && also.length === 0 && <p>Every part was there, but it heard more than the phrase.</p>}
       </div>

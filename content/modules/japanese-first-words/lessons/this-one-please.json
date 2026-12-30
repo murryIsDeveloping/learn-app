@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "this-one-please",
+  "kind": "lesson",
+  "title": "This one, please",
+  "goal": "Ask for anything you can point at.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "warm-up",
+      "type": "say",
+      "phrase": "excuse-me-are-you-ok",
+      "mode": "recall",
+      "situation": "A woman sits on the station steps and holds her ankle. You walk up to her.",
+      "listenFor": "Two pieces you know, with a short break between them."
+    },
+    {
+      "id": "meet-kore",
+      "type": "concept",
+      "phrase": "this",
+      "title": "Point, and say this",
+      "body": "For a thing close to **you**. With a finger it replaces every word you have not learned yet: bread, tickets, the odd thing in the window. Once the baker holds it, it is close to her, so she says *kore*.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "you",
+            "label": "You",
+            "icon": "🧍"
+          },
+          {
+            "id": "bun",
+            "label": "Kore",
+            "icon": "🥐"
+          }
+        ],
+        "edges": [
+          {
+            "from": "you",
+            "to": "bun",
+            "label": "point"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meet-onegai",
+      "type": "concept",
+      "phrase": "please",
+      "title": "Please, when you ask",
+      "body": "Say what you want, then this. It is polite with anyone. It only works for asking.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Yes: you ask",
+          "tone": "good",
+          "lines": [
+            "A bun, please",
+            "Help, please"
+          ]
+        },
+        "right": {
+          "title": "No: you offer",
+          "tone": "bad",
+          "lines": [
+            "After you, please",
+            "Please have a seat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "say-this-please",
+      "type": "say",
+      "phrase": "this-please",
+      "mode": "repeat",
+      "listenFor": "The last *su* sounds like a soft *ss*, as in *gozaimasu*."
+    },
+    {
+      "id": "gap-please",
+      "type": "blank",
+      "phrase": "this-please",
+      "prompt": "You point at a slice of cake. You want it.",
+      "template": "Kore, {{1}}.",
+      "answers": [
+        "onegai shimasu"
+      ],
+      "distractors": [
+        "daijōbu desu",
+        "sumimasen"
+      ],
+      "code": false,
+      "explanation": "First the thing, then *onegai shimasu*. With *daijōbu desu* it could sound as if you are fine without it."
+    },
+    {
+      "id": "hear-is-it-this",
+      "type": "choice",
+      "phrase": "is-it-this",
+      "prompt": "You pointed, and the baker lifts a bun. You have not heard this sentence before, but you know its pieces. What does she say?",
+      "options": [
+        {
+          "id": "fine",
+          "text": "Are you all right?",
+          "correct": false,
+          "feedback": "That starts with *daijōbu*. This starts with the word for \"this\"."
+        },
+        {
+          "id": "this",
+          "text": "Is it this one?",
+          "correct": true
+        },
+        {
+          "id": "please",
+          "text": "This one, please",
+          "correct": false,
+          "feedback": "Listen to the end: *ka*. She is asking."
+        }
+      ],
+      "explanation": "*Kore* is this. *Desu ka?* asks. You put it together from two phrases you knew."
+    },
+    {
+      "id": "build-yes-please",
+      "type": "build",
+      "phrase": "yes-please",
+      "prompt": "The next customer answers the same question. What does she say?",
+      "answers": [
+        [
+          "Yes,",
+          "please"
+        ]
+      ],
+      "distractors": [
+        "this one",
+        "excuse me"
+      ],
+      "explanation": "*Hai*, then *onegai shimasu*. She checked with *kore desu ka?*, and that is all it takes to say yes, please."
+    },
+    {
+      "id": "answer-baker",
+      "type": "say",
+      "phrase": "yes-please",
+      "mode": "recall",
+      "replyTo": "is-it-this",
+      "situation": "You pointed at a melon bun. The baker picks one up and checks. She has the right one.",
+      "listenFor": "*Hai*, a tiny pause, then *onegai shimass*."
+    },
+    {
+      "id": "whole-talk",
+      "type": "order",
+      "prompt": "Put the talk at the counter in order.",
+      "items": [
+        {
+          "id": "call",
+          "text": "You: *Sumimasen.*"
+        },
+        {
+          "id": "listen",
+          "text": "Baker: *Hai.*"
+        },
+        {
+          "id": "ask",
+          "text": "You: *Kore, onegai shimasu.*"
+        },
+        {
+          "id": "check",
+          "text": "Baker: *Kore desu ka?*"
+        },
+        {
+          "id": "confirm",
+          "text": "You: *Hai, onegai shimasu.*"
+        }
+      ],
+      "explanation": "Call, wait for *hai*, ask, confirm. The words in the middle change from shop to shop. The shape stays."
+    }
+  ],
+  "takeaway": "Point, then *kore, onegai shimasu*. It works for things you have no word for."
+}
