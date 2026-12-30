@@ -15,6 +15,8 @@ Every JSON block here is valid against the real schema (`node .claude/skills/add
 | find an error in something real | `spot` | |
 | handle people, trade-offs, consequences | `scenario` | a long `choice` prompt |
 | feel how causes change a result | `simulate` | a `concept` card with a formula |
+| say something aloud | `say`, then a graded step on the same phrase | |
+| understand something by ear | `build` | `choice` with the meaning, if they can already build it |
 | know the parts of a thing | `explore`, then a graded step on them | a list in a `concept` |
 | get one idea they cannot work out alone | `concept` | two ideas in one card |
 
@@ -23,7 +25,7 @@ Every JSON block here is valid against the real schema (`node .claude/skills/add
 By topic, as a starting point:
 
 - **History**: `order` and `timeline` for cause and effect, `scenario` to decide with only what people knew then, `match` for terms, `spot` for an anachronism. Ask why, rarely when.
-- **Language**: `blank` for grammar, `match` for vocabulary, `scenario` for conversation, `spot` for a wrong line in a message, `compare` for confusing pairs.
+- **Language**: `say` and `build` for speaking and listening (see "Phrases"), `blank` for grammar, `match` for vocabulary, `scenario` for conversation, `spot` for a wrong line in a message, `compare` for confusing pairs.
 - **Cooking**: `simulate` for heat and time, `order` for methods, `swipe` for technique choices, `spot` for a recipe that will fail.
 - **Finance**: `simulate` for compounding and trade-offs, `bars` for size, `spot` in statements, `swipe` for classification.
 
@@ -272,6 +274,59 @@ Every failing result teaches something, and two of them are nearly equal on purp
   "explanation": "Interest earns interest, so rate and time multiply each other. Real returns go up and down, and inflation and tax take a share, so treat this as the shape of growth and not a promise."
 }
 ```
+
+## Phrases: speaking and listening
+
+Only when the learner should speak or listen, and only with recordings you are allowed to publish. A phrase is defined once in `module.json`, with files in the module's `audio/` folder, and any number of steps use it.
+
+```
+content/modules/<id>/audio/where-station.ogg
+content/modules/<id>/audio/where-station-slow.ogg     optional, the app can play the normal one slower
+content/modules/<id>/audio/LICENSE.txt                required: who or what made them, the terms, a link
+```
+
+In `module.json`, next to `units`. `audioCredit` is shown in the app. `text` is never shown, `parts` are only for the optional speech check:
+
+```jsonc
+"audioCredit": "Recorded by the author",
+"phrases": [
+  { "id": "where-station", "lang": "es-ES", "text": "¿Dónde está la estación?",
+    "say": "¿Dónde está la estación?", "meaning": "Where is the station?",
+    "audio": "where-station.ogg", "slow": "where-station-slow.ogg",
+    "parts": [ { "say": "dónde está", "accept": ["dónde está"] }, { "say": "la estación", "accept": ["la estación"] } ] }
+]
+```
+
+- Ogg Opus, mono, about 32 kbit/s: 5 to 10 KB for a short phrase. Every phone downloads all of it, so record only what steps use.
+- Let someone who speaks the language check every recording. A wrong model is worse than none.
+- Teach a phrase in this order: `say` with `repeat`, then `blank` or `build`, and later `say` with `recall`.
+- `say` is not graded, so it does not count towards the 3 graded step types and never comes back in a review. `build` and `blank` do.
+
+### say: repeat a phrase, or recall it (language)
+
+```json
+{ "id": "say-station", "type": "say", "phrase": "where-station", "mode": "repeat", "listenFor": "One smooth line: *está* runs into *la*." }
+```
+
+### build: understand by ear (language)
+
+`answers` lists every correct order, each with the same tiles. Think of all the orders that are good English.
+
+```json
+{
+  "id": "build-tomorrow",
+  "type": "build",
+  "phrase": "coffee-tomorrow",
+  "prompt": "What did you hear?",
+  "answers": [["tomorrow", "I'm having", "coffee", "with Ana"], ["I'm having", "coffee", "with Ana", "tomorrow"]],
+  "distractors": ["yesterday", "tea"],
+  "explanation": "*Mañana* is tomorrow here. With *la* in front, *la mañana* is the morning."
+}
+```
+
+### blank with a phrase
+
+Add `"phrase": "where-station"` to a `blank` step. The learner can hear the phrase after answering, so it gives nothing away.
 
 ## Visuals
 

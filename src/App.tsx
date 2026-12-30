@@ -20,6 +20,7 @@ import { ProfileScreen } from './ui/screens/ProfileScreen.tsx'
 import { ReviewScreen } from './ui/screens/ReviewScreen.tsx'
 import { SideQuestsScreen } from './ui/screens/SideQuestsScreen.tsx'
 import { SettingsScreen } from './ui/screens/SettingsScreen.tsx'
+import { SpeakingScreen } from './ui/screens/SpeakingScreen.tsx'
 import { WelcomeScreen } from './ui/screens/WelcomeScreen.tsx'
 
 export function App() {
@@ -28,7 +29,7 @@ export function App() {
   const progress = useProgress()
   const today = localDay(useClock())
   const [isReviewing, setIsReviewing] = useState(false)
-  const isFullScreen = route.screen === 'lesson' || (route.screen === 'review' && isReviewing)
+  const isFullScreen = route.screen === 'lesson' || (route.screen === 'review' && isReviewing) || route.screen === 'speaking'
 
   useEffect(() => configureFeel(progress.settings), [progress.settings])
   useEffect(() => applyTheme(theme), [theme])
@@ -90,5 +91,7 @@ function Screen({ route, onImmersive }: { route: Route; onImmersive: (isImmersiv
       return <GlossaryScreen />
     case 'settings':
       return <SettingsScreen />
+    case 'speaking':
+      return <SpeakingScreen />
   }
 }

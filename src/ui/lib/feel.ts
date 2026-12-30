@@ -29,6 +29,9 @@ export function configureFeel(next: Pick<Settings, 'sound' | 'haptics'>): void {
   settings = next
 }
 
+/** Whether the app may make a sound that nobody tapped for. */
+export const isSoundOn = (): boolean => settings.sound
+
 /** `lift` raises the pitch in semitones, so a growing combo sounds better and better. */
 export function cue(name: Cue, lift = 0): void {
   try {

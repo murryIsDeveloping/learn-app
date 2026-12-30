@@ -114,6 +114,10 @@ function stepLines(step: Step): string[] {
       )
     case 'blank':
       return [step.template.replace(/\{\{(\d+)\}\}/g, (_, marker) => `[${step.answers[Number(marker) - 1]}]`), `not: ${step.distractors.join(', ')}`]
+    case 'say':
+      return [`say "${step.phrase}"${step.listenFor ? `, listen for: ${step.listenFor}` : ''}`]
+    case 'build':
+      return [`hear "${step.phrase}"`, ...step.answers.map((answer) => `+ ${answer.join(' | ')}`), `not: ${step.distractors.join(', ')}`]
     case 'match':
       return step.pairs.map((pair) => `${pair.left} = ${pair.right}`)
     case 'order':
@@ -142,7 +146,7 @@ function stepLines(step: Step): string[] {
 function lessonText(lesson: Lesson): string {
   const steps = lesson.steps.map((step) =>
     [
-      `\n#${step.id} ${step.type}: ${'prompt' in step ? step.prompt : step.title}`,
+      `\n#${step.id} ${step.type}: ${'prompt' in step ? step.prompt : step.type === 'say' ? step.mode : step.title}`,
       ...(step.visual ? [`(${step.visual.kind}: ${visualText(step.visual)})`] : []),
       ...stepLines(step),
       ...('explanation' in step ? [`why: ${step.explanation}`] : []),

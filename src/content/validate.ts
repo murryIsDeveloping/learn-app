@@ -14,6 +14,7 @@ import {
   type Step,
   type StepOf,
 } from './schema.ts'
+import { checkSpeech, type AudioFolder } from './validate-speech.ts'
 import { findCycle, positionWins } from './step-checks.ts'
 
 export interface ContentFile {
@@ -30,6 +31,8 @@ export interface ModuleFiles {
   path: string
   module: ContentFile | null
   lessons: ContentFile[]
+  /** Recordings for `phrases`. Missing when there is no audio folder. */
+  audio?: AudioFolder
   /** Files that have no business being here. */
   unexpected: string[]
 }
@@ -130,10 +133,10 @@ export function checkVariety(lesson: Lesson): LessonFinding[] {
       fix: 'add a "visual" to the step where a picture explains more than words',
     })
   }
-  if (lesson.kind === 'boss' && lesson.steps.some((step) => step.type === 'explore')) {
+  if (lesson.kind === 'boss' && lesson.steps.some((step) => step.type === 'explore' || step.type === 'say')) {
     findings.push({
       severity: 'warning',
-      problem: 'a boss contains an explore step, which is teaching and not a question',
+      problem: 'a boss contains an explore or say step, which is practice and not a question',
       fix: 'replace it with a graded step',
     })
   }
@@ -150,6 +153,7 @@ const COMFORTABLE = {
   word: 32,
   flowLabel: 24,
   hotspotDetail: 300,
+  tile: 22,
 } as const
 
 function stepTexts(step: Step): { field: string; text: string; limit: number }[] {
@@ -174,6 +178,10 @@ function stepTexts(step: Step): { field: string; text: string; limit: number }[]
   if (step.type === 'blank') {
     step.answers.forEach((word, i) => add(`answers[${i}]`, word, COMFORTABLE.word))
     step.distractors.forEach((word, i) => add(`distractors[${i}]`, word, COMFORTABLE.word))
+  }
+  if (step.type === 'build') {
+    step.answers[0]?.forEach((text, i) => add(`answers[0][${i}]`, text, COMFORTABLE.tile))
+    step.distractors.forEach((text, i) => add(`distractors[${i}]`, text, COMFORTABLE.tile))
   }
   if (step.type === 'explore') {
     step.hotspots.forEach((hotspot, i) =>
@@ -461,7 +469,7 @@ export function validateModule(files: ModuleFiles): ParsedModule {
     module: files.folder,
     file: path,
     problem: 'is not part of the module format',
-    fix: 'keep only module.json and lessons/<lesson-id>.json in a module folder',
+    fix: 'keep only module.json, lessons/<lesson-id>.json and audio/ in a module folder',
   }))
   const lessons = new Map<string, Lesson>()
   for (const file of files.lessons) {
@@ -497,6 +505,7 @@ export function validateModule(files: ModuleFiles): ParsedModule {
   findings.push(
     ...checkIdMatches(files.folder, files.module.path, module.id, files.folder, 'folder'),
     ...checkLessonFiles(files, module, kinds),
+    ...checkSpeech(files, module, lessons),
   )
   for (const tell of checkLengthTells([...lessons.values()])) {
     findings.push({ severity: 'warning', module: files.folder, file: files.module.path, ...tell })

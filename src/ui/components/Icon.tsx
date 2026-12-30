@@ -21,11 +21,14 @@ const PATHS = {
   copy: 'M9 9h10v11H9zM15 9V4.5H5V15h4',
   share: 'M12 15V4M8 7.5 12 3.5l4 4M5.5 12v8h13v-8',
   link: 'M9 6h9v9M18 6 7 17',
+  mic: 'M12 3.5a3 3 0 0 1 3 3V12a3 3 0 0 1-6 0V6.5a3 3 0 0 1 3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3',
+  stop: 'M7 7h10v10H7z',
+  sound: 'M4 9.5v5h3.5L12.5 19V5L7.5 9.5zM16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
 } as const
 
 export type IconName = keyof typeof PATHS
 
-const FILLED: readonly IconName[] = ['play', 'shield', 'bookmarked']
+const FILLED: readonly IconName[] = ['play', 'shield', 'bookmarked', 'stop']
 
 /** Decorative. Put the meaning in nearby text or an accessible name. */
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

@@ -3,12 +3,15 @@ import { isGraded, type Step, type StepOf, type StepType } from '../../content/i
 import { Icon } from '../components/Icon.tsx'
 import { RichText } from '../components/RichText.tsx'
 import { VisualView } from '../visuals/index.tsx'
+import { PhraseAfter } from '../speech/PhraseAfter.tsx'
 import { BlankStep } from './BlankStep.tsx'
+import { BuildStep } from './BuildStep.tsx'
 import { ChoiceStep, MultiStep } from './ChoiceStep.tsx'
 import { ConceptStep } from './ConceptStep.tsx'
 import { ExploreStep } from './ExploreStep.tsx'
 import { MatchStep } from './MatchStep.tsx'
 import { OrderStep } from './OrderStep.tsx'
+import { SAY_TITLE, SayStep } from './SayStep.tsx'
 import { ScenarioStep } from './ScenarioStep.tsx'
 import { SimulateStep } from './SimulateStep.tsx'
 import { SpotStep } from './SpotStep.tsx'
@@ -28,6 +31,8 @@ const RENDERERS: { [T in StepType]: ComponentType<StepProps<StepOf<T>>> } = {
   spot: SpotStep,
   scenario: ScenarioStep,
   simulate: SimulateStep,
+  say: SayStep,
+  build: BuildStep,
 }
 
 /** A step's text and visual, followed by its interaction. Give it a new `key` for every try. */
@@ -41,16 +46,18 @@ export function StepView({ autoFocus = true, ...props }: StepProps<Step> & { aut
     if (autoFocus) heading.current?.focus({ preventScroll: true })
   }, [autoFocus])
 
+  const title = isGraded(step) ? step.prompt : step.type === 'say' ? SAY_TITLE[step.mode] : step.title
   const body = step.type === 'simulate' ? step.intro : 'body' in step ? step.body : null
   return (
     <article className={`step step-${step.type}`}>
       <h1 ref={heading} tabIndex={-1} className={isGraded(step) ? 'step-prompt' : 'step-title'}>
-        <RichText text={isGraded(step) ? step.prompt : step.title} />
+        <RichText text={title} />
       </h1>
       {body && <p className="step-body"><RichText text={body} /></p>}
       {step.visual && <VisualView visual={step.visual} />}
       <div className="step-answer">
         <Renderer {...props} />
+        {step.type === 'blank' && step.phrase && result && <PhraseAfter phraseId={step.phrase} />}
         {isGraded(step) && step.hint && !result && <Hint text={step.hint} />}
       </div>
     </article>

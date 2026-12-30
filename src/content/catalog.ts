@@ -1,5 +1,7 @@
 /** Read access to all content. Built from the generated index, see scripts/lib/content-plugin.ts. */
 import { parseStepKey, stepKey, type StepKey } from '../engine/keys.ts'
+import { phraseUses } from './speech-checks.ts'
+import { parsePhrases, type PhraseLoaders, type PlayablePhrase } from './phrases.ts'
 import {
   isGraded,
   lessonSchema,
@@ -42,8 +44,10 @@ export interface Catalog {
   modules: readonly Module[]
   getModule(moduleId: string): Module | undefined
   getSummary(moduleId: string, lessonId: string): LessonSummary | undefined
-  /** Rejects when the lesson does not exist or cannot be loaded. */
+  /** Rejects when the lesson does not exist or cannot be loaded. Loads the phrases it plays too. */
   loadLesson(moduleId: string, lessonId: string): Promise<Lesson>
+  /** Known once a lesson that uses it is loaded. */
+  getPhrase(moduleId: string, phraseId: string): PlayablePhrase | undefined
   /** False for steps that were removed from the content. Pass this to dueSteps(). */
   hasStep(key: StepKey): boolean
   /** Loads steps for a review, in the given order. Steps that no longer exist are left out. */
@@ -62,7 +66,7 @@ export function summariseLesson(lesson: Lesson): LessonSummary {
   }
 }
 
-export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLoaders): Catalog {
+export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLoaders, phraseLoaders: PhraseLoaders = {}): Catalog {
   const byId = new Map(entries.map((entry) => [entry.module.id, entry]))
   const modules = entries
     .map((entry) => entry.module)
@@ -76,6 +80,8 @@ export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLo
   )
   const loaded = new Map<string, Promise<Lesson>>()
 
+  const phrases = new Map<string, ReadonlyMap<string, PlayablePhrase>>()
+
   const loadLesson = (moduleId: string, lessonId: string): Promise<Lesson> => {
     const key = `${moduleId}/${lessonId}`
     const existing = loaded.get(key)
@@ -83,7 +89,11 @@ export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLo
     const load = async () => {
       const loader = loaders[key]
       if (!loader) throw new Error(`There is no lesson "${key}"`)
-      return lessonSchema.parse((await loader()).default)
+      const lesson = lessonSchema.parse((await loader()).default)
+      if (phraseUses(lesson.steps).length > 0 && !phrases.has(moduleId)) {
+        phrases.set(moduleId, parsePhrases(await phraseLoaders[moduleId]?.()))
+      }
+      return lesson
     }
     const promise = load()
     loaded.set(key, promise)
@@ -97,6 +107,7 @@ export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLo
     getModule: (moduleId) => byId.get(moduleId)?.module,
     getSummary: (moduleId, lessonId) => byId.get(moduleId)?.lessons[lessonId],
     loadLesson,
+    getPhrase: (moduleId, phraseId) => phrases.get(moduleId)?.get(phraseId),
     hasStep: (key) => knownSteps.has(key),
     async loadReviewSteps(keys) {
       const steps = await Promise.all(

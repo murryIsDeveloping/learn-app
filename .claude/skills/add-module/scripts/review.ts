@@ -5,6 +5,7 @@
 import { isGraded, type GradedStep, type Lesson, type Step } from '../../../../src/content/schema.ts'
 import { validateContent } from '../../../../src/content/validate.ts'
 import { positionWins, reachableOutcomes } from '../../../../src/content/step-checks.ts'
+import { buildTiles } from '../../../../src/engine/speech.ts'
 import { createRng, hashString, maybeReverse } from '../../../../src/engine/random.ts'
 import { readContent } from '../../../../scripts/lib/read-content.ts'
 
@@ -129,6 +130,8 @@ function questionBody(step: GradedStep, name: string): string[] {
         `Scene ${index + 1}${node.id === step.start ? ' (start)' : ''}: ${node.text}`,
         ...list(node.choices.map((choice) => choice.text)),
       ])
+    case 'build':
+      return [`Hear the phrase "${step.phrase}" and build what it means from:`, ...list(buildTiles(step))]
     case 'simulate': {
       // As in the app: either way round, and nothing chosen yet.
       const rng = createRng(hashString(name))

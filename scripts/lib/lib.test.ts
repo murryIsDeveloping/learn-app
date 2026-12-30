@@ -25,7 +25,9 @@ describe('the Content-Security-Policy', () => {
   it('has no unsafe or outside sources', () => {
     const policy = buildPolicy('<script src="/a.js"></script>')
     expect(policy).toMatch(/^default-src 'none'; script-src 'self'; style-src 'self'; /)
-    expect(policy).not.toMatch(/unsafe|https?:|data:|blob:|\*/)
+    expect(policy).toContain("; media-src 'self' blob:; ")
+    // A blob is only allowed as sound: it is what the learner just recorded.
+    expect(policy.replace("media-src 'self' blob:", '')).not.toMatch(/unsafe|https?:|data:|blob:|\*/)
   })
 })
 

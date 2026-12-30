@@ -60,10 +60,13 @@ function comfortableLengths(): string {
   const text = 'x'.repeat(5000)
   const item = { text, left: text, right: text, detail: text }
   const fields = { prompt: text, options: [item], cards: [item], pairs: [item], items: [item], answers: [text], distractors: [text], hotspots: [item] }
-  const steps = stepSchema.options.map((option) => ({ ...fields, id: 'x', type: option.shape.type.value }))
+  const steps = stepSchema.options.map((option) => {
+    const type = option.shape.type.value
+    return { ...fields, ...(type === 'build' && { answers: [[text]] }), id: 'x', type }
+  })
   const flow = { ...fields, id: 'x', type: 'concept', visual: { kind: 'flow', nodes: [{ label: text }] } }
   const findings = checkTextLengths({ steps: [...steps, flow] } as unknown as Lesson)
-  const lengths = new Map(findings.map(({ field, fix }) => [field?.replace('[0]', '[]'), /\d+/.exec(fix)?.[0]]))
+  const lengths = new Map(findings.map(({ field, fix, step }) => [`${field?.replaceAll('[0]', '[]')}${step?.includes('build') && field !== 'prompt' ? ' in build' : ''}`, /\d+/.exec(fix)?.[0]]))
   return [...lengths].map(([field, length]) => `${field} ${length}`).join(', ')
 }
 

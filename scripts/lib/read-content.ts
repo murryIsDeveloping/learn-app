@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import type { ContentFile, ModuleFiles } from '../../src/content/validate.ts'
+import { readAudioFolder } from './read-audio.ts'
 
 export const REPO_ROOT = join(import.meta.dirname, '..', '..')
 
@@ -40,6 +41,10 @@ function readModule(directory: string, folder: string): ModuleFiles {
           files.unexpected.push(displayPath(lessonPath))
         }
       }
+    } else if (name === 'audio' && statSync(path).isDirectory()) {
+      const audio = readAudioFolder(path, displayPath(path))
+      files.audio = audio.folder
+      files.unexpected.push(...audio.unexpected)
     } else {
       files.unexpected.push(displayPath(path))
     }

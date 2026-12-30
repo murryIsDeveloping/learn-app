@@ -1,6 +1,7 @@
 /** Decides whether an answer is right, and which parts to mark. */
 import type { GradedStep, StepOf } from '../content/schema.ts'
 import { matchOutcome } from '../content/step-checks.ts'
+import { closestAnswer, differences } from './speech.ts'
 
 export type Answer =
   | { type: 'choice'; optionId: string }
@@ -16,12 +17,14 @@ export type Answer =
   | { type: 'scenario'; endingId: string }
   /** Submit once a success is found: trying other settings first is not a mistake. */
   | { type: 'simulate'; settings: Readonly<Record<string, string>> }
+  /** Tile texts in the order they were placed. */
+  | { type: 'build'; tiles: readonly string[] }
 
 export interface Grade {
   correct: boolean
   /**
    * What the learner got wrong: option, card, pair, item or ending ids. For `blank` the marker
-   * numbers and for `spot` the line numbers, as strings.
+   * numbers, for `spot` the line numbers and for `build` the places counted from 1, as strings.
    */
   wrong: string[]
   /** What the learner should have picked but did not. Same ids. */
@@ -101,6 +104,11 @@ export function gradeScenario(
   return toGrade(ending?.success ? [] : [endingId])
 }
 
+/** Any of the orders is right. Otherwise the places that differ from the closest one are marked. */
+export function gradeBuild(step: Pick<StepOf<'build'>, 'answers'>, tiles: readonly string[]): Grade {
+  return toGrade(differences(tiles, closestAnswer(step.answers, tiles)).map(String))
+}
+
 export type SimulationResult = {
   output: string
   success: boolean
@@ -161,6 +169,7 @@ export function gradeStep(step: GradedStep, answer: Answer): Grade {
   if (step.type === 'scenario' && answer.type === 'scenario') {
     return gradeScenario(step, answer.endingId)
   }
+  if (step.type === 'build' && answer.type === 'build') return gradeBuild(step, answer.tiles)
   if (step.type === 'simulate' && answer.type === 'simulate') {
     return toGrade(runSimulation(step, answer.settings).success ? [] : Object.keys(answer.settings))
   }

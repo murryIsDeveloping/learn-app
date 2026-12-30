@@ -9,6 +9,7 @@ import { downloadText } from '../lib/download.ts'
 import { setPrefs, usePrefs, type Theme } from '../lib/prefs.ts'
 import { toHash } from '../lib/router.ts'
 import { dropAllRuns } from '../lib/runs.ts'
+import { SpeakingLink } from '../speech/SpeakingLink.tsx'
 import { useProgress, useStore } from '../lib/store.ts'
 import { GOAL_WORDS } from './goal-words.ts'
 
@@ -88,6 +89,8 @@ export function SettingsScreen() {
         <Switch label="Sound" isOn={settings.sound} onChange={(sound) => change({ sound })} />
         <Switch label="Vibration" isOn={settings.haptics} onChange={(haptics) => change({ haptics })} />
       </div>
+
+      <SpeakingLink />
 
       <section className="data" aria-labelledby="data-title">
         <h2 id="data-title" className="section-title">Your progress</h2>

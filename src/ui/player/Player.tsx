@@ -8,6 +8,7 @@ import { Flame, Icon } from '../components/Icon.tsx'
 import { Mascot } from '../components/Mascot.tsx'
 import { setLeaveGuard } from '../lib/router.ts'
 import { useProgress } from '../lib/store.ts'
+import { PhraseContext } from '../speech/context.ts'
 import { StepView } from '../steps/index.tsx'
 import { ActionBarContext } from '../steps/StepAction.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
@@ -93,6 +94,7 @@ export function Player({
   const { step } = item
   // From the step, because a review has questions from many lessons.
   const place = parseStepKey(item.key)
+  const findPhrase = (phraseId: string) => (place ? catalog.getPhrase(place.moduleId, phraseId) : undefined)
   const isMarked = bookmarks.some((bookmark) => bookmark.module === place?.moduleId && bookmark.lesson === place.lessonId)
   return (
     <div className={`player is-${kind} ${session.shields !== null && session.shields <= 1 ? 'is-last-shield' : ''}`}>
@@ -123,7 +125,9 @@ export function Player({
         {isRetry(session) && <p className="player-tag is-retry">One more go at this one</p>}
         {item.source && !isRetry(session) && <p className="player-tag">{item.source}</p>}
         <ActionBarContext value={bar}>
-          <StepView key={turn} step={step} seed={seed + turn * 7919} result={result} onAnswer={answer} onContinue={advance} />
+          <PhraseContext value={findPhrase}>
+            <StepView key={turn} step={step} seed={seed + turn * 7919} result={result} onAnswer={answer} onContinue={advance} />
+          </PhraseContext>
         </ActionBarContext>
       </main>
 

@@ -1,0 +1,68 @@
+/* Speaking and listening: say, build, and the "Try speaking" screen. */
+.phrase { display: grid; gap: 12px; padding: 16px; border-radius: 24px; background: var(--surface); }
+.phrase-main { display: flex; align-items: center; gap: 16px; }
+.phrase-play { display: grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 38px; background: light-dark(#4b3f9e, #5a4bb5); color: #fff; transition: transform 0.12s, opacity 0.2s; }
+.phrase-play:active:not(:disabled) { transform: scale(0.95); }
+.phrase-play.is-on { box-shadow: 0 0 0 5px var(--glow); }
+.phrase-play:disabled { opacity: 0.45; }
+.phrase-words { display: grid; gap: 3px; min-width: 0; }
+.phrase-say { font-size: 1.3125rem; line-height: 1.25; }
+.phrase-meaning, .phrase-hidden { color: var(--ink-2); }
+.phrase-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.phrase-row .button { min-height: 48px; }
+.phrase-row .button:disabled { color: var(--ink-2); border-color: var(--line); }
+
+.say, .build { display: grid; gap: 14px; }
+.say-tip { display: flex; gap: 10px; }
+.say-tip .icon { color: var(--lamp-text); margin-top: 2px; }
+.say-compare { display: grid; grid-template-columns: 2fr 3fr; gap: 9px; }
+.say-compare .button { padding-inline: 10px; }
+.button.is-on { background: light-dark(#fff1cd, #4a3b47); border-color: var(--lamp-deep); }
+.say-status { min-height: 1.45em; font-weight: 700; text-align: center; }
+.say-status:empty { display: none; }
+.say-paused { display: grid; justify-items: start; gap: 10px; color: var(--ink-2); }
+.say-actions { display: grid; gap: 6px; }
+.button.is-recording { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+/* Follows the voice. The bars in the middle move most. */
+.say-meter { display: flex; justify-content: center; align-items: center; gap: 7px; height: 56px; }
+.say-meter i { width: 9px; height: 54px; border-radius: 5px; background: var(--bad); transform: scaleY(calc(0.16 + var(--level, 0) * var(--reach))); transition: transform 0.08s linear; }
+.say-meter i:nth-child(1), .say-meter i:nth-child(5) { --reach: 0.4; }
+.say-meter i:nth-child(2), .say-meter i:nth-child(4) { --reach: 0.65; }
+.say-meter i:nth-child(3) { --reach: 0.84; }
+.voice-problem { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--warn-bg); }
+
+.understood { display: grid; gap: 8px; }
+.understood small { color: var(--ink-2); }
+.understood [role='status'] { display: grid; gap: 8px; }
+.understood-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.understood-parts li { display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 14px; background: var(--warn-bg); font-weight: 700; }
+.understood-parts .icon { color: var(--warn); }
+.understood-parts .is-heard { background: var(--good-bg); }
+.understood-parts .is-heard .icon { color: var(--good); }
+
+.build-line { display: flex; flex-wrap: wrap; align-content: start; gap: 9px; min-height: 68px; padding: 9px; border: 2px dashed var(--edge); border-radius: 20px; }
+.build-line > span { align-self: center; padding-left: 6px; color: var(--ink-2); }
+.build-result { display: grid; gap: 9px; }
+.build-result p { display: flex; gap: 9px; padding: 12px 14px; border: 2px solid var(--good); border-radius: 18px; background: var(--good-bg); font-weight: 700; }
+.build-result .icon { margin-top: 3px; color: var(--good); }
+.build-result .is-wrong { border-color: var(--bad); background: var(--bad-bg); font-weight: 500; }
+.build-result .is-wrong .icon { color: var(--bad); }
+
+.speaking { gap: 16px; }
+.speaking > * { flex: none; }
+.speaking .page-title { margin-bottom: 0; }
+.speaking-count { font-weight: 700; color: var(--ink-2); }
+.speaking-notes { display: grid; gap: 12px; }
+.speaking-notes li { display: flex; gap: 12px; }
+.speaking-notes .icon { margin-top: 2px; color: var(--lamp-text); }
+.speaking-credit, .speaking-link > p { font-size: 0.9375rem; color: var(--ink-2); }
+.speaking-link > p { margin-top: 10px; }
+.speaking .switch { gap: 14px; }
+.speaking .switch small { display: block; font-weight: 500; color: var(--ink-2); }
+.speaking .switch-track { flex: none; }
+.speaking-feedback { padding-top: 6px; }
+.speaking-box { padding: 14px 16px; border-radius: 20px; background: var(--surface); }
+.speaking-box h2 { font-size: 1.0625rem; margin-bottom: 8px; }
+.speaking-box dl { display: grid; gap: 5px; font-size: 0.9375rem; line-height: 1.35; }
+.speaking-box dl > div { display: grid; grid-template-columns: 7.2em 1fr; gap: 10px; }
+.speaking-box dt { color: var(--ink-2); }

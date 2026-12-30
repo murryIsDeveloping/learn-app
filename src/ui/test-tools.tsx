@@ -2,7 +2,7 @@
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { vi } from 'vitest'
-import type { Step } from '../content/index.ts'
+import { isGraded, type Step } from '../content/index.ts'
 import { EMPTY_PROGRESS, gradeStep, type Answer } from '../engine/index.ts'
 import type { ProgressRepository } from '../storage/index.ts'
 import { createProgressStore, StoreContext } from './lib/store.ts'
@@ -60,7 +60,7 @@ export function playStep(step: Step) {
     <StepView
       step={step}
       seed={1}
-      result={answer && step.type !== 'concept' && step.type !== 'explore' ? { answer, grade: gradeStep(step, answer) } : null}
+      result={answer && isGraded(step) ? { answer, grade: gradeStep(step, answer) } : null}
       onAnswer={(given) => {
         answers.push(given)
       }}

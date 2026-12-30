@@ -18,6 +18,7 @@ import {
   checkUniqueTexts,
   type Problem,
 } from './step-checks.ts'
+import { checkBuild } from './speech-checks.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
 
@@ -52,6 +53,8 @@ const richText = plainText.superRefine((text, context) => {
   const message = findForbiddenMarkup(text)
   if (message) context.addIssue({ code: 'custom', message })
 })
+
+export const AUDIO_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:ogg|mp3)$/
 
 const icon = z.string().regex(/^[^A-Za-z\s]{1,16}$/, { error: 'must be a single emoji' })
 const lineNumber = z.number().int().min(1)
@@ -252,6 +255,8 @@ const blankStep = z
     answers: z.array(plainText).min(1),
     distractors: z.array(plainText).min(1).max(4),
     code: z.boolean(),
+    /** A phrase of the module, offered after the answer so that it gives nothing away. */
+    phrase: id.optional(),
   })
   .superRefine(verify(checkBlank))
 
@@ -357,6 +362,31 @@ const simulateStep = z
   })
   .superRefine(verify((step) => checkUniqueIds(step.controls, 'controls'), checkSimulate))
 
+/** Say a phrase aloud, record it and compare. Not graded: only the learner can judge it. */
+const sayStep = z.strictObject({
+  ...stepBase,
+  type: z.literal('say'),
+  phrase: id,
+  /** `repeat`: hear it first. `recall`: see what it means and say it from memory. */
+  mode: z.enum(['repeat', 'recall']),
+  /** One thing to compare in the recording. */
+  listenFor: richText.max(160).optional(),
+})
+
+const tile = z.string().regex(/^\S(?:.*\S)?$/, { error: 'must not be empty, or start or end with a space' })
+
+/** Hear a phrase and build what it means from tiles. */
+const buildStep = z
+  .strictObject({
+    ...gradedBase,
+    type: z.literal('build'),
+    phrase: id,
+    /** Every correct order. The first one is shown after a mistake, unless another is closer. */
+    answers: z.array(z.array(tile).min(2).max(8)).min(1).max(8),
+    distractors: z.array(tile).min(1).max(4),
+  })
+  .superRefine(verify(checkBuild))
+
 export const stepSchema = z.discriminatedUnion('type', [
   conceptStep,
   exploreStep,
@@ -369,6 +399,8 @@ export const stepSchema = z.discriminatedUnion('type', [
   spotStep,
   scenarioStep,
   simulateStep,
+  sayStep,
+  buildStep,
 ])
 
 // --- Lessons ----------------------------------------------------------------
@@ -532,6 +564,27 @@ export const sideQuestSchema = z.strictObject({
     .optional(),
 })
 
+/** Something to hear and say. Any language: nothing here is about one of them. */
+export const phraseSchema = z.strictObject({
+  id,
+  /** A language tag such as es-ES. Only the optional speech check needs it. */
+  lang: z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/, { error: 'must be a language tag such as "es-ES"' }),
+  /** As it is normally written in that language. Never shown. */
+  text: plainText,
+  /** As the learner reads it, in Latin letters. */
+  say: plainText.max(80),
+  meaning: plainText.max(120),
+  /** File names in the module's audio folder. Without `slow`, the normal one is played slower. */
+  audio: z.string().regex(AUDIO_NAME, { error: 'must be a kebab-case file name ending in .ogg or .mp3' }),
+  slow: z.string().regex(AUDIO_NAME, { error: 'must be a kebab-case file name ending in .ogg or .mp3' }).optional(),
+  /** The phrase in pieces, so that the speech check can say which ones it understood. */
+  parts: z
+    .array(z.strictObject({ say: plainText, /** Spellings that count. */ accept: z.array(plainText).min(1) }))
+    .min(1)
+    .max(8)
+    .optional(),
+})
+
 export const moduleSchema = z
   .strictObject({
     schemaVersion: z.literal(CONTENT_SCHEMA_VERSION),
@@ -546,6 +599,9 @@ export const moduleSchema = z
     prerequisites: z.array(id),
     sideQuest: sideQuestSchema.optional(),
     units: z.array(unitSchema).min(1),
+    phrases: z.array(phraseSchema).min(1).optional(),
+    /** Who made the audio, shown in the app. Required with phrases. */
+    audioCredit: plainText.max(80).optional(),
     glossary: z.array(z.strictObject({ term: plainText, definition: richText })),
     sources: z.array(
       z.strictObject({
@@ -554,7 +610,7 @@ export const moduleSchema = z
       }),
     ),
   })
-  .superRefine(verify((module) => checkUniqueIds(module.units, 'units'), checkLessonPlacement))
+  .superRefine(verify((module) => checkUniqueIds(module.units, 'units'), (module) => checkUniqueIds(module.phrases ?? [], 'phrases'), checkLessonPlacement))
 
 // --- Types ------------------------------------------------------------------
 
@@ -565,7 +621,7 @@ export type VisualOf<K extends VisualKind> = Extract<Visual, { kind: K }>
 export type Step = z.infer<typeof stepSchema>
 export type StepType = Step['type']
 export type StepOf<T extends StepType> = Extract<Step, { type: T }>
-export type UngradedStep = StepOf<'concept' | 'explore'>
+export type UngradedStep = StepOf<'concept' | 'explore' | 'say'>
 export type GradedStep = Exclude<Step, UngradedStep>
 export type GradedStepType = GradedStep['type']
 export type Lesson = z.infer<typeof lessonSchema>
@@ -573,9 +629,10 @@ export type Mission = z.infer<typeof missionSchema>
 export type LessonKind = Lesson['kind']
 export type Module = z.infer<typeof moduleSchema>
 export type SideQuest = z.infer<typeof sideQuestSchema>
+export type Phrase = z.infer<typeof phraseSchema>
 export type Unit = Module['units'][number]
 export type ModuleColor = Module['color']
 
 export function isGraded(step: Step): step is GradedStep {
-  return step.type !== 'concept' && step.type !== 'explore'
+  return step.type !== 'concept' && step.type !== 'explore' && step.type !== 'say'
 }

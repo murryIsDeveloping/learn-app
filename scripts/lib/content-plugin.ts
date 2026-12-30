@@ -11,6 +11,7 @@ import type { Plugin } from 'vite'
 import { summariseLesson, type ModuleEntry } from '../../src/content/catalog.ts'
 import { validateContent, type Finding, type ModuleFiles } from '../../src/content/validate.ts'
 import { contentsOf } from '../../src/engine/contents.ts'
+import { renderPhraseLoaders, renderPhrases, withoutPhrases } from './phrase-code.ts'
 import { contentDirectory, readContent, REPO_ROOT } from './read-content.ts'
 
 export const VIRTUAL_ID = 'virtual:content-index'
@@ -56,8 +57,9 @@ export function renderIndex(index: Pick<Index, 'entries' | 'files'>) {
     return `  ${JSON.stringify(key)}: () => import(${JSON.stringify(LESSONS_ID + folder)}).then((lessons) => ({ default: lessons.default[${JSON.stringify(id)}] })),`
   })
   return [
-    `export const entries = ${JSON.stringify(index.entries)}`,
+    `export const entries = ${JSON.stringify(index.entries.map(withoutPhrases))}`,
     `export const loaders = {\n${loaders.join('\n')}\n}`,
+    renderPhraseLoaders(index.entries, LESSONS_ID),
   ].join('\n')
 }
 
@@ -86,7 +88,10 @@ export function contentPlugin(): Plugin {
     resolveId: (id) => (id === VIRTUAL_ID || id.startsWith(LESSONS_ID) ? `\0${id}` : undefined),
     load(id) {
       if (id.startsWith(`\0${LESSONS_ID}`)) {
-        return { code: renderLessons(getIndex().files, id.slice(LESSONS_ID.length + 1), REPO_ROOT), moduleType: 'js' }
+        const folder = id.slice(LESSONS_ID.length + 1)
+        const module = getIndex().entries.find((entry) => entry.module.id === folder)?.module
+        const code = [renderLessons(getIndex().files, folder, REPO_ROOT), renderPhrases(module?.phrases, `${directory}/${folder}/audio`)]
+        return { code: code.join('\n'), moduleType: 'js' }
       }
       if (id !== RESOLVED_ID) return undefined
       const index = getIndex()

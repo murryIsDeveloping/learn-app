@@ -12,6 +12,7 @@ export type Route =
   | { screen: 'profile' }
   | { screen: 'glossary' }
   | { screen: 'settings' }
+  | { screen: 'speaking' }
 
 export function parseRoute(hash: string): Route {
   const [first, second, third, fourth] = hash.replace(/^#?\/?/, '').split('/')
@@ -29,6 +30,7 @@ export function parseRoute(hash: string): Route {
     case 'profile':
     case 'glossary':
     case 'settings':
+    case 'speaking':
       return { screen: first }
     default:
       return { screen: 'home' }

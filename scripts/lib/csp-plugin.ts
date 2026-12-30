@@ -25,6 +25,8 @@ export function buildPolicy(html: string): string {
     "style-src 'self'",
     "img-src 'self'",
     "font-src 'self'",
+    // Recordings of the app, and what the learner just recorded, which is a blob in memory.
+    "media-src 'self' blob:",
     "connect-src 'self'",
     "manifest-src 'self'",
     "worker-src 'self'",

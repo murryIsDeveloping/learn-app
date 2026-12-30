@@ -58,6 +58,7 @@ Reward effort, never lock the learner out.
 ```
 content/modules/<module-id>/module.json
 content/modules/<module-id>/lessons/<lesson-id>.json
+content/modules/<module-id>/audio/                      // only with phrases, see section 12
 ```
 
 IDs are kebab-case and permanent, because progress is keyed to them. Unknown fields are errors.
@@ -85,6 +86,8 @@ IDs are kebab-case and permanent, because progress is keyed to them. Unknown fie
     { "id": "injection", "title": "...", "description": "...", "icon": "💉",
       "lessons": ["sqli-basics", "..."], "boss": "injection-boss" }
   ],
+  "phrases": [ /* optional, see section 12 */ ],
+  "audioCredit": "...",          // who made the recordings, required with phrases, max 80 chars
   "glossary": [ { "term": "...", "definition": "..." } ],
   "sources": [ { "title": "...", "url": "https://..." } ]
 }
@@ -118,7 +121,7 @@ A mission appears after the lesson and in the Missions screen. `title` is plain 
 ### Steps
 
 Every step has `id` (unique in the lesson) and `type`, and may have `visual`.
-Every step except `concept` and `explore` is **graded** and also has `prompt`, `explanation` (why the answer is right, max 320 chars), and optional `hint`.
+Every step except `concept`, `explore` and `say` is **graded** and also has `prompt`, `explanation` (why the answer is right, max 320 chars), and optional `hint`.
 
 Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` and line breaks. No HTML, no links.
 
@@ -129,12 +132,14 @@ Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` an
 | `choice` | `options: [{id, text, correct, feedback?}]` (2-4, exactly one correct) | Pick one |
 | `multi` | `options: [{id, text, correct}]` (3-6, at least 2 correct and 1 wrong) | Pick all that apply |
 | `swipe` | `leftLabel`, `rightLabel`, `cards: [{id, text, side: "left"/"right"}]` (4-8, both sides used) | Swipe each card, with button alternative |
-| `blank` | `template` with `{{1}}`, `{{2}}` markers, `answers: [string]` in marker order, `distractors: [string]` (1-4), `code: boolean` | Tap words from a bank into gaps |
+| `blank` | `template` with `{{1}}`, `{{2}}` markers, `answers: [string]` in marker order, `distractors: [string]` (1-4), `code: boolean`, `phrase?` | Tap words from a bank into gaps |
 | `match` | `pairs: [{id, left, right}]` (3-5, all values distinct) | Tap pairs |
 | `order` | `items: [{id, text}]` in the correct order (3-6) | Arrange. Only use when one order is defensible |
 | `spot` | `language`, `code: [string]` (one per line, 3-24 lines, max 60 chars each), `targets: [lineNumber]` (1-based, 1-3) | Tap the faulty lines |
 | `scenario` | `start`, `nodes: [{id, text, choices: [{text, next, quality: "good"/"ok"/"bad", feedback}]}]`, `endings: [{id, title, text, success}]` | Branching story. `next` is a node or ending id. No cycles, all reachable. Correct when a success ending is reached |
 | `simulate` | `intro`, `controls: [{id, label, options: [{id, label}]}]` (1-3 controls, 2-4 options each), `outcomes: [{when: {controlId: optionId}, output, visual?, success}]`, `defaultOutput` | Playground: change controls, run, see what happens. Correct once a success outcome is found. First matching outcome wins; `when` may be partial. Every control starts with nothing chosen, and its options are shown in the written or reversed order. Run works once every control has a choice; choices stay after a run. Trying things is not a mistake |
+| `say` | `phrase`, `mode: "repeat"/"recall"`, `listenFor?` (max 160 chars) | Say a phrase, record it, compare by ear. See section 12 |
+| `build` | `phrase`, `answers: [[string]]` (1-8 orders of the same 2-8 tiles), `distractors: [string]` (1-4) | Hear a phrase, build its meaning from tiles. Any listed order is right |
 
 Options, cards, banks, pairs and order items are shuffled by the app. Never refer to "option A" or "the first one".
 
@@ -361,3 +366,45 @@ A blind tester scored 123/123 on the first advanced module, partly by tone, leng
 - **Simulators must not reward a position.** Measured on 14 modules, always picking the last option of every control solved 154 of 223 simulators (about 55 by chance). The app fixes the position: for each attempt it shows each control's options either in the written order or reversed, chosen at random per control, so scales such as 5, 15, 60 still read in order. The order stays put for the whole attempt, also after a resume. Every control starts with nothing chosen, because a visible start would show which way "the other end" is.
 - Authors: include settings that are too strict and fail for a real reason, so "the strictest of everything" is not the answer.
 - A simulator's goal must be worded so that every outcome that meets it counts as a success.
+
+## 12. Speaking and listening
+
+The app speaks, the learner copies it aloud, fills a gap, or hears a sentence and builds its meaning. Nothing in it is about one language.
+
+### Phrases
+
+```jsonc
+"phrases": [{
+  "id": "where-station",          // unique in the module
+  "lang": "ja-JP",                // for the optional speech check
+  "text": "駅はどこですか。",       // as normally written. Never shown
+  "say": "Eki wa doko desu ka",   // in Latin letters, max 80 chars
+  "meaning": "Where is the station?", // max 120 chars
+  "audio": "where-station.ogg",   // in audio/, .ogg or .mp3
+  "slow": "where-station-slow.ogg", // optional. Without it, the normal one plays at 70% speed
+  "parts": [{ "say": "Eki wa", "accept": ["駅は", "えきは"] }] // optional, 1-8: what the speech check looks for
+}]
+```
+
+The validator refuses: a missing or unused audio file, an unused or unknown phrase, a file that is not the audio its name says, a recording over 60 KB, more than 8 MB in one module (a warning from 3 MB), a missing `audio/LICENSE.txt` or `audioCredit`, and answers of `build` that need other tiles than the first one.
+
+Phrases are built into the file with the module's lessons, not into the index, so they do not slow down opening the app.
+
+### Steps
+
+- `say` is not graded, because only the learner can judge it. `repeat` hides the words until the first listen. `recall` shows only the meaning until the learner has recorded or asked.
+- `build` is graded. After a mistake the closest correct order is shown.
+- `blank` with a `phrase` lets the learner hear it after the answer.
+- **Review:** `build` and `blank` come back like every graded step, with their phrase. `say` never does.
+- **Who can't speak or listen now:** "I can't speak now" moves on, and later `say` steps offer Continue at once. "Can't listen now" shows the words in Latin letters, so `build` becomes reading, for the same credit. Both last until the app closes and can be undone in any of these steps.
+- The app plays by itself only when Sound is on in the settings.
+
+### Microphone
+
+- Asked for only when the learner taps Record. Let go as soon as the recording ends, also when the learner leaves, the app goes to the background or 10 seconds have passed.
+- Recordings are in memory only, never saved or sent, and gone with the step.
+- "Was I understood?" uses the browser's speech recognition, so the voice goes to the phone's speech service. Off until the learner turns it on after a notice that says so (`learn-app:understood`, outside the progress format). It never changes XP, stars or the way on, and shows its answer in Latin letters.
+
+### Try speaking
+
+You, Settings, Try speaking: every exercise type with test phrases that belong to no module, no XP, nothing saved, and a result box for a screenshot. Its content is in `src/ui/speech/trial/` and follows the same rules as a module.

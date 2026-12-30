@@ -1,0 +1,73 @@
+{
+  "audioCredit": "VOICEVOX Nemo",
+  "phrases": [
+    {
+      "id": "hello", "lang": "ja-JP", "text": "こんにちは。", "say": "Konnichiwa", "meaning": "Hello",
+      "audio": "hello.ogg", "slow": "hello-slow.ogg",
+      "parts": [{ "say": "Konnichiwa", "accept": ["こんにちは", "こんにちわ", "今日は"] }]
+    },
+    {
+      "id": "thanks", "lang": "ja-JP", "text": "ありがとうございます。", "say": "Arigatō gozaimasu", "meaning": "Thank you",
+      "audio": "thanks.ogg", "slow": "thanks-slow.ogg",
+      "parts": [
+        { "say": "Arigatō", "accept": ["ありがとう", "有難う", "有り難う"] },
+        { "say": "gozaimasu", "accept": ["ございます", "御座います"] }
+      ]
+    },
+    {
+      "id": "station", "lang": "ja-JP", "text": "駅はどこですか。", "say": "Eki wa doko desu ka", "meaning": "Where is the station?",
+      "audio": "station.ogg", "slow": "station-slow.ogg",
+      "parts": [
+        { "say": "Eki wa", "accept": ["駅は", "えきは", "駅わ"] },
+        { "say": "doko", "accept": ["どこ", "何処"] },
+        { "say": "desu ka", "accept": ["ですか"] }
+      ]
+    },
+    {
+      "id": "coffee", "lang": "ja-JP", "text": "明日、友達とコーヒーを飲みます。", "say": "Ashita, tomodachi to kōhī o nomimasu",
+      "meaning": "Tomorrow I'll drink coffee with a friend",
+      "audio": "coffee.ogg", "slow": "coffee-slow.ogg",
+      "parts": [
+        { "say": "Ashita", "accept": ["明日", "あした"] },
+        { "say": "tomodachi to", "accept": ["友達と", "ともだちと", "友だちと"] },
+        { "say": "kōhī o", "accept": ["コーヒーを", "珈琲を"] },
+        { "say": "nomimasu", "accept": ["飲みます", "のみます"] }
+      ]
+    },
+    {
+      "id": "water", "lang": "ja-JP", "text": "お水をください。", "say": "O-mizu o kudasai", "meaning": "Water, please",
+      "audio": "water.ogg", "slow": "water-slow.ogg",
+      "parts": [
+        { "say": "O-mizu", "accept": ["お水", "おみず"] },
+        { "say": "kudasai", "accept": ["ください", "下さい"] }
+      ]
+    },
+    {
+      "id": "again", "lang": "ja-JP", "text": "すみません、もう一度お願いします。", "say": "Sumimasen, mō ichido onegai shimasu",
+      "meaning": "Sorry, once more please",
+      "audio": "again.ogg", "slow": "again-slow.ogg",
+      "parts": [
+        { "say": "Sumimasen", "accept": ["すみません", "すいません", "済みません"] },
+        { "say": "mō ichido", "accept": ["もう一度", "もういちど", "もう1度"] },
+        { "say": "onegai shimasu", "accept": ["お願いします", "おねがいします", "お願い致します"] }
+      ]
+    }
+  ],
+  "steps": [
+    { "id": "say-hello", "type": "say", "phrase": "hello", "mode": "repeat", "listenFor": "The double **n** takes a beat of its own: *ko-n-ni-chi-wa*." },
+    { "id": "say-thanks", "type": "say", "phrase": "thanks", "mode": "repeat", "listenFor": "Hold the long **ō**. The last **u** is almost silent." },
+    {
+      "id": "gap-station", "type": "blank", "prompt": "Ask where the station is.", "template": "Eki wa {{1}} desu ka",
+      "answers": ["doko"], "distractors": ["nani", "itsu", "dare"], "code": false, "phrase": "station",
+      "explanation": "*Doko* is where. *Nani* is what, *itsu* is when and *dare* is who."
+    },
+    {
+      "id": "build-coffee", "type": "build", "phrase": "coffee", "prompt": "What did you hear?",
+      "answers": [["tomorrow", "I'll drink", "coffee", "with a friend"], ["I'll drink", "coffee", "with a friend", "tomorrow"], ["I'll drink", "coffee", "tomorrow", "with a friend"]],
+      "distractors": ["yesterday", "tea"],
+      "explanation": "Word for word: *tomorrow, friend with, coffee drink*. The verb comes last."
+    },
+    { "id": "say-water", "type": "say", "phrase": "water", "mode": "recall", "listenFor": "Every beat has the same length: *o-mi-zu-o-ku-da-sa-i*." },
+    { "id": "say-again", "type": "say", "phrase": "again", "mode": "recall", "listenFor": "Hold the long **ō** in *mō*." }
+  ]
+}
