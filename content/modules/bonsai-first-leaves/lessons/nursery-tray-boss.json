@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "id": "nursery-tray-boss",
+  "kind": "boss",
+  "title": "Boss: the Tangle in the nursery tray",
+  "goal": "You'll be able to diagnose a sick tray from its evidence, even with two problems at once.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "four-patients",
+      "type": "match",
+      "prompt": "The Tangle, the garden's troublemaker, has crept into Nell's nursery tray. Four seedlings are in trouble. Match each one to what it needs.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Long and leaning, stem firm at the soil",
+          "right": "The lamp closer"
+        },
+        {
+          "id": "p2",
+          "left": "Top leaves brown, lower ones green",
+          "right": "The lamp further away"
+        },
+        {
+          "id": "p3",
+          "left": "Drooping, and the pot weighs nothing",
+          "right": "A thorough soak"
+        },
+        {
+          "id": "p4",
+          "left": "Drooping, and the pot is heavy and cold",
+          "right": "A break from watering"
+        }
+      ],
+      "explanation": "The two droopers get mixed up most. From above they are twins. Only the weight of the pot tells them apart, and the cures are opposites."
+    },
+    {
+      "id": "who-moved-it",
+      "type": "spot",
+      "prompt": "These seedlings were sturdy, and now they are lanky. Tap the diary entry where it went wrong.",
+      "language": "text",
+      "code": [
+        "Mon  Lamp at 30 cm, 14 h. All sturdy",
+        "Tue  Top was dry. Soaked and drained",
+        "Wed  Lowest leaves smooth, rest pointed",
+        "Thu  Raised lamp to 70 cm to take photos",
+        "Fri  Fan on low, stems sway a little",
+        "Sat  Top still moist, did not water",
+        "Week 3: long stems, all leaning in"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The lamp went up for a photo and never came back down. The smooth lowest leaves are seed leaves, so that entry is harmless. The last one is the symptom, not the cause."
+    },
+    {
+      "id": "droop-and-flies",
+      "type": "choice",
+      "prompt": "A tray of gum seedlings droops. The surface is dark, small flies rise from it, and one stem has gone soft at the bottom. What is the best next move?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Move them all into one pot with the same mix",
+          "correct": false,
+          "feedback": "That takes the disease along and tears the roots."
+        },
+        {
+          "id": "o1",
+          "text": "Take out the soft one, then let the mix dry on top",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Set the lamp lower, so that the stems get stronger",
+          "correct": false,
+          "feedback": "Nothing here points at the lamp. The clues are all at soil level."
+        },
+        {
+          "id": "o2",
+          "text": "Water well, since most of the tray is drooping",
+          "correct": false,
+          "feedback": "Dark mix and flies say it has been wet for days."
+        }
+      ],
+      "explanation": "Three clues agree: dark surface, gnats and a soft stem all say \"too wet\". The droop is the odd one out only if you forget that drowning roots can't drink."
+    },
+    {
+      "id": "alarm-or-not",
+      "type": "swipe",
+      "prompt": "You check a tray of young trees. Is this a reason to act today, or perfectly normal?",
+      "leftLabel": "Act today",
+      "rightLabel": "Perfectly normal",
+      "cards": [
+        {
+          "id": "l1",
+          "text": "One stem out of forty is soft at the soil",
+          "side": "left"
+        },
+        {
+          "id": "l3",
+          "text": "The leaves closest to the lamp are turning brown",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "The two lowest leaves have a different shape",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "The saucer has been full since yesterday",
+          "side": "left"
+        },
+        {
+          "id": "r2",
+          "text": "The stems sway when the fan passes",
+          "side": "right"
+        },
+        {
+          "id": "r3",
+          "text": "One seedling is a little taller than its neighbours",
+          "side": "right"
+        }
+      ],
+      "explanation": "One soft stem looks like nothing, and it is the most urgent card here, because it spreads. Swaying is good exercise. And no two seedlings are the same height."
+    },
+    {
+      "id": "hot-and-thirsty",
+      "type": "simulate",
+      "prompt": "Stop the burning **and** the thirst. The tops are brown, and the pot is dry every evening.",
+      "intro": "This lamp hangs at 10 cm. Its maker says 30.",
+      "controls": [
+        {
+          "id": "lamp",
+          "label": "Lamp height",
+          "options": [
+            {
+              "id": "low",
+              "label": "Leave it at 10 cm"
+            },
+            {
+              "id": "maker",
+              "label": "30 cm"
+            },
+            {
+              "id": "high",
+              "label": "90 cm"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "Watering",
+          "options": [
+            {
+              "id": "splash",
+              "label": "A splash every morning"
+            },
+            {
+              "id": "soak",
+              "label": "A soak when the top is dry"
+            },
+            {
+              "id": "tray",
+              "label": "Stand it in water all day"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "lamp": "low",
+            "water": "splash"
+          },
+          "output": "Still burning.\nThe lower roots stay dry.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "Burning",
+                "tone": "bad"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "Only the top gets wet",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "low",
+            "water": "soak"
+          },
+          "output": "Still burning.\nThe roots are content.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "Burning",
+                "tone": "bad"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "Water, then air",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "low",
+            "water": "tray"
+          },
+          "output": "Still burning.\nThe roots are drowning.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "Burning",
+                "tone": "bad"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "No air at all",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "maker",
+            "water": "splash"
+          },
+          "output": "The new leaves are fine.\nThe lower roots stay dry.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "New ones stay green",
+                "tone": "good"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "Only the top gets wet",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "maker",
+            "water": "soak"
+          },
+          "output": "The new leaves are fine.\nThe roots are content.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "New ones stay green",
+                "tone": "good"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "Water, then air",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "lamp": "maker",
+            "water": "tray"
+          },
+          "output": "The new leaves are fine.\nThe roots are drowning.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "New ones stay green",
+                "tone": "good"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "No air at all",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "high",
+            "water": "splash"
+          },
+          "output": "Not burning. Stretching instead.\nThe lower roots stay dry.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "Pale, on long stems",
+                "tone": "bad"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "Only the top gets wet",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "high",
+            "water": "soak"
+          },
+          "output": "Not burning. Stretching instead.\nThe roots are content.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "Pale, on long stems",
+                "tone": "bad"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "Water, then air",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lamp": "high",
+            "water": "tray"
+          },
+          "output": "Not burning. Stretching instead.\nThe roots are drowning.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top leaves",
+                "icon": "🍃",
+                "detail": "Pale, on long stems",
+                "tone": "bad"
+              },
+              {
+                "label": "Roots",
+                "icon": "🫚",
+                "detail": "No air at all",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Each control has a cure that goes too far. A lamp at 90 cm swaps burning for stretching, and a pot standing in water swaps thirst for drowning. Get out of trouble, then stop."
+    },
+    {
+      "id": "after-the-soft-one",
+      "type": "multi",
+      "prompt": "Suri has just pulled out a seedling with damping off. Thirty healthy ones are left. Which steps protect them?",
+      "options": [
+        {
+          "id": "y3",
+          "text": "Give the others more space and moving air",
+          "correct": true
+        },
+        {
+          "id": "y1",
+          "text": "Wash her hands before she touches the others",
+          "correct": true
+        },
+        {
+          "id": "n2",
+          "text": "Water the others well to help them recover",
+          "correct": false
+        },
+        {
+          "id": "y2",
+          "text": "Bin the sick one with the mix around it",
+          "correct": true
+        },
+        {
+          "id": "n1",
+          "text": "Replant the sick one a little deeper",
+          "correct": false
+        }
+      ],
+      "explanation": "Planting it deeper hides the rot and leaves the disease in the tray. And the healthy ones don't need a comforting drink. Wet soil is what started this."
+    },
+    {
+      "id": "old-scars",
+      "type": "choice",
+      "prompt": "Ten days ago Bram raised a lamp that was too close. The burnt leaves are still brown. Two new leaves are small, firm and green. What does that mean?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "It failed, or the brown would have gone",
+          "correct": false,
+          "feedback": "Burnt tissue never turns green again. Old leaves only show the past."
+        },
+        {
+          "id": "o4",
+          "text": "The tree is starving, as the new leaves are small",
+          "correct": false,
+          "feedback": "New leaves start small. Firm and green is the good news."
+        },
+        {
+          "id": "o1",
+          "text": "It worked. Leave everything as it is",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The lamp should go higher still, to be safe",
+          "correct": false,
+          "feedback": "The new leaves are fine. More height would bring the stretching back."
+        }
+      ],
+      "explanation": "Old leaves are the diary, new leaves are the news. Once the new ones look right, the hardest part begins: not improving it any further."
+    },
+    {
+      "id": "two-at-once",
+      "type": "choice",
+      "prompt": "Two things are wrong with this tray. Which plan deals with both?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Lamp        60 cm (maker: 30)",
+          "Stems       long, leaning, firm",
+          "Leaves      drooping, no brown",
+          "Pot         heavy",
+          "Surface     dark and cold",
+          "Lowest pair smooth, not pointed"
+        ],
+        "caption": "What Nell wrote down"
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "Lower the lamp, and water to lift the leaves",
+          "correct": false,
+          "feedback": "The lamp is right. But the tray is already wet."
+        },
+        {
+          "id": "o1",
+          "text": "Lower the lamp, and wait until the top is dry",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Raise the lamp, and wait until the top is dry",
+          "correct": false,
+          "feedback": "The water is right. But these stems want more light."
+        },
+        {
+          "id": "o4",
+          "text": "Keep the lamp, wait, and give some plant food",
+          "correct": false,
+          "feedback": "Food fixes neither of the two."
+        }
+      ],
+      "explanation": "Long and leaning means too dark. Drooping in heavy, wet soil means too wet. They belong together: in weak light a seedling uses less water, so the mix stays wet for longer. The seed leaves are a red herring."
+    }
+  ],
+  "takeaway": "When a plant looks ill, collect three clues before you act: the stem at the soil, the top leaves, and the weight of the pot."
+}

@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Module } from '../../content/schema.ts'
-import { EMPTY_PROGRESS, lessonKey, stepKey, type Progress } from '../../engine/index.ts'
+import { EMPTY_PROGRESS, lessonKey, stepKey, totalXp, type Progress } from '../../engine/index.ts'
 import { createProgressRepository, type KeyValueStore } from '../../storage/index.ts'
 import { findUpNext } from '../lib/continue.ts'
 import { createProgressStore, StoreContext } from '../lib/store.ts'
@@ -12,7 +12,7 @@ import { LessonScreen } from './LessonScreen.tsx'
 import { ModuleScreen } from './ModuleScreen.tsx'
 import { SideQuestsScreen } from './SideQuestsScreen.tsx'
 
-const { modules, lesson } = vi.hoisted(() => {
+const { modules, lesson, content } = vi.hoisted(() => {
   const question = (id: string) => ({
     id, type: 'multi', prompt: `Prompt ${id}`, explanation: 'Why',
     options: [{ id: 'y', text: 'Yes', correct: true }, { id: 'z', text: 'Also', correct: true }, { id: 'n', text: 'No', correct: false }],
@@ -25,12 +25,14 @@ const { modules, lesson } = vi.hoisted(() => {
   const from = (id: string, more = {}) => ({ from: { module: id, lesson: 'one' }, question: `Why ${id}?`, ...more })
   // Side quests first, because the order in a file must not put them up front.
   const modules = [module('left', from('main', { bookmarks: ['ready'] })), module('right', from('main')), module('deep', from('left')), module('lost', from('gone')), module('main')]
-  return { modules, lesson }
+  return { modules, lesson, content: { world: { id: 'security', scene: 'lights', default: true }, modules } }
 })
 vi.mock('../../content/index.ts', async (original) => ({
   ...(await original<object>()),
   catalog: {
     modules,
+    worlds: [content],
+    worldOf: () => content,
     getModule: (id: string) => modules.find((module) => module.id === id),
     getSummary: (id: string, lessonId: string) => (id === 'gone' ? undefined : { ...lesson, id: lessonId, kind: lessonId === 'boss' ? 'boss' : 'lesson' }),
     loadLesson: async () => lesson,
@@ -107,9 +109,9 @@ it('bookmarks in the middle of a lesson and leaves the run alone', async () => {
   // A tap next to the sheet must not throw the text away.
   click(document.querySelector('dialog')!)
   tap('Save')
-  const { bookmarks, xp } = store.getState().progress
+  const { bookmarks } = store.getState().progress
   expect(Object.values(bookmarks)).toMatchObject([{ module: 'main', lesson: 'one', step: 'b', question: 'What if both?' }])
-  expect(xp).toBe(0)
+  expect(totalXp(store.getState().progress)).toBe(0)
   expect(text()).toContain('Prompt b')
   expect(all('.option input').map((input) => (input as HTMLInputElement).checked).filter(Boolean)).toHaveLength(1)
   pick('Also')

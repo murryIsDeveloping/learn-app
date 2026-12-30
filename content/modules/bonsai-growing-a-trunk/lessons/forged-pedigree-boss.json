@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "id": "forged-pedigree-boss",
+  "kind": "boss",
+  "title": "The forged pedigree",
+  "goal": "Prove that you can tell where a tree really comes from, and which one to take home.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "story-evidence",
+      "type": "match",
+      "prompt": "The Tangle runs a stall. Every tree comes with a story. Match each story to what you would expect to see if it is true.",
+      "explanation": "Cuttings and layers are both copies of their parent. The trunk separates them: a cutting starts thin, a layer starts as thick as the branch was. And with a wild tree, the first question isn't about the tree but about permission.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"Grown from seed\"",
+          "right": "It may look different from its parent"
+        },
+        {
+          "id": "p2",
+          "left": "\"Grown from a cutting, last year\"",
+          "right": "Leaves like its parent, a thin trunk"
+        },
+        {
+          "id": "p3",
+          "left": "\"Air-layered last summer\"",
+          "right": "Thick trunk, young roots all at one height"
+        },
+        {
+          "id": "p4",
+          "left": "\"Dug up in the wild\"",
+          "right": "Old bark, and papers that allow it"
+        }
+      ]
+    },
+    {
+      "id": "impossible-story",
+      "type": "spot",
+      "prompt": "Four trees and their stories. One story can't be true, whatever the seller says. Tap it.",
+      "explanation": "Even in open ground, a fast tree needs about three years for a trunk like that. After one year from seed it is closer to a matchstick. Maybe the seller doesn't know, maybe the seller is hoping that you don't.",
+      "language": "text",
+      "code": [
+        "Elm: from seed, 1 year old, 6 cm trunk",
+        "Fig: cutting, leaves like its parent",
+        "Maple: layered, roots at one height",
+        "Banksia: nursery plant, receipt inside",
+        "Juniper: grew outside, looks windblown"
+      ],
+      "targets": [
+        1
+      ]
+    },
+    {
+      "id": "named-seedling",
+      "type": "choice",
+      "prompt": "Two small red maples stand side by side. One label says \"'Bloodgood', grafted\". The other says \"Seedling of 'Bloodgood'\", at half the price. What does the higher price buy you?",
+      "explanation": "A graft is a piece of the named tree, joined onto other roots. So its top is a true copy, as with a cutting or a layer. The seedling may turn out just as red, or not. If you like it as it is, take it: it is honestly labelled and cheap.",
+      "options": [
+        {
+          "id": "a",
+          "text": "An older tree, as grafted ones are always older",
+          "correct": false,
+          "feedback": "A graft can be made on a very young plant."
+        },
+        {
+          "id": "b",
+          "text": "The certainty that it really is that named kind",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A tree that grows a thick trunk in half the time",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Nothing: both are exact copies of the same tree",
+          "correct": false,
+          "feedback": "Only one of them is. A seedling is a new individual."
+        }
+      ]
+    },
+    {
+      "id": "park-tree",
+      "type": "choice",
+      "prompt": "One tree is stunning: a very old bottlebrush, still wrapped in a sack. The seller winks: \"From a national park. Nobody misses it.\" What do you do?",
+      "explanation": "Plants in national parks are protected in many countries. In Australia, native plants may need a licence even elsewhere, and the rules differ by state. Check yours. Legal wild trees exist: the landowner agrees, the law allows it, and the seller can show you both.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buy it, because it would surely die in that sack otherwise",
+          "correct": false,
+          "feedback": "It feels kind. It pays for the next hole in the park."
+        },
+        {
+          "id": "b",
+          "text": "Leave it: taking it was illegal, however well it was dug",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Buy it, but only with a receipt",
+          "correct": false,
+          "feedback": "A receipt from someone who doesn't own the tree is just paper."
+        },
+        {
+          "id": "d",
+          "text": "Ask for the exact place, to dig your own",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "fresh-layer",
+      "type": "multi",
+      "prompt": "The next label says: \"Maple, air-layered. Roots appeared last week, cut off yesterday!\" It is a hot day and the tree stands in the sun. Which worries are justified?",
+      "explanation": "A layer is a complete tree and a true copy. But this one was cut at the first root tips, stands in the sun and is about to be carried home. Come back in some weeks. If it is still firm and growing, it might be a good buy.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A few new roots can't supply all those leaves",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It isn't a real tree, only a branch",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Its leaves will look different next year",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "It should be in the shade for now",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Young roots break easily when it is moved",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "three-year-deal",
+      "type": "simulate",
+      "prompt": "In three years, own a trunk with a foot of about 5 cm and a clearly thinner top. Legally.",
+      "explanation": "Every step of this module is in here: a kind that suits the place, a start with a good foot, room to run, and cuts for taper. Planting a fig in the ground? Keep it far from pipes and walls. Seeds are still worth it for the joy. They just run on another clock.",
+      "intro": "You live on a warm coast and look for a fig. You have a sunny yard. Choose where the tree comes from and what you do with it.",
+      "controls": [
+        {
+          "id": "start",
+          "label": "Where do you start?",
+          "options": [
+            {
+              "id": "seed",
+              "label": "A packet of seeds"
+            },
+            {
+              "id": "nursery",
+              "label": "A messy nursery plant, 4 cm foot"
+            },
+            {
+              "id": "park",
+              "label": "An old one dug up in a park"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "label": "What do you do with it?",
+          "options": [
+            {
+              "id": "neat",
+              "label": "Bonsai pot now, trim it every week"
+            },
+            {
+              "id": "cycle",
+              "label": "Let it run, cut it back, let it run"
+            },
+            {
+              "id": "wild",
+              "label": "Let it run, never cut it back"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "start": "seed",
+            "plan": "neat"
+          },
+          "output": "A very cute seedling in a very expensive pot.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 0.5,
+                "tone": "warn"
+              },
+              {
+                "label": "Top",
+                "value": 0.3,
+                "tone": "warn"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "seed",
+            "plan": "cycle"
+          },
+          "output": "The right method. It just needs more years than you gave it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 2,
+                "tone": "warn"
+              },
+              {
+                "label": "Top",
+                "value": 0.8,
+                "tone": "warn"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "seed",
+            "plan": "wild"
+          },
+          "output": "Growing like mad, but it began at nothing.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 2.5,
+                "tone": "warn"
+              },
+              {
+                "label": "Top",
+                "value": 2.2,
+                "tone": "warn"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "nursery",
+            "plan": "neat"
+          },
+          "output": "It looks like a bonsai from far away.\nThe foot has hardly changed, and neither has the pole above it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 4.1,
+                "tone": "warn"
+              },
+              {
+                "label": "Top",
+                "value": 3.6,
+                "tone": "warn"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "nursery",
+            "plan": "cycle"
+          },
+          "output": "You paid for the slow part and grew the rest.\nWide foot, thin top.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5.2,
+                "tone": "good"
+              },
+              {
+                "label": "Top",
+                "value": 1.8,
+                "tone": "good"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "start": "nursery",
+            "plan": "wild"
+          },
+          "output": "Thick! And thick, and thick, all the way up.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5.8,
+                "tone": "warn"
+              },
+              {
+                "label": "Top",
+                "value": 5.3,
+                "tone": "warn"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "park",
+            "plan": "neat"
+          },
+          "output": "Old, fat and stolen.\nYou can never show it to anybody, and digging may well have killed it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "park",
+            "plan": "cycle"
+          },
+          "output": "Old, fat and stolen.\nYou can never show it to anybody, and digging may well have killed it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "park",
+            "plan": "wild"
+          },
+          "output": "Old, fat and stolen.\nYou can never show it to anybody, and digging may well have killed it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Foot you want",
+                "value": 5
+              }
+            ],
+            "unit": "cm",
+            "caption": "After three years. A sketch, not a measurement"
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "the-stall",
+      "type": "scenario",
+      "prompt": "The Tangle offers you its \"best\" tree on a warm coast in Australia. Find out what it is before you pay.",
+      "explanation": "Name, fruit, leaf, and only then the price. Real or invented, thirty years don't turn a declared weed into an elm. If the seller doesn't know what the tree is, you need to know.",
+      "start": "pitch",
+      "nodes": [
+        {
+          "id": "pitch",
+          "text": "\"Chinese elm! Thirty years old! Special price, today only!\" The leaves are broad, with teeth only near the tip.",
+          "choices": [
+            {
+              "text": "\"What is its botanical name?\"",
+              "next": "name",
+              "quality": "good",
+              "feedback": "The nickname fits two trees. You know which one you hope for."
+            },
+            {
+              "text": "\"Thirty years? Prove it.\"",
+              "next": "name",
+              "quality": "ok",
+              "feedback": "He can't. Age is hard to prove, and it isn't the main problem here."
+            },
+            {
+              "text": "\"Today only? I'll take it!\"",
+              "next": "weed",
+              "quality": "bad",
+              "feedback": "Hurry is the oldest trick at any market."
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "text": "\"Botanical what? Look, it has pretty orange berries!\" He turns the good side towards you.",
+          "choices": [
+            {
+              "text": "Ask for a discount, since he doesn't know the name",
+              "next": "weed",
+              "quality": "bad",
+              "feedback": "Half price for a declared weed is still too much."
+            },
+            {
+              "text": "Say no, and tell him what the berries mean",
+              "next": "sweet",
+              "quality": "good",
+              "feedback": "Berries, not wings: *Celtis sinensis*."
+            },
+            {
+              "text": "Ask for a cutting instead of the whole tree",
+              "next": "weed",
+              "quality": "bad",
+              "feedback": "A cutting is an exact copy. Of a weed."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "sweet",
+          "title": "The Tangle blushes",
+          "text": "He really hadn't known. He takes it off the table and looks up the rules. Somewhere a branch untangles.",
+          "success": true
+        },
+        {
+          "id": "weed",
+          "title": "Special price, special trouble",
+          "text": "It grows wonderfully. That is the whole problem with it.",
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "four-for-bram",
+      "type": "choice",
+      "prompt": "Bram lives in a cold inland town with hard frost. He has a garden bed and plenty of patience. All four trees are honestly labelled and legal. Which one suits him best?",
+      "explanation": "The fig wins on trunk and the juniper on age, but one can't take his frost and the other may not survive its move. The maple fits the place, has roots that have proved themselves for a year, and a garden bed can do the rest.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Tree      Foot   What else you know",
+          "Fig       5 cm   never felt frost",
+          "Maple     3 cm   layered, rooted a year ago",
+          "Seedlings 2 mm   Port Jackson figs, twenty",
+          "Juniper   6 cm   dug up last week"
+        ],
+        "caption": "Four honest trees"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The fig, because its foot is already 5 cm wide",
+          "correct": false,
+          "feedback": "A great trunk for Nell. Here it would spend every winter indoors, and never see the garden bed for long."
+        },
+        {
+          "id": "b",
+          "text": "The seedling tray, because twenty is more than one",
+          "correct": false,
+          "feedback": "Twenty young figs, twenty places by the window every winter."
+        },
+        {
+          "id": "c",
+          "text": "The maple layer, because it rests well in his winter",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The juniper, because old bark is the hardest to get",
+          "correct": false,
+          "feedback": "Dug last week, with who knows how many roots left. Ask again when it has grown for a year."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Ask three questions about any tree for sale: what is it exactly, where did it come from, and does it like my weather?"
+}

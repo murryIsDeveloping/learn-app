@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "id": "wake-a-sleeper",
+  "kind": "lesson",
+  "title": "How to wake a sleeper",
+  "goal": "You'll be able to give a tree seed the signal it is waiting for.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "alarm-clocks",
+      "type": "explore",
+      "title": "Four alarm clocks",
+      "body": "Many seeds refuse to sprout, even in warm, damp soil. They are waiting for a signal from home. Tap each alarm clock.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Winter",
+          "icon": "❄️",
+          "detail": "Weeks of cold **and** damp tell the seed that winter came and went. Japanese maples wait for this. You can fake it in a fridge."
+        },
+        {
+          "id": "h2",
+          "label": "A cracked coat",
+          "icon": "🔨",
+          "detail": "Most wattle seeds wear armour that keeps water out. Hot water or sandpaper breaks it. A few kinds have a soft coat that hot water kills, so look up the species."
+        },
+        {
+          "id": "h3",
+          "label": "Smoke",
+          "icon": "🔥",
+          "detail": "Some plants from fire country sprout after a fire. Growers use smoke, or water with smoke in it."
+        },
+        {
+          "id": "h4",
+          "label": "No alarm at all",
+          "icon": "🌤️",
+          "detail": "Bottlebrush and most gum seeds are just sown. Warm, damp, done."
+        }
+      ]
+    },
+    {
+      "id": "which-alarm",
+      "type": "match",
+      "prompt": "Match each seed to what usually gets it going.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Japanese maple",
+          "right": "Weeks of cold and damp"
+        },
+        {
+          "id": "p2",
+          "left": "Most wattles",
+          "right": "A hard coat that gets broken"
+        },
+        {
+          "id": "p3",
+          "left": "Some plants from fire country",
+          "right": "Smoke, or smoky water"
+        },
+        {
+          "id": "p4",
+          "left": "Bottlebrush",
+          "right": "Nothing special, just sow it"
+        }
+      ],
+      "explanation": "Most wattles and bottlebrushes can grow in the same landscape and still need different treatment. So go by the species, not by the country. Want a list for trees you could sow this month? Bookmark this lesson."
+    },
+    {
+      "id": "why-wait",
+      "type": "choice",
+      "prompt": "A maple drops its seed in autumn. The soil is still warm and damp, but the seed does nothing. Why is that a good plan for a tree from a place with cold winters?",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Autumn",
+            "detail": "The seed lands. Soil warm and damp",
+            "icon": "🍂"
+          },
+          {
+            "label": "Winter",
+            "detail": "Frost, week after week",
+            "icon": "❄️"
+          },
+          {
+            "label": "Spring",
+            "detail": "Warm and damp once more",
+            "icon": "🌤️"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "The seed is too young, and has to ripen first",
+          "correct": false,
+          "feedback": "It is ripe. It is holding back."
+        },
+        {
+          "id": "o1",
+          "text": "A sprout now would meet the frost as a baby",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The seed needs to be buried by falling leaves",
+          "correct": false,
+          "feedback": "Leaves may cover it, but they are not the signal."
+        },
+        {
+          "id": "o3",
+          "text": "The seed first has to soak up enough rain",
+          "correct": false,
+          "feedback": "The soil is damp already. Water is not what is missing."
+        }
+      ],
+      "explanation": "Warm and damp happens twice a year, and only one of those times is spring. So the seed counts cold first. In a warm place winter may never convince it, which is where your fridge comes in."
+    },
+    {
+      "id": "fake-winter",
+      "type": "simulate",
+      "prompt": "Convince these maple seeds that winter has come and gone.",
+      "intro": "They have been soaked for a day. Choose what to pack them in and where to leave them. Then wait about three months.",
+      "controls": [
+        {
+          "id": "pack",
+          "label": "Packed in",
+          "options": [
+            {
+              "id": "dry",
+              "label": "a dry paper bag"
+            },
+            {
+              "id": "damp",
+              "label": "a damp, airy mix"
+            },
+            {
+              "id": "water",
+              "label": "a jar of water"
+            }
+          ]
+        },
+        {
+          "id": "place",
+          "label": "Kept",
+          "options": [
+            {
+              "id": "shelf",
+              "label": "on a warm shelf"
+            },
+            {
+              "id": "fridge",
+              "label": "in the fridge"
+            },
+            {
+              "id": "freezer",
+              "label": "in the freezer"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "pack": "dry",
+            "place": "shelf"
+          },
+          "output": "Warm and dry.\nNothing told them anything.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "No winter felt",
+                "tone": "bad"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Too dry",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "dry",
+            "place": "fridge"
+          },
+          "output": "Cold, but dry. Good for keeping\nseeds. They sleep on.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "Winter, day after day",
+                "tone": "good"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Too dry",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "dry",
+            "place": "freezer"
+          },
+          "output": "Seed banks freeze dry seeds to\nstore them. Storage, not a wake-up.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "Deep frost",
+                "tone": "bad"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Too dry",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "damp",
+            "place": "shelf"
+          },
+          "output": "Warm and damp, like autumn.\nMost of them keep waiting.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "No winter felt",
+                "tone": "bad"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Damp, with air",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "damp",
+            "place": "fridge"
+          },
+          "output": "Winter is over, they believe.\nSow them, and wait some weeks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "Winter, day after day",
+                "tone": "good"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Damp, with air",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pack": "damp",
+            "place": "freezer"
+          },
+          "output": "Wet seeds freeze through.\nMore cold is not more winter.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "Deep frost",
+                "tone": "bad"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Damp, with air",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "water",
+            "place": "shelf"
+          },
+          "output": "Warm soup.\nIt starts to smell.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "No winter felt",
+                "tone": "bad"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Wet, no air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "water",
+            "place": "fridge"
+          },
+          "output": "Cold enough. But under water\nthere is no air, and they rot.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "Winter, day after day",
+                "tone": "good"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Wet, no air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pack": "water",
+            "place": "freezer"
+          },
+          "output": "Wet seeds freeze through.\nMore cold is not more winter.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Cold signal",
+                "icon": "❄️",
+                "detail": "Deep frost",
+                "tone": "bad"
+              },
+              {
+                "label": "Water and air",
+                "icon": "💧",
+                "detail": "Wet, no air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "It takes both, cold and damp. The freezer looks like the thorough choice, but it says \"ice age\", not \"winter\". Growers differ on the number of days, and about three to four months is a common recipe for Japanese maple."
+    },
+    {
+      "id": "fridge-winter",
+      "type": "order",
+      "prompt": "Bram gives his Japanese maple seeds a winter in the fridge. Put the steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Soak the seeds in water for about a day"
+        },
+        {
+          "id": "i2",
+          "text": "Mix them into damp seed mix in a bag"
+        },
+        {
+          "id": "i3",
+          "text": "Keep the bag in the fridge for about three months"
+        },
+        {
+          "id": "i4",
+          "text": "Sow them under a thin layer of mix"
+        },
+        {
+          "id": "i5",
+          "text": "Keep the pot damp until the first sprouts show"
+        }
+      ],
+      "explanation": "Soaking comes first, so that they go into the cold full of water. The cold comes before sowing, because it is the signal to begin. Write the date on the bag, and look inside now and then: a few may sprout early, and those get sown at once."
+    },
+    {
+      "id": "wrong-kettle",
+      "type": "choice",
+      "prompt": "Hot water from the kettle worked wonders on Nell's wattle seeds. Now she has gum seeds. The packet says: \"No treatment needed.\" What should she do with them?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Treat them the same, as both are Australian",
+          "correct": false,
+          "feedback": "The country is the same. The seed coat is not."
+        },
+        {
+          "id": "o1",
+          "text": "Sow them as they are, without the kettle",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Give them the kettle first, then the fridge",
+          "correct": false,
+          "feedback": "Two alarm clocks for a seed that needs none. A few mountain gums do want the cold, but this packet isn't one."
+        },
+        {
+          "id": "o3",
+          "text": "Use water that is even hotter, as they are tiny",
+          "correct": false,
+          "feedback": "Tiny, thin-skinned seeds could simply cook."
+        }
+      ],
+      "explanation": "The kettle breaks armour. Gum seeds don't wear any, and most come up in two to three weeks. A treatment is a key for one lock, not a tonic that makes every seed stronger."
+    },
+    {
+      "id": "winter-or-warm",
+      "type": "swipe",
+      "prompt": "Tree seeds are waiting in Suri's kitchen. Is this step a fake **winter**, or does it break a hard **coat**?",
+      "leftLabel": "A fake winter",
+      "rightLabel": "Breaks a coat",
+      "cards": [
+        {
+          "id": "r2",
+          "text": "Pouring very hot water over them, then letting it cool",
+          "side": "right"
+        },
+        {
+          "id": "r3",
+          "text": "A small nick with a nail file",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "A damp bag, three months in the fridge",
+          "side": "left"
+        },
+        {
+          "id": "l2",
+          "text": "Sowing in autumn and leaving the pot in the cold",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "Rubbing the seeds with sandpaper",
+          "side": "right"
+        }
+      ],
+      "explanation": "Winter takes weeks, because the seed has to believe it. A coat takes minutes, because it only has to let water in. If a maple gets sandpaper and a wattle gets the fridge, neither gets its signal."
+    }
+  ],
+  "takeaway": "Look up one tree you like by its botanical name, and find out what its seed waits for: cold, a cracked coat, smoke, or nothing."
+}

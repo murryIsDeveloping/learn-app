@@ -6,7 +6,6 @@ import {
   isQuestDone,
   isSideQuest,
   lastFinishedAt,
-  levelInfo,
   localDay,
   mainModules,
   pickQuickReview,
@@ -14,65 +13,85 @@ import {
   questsForDay,
   unlockedMissions,
   viewStreak,
-  waitingBookmarks,
 } from '../../engine/index.ts'
 import { Flame, Icon } from '../components/Icon.tsx'
-import { Lamp, Mascot, Moon } from '../components/Mascot.tsx'
 import { Meter } from '../components/Meter.tsx'
 import { PathList } from '../components/PathList.tsx'
+import { UpLink } from '../components/UpLink.tsx'
 import { useClock } from '../lib/clock.ts'
 import { findUnfinished, findUpNext } from '../lib/continue.ts'
+import { capital } from '../lib/count.ts'
 import { useIsNew } from '../lib/known.ts'
 import { usePrefs } from '../lib/prefs.ts'
 import { navigate, toHash } from '../lib/router.ts'
-import { readLessonRuns, readRun, REVIEW } from '../lib/runs.ts'
+import { readLessonRuns, readRun, reviewPlace } from '../lib/runs.ts'
 import { shortTitle } from '../lib/titles.ts'
-import { useProgress } from '../lib/store.ts'
+import { hasChoice, useHere, useStage, useWorld, waitingIn } from '../lib/world.ts'
 import { InstallHint } from './InstallHint.tsx'
 
 export function HomeScreen() {
-  const progress = useProgress()
-  const { lastModuleId } = usePrefs()
+  const { world, modules, progress, level, hasStep, scene } = useWorld()
+  const here = useHere()
+  const stage = useStage()
+  const { DayMeter, HomePicture, words } = scene
+  const { lastModules, lastModuleId } = usePrefs()
   const isNew = useIsNew()
   const clock = useClock()
   const today = localDay(clock)
   const day = progress.days[today] ?? EMPTY_DAY
   const streak = viewStreak(progress.streak, clock)
-  const level = levelInfo(progress.xp)
-  const unfinished = findUnfinished(catalog.modules, progress, readLessonRuns(Date.now(), progress.countedRuns).map((run) => run.place))
-  const next = unfinished ?? findUpNext(catalog.modules, progress, lastModuleId)
-  const hasOpenReview = readRun(REVIEW, Date.now(), progress.countedRuns) !== null
+  const unfinished = findUnfinished(modules, progress, readLessonRuns(Date.now(), progress.countedRuns).map((run) => run.place))
+  const next = unfinished ?? findUpNext(modules, progress, lastModules[world.id] ?? lastModuleId)
+  const hasOpenReview = readRun(reviewPlace(world), Date.now(), progress.countedRuns) !== null
   const summary = next && catalog.getSummary(next.module.id, next.node.lessonId)
   const goal = progress.settings.dailyGoal
   const goalDone = isGoalReached(day, goal)
-  const due = pickQuickReview(dueSteps(progress.review, today, catalog.hasStep)).length
+  const due = pickQuickReview(dueSteps(progress.review, today, hasStep)).length
 
-  const missions = unlockedMissions(catalog.modules, (...ids) => catalog.getSummary(...ids)?.mission, progress)
-  const sideQuests = catalog.modules.filter(isSideQuest)
+  const missions = unlockedMissions(modules, (...ids) => catalog.getSummary(...ids)?.mission, progress)
+  const sideQuests = modules.filter(isSideQuest)
   const newSideQuests = sideQuests.filter((module) => isNew(module) && lastFinishedAt(module, progress.lessons) === 0).length
-  const waiting = waitingBookmarks(progress, catalog.modules).length
+  const waiting = waitingIn({ world, modules }, progress).length
   const openMissions = missions.filter((mission) => !mission.isDone).length
+
+  const note = words.homeNote?.(stage)
+  const picture = (kind: 'lesson' | 'boss' | 'nothing') => {
+    const drawing = <div aria-hidden="true"><HomePicture next={kind} data={stage} /></div>
+    return scene.showcase ? (
+      <a className="hero-view" href={toHash(here({ screen: 'showcase' }))} aria-label={`${scene.showcase.title}: ${words.progress(stage)}`}>
+        {drawing}
+        <span className="hero-tag">{capital(words.progress(stage))}</span>
+      </a>
+    ) : drawing
+  }
 
   return (
     <main className="page home">
       <header className="home-top">
-        <h1 className="wordmark">Sidequest</h1>
-        <a className="chip" href={toHash({ screen: 'profile' })} aria-label={`${streak.current} day streak${streak.activeToday ? '' : ', not lit yet today'}`}>
+        {hasChoice() ? (
+          <h1 className="wordmark is-world">
+            <UpLink to={{ screen: 'home' }} className="world-switch" label={`${world.title}. All worlds`}>
+              <i aria-hidden="true"><b /><b /><b /><b /></i>{world.title}
+            </UpLink>
+          </h1>
+        ) : (
+          <h1 className="wordmark">Sidequest</h1>
+        )}
+        <a className="chip" href={toHash(here({ screen: 'profile' }))} aria-label={`${streak.current} day streak${streak.activeToday ? '' : ', not lit yet today'}`}>
           <Flame lit={streak.activeToday} size={22} />{streak.current}
         </a>
-        <a className="chip" href={toHash({ screen: 'profile' })} aria-label={`Lv ${level.level}, ${level.rank}`}>
+        <a className="chip" href={toHash(here({ screen: 'profile' }))} aria-label={`Lv ${level.level}, ${level.rank}`}>
           Lv {level.level}
         </a>
       </header>
 
       {next && summary ? (
         <section className={`hero mod-${next.module.color}`} aria-label={unfinished ? 'Unfinished' : 'Up next'}>
-          <div className="hero-scene" aria-hidden="true">
-            <span className="hero-lamp"><Lamp lit={false} size={74} /></span>
-            <span className="hero-bobbin"><Mascot mood={next.node.kind === 'boss' ? 'brave' : 'idle'} size={122} /></span>
-          </div>
+          {picture(next.node.kind)}
+          <div className="hero-text">
           <p className="kicker">{next.module.title}{next.node.kind === 'boss' && ', boss'}{unfinished && ', half done'}</p>
           <h2>{shortTitle(summary.title)}</h2>
+          {note && <p className="hero-note">{note}</p>}
           <button
             type="button"
             className="button is-primary"
@@ -81,38 +100,39 @@ export function HomeScreen() {
             <Icon name="play" size={20} />
             {unfinished ? 'Carry on' : next.node.kind === 'boss' ? 'Face the boss' : `Play, ${summary.minutes} min`}
           </button>
+          </div>
         </section>
       ) : (
         <section className="hero" aria-label="Up next">
-          <div className="hero-scene" aria-hidden="true">
-            <span className="hero-lamp"><Lamp lit size={74} /></span>
-            <span className="hero-bobbin"><Mascot mood="cheer" size={122} /></span>
+          {picture('nothing')}
+          <div className="hero-text">
+          <h2>{words.allDone.title}</h2>
+          <p>{words.allDone.text}</p>
+          {note && <p className="hero-note">{note}</p>}
+          <button type="button" className="button is-primary" onClick={() => navigate(here({ screen: 'review' }))}>Quick review</button>
           </div>
-          <h2>Every lamp is lit</h2>
-          <p>Go back for missing stars, or keep them bright with a review.</p>
-          <button type="button" className="button is-primary" onClick={() => navigate({ screen: 'review' })}>Quick review</button>
         </section>
       )}
 
       {hasOpenReview ? (
-        <a className="due" href={toHash({ screen: 'review', resume: true })}>
+        <a className="due" href={toHash(here({ screen: 'review', resume: true }))}>
           <span className="due-count"><Icon name="play" size={20} /></span>
           <span><strong>Carry on your review</strong><small>You left it partway through</small></span>
           <Icon name="forward" />
         </a>
       ) : due > 0 && (
-        <a className="due" href={toHash({ screen: 'review' })}>
+        <a className="due" href={toHash(here({ screen: 'review' }))}>
           <span className="due-count">{due}</span>
-          <span><strong>Quick review</strong><small>{due === 1 ? 'A lamp is flickering' : 'Lamps are flickering'}</small></span>
+          <span><strong>Quick review</strong><small>{words.due(due)}</small></span>
           <Icon name="forward" />
         </a>
       )}
 
       <section className="today" aria-labelledby="today-title">
         <div className="today-moon">
-          <Moon share={day.xp / goal} />
+          <DayMeter share={day.xp / goal} />
           <div>
-            <h2 id="today-title">{goalDone ? 'Full moon' : 'Today'}</h2>
+            <h2 id="today-title">{goalDone ? words.goalReached : 'Today'}</h2>
             <p>{goalDone ? `${day.xp} XP today, goal reached` : `${day.xp} of ${goal} XP`}</p>
           </div>
         </div>
@@ -133,12 +153,12 @@ export function HomeScreen() {
         </ul>
         <div className="home-links">
           {missions.length > 0 && (
-            <a className="row-link" href={toHash({ screen: 'missions' })}>
+            <a className="row-link" href={toHash(here({ screen: 'missions' }))}>
               <Icon name="flag" /><span><strong>Missions</strong><small>{openMissions > 0 ? `${openMissions} to do` : 'All done'}</small></span>
             </a>
           )}
           {sideQuests.length + waiting > 0 && (
-            <a className="row-link" href={toHash({ screen: 'side-quests' })}>
+            <a className="row-link" href={toHash(here({ screen: 'side-quests' }))}>
               <Icon name="branch" /><span><strong>Side quests</strong><small>{[newSideQuests > 0 && `${newSideQuests} new`, sideQuests.length > newSideQuests && `${sideQuests.length - newSideQuests} ready`, waiting > 0 && `${waiting} waiting`].filter(Boolean).join(', ')}</small></span>
             </a>
           )}
@@ -147,7 +167,7 @@ export function HomeScreen() {
 
       <InstallHint hasFinishedLesson={Object.keys(progress.lessons).length > 0} />
 
-      <PathList modules={mainModules(catalog.modules)} />
+      <PathList modules={mainModules(modules)} />
     </main>
   )
 }

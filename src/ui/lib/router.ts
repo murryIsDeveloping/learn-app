@@ -1,54 +1,61 @@
 /** Hash routes, because GitHub Pages cannot serve deep paths. */
 import { useSyncExternalStore } from 'react'
 
+/**
+ * Screens that every world has. Without `worldId` they belong to the default world, except that home is
+ * then the place to choose one. Addresses only name a world when there is a choice.
+ */
+export type WorldRoute =
+  | { screen: 'home'; worldId?: string }
+  | { screen: 'review'; worldId?: string; resume?: boolean }
+  | { screen: 'showcase' | 'missions' | 'side-quests' | 'profile' | 'glossary' | 'settings' | 'speaking'; worldId?: string }
+
+/** The other two show one module, and that its world. */
 export type Route =
-  | { screen: 'home' }
+  | WorldRoute
   | { screen: 'module'; moduleId: string }
   /** `resume` picks up a saved run without asking first. */
   | { screen: 'lesson'; moduleId: string; lessonId: string; resume?: boolean }
-  | { screen: 'review'; resume?: boolean }
-  | { screen: 'missions' }
-  | { screen: 'side-quests' }
-  | { screen: 'profile' }
-  | { screen: 'glossary' }
-  | { screen: 'settings' }
-  | { screen: 'speaking' }
 
 export function parseRoute(hash: string): Route {
-  const [first, second, third, fourth] = hash.replace(/^#?\/?/, '').split('/')
+  const parts = hash.replace(/^#?\/?/, '').split('/')
+  const world = parts[0] === 'world' && parts[1] ? { worldId: parts[1] } : {}
+  const [first, second, third, fourth] = parts[0] === 'world' ? parts.slice(2) : parts
   switch (first) {
     case 'module':
-      return second ? { screen: 'module', moduleId: second } : { screen: 'home' }
+      return second ? { screen: 'module', moduleId: second } : { screen: 'home', ...world }
     case 'play':
       return second && third
         ? { screen: 'lesson', moduleId: second, lessonId: third, ...(fourth === 'continue' && { resume: true }) }
-        : { screen: 'home' }
+        : { screen: 'home', ...world }
     case 'review':
-      return { screen: 'review', ...(second === 'continue' && { resume: true }) }
+      return { screen: 'review', ...world, ...(second === 'continue' && { resume: true }) }
+    case 'showcase':
     case 'missions':
     case 'side-quests':
     case 'profile':
     case 'glossary':
     case 'settings':
     case 'speaking':
-      return { screen: first }
+      return { screen: first, ...world }
     default:
-      return { screen: 'home' }
+      return { screen: 'home', ...world }
   }
 }
 
 export function toHash(route: Route): string {
+  const world = 'worldId' in route ? `world/${route.worldId}/` : ''
   switch (route.screen) {
     case 'home':
-      return '#/'
+      return `#/${world.slice(0, -1)}`
     case 'module':
       return `#/module/${route.moduleId}`
     case 'lesson':
       return `#/play/${route.moduleId}/${route.lessonId}${route.resume ? '/continue' : ''}`
     case 'review':
-      return `#/review${route.resume ? '/continue' : ''}`
+      return `#/${world}review${route.resume ? '/continue' : ''}`
     default:
-      return `#/${route.screen}`
+      return `#/${world}${route.screen}`
   }
 }
 

@@ -13,7 +13,7 @@ const phrase = (id: string, slow?: string): Phrase => ({ id, lang: 'es-ES', text
 
 it('keeps phrases out of the index and loads them with the lessons', () => {
   const speaking = { ...fixtureModule('tea'), phrases: [phrase('hi')], audioCredit: 'Me' }
-  const code = renderIndex({ entries: [{ module: { ...fixtureModule('coffee'), audioCredit: 'No phrases yet' }, lessons: {} }, { module: speaking, lessons: {} }], files: new Map() })
+  const code = renderIndex({ entries: [{ module: { ...fixtureModule('coffee'), audioCredit: 'No phrases yet' }, lessons: {} }, { module: speaking, lessons: {} }], files: new Map(), worlds: [] })
   expect(code).not.toContain('hi.ogg')
   expect(code).toContain('"audioCredit":"Me"')
   expect(code).toMatch(/export const phraseLoaders = \{\n {2}"tea": \(\) => import\("virtual:lessons\/tea"\),\n\}$/)

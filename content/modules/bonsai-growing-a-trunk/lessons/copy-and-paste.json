@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 1,
+  "id": "copy-and-paste",
+  "kind": "lesson",
+  "title": "Copy and paste",
+  "goal": "You'll be able to grow a copy of a tree from a twig, and know which trees refuse.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "twig-of-old-fig",
+      "type": "choice",
+      "prompt": "Suri puts a leafy twig from an old fig into damp mix and stands it in the sun. By evening it hangs limp, although the mix is still wet. Why?",
+      "explanation": "A twig that is meant to grow its own roots is called a **cutting**. Until the roots are there it can hardly drink, however wet the mix is. Yet its leaves keep losing water, and in the sun even faster. The rest of this lesson is about winning that race.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It misses the plant food that it got from the tree",
+          "correct": false,
+          "feedback": "Food can wait. A twig without roots couldn't take it up anyway."
+        },
+        {
+          "id": "b",
+          "text": "Its leaves lose water, and it has no roots to drink",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "It comes from an old tree, so it is too old to root",
+          "correct": false,
+          "feedback": "The tree is old, but the shoot is this year's."
+        },
+        {
+          "id": "d",
+          "text": "It drank too much, because the mix is still wet",
+          "correct": false,
+          "feedback": "Wet mix can rot it in time. One afternoon in the sun is a different problem."
+        }
+      ]
+    },
+    {
+      "id": "good-twig",
+      "type": "swipe",
+      "prompt": "It is warm, and you are looking for a twig on a healthy fig. Would this one make a good cutting?",
+      "explanation": "Just turning woody is the sweet spot: firm enough not to wilt at once, young enough to root well. A copy also copies trouble, so never start with a sick twig. Figs on the twig use up energy that it needs for roots. Pick them off or choose another.",
+      "leftLabel": "Leave it",
+      "rightLabel": "Take it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Firm, about as long as your hand",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "So soft that it bends like cooked spaghetti",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Healthy leaves, with several leaf joints",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Yellow leaves and sticky with insects",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Grew this season and is just turning woody",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Covered in small figs",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "type": "concept",
+      "title": "A race against thirst",
+      "body": "A fresh cutting has leaves that lose water and no roots to replace it. Everything you do slows down the loss: fewer leaves, a clear cover to keep the air humid, light without direct sun. And one thing helps the roots along: warmth.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "air",
+            "label": "Dry air",
+            "icon": "💨",
+            "tone": "warn"
+          },
+          {
+            "id": "twig",
+            "label": "Cutting",
+            "icon": "🌿"
+          },
+          {
+            "id": "soil",
+            "label": "Damp mix",
+            "icon": "💧",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "twig",
+            "to": "air",
+            "label": "loses water",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "soil",
+            "to": "twig",
+            "label": "no roots yet",
+            "tone": "neutral",
+            "animated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "cutting-steps",
+      "type": "order",
+      "prompt": "You want to grow a copy of a fig in warm weather. You are wearing gloves because of the white sap. Put the steps in order.",
+      "explanation": "New roots like to form near a leaf joint, so the last trim goes just below one. Don't whip the bag off at the end: leaves made in humid air wilt in dry air. Open it a little more each day. The gloves protect you from sap, and mask and damp mix from potting dust.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "Cut a firm young shoot, as long as your hand"
+        },
+        {
+          "id": "s2",
+          "text": "Strip the lower leaves, trim below a leaf joint"
+        },
+        {
+          "id": "s3",
+          "text": "Push it into damp, airy mix"
+        },
+        {
+          "id": "s4",
+          "text": "Cover it with a clear bag, out of direct sun"
+        },
+        {
+          "id": "s5",
+          "text": "Once it has roots, open the bag bit by bit"
+        }
+      ]
+    },
+    {
+      "id": "cutting-lab",
+      "type": "simulate",
+      "prompt": "Have a living cutting with roots after eight weeks.",
+      "explanation": "Each extreme fails. The sunny bag is the classic mistake: a greenhouse without a window. And a cutting standing in soaked *mix* rots, although some figs also root in a glass of plain water. Eight weeks is typical, but some take longer.",
+      "intro": "It is warm, and you have a fresh fig twig in airy mix. Choose the cover, the light and the water.",
+      "controls": [
+        {
+          "id": "cover",
+          "label": "Cover?",
+          "options": [
+            {
+              "id": "none",
+              "label": "No cover"
+            },
+            {
+              "id": "bag",
+              "label": "A clear bag over it"
+            }
+          ]
+        },
+        {
+          "id": "light",
+          "label": "Where does it stand?",
+          "options": [
+            {
+              "id": "sun",
+              "label": "In full sun"
+            },
+            {
+              "id": "bright",
+              "label": "Bright, out of the sun"
+            },
+            {
+              "id": "dark",
+              "label": "In a cupboard"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "The mix is...",
+          "options": [
+            {
+              "id": "damp",
+              "label": "Damp"
+            },
+            {
+              "id": "swamp",
+              "label": "Standing in water"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cover": "none",
+            "light": "sun",
+            "water": "damp"
+          },
+          "output": "Sun, wind and no roots.\nIt dries out within days.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Limp",
+                "icon": "🔥",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Brown",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "none",
+            "light": "sun",
+            "water": "swamp"
+          },
+          "output": "Sun, wind and no roots.\nIt dries out within days.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Limp",
+                "icon": "🔥",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Brown",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "none",
+            "light": "bright",
+            "water": "damp"
+          },
+          "output": "Right place, right mix, dry air.\nThe leaves lose more than the twig can drink.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "A little limp",
+                "icon": "🌿",
+                "tone": "warn"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Leaves curl and drop",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "Too weak to root",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "none",
+            "light": "bright",
+            "water": "swamp"
+          },
+          "output": "Plenty of water, no air.\nThe end of the twig goes soft and black.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Looks fine",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Soft at the bottom",
+                "icon": "💧",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "It falls over",
+                "icon": "🥀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "none",
+            "light": "dark",
+            "water": "damp"
+          },
+          "output": "It can't make sugar in the dark.\nThe leaves drop before any roots appear.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Leaves still green",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Pale and dropping leaves",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "none",
+            "light": "dark",
+            "water": "swamp"
+          },
+          "output": "It can't make sugar in the dark.\nThe leaves drop before any roots appear.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Leaves still green",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Pale and dropping leaves",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "bag",
+            "light": "sun",
+            "water": "damp"
+          },
+          "output": "A bag in full sun is an oven.\nThe twig is cooked by lunch.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Steamed",
+                "icon": "🔥",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Brown",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "bag",
+            "light": "sun",
+            "water": "swamp"
+          },
+          "output": "A bag in full sun is an oven.\nThe twig is cooked by lunch.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Steamed",
+                "icon": "🔥",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Brown",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "bag",
+            "light": "bright",
+            "water": "damp"
+          },
+          "output": "Humid air, soft light, damp mix.\nGive it a gentle tug: it holds on!",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Still firm",
+                "icon": "🌿",
+                "tone": "good"
+              },
+              {
+                "label": "Week 4",
+                "detail": "First small roots",
+                "icon": "🌱",
+                "tone": "good"
+              },
+              {
+                "label": "Week 8",
+                "detail": "Rooted, new leaf",
+                "icon": "🍃",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cover": "bag",
+            "light": "bright",
+            "water": "swamp"
+          },
+          "output": "Plenty of water, no air.\nThe end of the twig goes soft and black.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Looks fine",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Soft at the bottom",
+                "icon": "💧",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "It falls over",
+                "icon": "🥀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "bag",
+            "light": "dark",
+            "water": "damp"
+          },
+          "output": "It can't make sugar in the dark.\nThe leaves drop before any roots appear.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Leaves still green",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Pale and dropping leaves",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cover": "bag",
+            "light": "dark",
+            "water": "swamp"
+          },
+          "output": "It can't make sugar in the dark.\nThe leaves drop before any roots appear.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Week 1",
+                "detail": "Leaves still green",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Week 4",
+                "detail": "Pale and dropping leaves",
+                "icon": "🍂",
+                "tone": "bad"
+              },
+              {
+                "label": "Week 8",
+                "detail": "A bare stick",
+                "icon": "🪵",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "who-copies",
+      "type": "match",
+      "prompt": "Not every tree likes to be copied from a twig. Match each one to what you can expect.",
+      "explanation": "Maple cuttings are the heartbreakers: roots in summer, joy in autumn, dead sticks in spring. People do manage it, but it isn't where beginners should start. For thick branches there is a better trick, and it is the next lesson.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Port Jackson fig",
+          "right": "Easy, best when it is warm"
+        },
+        {
+          "id": "p2",
+          "left": "Cuttings of an ordinary Japanese maple",
+          "right": "May root, then often die in the first winter"
+        },
+        {
+          "id": "p3",
+          "left": "A maple whose famous name you want to keep",
+          "right": "Never from seed, only from a piece of it"
+        },
+        {
+          "id": "p4",
+          "left": "A thick, beautiful branch",
+          "right": "Better rooted while still on the tree"
+        }
+      ]
+    },
+    {
+      "id": "too-early-to-cheer",
+      "type": "choice",
+      "prompt": "It is autumn in Bram's frosty town. Eight of his ten maple cuttings have roots. He wants to give six of them away as birthday presents. What do you tell him?",
+      "explanation": "Fresh maple cuttings have few reserves, and many don't wake up in spring. Keep them cool, sheltered from hard frost and just damp. Count them again when the buds open. Presents in spring come with leaves, too.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Go ahead: with roots, the hard part is over",
+          "correct": false,
+          "feedback": "With maples the hard part has just begun."
+        },
+        {
+          "id": "b",
+          "text": "Wait for spring: the first winter decides",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Trim their roots first, so that they fit in gift pots",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Bring them into the warm living room until May",
+          "correct": false,
+          "feedback": "Maples need a cool rest. Shelter from hard frost, yes. A heated room, no."
+        }
+      ]
+    }
+  ],
+  "takeaway": "If you love a tree, ask its owner for a twig, not for a seed. In warm weather, start with a fig."
+}

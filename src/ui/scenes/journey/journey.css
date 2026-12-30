@@ -1,0 +1,201 @@
+/* The journey scene. See tree.css for what the scenes share. */
+.palette-coast {
+  --bg: light-dark(#d9e9f1, #0b1d2b);
+  --surface: light-dark(#ffffff, #163041);
+  --surface-2: light-dark(#e9f3f8, #1f4054);
+  --line: light-dark(#b6cedb, #2f5368);
+  --edge: light-dark(#5b7f94, #6e9db5);
+  --ink: light-dark(#0f2739, #f4f5ed);
+  --ink-2: light-dark(#40606f, #b0ccda);
+  --lamp: #d5361d;
+  --lamp-deep: light-dark(#d5361d, #e8503a);
+  --on-lamp: #ffffff;
+  --lamp-text: light-dark(#ab2a10, #ff9f88);
+  --glow: light-dark(rgb(213 54 29 / 0.22), rgb(229 67 42 / 0.34));
+  --mod: var(--lamp-deep);
+  --mod-ink: var(--lamp-text);
+  --takeaway: #ffdccf;
+  --on-takeaway: #3b1006;
+}
+.scene-journey { --radius: 12px; --corner: 16px; --card-corner: 14px; }
+/* Tickets are punched at both ends. */
+.scene-journey :is(.module-head, .takeaway) {
+  padding-inline: 28px;
+  -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 50%, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
+}
+
+.scene-journey .hero-tag { left: auto; right: 12px; }
+.book-count { margin: -10px 0 16px; color: var(--ink-2); }
+
+/* --- Pon -------------------------------------------------------------------- */
+.pon-fur { fill: #c08a5a; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.pon-fur.is-dark { fill: #a87148; }
+.pon-mask { fill: #4b3142; }
+.pon-muzzle { fill: #fff3dd; }
+.pon-coat { fill: #27406b; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.pon-shirt { fill: #fff3dd; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.pon-tie { fill: #e5432a; stroke: #1b1838; stroke-width: 2.4; stroke-linejoin: round; }
+.pon-gold { fill: #ffc640; }
+.pon-glove { fill: #fff; stroke: #1b1838; stroke-width: 3; }
+.pon-nose, .pon-peak { fill: #1b1838; }
+.pon-band { fill: #e5432a; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.pon-peak-shine { fill: none; stroke: #5a5a8a; stroke-width: 3; stroke-linecap: round; }
+.pon-badge { fill: #ffc640; stroke: #1b1838; stroke-width: 2.6; }
+.pon-badge-mark { fill: none; stroke: #8a5a00; stroke-width: 2.2; stroke-linecap: round; }
+.pon-pole { fill: none; stroke: #d29a5b; stroke-width: 3; stroke-linecap: round; }
+.pon-pole.is-outline { stroke: #1b1838; stroke-width: 8; }
+.pon-cloth { fill: #46b36a; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.pon-voice { fill: none; stroke: var(--lamp-text); stroke-width: 5; stroke-linecap: round; }
+.pon .guide-line.is-lid { stroke: #fff3dd; }
+.pon.is-brave .guide-face > .guide-line:not(:last-child) { stroke: #fff3dd; }
+.pon-hat, .pon-tail, .pon-ears { transition: transform 0.4s var(--ease); }
+.pon-tail { transform-origin: 138px 148px; }
+.pon-ears { transform-origin: 100px 60px; }
+.pon.is-sad .pon-ears { transform: translateY(7px) scaleY(0.86); }
+.pon.is-sad .pon-hat { transform: translateY(4px); }
+.pon:is(.is-sad, .is-sleep) .pon-tail { transform: rotate(16deg); }
+.pon.is-cheer .pon-hat { transform: translateY(-9px) rotate(-6deg); }
+.pon-hat { transform-origin: 100px 50px; }
+.pon.is-oops .pon-hat { transform: rotate(9deg); }
+
+/* --- Pera-Pera -------------------------------------------------------------- */
+.perapera { --bubble: #7a3f94; --bubble-light: #b27acb; }
+.perapera.is-desperate { --bubble: #8a5a9c; }
+.perapera.is-beaten { --bubble: #3fb8a2; --bubble-light: #8fe3d2; }
+.pera-bubble { fill: var(--bubble); stroke: #1b1838; stroke-width: 3.4; stroke-linejoin: round; }
+.pera-shine { fill: none; stroke: var(--bubble-light); stroke-width: 7; stroke-linecap: round; }
+.pera-mouth { fill: #1b1838; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.pera-teeth { fill: #fff; }
+.pera-tongue { fill: #f0766e; }
+.pera-puff { fill: #fff; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.pera-puff.is-warm { fill: #ffd9ce; }
+.pera-lines { fill: none; stroke: #1b1838; stroke-width: 3.4; stroke-linecap: round; }
+.pera-dots { fill: none; stroke: #1b1838; stroke-width: 5; stroke-linecap: round; }
+.pera-crack { fill: none; stroke: #ffc640; stroke-width: 5; stroke-linecap: round; }
+
+/* --- The country -------------------------------------------------------------- */
+.sky-top { stop-color: light-dark(#7cc5e8, #0f2742); }
+.sky-middle { stop-color: light-dark(#d5eff2, #3b5578); }
+.sky-low { stop-color: light-dark(#ffe9cf, #c26a63); }
+.country-stars { fill: light-dark(transparent, #fff6dc); }
+.country-clouds { fill: light-dark(#ffffff, transparent); }
+.country-light { fill: light-dark(#ffd257, #ffe6a3); }
+.mountain { fill: light-dark(#5b87b8, #2b456f); stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.mountain-snow { fill: light-dark(#ffffff, #dbe6f7); stroke: #1b1838; stroke-width: 2.4; stroke-linejoin: round; }
+.country-hills { fill: light-dark(#6fb07a, #23504f); stroke: #1b1838; stroke-width: 3; }
+.country-field { fill: light-dark(#4f9467, #1b4144); }
+.country-edge { fill: none; stroke: #1b1838; stroke-width: 3; }
+.country-poles { fill: none; stroke: #1b1838; stroke-width: 4; stroke-linecap: round; }
+.country-wire { fill: none; stroke: #1b1838; stroke-width: 2; }
+.country-rail { fill: none; stroke: #1b1838; stroke-width: 5; }
+.country-sleepers { fill: #6d5148; }
+.platform { fill: light-dark(#cdd6de, #3a4a63); }
+.platform-line { fill: none; stroke: #ffc640; stroke-width: 5; stroke-dasharray: 14 5; }
+.house { fill: light-dark(#fff3dd, #4a5574); stroke: #1b1838; stroke-width: 2.4; }
+.house.is-red { fill: light-dark(#ffe3c4, #4f4f72); }
+.house-roof { fill: #4a5f8c; stroke: #1b1838; stroke-width: 2.4; stroke-linejoin: round; }
+.house-roof.is-red { fill: #a8503c; }
+.house-window { fill: light-dark(#5c7f96, #ffd977); }
+.car-body { fill: #fff3dd; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.car-stripe { fill: #e5432a; }
+.car-line { fill: none; stroke: #ffc640; stroke-width: 2.6; }
+.car-window { fill: light-dark(#a8dcf0, #ffe08a); stroke: #1b1838; stroke-width: 2.4; stroke-linejoin: round; }
+.car-light { fill: #fff6c8; stroke: #1b1838; stroke-width: 2; }
+.car-wheel { fill: #4a4a6d; stroke: #1b1838; stroke-width: 2.6; }
+.car-coupling { fill: none; stroke: #1b1838; stroke-width: 5; }
+.car-pantograph { fill: none; stroke: #1b1838; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.journey-stage.is-finish { height: 300px; }
+.journey-stage > .perapera { position: absolute; left: 6px; bottom: 0; }
+
+/* --- Path --------------------------------------------------------------------- */
+.stop-ring { fill: var(--surface-2); stroke: var(--edge); stroke-width: 4; }
+.stop-dot { fill: var(--edge); }
+.is-available .stop-ring { fill: #fff; stroke: #1b1838; }
+.is-available .stop-dot { fill: #e5432a; }
+.is-completed .stop-ring { fill: #e5432a; stroke: #1b1838; }
+.stop-check { fill: none; stroke: #fff; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
+.scene-journey .node:not(.is-boss) button { width: 60px; height: 60px; border-radius: 30px; }
+.scene-journey .trail:not(.is-list) .node:not(.is-boss) button { left: -30px; top: -30px; }
+.scene-journey .node.is-available:not(.is-boss) button { box-shadow: 0 0 0 4px var(--lamp-deep), 0 0 0 8px var(--glow); }
+.scene-journey .node-lock { right: -2px; bottom: -2px; }
+.scene-journey .trail:not(.is-list) .node:not(.is-boss) .node-title { left: 46px; width: 120px; }
+.scene-journey .trail:not(.is-list) .node.is-right:not(.is-boss) .node-title { left: auto; right: 46px; }
+.trail > svg path:is(.rail, .rail-outline, .rail-ahead, .rail-ahead-gap, .rail-ahead-dash) { stroke-dasharray: none; stroke-linejoin: round; filter: none; }
+.trail > svg path.rail-outline { stroke: #1b1838; stroke-width: 16; }
+.trail > svg path.rail { stroke: #e5432a; stroke-width: 10; }
+.trail > svg path.rail-ahead { stroke: var(--edge); stroke-width: 14; }
+.trail > svg path.rail-ahead-gap { stroke: var(--bg); stroke-width: 9; }
+.trail > svg path.rail-ahead-dash { stroke: var(--edge); stroke-width: 9; stroke-dasharray: 9 11; stroke-linecap: butt; }
+
+/* Always a bright board, as at a real station. */
+.station { overflow: hidden; border-radius: 8px; background: #fbfdff; color: #10202e; box-shadow: 0 0 0 3px #1b1838; text-align: center; }
+.station-name { padding: 10px 12px 6px; }
+.station-name strong { display: block; padding-bottom: 0.12em; font: 400 1.875rem/1.05 var(--display); }
+.station-name small { display: block; font-weight: 700; letter-spacing: 0.12em; color: #50636f; }
+.station-bar { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; gap: 8px; min-height: 30px; padding: 3px 14px; background: #24784a; color: #fff; font-size: 0.875rem; font-weight: 750; }
+.station-bar i { width: 20px; height: 20px; background: #e5432a; box-shadow: 0 0 0 2.5px #fff; }
+.station-bar span:first-child { text-align: left; }
+.station-bar span:last-child { text-align: right; }
+.station.is-locked { background: var(--surface-2); color: var(--ink); box-shadow: 0 0 0 3px var(--edge); }
+.station.is-locked small { color: var(--ink-2); }
+.station.is-locked .station-bar { background: var(--line); color: var(--ink); }
+.station.is-locked .station-bar i { background: var(--surface-2); box-shadow: 0 0 0 2.5px var(--edge); }
+
+/* --- Lunch ---------------------------------------------------------------------- */
+.lunch-dial { flex: none; }
+.lunch-box { fill: #a32b22; stroke: light-dark(#1b1838, #e08a7c); stroke-width: 3; }
+.lunch-inside { fill: #33202b; }
+.lunch-walls { fill: none; stroke: #a32b22; stroke-width: 5; }
+.lunch-edge { fill: none; stroke: #1b1838; stroke-width: 2.4; }
+.lunch-rice { fill: #fff; }
+.lunch-plum { fill: #d8342c; }
+.lunch-grains { fill: none; stroke: #cfd3df; stroke-width: 2; stroke-linecap: round; }
+.lunch-lettuce { fill: #79b34a; }
+.lunch-fish { fill: #ff8d5c; stroke: #1b1838; stroke-width: 2; }
+.lunch-fish-lines { fill: none; stroke: #ffd2b8; stroke-width: 2; }
+.lunch-egg { fill: #ffd257; stroke: #1b1838; stroke-width: 2; }
+.lunch-egg-lines { fill: none; stroke: #e89a12; stroke-width: 2; }
+.lunch-cake { fill: #f6b0c4; stroke: #1b1838; stroke-width: 2; }
+.lunch-greens { fill: #4f9d4a; stroke: #1b1838; stroke-width: 2; }
+.lunch-carrot { fill: none; stroke: #f08a2c; stroke-width: 5; stroke-linecap: round; }
+.lunch-dial.is-full { filter: drop-shadow(0 0 12px rgb(255 198 64 / 0.6)); }
+
+/* --- Stamps ---------------------------------------------------------------------- */
+.stamp { --stamp: #c9301c; display: block; max-width: 100%; height: auto; }
+.stamp.is-blue { --stamp: #27549b; }
+.stamp.is-green { --stamp: #1f7a4d; }
+.stamp-rim { fill: none; stroke: var(--stamp); stroke-width: 5; }
+.stamp-rim.is-thin { stroke-width: 1.8; }
+.stamp-ink { fill: var(--stamp); }
+.stamp-paper { fill: none; stroke: #fffaf0; stroke-width: 2.6; }
+.stamp-lines { fill: none; stroke: var(--stamp); stroke-width: 3.5; stroke-linecap: round; }
+.stamp-flood { flood-color: var(--stamp); }
+.stamp text { fill: var(--stamp); text-anchor: middle; }
+.stamp-name { font-family: var(--display); letter-spacing: 1.5px; }
+.stamp-stop { font: 750 10px var(--text); letter-spacing: 1px; }
+.stamp-icon { font-size: 46px; }
+.stamp-place { fill: none; stroke: #7d7a6c; stroke-width: 2.6; stroke-dasharray: 7 7; }
+.stamp.is-empty .stamp-number { fill: #7d7a6c; font: 400 24px var(--display); }
+/* Paper is paper, in both themes. */
+.stamp-book { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); column-rule: 2px dashed #d9cdb4; margin-right: 8px; padding: 10px 8px 12px; border-radius: 10px; background: #fffaf0; color: #2c3b47; box-shadow: 0 0 0 3px #1b1838, 7px 7px 0 light-dark(#a83423, #7c2417), 7px 7px 0 3px #1b1838; }
+.stamp-book li { display: grid; justify-items: center; align-content: start; padding: 7px 4px 10px; line-height: 1.25; text-align: center; }
+.stamp-book small { color: #566369; }
+.stamp-book .is-empty strong { font-weight: 600; color: #5d5b50; }
+.new-stamp { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 12px; text-align: left; }
+.new-stamp > div:last-child { flex: 1 1 11rem; }
+.stamp-sheet { flex: none; padding: 7px; border-radius: 6px; background: #fffaf0; box-shadow: 0 0 0 2.5px #1b1838, 5px 5px 0 rgb(27 24 56 / 0.18); transform: rotate(-3deg); }
+.new-stamp small { font-weight: 750; color: var(--lamp-text); }
+.new-stamp strong { display: block; font: 400 1.375rem/1.15 var(--display); }
+.new-stamp p { color: var(--ink-2); font-size: 0.9375rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pon-voice { animation: heartbeat 0.9s ease-in-out infinite; }
+  .pon-flag { transform-origin: 147px 160px; animation: sway 1.4s ease-in-out 4; }
+  .perapera:is(.is-smug, .is-won, .is-gloat) .pera-chatter { transform-origin: 100px 60px; animation: chatter 0.5s steps(2) 7; }
+  .journey-stage.is-station .train { animation: arrive 1.6s cubic-bezier(0.1, 0.7, 0.2, 1) backwards; }
+  .new-stamp .stamp { animation: press 0.4s 1s cubic-bezier(0.5, 0, 0.9, 0.4) backwards; }
+}
+@keyframes chatter { 50% { transform: translateY(-3px); } }
+@keyframes arrive { from { transform: translateX(-380px); } }
+@keyframes press { from { opacity: 0; transform: scale(1.45) rotate(-14deg); } }

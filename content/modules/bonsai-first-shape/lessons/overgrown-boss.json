@@ -1,0 +1,1727 @@
+{
+  "schemaVersion": 1,
+  "id": "overgrown-boss",
+  "kind": "boss",
+  "title": "Boss: two free summers",
+  "goal": "Prove that you can bring order into an overgrown tree without killing it.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "elm-what-goes",
+      "type": "multi",
+      "prompt": "For two summers the Tangle did as it liked with this elm. Now its leaves have fallen, and it is healthy. Which branches go first?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "An elm without leaves. On the trunk there is one branch low on the left and one on the right a bit higher. From the left branch a thick shoot grows straight up. From the right side another branch grows back across the front of the trunk. High on the right is a short grey, dry stub of a branch.",
+        "height": 96,
+        "parts": [
+          {
+            "id": "t",
+            "shape": "stem",
+            "from": [
+              50,
+              88
+            ],
+            "angle": 6,
+            "length": 70,
+            "width": [
+              12,
+              2.4
+            ],
+            "bend": [
+              -24,
+              30,
+              -14
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "l",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.3
+            },
+            "angle": -74,
+            "length": 34,
+            "width": [
+              4.6,
+              1.6
+            ],
+            "bend": 8,
+            "look": "wood"
+          },
+          {
+            "id": "r",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.46
+            },
+            "angle": 72,
+            "length": 32,
+            "width": [
+              4.2,
+              1.4
+            ],
+            "bend": -8,
+            "look": "wood"
+          },
+          {
+            "id": "water",
+            "shape": "stem",
+            "from": {
+              "on": "l",
+              "at": 0.6
+            },
+            "angle": 2,
+            "length": 28,
+            "width": [
+              3.4,
+              1.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "back",
+            "shape": "stem",
+            "from": {
+              "on": "r",
+              "at": 0.5
+            },
+            "angle": -48,
+            "length": 36,
+            "width": [
+              3,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "dead",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.78
+            },
+            "angle": 62,
+            "length": 20,
+            "width": [
+              3,
+              1.6
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "pot",
+            "shape": "box",
+            "at": [
+              50,
+              87
+            ],
+            "size": [
+              42,
+              8
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "left",
+            "at": {
+              "on": "l",
+              "at": 0.95
+            },
+            "side": "down"
+          },
+          {
+            "id": "straight",
+            "at": {
+              "on": "water",
+              "at": 0.8
+            },
+            "side": "left"
+          },
+          {
+            "id": "across",
+            "at": {
+              "on": "back",
+              "at": 0.96
+            },
+            "side": "up"
+          },
+          {
+            "id": "dry",
+            "at": {
+              "on": "dead",
+              "at": 0.9
+            },
+            "side": "right"
+          },
+          {
+            "id": "right",
+            "at": {
+              "on": "r",
+              "at": 0.9
+            },
+            "side": "down"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "straight",
+          "text": "The shoot that stands straight up on the left branch",
+          "correct": true
+        },
+        {
+          "id": "across",
+          "text": "The one that crosses in front of the trunk",
+          "correct": true
+        },
+        {
+          "id": "dry",
+          "text": "The dry grey one near the top",
+          "correct": true
+        },
+        {
+          "id": "left",
+          "text": "The long lowest branch on the left",
+          "correct": false
+        },
+        {
+          "id": "right",
+          "text": "The long branch on the right side",
+          "correct": false
+        }
+      ],
+      "explanation": "Dead, straight up, and back across the trunk: three that never fit, whatever style you choose. The two long side branches are the frame of the tree. They may be too long, but too long is easy to fix."
+    },
+    {
+      "id": "winter-job",
+      "type": "order",
+      "prompt": "Bram's elm has lost its leaves. It has dead twigs, a few wrong branches and many long ones. In which order does he work?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Put the scissors down and look from all sides"
+        },
+        {
+          "id": "i2",
+          "text": "Take out everything that is dead"
+        },
+        {
+          "id": "i3",
+          "text": "Take out the few branches that clearly don't fit"
+        },
+        {
+          "id": "i4",
+          "text": "Shorten the long ones to a bud that points outwards"
+        },
+        {
+          "id": "i5",
+          "text": "Leave it alone and watch where it sprouts in spring"
+        }
+      ],
+      "explanation": "Looking comes first and costs nothing. Without the dead wood you see what you have. Then whole branches: shortening one that has to go is wasted work. Some growers do all this just before the buds swell. And a Chinese elm in a warm place may keep its leaves. That is normal too."
+    },
+    {
+      "id": "juniper-too-long",
+      "type": "choice",
+      "prompt": "A juniper has grown out of its shape. Three cuts are possible on this branch. Which one makes it clearly shorter and keeps it alive?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A long juniper branch that grows to the left from a trunk on the right. The inner third is bare. Then follows a small green side shoot that points outwards, then a bare piece, then a large clump at the end. Three cut lines: in the bare inner part, just beyond the small side shoot, and through the clump at the end.",
+        "height": 72,
+        "parts": [
+          {
+            "id": "t",
+            "shape": "stem",
+            "from": [
+              88,
+              70
+            ],
+            "angle": -2,
+            "length": 64,
+            "width": [
+              13,
+              9
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.45
+            },
+            "angle": -82,
+            "length": 76,
+            "width": [
+              6,
+              2.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "s",
+            "shape": "stem",
+            "from": {
+              "on": "b",
+              "at": 0.44
+            },
+            "angle": -40,
+            "length": 12,
+            "width": [
+              2.2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "g1",
+            "shape": "mass",
+            "at": {
+              "on": "s",
+              "at": 1
+            },
+            "size": [
+              17,
+              11
+            ],
+            "look": "green"
+          },
+          {
+            "id": "g3",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 0.98
+            },
+            "size": [
+              20,
+              15
+            ],
+            "look": "green"
+          }
+        ],
+        "marks": [
+          {
+            "id": "inner",
+            "at": {
+              "on": "b",
+              "at": 0.22
+            },
+            "side": "down",
+            "cut": true
+          },
+          {
+            "id": "beyond",
+            "at": {
+              "on": "b",
+              "at": 0.68
+            },
+            "side": "down",
+            "cut": true
+          },
+          {
+            "id": "clip",
+            "at": {
+              "on": "b",
+              "at": 0.94
+            },
+            "side": "down",
+            "cut": true
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "beyond",
+          "text": "Just beyond the small green side shoot",
+          "correct": true
+        },
+        {
+          "id": "inner",
+          "text": "In the bare part close to the trunk",
+          "correct": false,
+          "feedback": "Shorter, yes. With no green left, it would most likely dry up."
+        },
+        {
+          "id": "clip",
+          "text": "Through the big green clump at the very end",
+          "correct": false,
+          "feedback": "It stays alive, but it is as long as before, with brown cut edges."
+        }
+      ],
+      "explanation": "The side shoot becomes the new end of the branch: you don't cut a branch off, you hand it over. No side shoot yet? Give light to the inside first, and wait. And never take most of a juniper's green in one go. A weak one may not survive it."
+    },
+    {
+      "id": "elm-diary",
+      "type": "spot",
+      "prompt": "The elm was pruned after leaf fall. In summer the owner writes to you: \"It is dying at the top!\" Which entry shows the real cause?",
+      "language": "text",
+      "code": [
+        "LEAFLESS  dead twigs, 2 branches off",
+        "SPRING    bright shoots everywhere",
+        "SPRING    some old yellow leaves fell",
+        "SUMMER    10 days away, no watering",
+        "SUMMER    top leaves brown and crisp",
+        "SUMMER    low leaves still green"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Crisp tops after ten dry days: that is thirst. The pruning was months earlier, and the tree answered it with shoots everywhere. A few old yellow leaves in spring are no drama on an elm. Don't blame the scissors just because they were the last thing you remember."
+    },
+    {
+      "id": "how-much",
+      "type": "simulate",
+      "prompt": "Get the overgrown elm into shape within a year, and keep it strong.",
+      "intro": "It is healthy, bare and in the same pot as last year. Your choice.",
+      "controls": [
+        {
+          "id": "off",
+          "label": "Take off",
+          "options": [
+            {
+              "id": "dead",
+              "label": "only dead wood"
+            },
+            {
+              "id": "wrong",
+              "label": "dead + wrong ones"
+            },
+            {
+              "id": "all",
+              "label": "everything but the trunk"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "label": "Long branches",
+          "options": [
+            {
+              "id": "bud",
+              "label": "shorten to a bud"
+            },
+            {
+              "id": "leave",
+              "label": "leave them long"
+            }
+          ]
+        },
+        {
+          "id": "then",
+          "label": "Afterwards",
+          "options": [
+            {
+              "id": "rest",
+              "label": "leave it in its pot"
+            },
+            {
+              "id": "repot",
+              "label": "repot it hard, too"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "off": "dead",
+            "end": "bud",
+            "then": "rest"
+          },
+          "output": "Shorter, but the wrong branches\nare still in the way.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are short, with one shoot straight up and one across the trunk.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 18,
+                "width": [
+                  4.4,
+                  2.6
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 16,
+                "width": [
+                  4,
+                  2.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "stem",
+                "from": {
+                  "on": "l",
+                  "at": 0.6
+                },
+                "angle": 4,
+                "length": 30,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "bk",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.6
+                },
+                "angle": -58,
+                "length": 34,
+                "width": [
+                  2.8,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "dead",
+            "end": "bud",
+            "then": "repot"
+          },
+          "output": "Two big jobs at once. It may cope,\nbut it was a risk for nothing.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are short, with one shoot straight up and one across the trunk. There are hardly any leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 18,
+                "width": [
+                  4.4,
+                  2.6
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 16,
+                "width": [
+                  4,
+                  2.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "stem",
+                "from": {
+                  "on": "l",
+                  "at": 0.6
+                },
+                "angle": 4,
+                "length": 30,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "bk",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.6
+                },
+                "angle": -58,
+                "length": 34,
+                "width": [
+                  2.8,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "dead",
+            "end": "leave",
+            "then": "rest"
+          },
+          "output": "Clean, and as wild as before.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are long, with one shoot straight up and one across the trunk.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 34,
+                "width": [
+                  4.4,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 32,
+                "width": [
+                  4,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "stem",
+                "from": {
+                  "on": "l",
+                  "at": 0.6
+                },
+                "angle": 4,
+                "length": 30,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "bk",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.6
+                },
+                "angle": -58,
+                "length": 34,
+                "width": [
+                  2.8,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "dead",
+            "end": "leave",
+            "then": "repot"
+          },
+          "output": "Two big jobs at once. It may cope,\nbut it was a risk for nothing.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are long, with one shoot straight up and one across the trunk. There are hardly any leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 34,
+                "width": [
+                  4.4,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 32,
+                "width": [
+                  4,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "stem",
+                "from": {
+                  "on": "l",
+                  "at": 0.6
+                },
+                "angle": 4,
+                "length": 30,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "bk",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.6
+                },
+                "angle": -58,
+                "length": 34,
+                "width": [
+                  2.8,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "wrong",
+            "end": "bud",
+            "then": "rest"
+          },
+          "output": "You can see the trunk again.\nIn spring, shoots at every cut.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are short, and the trunk can be seen.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 18,
+                "width": [
+                  4.4,
+                  2.6
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 16,
+                "width": [
+                  4,
+                  2.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "off": "wrong",
+            "end": "bud",
+            "then": "repot"
+          },
+          "output": "Two big jobs at once. It may cope,\nbut it was a risk for nothing.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are short, and the trunk can be seen. There are hardly any leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 18,
+                "width": [
+                  4.4,
+                  2.6
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 16,
+                "width": [
+                  4,
+                  2.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "wrong",
+            "end": "leave",
+            "then": "rest"
+          },
+          "output": "You can see the trunk now. The ends\nare still far too long.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are long, and the trunk can be seen.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 34,
+                "width": [
+                  4.4,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 32,
+                "width": [
+                  4,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "wrong",
+            "end": "leave",
+            "then": "repot"
+          },
+          "output": "Two big jobs at once. It may cope,\nbut it was a risk for nothing.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Its side branches are long, and the trunk can be seen. There are hardly any leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.32
+                },
+                "angle": -74,
+                "length": 34,
+                "width": [
+                  4.4,
+                  1.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": 72,
+                "length": 32,
+                "width": [
+                  4,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "all",
+            "end": "bud",
+            "then": "rest"
+          },
+          "output": "It may sprout, being an elm. But two\nyears of branches are gone.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Only the bare trunk is left.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "all",
+            "end": "bud",
+            "then": "repot"
+          },
+          "output": "No branches and few roots.\nIt has nothing left to start with.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Only the bare trunk is left. There are hardly any leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "all",
+            "end": "leave",
+            "then": "rest"
+          },
+          "output": "It may sprout, being an elm. But two\nyears of branches are gone.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Only the bare trunk is left.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "off": "all",
+            "end": "leave",
+            "then": "repot"
+          },
+          "output": "No branches and few roots.\nIt has nothing left to start with.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot. Only the bare trunk is left. There are hardly any leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  84
+                ],
+                "angle": 6,
+                "length": 60,
+                "width": [
+                  11,
+                  2.4
+                ],
+                "bend": [
+                  -24,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Only dead wood is too careful here, and stripping it bare throws away years. A common rough limit is a third of the leaves at a time. On a bare tree, picture where they would be. Some growers prune and repot together. As a beginner, do one big job at a time."
+    },
+    {
+      "id": "elm-or-juniper",
+      "type": "swipe",
+      "prompt": "One rule fits the leafless elm, another the juniper. Whose rule is it?",
+      "leftLabel": "Elm",
+      "rightLabel": "Juniper",
+      "cards": [
+        {
+          "id": "l3",
+          "text": "A cut back into bare wood often sprouts again",
+          "side": "left"
+        },
+        {
+          "id": "r2",
+          "text": "Shorten to a green side shoot",
+          "side": "right"
+        },
+        {
+          "id": "r3",
+          "text": "If the whole tree is bare in winter, it is in trouble",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "Cut to a bud, and it chooses the direction",
+          "side": "left"
+        },
+        {
+          "id": "l1",
+          "text": "A branch without a single leaf in winter is normal",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "A branch without green won't come back",
+          "side": "right"
+        }
+      ],
+      "explanation": "The most expensive beginner's mistake is to use the elm's rule on a juniper. Elms and maples have plenty of sleeping buds. A juniper stakes everything on its green."
+    },
+    {
+      "id": "stop-now",
+      "type": "choice",
+      "prompt": "Suri has taken the dead wood and three wrong branches off her strong elm. Two more branches crowd each other, and she can't tell which is the better one. The scissors are in her hand. What does she do with those two?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Shorten both by half, as a compromise for today",
+          "correct": false,
+          "feedback": "Then you have two stubs and still no decision."
+        },
+        {
+          "id": "o3",
+          "text": "Take one off, so that at least something is decided",
+          "correct": false,
+          "feedback": "A coin toss, and only one side of the coin grows back."
+        },
+        {
+          "id": "o2",
+          "text": "Take the two off now, so that all wounds heal together",
+          "correct": false,
+          "feedback": "If you aren't sure, the cut isn't urgent."
+        },
+        {
+          "id": "o1",
+          "text": "Leave both on until next season shows more",
+          "correct": true
+        }
+      ],
+      "explanation": "You can always cut a branch next year. You can't put one back. Many growers leave doubtful branches on for a season, because after the first growth the answer is often plain to see."
+    },
+    {
+      "id": "maple-too",
+      "type": "choice",
+      "prompt": "A maple's buds are swelling. One thick branch is clearly wrong, and a twig beside it is dead. The tree is not in danger. What does a careful beginner do today?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Leave both, because maples may never be cut in spring",
+          "correct": false,
+          "feedback": "The dead twig has no sap. It can go at any time."
+        },
+        {
+          "id": "o2",
+          "text": "Take off both, and bind up the thick cut to stop the sap",
+          "correct": false,
+          "feedback": "Binding doesn't stop it, and keeps the wound wet."
+        },
+        {
+          "id": "o4",
+          "text": "Take off the thick branch, since the dead twig can wait",
+          "correct": false,
+          "feedback": "Some growers would. But it will probably drip, and nothing is urgent."
+        },
+        {
+          "id": "o1",
+          "text": "Take off the dead twig, and mark the thick one",
+          "correct": true
+        }
+      ],
+      "explanation": "Big cuts just before the leaves have their fans, and their reasons. But if nothing is urgent, the moment with less dripping costs you nothing but patience. Dead wood is the one thing that has no season."
+    },
+    {
+      "id": "one-year-plan",
+      "type": "blank",
+      "prompt": "Finish the plan that Suri and Bram hang up in the shed.",
+      "template": "Dead wood goes {{1}}. A weak tree gets {{2}}. A juniper branch always keeps {{3}}.",
+      "answers": [
+        "at any time",
+        "no big cuts",
+        "some green"
+      ],
+      "distractors": [
+        "only in winter",
+        "a hard trim",
+        "one bare stub"
+      ],
+      "code": false,
+      "explanation": "Three lines, and they cover most of what goes wrong with scissors in the first years. The Tangle has moved out of the elm. Rumour has it that it is now interested in wire."
+    }
+  ],
+  "takeaway": "Take away what is dead, then what is clearly wrong, and then stop. A tree can lose more later, but it can't get anything back today."
+}

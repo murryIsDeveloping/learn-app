@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_VIEW } from '../../tests/helpers/progress.ts'
 import type { Step } from '../content/schema.ts'
 import { fixtureStep } from '../../tests/helpers/content.ts'
 import { finishLesson } from './finish.ts'
-import { EMPTY_PROGRESS } from './progress.ts'
 import { createRng, type Rng } from './random.ts'
 import {
   applyMove, isResumable, replayRun, RESUME_WITHIN_MS, runFingerprint, startRun, type Move, type Run, type RunItem,
@@ -87,7 +87,7 @@ describe('replayRun', () => {
     const moves = [go, no, go, yes, go, yes, go, yes, go]
     const resumed = moves.slice(4).reduce((run, move) => applyMove(run, items, move), replayRun('lesson', items, moves.slice(0, 4)) as Run)
     const finish = ({ session }: Run) =>
-      finishLesson(EMPTY_PROGRESS, { moduleId: 'm', lessonId: 'l', kind: 'lesson', session }, [], { now: 1e12, timeZone: 'UTC' })
+      finishLesson(EMPTY_VIEW, { moduleId: 'm', lessonId: 'l', kind: 'lesson', session }, [], { now: 1e12, timeZone: 'UTC' })
     expect(finish(resumed)).toEqual(finish(play('lesson', moves)))
   })
   it('refuses a run that had ended, so it cannot be finished again', () => {

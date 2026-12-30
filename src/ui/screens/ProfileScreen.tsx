@@ -1,27 +1,25 @@
-import { catalog } from '../../content/index.ts'
-import { allBadges, countCompleted, levelInfo, viewStreak } from '../../engine/index.ts'
+import { allBadges, countCompleted, viewStreak } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
-import { Mascot } from '../components/Mascot.tsx'
 import { Meter } from '../components/Meter.tsx'
 import { useClock } from '../lib/clock.ts'
 import { toHash } from '../lib/router.ts'
-import { useProgress } from '../lib/store.ts'
+import { useHere, useWorld } from '../lib/world.ts'
 
 export function ProfileScreen() {
-  const progress = useProgress()
+  const { modules, progress, level, scene: { Guide, words } } = useWorld()
+  const here = useHere()
   const streak = viewStreak(progress.streak, useClock())
-  const level = levelInfo(progress.xp)
-  const badges = allBadges(catalog.modules)
+  const badges = allBadges(modules)
     .map((badge) => ({
       ...badge,
       isEarned: Object.hasOwn(progress.badges, badge.id),
-      have: Math.min(badge.measure(progress, catalog.modules), badge.target),
+      have: Math.min(badge.measure(progress, modules), badge.target),
     }))
     // Earned first, then the closest ones.
     .toSorted((a, b) => Number(b.isEarned) - Number(a.isEarned) || b.have / b.target - a.have / a.target)
   const stats: [string, number][] = [
-    ['Lamps lit', countCompleted(progress, catalog.modules, 'any')],
-    ['Bosses beaten', countCompleted(progress, catalog.modules, 'boss')],
+    [words.finishedStat, countCompleted(progress, modules, 'any')],
+    ['Bosses beaten', countCompleted(progress, modules, 'boss')],
     ['Day streak', streak.current],
     ['Best streak', streak.best],
     ['Best combo', progress.totals.bestCombo],
@@ -31,10 +29,10 @@ export function ProfileScreen() {
     <main className="page profile">
       <header className="page-head">
         <h1 className="page-title">You</h1>
-        <a className="icon-button" href={toHash({ screen: 'settings' })} aria-label="Settings"><Icon name="gear" /></a>
+        <a className="icon-button" href={toHash(here({ screen: 'settings' }))} aria-label="Settings"><Icon name="gear" /></a>
       </header>
       <section className="rank" aria-label="Level">
-        <Mascot mood="happy" size={118} />
+        <Guide mood="happy" size={118} />
         <div>
           <p className="kicker">Level {level.level}</p>
           <h2>{level.rank}</h2>
@@ -47,7 +45,7 @@ export function ProfileScreen() {
           <div key={name}><dt>{name}</dt><dd>{value}</dd></div>
         ))}
       </dl>
-      <a className="row-link" href={toHash({ screen: 'glossary' })}>
+      <a className="row-link" href={toHash(here({ screen: 'glossary' }))}>
         <Icon name="book" /><span><strong>Glossary</strong><small>Every term, in plain words</small></span><Icon name="forward" />
       </a>
       <section aria-labelledby="badges-title">

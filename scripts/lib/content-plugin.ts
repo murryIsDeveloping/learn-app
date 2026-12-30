@@ -9,22 +9,28 @@
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { summariseLesson, type ModuleEntry } from '../../src/content/catalog.ts'
-import { validateContent, type Finding, type ModuleFiles } from '../../src/content/validate.ts'
+import type { World } from '../../src/content/schema.ts'
+import { validateContent, type ContentFile, type Finding, type ModuleFiles } from '../../src/content/validate.ts'
+import { WORLDS } from '../../src/content/validate-worlds.ts'
 import { contentsOf } from '../../src/engine/contents.ts'
 import { renderPhraseLoaders, renderPhrases, withoutPhrases } from './phrase-code.ts'
-import { contentDirectory, readContent, REPO_ROOT } from './read-content.ts'
+import { contentDirectory, readContent, readWorlds, REPO_ROOT, worldsDirectory } from './read-content.ts'
 
 export const VIRTUAL_ID = 'virtual:content-index'
 const RESOLVED_ID = `\0${VIRTUAL_ID}`
 const LESSONS_ID = 'virtual:lessons/'
 
-export function buildIndex(input: readonly ModuleFiles[]): {
+export function buildIndex(input: readonly ModuleFiles[], worldFiles: readonly ContentFile[] = readWorlds()): {
   entries: ModuleEntry[]
   /** Lesson key to file path. */
   files: Map<string, string>
   skipped: string[]
+  worlds: World[]
 } {
-  const report = validateContent(input)
+  const report = validateContent(input, worldFiles)
+  // Progress is kept per world, so an app that lacks one would look as if progress was gone.
+  const badWorld = report.findings.find((finding) => finding.module === WORLDS)
+  if (badWorld) throw new Error(`${badWorld.file}: ${badWorld.field ?? ''} ${badWorld.problem}. Run "npm run validate"`)
   /** A module can be played without the modules it refers to. */
   const isAboutOthers = ({ field }: Finding) => /^(?:prerequisites|sideQuest)\b/.test(field ?? '')
   const broken = new Set(
@@ -46,18 +52,19 @@ export function buildIndex(input: readonly ModuleFiles[]): {
     for (const id of lessons.keys()) files.set(`${folder}/${id}`, `${path}/lessons/${id}.json`)
   }
   const included = new Set(entries.map((entry) => entry.module.id))
-  return { entries, files, skipped: input.map(({ folder }) => folder).filter((folder) => !included.has(folder)) }
+  return { entries, files, worlds: report.worlds, skipped: input.map(({ folder }) => folder).filter((folder) => !included.has(folder)) }
 }
 
 type Index = ReturnType<typeof buildIndex>
 
-export function renderIndex(index: Pick<Index, 'entries' | 'files'>) {
+export function renderIndex(index: Pick<Index, 'entries' | 'files' | 'worlds'>) {
   const loaders = [...index.files.keys()].map((key) => {
     const [folder, id] = key.split('/')
     return `  ${JSON.stringify(key)}: () => import(${JSON.stringify(LESSONS_ID + folder)}).then((lessons) => ({ default: lessons.default[${JSON.stringify(id)}] })),`
   })
   return [
     `export const entries = ${JSON.stringify(index.entries.map(withoutPhrases))}`,
+    `export const worlds = ${JSON.stringify(index.worlds)}`,
     `export const loaders = {\n${loaders.join('\n')}\n}`,
     renderPhraseLoaders(index.entries, LESSONS_ID),
   ].join('\n')
@@ -79,7 +86,7 @@ export function contentPlugin(): Plugin {
   const directory = contentDirectory()
   // Reading and checking everything takes seconds, and every module asks for it.
   let current: Index | null = null
-  const getIndex = () => (current ??= buildIndex(readContent(directory)))
+  const getIndex = () => (current ??= buildIndex(readContent(directory), readWorlds(directory)))
   return {
     name: 'learn-app:content',
     buildStart() {
@@ -108,10 +115,11 @@ export function contentPlugin(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'contents.json', source: JSON.stringify(contentsOf(modules)) })
     },
     configureServer(server) {
-      server.watcher.add(directory)
-      const prefix = directory.replaceAll('\\', '/')
+      const watched = [directory, worldsDirectory(directory)]
+      server.watcher.add(watched)
+      const prefixes = watched.map((path) => path.replaceAll('\\', '/'))
       const reload = (file: string) => {
-        if (!file.replaceAll('\\', '/').startsWith(prefix)) return
+        if (!prefixes.some((prefix) => file.replaceAll('\\', '/').startsWith(prefix))) return
         current = null
         for (const [id, module] of server.moduleGraph.idToModuleMap) {
           if (id === RESOLVED_ID || id.startsWith(`\0${LESSONS_ID}`)) server.moduleGraph.invalidateModule(module)

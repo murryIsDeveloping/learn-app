@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { catalog, type Module, type Unit } from '../../content/index.ts'
 import { buildPath, moduleProgress, nextNode, sideQuestsFrom, type PathNode, type PathUnit } from '../../engine/index.ts'
 import { Deeper } from '../components/Deeper.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
-import { Lamp, Mascot, Snuffer } from '../components/Mascot.tsx'
 import { RichText } from '../components/RichText.tsx'
+import { UpLink } from '../components/UpLink.tsx'
 import { markOpened } from '../lib/known.ts'
 import { navigate, toHash } from '../lib/router.ts'
 import { BOBBIN_SIZE, placeBobbin, TRAIL_WIDTH as WIDTH } from '../lib/trail.ts'
 import { useTextScale } from '../lib/text-scale.ts'
 import { shortTitle, sourceOf } from '../lib/titles.ts'
 import { useProgress } from '../lib/store.ts'
+import { hasChoice, useHere, useScene, useStage, useWorld } from '../lib/world.ts'
 import { NotFound } from './Status.tsx'
 
 const STEP = 118
@@ -21,15 +22,6 @@ const BRANCH = 60
 const FIRST_BRANCH = 78
 /** A boss has its title below it. */
 const BOSS_BRANCH = 158
-/** How far each node leans from the middle. The boss is always in the middle. */
-const LEANS = [-62, 44, 84, 6, -72, -28, 60]
-
-/** Back to the same place in the list, where the learner may want to open the next path. */
-function goUp(event: MouseEvent) {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return
-  event.preventDefault()
-  navigate({ screen: 'home' }, { replace: true })
-}
 
 export function ModuleScreen({ moduleId }: { moduleId: string }) {
   const module = catalog.getModule(moduleId)
@@ -38,6 +30,8 @@ export function ModuleScreen({ moduleId }: { moduleId: string }) {
 
 function ModulePath({ module }: { module: Module }) {
   const progress = useProgress()
+  const { world, scene: { words } } = useWorld()
+  const here = useHere()
   const path = buildPath(module, progress.lessons)
   const totals = moduleProgress(path)
   const origin = module.sideQuest
@@ -63,11 +57,11 @@ function ModulePath({ module }: { module: Module }) {
   return (
     <main className={`page module-page mod-${module.color}`}>
       {!origin ? (
-        <a className="back-link" href={toHash({ screen: 'home' })} onClick={goUp}><Icon name="back" size={20} />All paths</a>
+        <UpLink to={here({ screen: 'home' })}><Icon name="back" size={20} />{hasChoice() ? world.title : 'All paths'}</UpLink>
       ) : catalog.getModule(origin.from.module) ? (
         <a className="back-link" href={toHash({ screen: 'module', moduleId: origin.from.module })}><Icon name="back" size={20} />{catalog.getModule(origin.from.module)?.title}</a>
       ) : (
-        <a className="back-link" href={toHash({ screen: 'side-quests' })}><Icon name="back" size={20} />Side quests</a>
+        <a className="back-link" href={toHash(here({ screen: 'side-quests' }))}><Icon name="back" size={20} />Side quests</a>
       )}
       <header className="module-head bitten">
         <span className="module-head-icon" aria-hidden="true">{module.icon}</span>
@@ -76,7 +70,7 @@ function ModulePath({ module }: { module: Module }) {
         <p><RichText text={module.description} /></p>
         {origin && <p className="module-origin"><strong>{origin.question}</strong><small>{sourceOf(origin.from)}</small></p>}
         <p className="module-head-count">
-          <span>{totals.completed} of {totals.total} lit</span>
+          <span>{totals.completed} of {totals.total}{` ${words.finished}`}</span>
           <span>{totals.stars} of {totals.maxStars} stars</span>
         </p>
       </header>
@@ -138,10 +132,13 @@ function UnitPath({
   currentRef: RefObject<HTMLLIElement | null>
   onOpen: (lessonId: string) => void
 }) {
+  const { Guide, hasStarsInTitle, leans, LessonMark, PathLine, Rival, UnitSign, words } = useScene()
+  const stage = useStage()
+  const signOf = (entry: Unit | undefined) => entry && { ...entry, moduleId: module.id, unitId: entry.id }
   let y = TOP
   const points = state.nodes.map((node, index) => {
     const branches = sideQuestsFrom(catalog.modules, module.id, node.lessonId)
-    const point = { x: WIDTH / 2 + (node.kind === 'boss' ? 0 : (LEANS[(index + number - 1) % LEANS.length] ?? 0)), y, branches }
+    const point = { x: WIDTH / 2 + (node.kind === 'boss' ? 0 : (leans[(index + number - 1) % leans.length] ?? 0)), y, branches }
     y += STEP + branches.length * BRANCH
     return point
   })
@@ -152,28 +149,21 @@ function UnitPath({
   return (
     <section className={`unit ${state.isUnlocked ? '' : 'is-locked'} ${state.isBeaten ? 'is-beaten' : ''}`} aria-labelledby={`unit-${unit.id}`}>
       <div className="unit-sign">
-        <span className="unit-icon" aria-hidden="true">{unit.icon}</span>
+        {UnitSign ? (
+          <UnitSign unit={{ ...unit, moduleId: module.id, unitId: unit.id }} previous={signOf(module.units[number - 2])} next={signOf(module.units[number])} isLocked={!state.isUnlocked} />
+        ) : (
+          <span className="unit-icon" aria-hidden="true">{unit.icon}</span>
+        )}
         <div>
           <h2 id={`unit-${unit.id}`}>{unit.title}</h2>
           <p><RichText text={unit.description} /></p>
+          {state.isBeaten && words.unitDone && <p className="unit-done"><Icon name="check" size={18} />{words.unitDone}</p>}
           {!state.isUnlocked && <p className="unit-lock"><Icon name="lock" size={16} />Beat the boss above to open this</p>}
         </div>
       </div>
       <div className={`trail ${isList ? 'is-list' : ''}`} style={isList ? undefined : { height, width: WIDTH }}>
         <svg className="trail-line" viewBox={`0 0 ${WIDTH} ${height}`} width={WIDTH} height={height} aria-hidden="true">
-          {points.slice(1).map((point, index) => {
-            const from = points[index]
-            const isWalked = state.nodes[index]?.status === 'completed'
-            return (
-              from && (
-                <path
-                  key={index}
-                  className={isWalked ? 'is-walked' : ''}
-                  d={`M${from.x} ${from.y}C${from.x} ${from.y + 66} ${point.x} ${point.y - 66} ${point.x} ${point.y}`}
-                />
-              )
-            )
-          })}
+          <PathLine points={points.map(({ x, y: nodeY }, index) => ({ x, y: nodeY, isDone: state.nodes[index]?.status === 'completed' }))} />
           {points.flatMap(({ x, y: nodeY, branches }, index) => {
             const side = x > WIDTH / 2 ? -1 : 1
             const start = nodeY + (state.nodes[index]?.kind === 'boss' ? 124 : 40)
@@ -191,6 +181,7 @@ function UnitPath({
             const isCurrent = node.lessonId === currentId
             const isRight = point.x > WIDTH / 2
             const status = { locked: 'locked', available: 'ready to play', completed: `finished, ${node.stars} of 3 stars` }[node.status]
+            const stars = node.status === 'completed' && <Stars count={node.stars} size={17} />
             return (
               <li
                 key={node.lessonId}
@@ -205,14 +196,14 @@ function UnitPath({
                   onClick={() => onOpen(node.lessonId)}
                 >
                   {node.kind === 'boss' ? (
-                    <Snuffer mood={node.status === 'completed' ? 'beaten' : 'smug'} size={104} />
+                    <Rival mood={node.status === 'completed' ? 'beaten' : 'smug'} size={104} />
                   ) : (
-                    <Lamp lit={node.status === 'completed'} size={58} />
+                    <LessonMark status={node.status} stars={node.stars} size={58} data={stage} />
                   )}
                   {node.status === 'locked' && <span className="node-lock"><Icon name="lock" size={14} /></span>}
                 </button>
-                {node.status === 'completed' && <Stars count={node.stars} size={17} />}
-                <span className="node-title" aria-hidden="true">{shortTitle(summary.title)}</span>
+                {!hasStarsInTitle && stars}
+                <span className="node-title" aria-hidden="true">{shortTitle(summary.title)}{hasStarsInTitle && stars}</span>
                 {point.branches.length > 0 && (
                   <ul className="branches" aria-label="Side quests" style={isList ? undefined : { top: node.kind === 'boss' ? BOSS_BRANCH : FIRST_BRANCH, width: (isRight ? point.x : WIDTH - point.x) - 22 }}>
                     {point.branches.map((branch) => (
@@ -224,7 +215,7 @@ function UnitPath({
                     ))}
                   </ul>
                 )}
-                {isCurrent && <span className="node-bobbin" style={isList ? undefined : placeBobbin(point.x, node.kind === 'boss')}><Mascot size={BOBBIN_SIZE} mood={node.kind === 'boss' ? 'brave' : 'idle'} /></span>}
+                {isCurrent && <span className="node-bobbin" style={isList ? undefined : placeBobbin(point.x, node.kind === 'boss')}><Guide size={BOBBIN_SIZE} mood={node.kind === 'boss' ? 'brave' : 'idle'} /></span>}
               </li>
             )
           })}
@@ -235,6 +226,7 @@ function UnitPath({
 }
 
 function NodeSheet({ module, node, onClose }: { module: Module; node: PathNode; onClose: () => void }) {
+  const { words } = useScene()
   const summary = catalog.getSummary(module.id, node.lessonId)
   if (!summary) return null
   const isLocked = node.status === 'locked'
@@ -245,7 +237,7 @@ function NodeSheet({ module, node, onClose }: { module: Module; node: PathNode; 
         {node.status === 'completed' && <Stars count={node.stars} size={20} />}
       </p>
       <p><RichText text={summary.goal} /></p>
-      {isLocked && <p className="node-sheet-lock"><Icon name="lock" size={18} />Light the lamps before it to open this one.</p>}
+      {isLocked && <p className="node-sheet-lock"><Icon name="lock" size={18} />{words.locked}</p>}
       {node.status === 'completed' && <p className="node-sheet-note">Playing again gives half the XP. Your best stars stay.</p>}
       {!isLocked && (
         <button

@@ -1,0 +1,638 @@
+{
+  "schemaVersion": 1,
+  "id": "right-tree-boss",
+  "kind": "boss",
+  "title": "The wrong tree in the wrong place",
+  "goal": "Prove that you can match trees, homes and names, and calm the Tangle.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "move-or-stay",
+      "type": "swipe",
+      "prompt": "The Tangle has pushed six potted trees around. Is each one fine where it is, or must it move?",
+      "explanation": "The paperbark looks wrong and is right. The bare maple is only going to sleep. The juniper is the classic trap: it looks fine on a shelf for a while, then slowly dies. Junipers live outside.",
+      "leftLabel": "Must move",
+      "rightLabel": "Can stay",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Fig: outside in winter, in a town with hard frost",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Paperbark: in a tray of water on a warm coast",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Juniper: on a bookshelf next to the lamp",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Maple: against a hot west wall on a warm coast",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Bottlebrush: full sun, watered a lot",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Maple: outside in autumn, dropping all its leaves",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "care-cards",
+      "type": "spot",
+      "prompt": "Someone wrote care cards for a mixed bench on a warm coast. One of them could kill its tree. Tap it.",
+      "explanation": "Rose feed contains a good deal of phosphorus. Many banksias can't stop taking it up, and it can kill them. The paperbark and the bottle tree break the usual rules, but those are their rules.",
+      "language": "text",
+      "code": [
+        "Paperbark: a tray of water is fine",
+        "Juniper: outside in full sun",
+        "Banksia: rose feed every week",
+        "Bottle tree: water it only a little",
+        "Fig: warm spot, soil that drains"
+      ],
+      "targets": [
+        3
+      ]
+    },
+    {
+      "id": "labels",
+      "type": "choice",
+      "prompt": "A stall in Australia sells two trees. Look at what grows on them, and at their labels. What is going on?",
+      "explanation": "Papery wings and fine teeth: true elm. Orange berries and teeth near the tip: celtis. When a label and a tree disagree, believe the tree. The seller has to sort this out before anybody buys either.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Label: Celtis sinensis",
+          "tone": "neutral",
+          "lines": [
+            "Narrow leaves",
+            "Fine teeth all along",
+            "Dry seeds with a wing"
+          ]
+        },
+        "right": {
+          "title": "Label: Ulmus parvifolia",
+          "tone": "neutral",
+          "lines": [
+            "Broad leaves",
+            "Teeth near the tip",
+            "Orange berries"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Both labels are right: leaves vary with age",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Both are elms, one of them still young",
+          "correct": false,
+          "feedback": "Age changes a leaf a little. It doesn't turn a papery wing into a berry."
+        },
+        {
+          "id": "c",
+          "text": "The labels are swapped: the berry tree is the weed",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Both are celtis: one of them simply has no berries yet",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "three-signs",
+      "type": "choice",
+      "prompt": "A bottlebrush on a warm coast in Australia shows three things: some old inner leaves are brown, the flowers are fading, and new shoots have yellow powder in purple spots. What does its owner do first?",
+      "explanation": "Fading flowers and a few old leaves are normal life. Yellow powder on new growth can be myrtle rust, and it travels on wind and hands. So don't move it, wash your hands and clothes, and follow the advice you get. Usually you prune after flowering. Not today.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prune hard now, because the flowers are over",
+          "correct": false,
+          "feedback": "Good timing for a healthy tree. Here it would shake spores everywhere."
+        },
+        {
+          "id": "b",
+          "text": "Leave the tree where it is and report the powder",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Give it more water, because the leaves are brown",
+          "correct": false,
+          "feedback": "A few old inner leaves always go. That is housekeeping."
+        },
+        {
+          "id": "d",
+          "text": "Move it in among the others, out of the sun",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "winter-spot",
+      "type": "simulate",
+      "prompt": "Get one of these trees safely through Suri's winter.",
+      "explanation": "In a mild winter, a healthy maple or juniper usually copes on the open bench, even with a rare night of minus 5. Guides differ on when a pot needs protection, so the corner is the careful choice. A heated room is wrong for both trees. A fig needs what this home doesn't have: no frost, and bright light.",
+      "intro": "Suri's winters are mild and wet. Only once or twice a night drops to minus 5 °C. She has a bench outside, a sheltered corner by the house, and a dim, heated living room.",
+      "controls": [
+        {
+          "id": "tree",
+          "label": "Which tree?",
+          "options": [
+            {
+              "id": "fig",
+              "label": "Port Jackson fig"
+            },
+            {
+              "id": "maple",
+              "label": "Japanese maple"
+            },
+            {
+              "id": "juniper",
+              "label": "Juniper"
+            }
+          ]
+        },
+        {
+          "id": "winter",
+          "label": "Where in winter?",
+          "options": [
+            {
+              "id": "bench",
+              "label": "On the open bench, all winter"
+            },
+            {
+              "id": "shelter",
+              "label": "In the sheltered corner on frosty nights"
+            },
+            {
+              "id": "room",
+              "label": "In the living room until spring"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "tree": "fig",
+            "winter": "bench"
+          },
+          "output": "A light frost might have been fine. Minus 5 is a gamble.\nThe leaves turn black, and now you can only hope for new shoots.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Still green",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Leaves hit by frost",
+                "icon": "🥶",
+                "tone": "bad"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Will it sprout?",
+                "icon": "❓",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tree": "fig",
+            "winter": "shelter"
+          },
+          "output": "A light frost might have been fine. Minus 5 is a gamble.\nThe leaves turn black, and now you can only hope for new shoots.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Still green",
+                "icon": "🌿",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Leaves hit by frost",
+                "icon": "🥶",
+                "tone": "bad"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Will it sprout?",
+                "icon": "❓",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tree": "fig",
+            "winter": "room"
+          },
+          "output": "No frost, but far too little light.\nIt drops leaf after leaf and starts spring worn out.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Moves in",
+                "icon": "🛋️",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Dim and dropping leaves",
+                "icon": "🍂",
+                "tone": "warn"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Alive, thin and tired",
+                "icon": "🥀",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tree": "maple",
+            "winter": "bench"
+          },
+          "output": "Asleep outside, as it likes it.\nA rare night like this is usually no trouble.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Drops its leaves",
+                "icon": "🍁",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Resting outside",
+                "icon": "😴",
+                "tone": "good"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Growing",
+                "icon": "🌱",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tree": "maple",
+            "winter": "shelter"
+          },
+          "output": "Asleep and cool.\nIn spring the buds open.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Drops its leaves",
+                "icon": "🍁",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Resting in shelter",
+                "icon": "😴",
+                "tone": "good"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Growing",
+                "icon": "🌱",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tree": "maple",
+            "winter": "room"
+          },
+          "output": "Warm, dim and no rest.\nThe maple never gets the winter it needs.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Moves in",
+                "icon": "🛋️",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "No light, no rest",
+                "icon": "😵",
+                "tone": "warn"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Weak and confused",
+                "icon": "🥀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tree": "juniper",
+            "winter": "bench"
+          },
+          "output": "Outside in the light.\nA rare night like this is usually no trouble.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Stays green",
+                "icon": "🌲",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Resting outside",
+                "icon": "😴",
+                "tone": "good"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Growing",
+                "icon": "🌱",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tree": "juniper",
+            "winter": "shelter"
+          },
+          "output": "Outside in the light, out of the wind.\nIt picks up again in spring.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Stays green",
+                "icon": "🌲",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "Resting in shelter",
+                "icon": "😴",
+                "tone": "good"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Growing",
+                "icon": "🌱",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tree": "juniper",
+            "winter": "room"
+          },
+          "output": "It looks green for weeks.\nJunipers fade so slowly that you notice too late.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Autumn",
+                "detail": "Moves in",
+                "icon": "🛋️",
+                "tone": "neutral"
+              },
+              {
+                "label": "Deep winter",
+                "detail": "No light, no rest",
+                "icon": "😵",
+                "tone": "warn"
+              },
+              {
+                "label": "Next spring",
+                "detail": "Green outside, dying inside",
+                "icon": "🥀",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "rainy-city",
+      "type": "choice",
+      "prompt": "Suri lives in a mild city where it rains every other day. Her pots hardly ever dry out. Which of these trees would mind that least?",
+      "explanation": "Paperbarks can live with wet feet. The other three want water to come and go. Suri can still grow them, under a roof that keeps the rain off, but then she is working against her weather.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bottle tree",
+          "correct": false,
+          "feedback": "It stores its own water and needs very little."
+        },
+        {
+          "id": "b",
+          "text": "Port Jackson fig",
+          "correct": false,
+          "feedback": "It loves water, as long as the water leaves."
+        },
+        {
+          "id": "c",
+          "text": "True Chinese elm",
+          "correct": false,
+          "feedback": "It wants its soil to nearly dry out between waterings."
+        },
+        {
+          "id": "d",
+          "text": "Paperbark",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "west-balcony",
+      "type": "scenario",
+      "prompt": "A family on a warm, humid, frost-free coast wants a bonsai for a balcony. Give them advice they will still thank you for next summer.",
+      "explanation": "Start with sun, heat and winter, then choose the tree. When someone offers a tree under a nickname, look closely at a leaf before you say thank you.",
+      "start": "wish",
+      "nodes": [
+        {
+          "id": "wish",
+          "text": "\"We want a red maple like the one in this photo. Our balcony gets full sun from noon until evening.\"",
+          "choices": [
+            {
+              "text": "\"Then start with a fig. It will love that balcony.\"",
+              "next": "why",
+              "quality": "good",
+              "feedback": "You begin with the balcony, not with the photo."
+            },
+            {
+              "text": "\"A maple works if you water it five times a day.\"",
+              "next": "soggy",
+              "quality": "bad",
+              "feedback": "Water doesn't switch off the sun, and roots need air as well."
+            },
+            {
+              "text": "\"Bonsai is nothing for warm places.\"",
+              "next": "lost",
+              "quality": "bad",
+              "feedback": "Half of the bonsai world would like a word."
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "text": "\"But our neighbour has a lovely Chinese elm, and she gives away seedlings! Free!\" They show you a picture: broad leaves, with teeth only near the tip.",
+          "choices": [
+            {
+              "text": "\"Free is a good price. Take two!\"",
+              "next": "weed",
+              "quality": "bad",
+              "feedback": "Look at the teeth: that is the weedy namesake."
+            },
+            {
+              "text": "\"That's a different tree with the same name. Check the weed list first.\"",
+              "next": "thanks",
+              "quality": "good",
+              "feedback": "Broad leaf, teeth near the tip. Well spotted."
+            },
+            {
+              "text": "\"Ask her how old it is.\"",
+              "next": "weed",
+              "quality": "ok",
+              "feedback": "It is six. And still a weed."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "thanks",
+          "title": "A fig on the balcony",
+          "text": "It is dense, green and slightly smug by the end of summer. The maple photo hangs next to it.",
+          "success": true
+        },
+        {
+          "id": "weed",
+          "title": "Free, and not welcome",
+          "text": "Next year the berries are everywhere, and so is an awkward letter about declared weeds.",
+          "success": false
+        },
+        {
+          "id": "soggy",
+          "title": "Cooked on top, soaked below",
+          "text": "The leaves burn anyway, and the roots sit in mud. The family buys a plastic one.",
+          "success": false
+        },
+        {
+          "id": "lost",
+          "title": "One bonsai fan fewer",
+          "text": "They leave with a scented candle.",
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "fix-the-coast",
+      "type": "multi",
+      "prompt": "A neglected collection stands on a warm coast in Australia. The table shows what you find. Which three changes are right?",
+      "explanation": "Three different trees, three different troubles. The elm is happy: it likes sun and soil that nearly dries. Brown leaf edges never turn green again. New leaves in a better place are the cure. And the berry tree must not travel.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Tree        What you find",
+          "Maple       brown edges, hot west wall",
+          "Banksia     rose feed, yellow leaves",
+          "Fig         full saucer, sour soil",
+          "True elm    full sun, soil nearly dry",
+          "\"Elm\" no.2  orange berries"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Give the maple shade after midday",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Switch the banksia to a feed made for natives",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Empty the saucer under the fig",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Move the true elm into deep shade",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Feed the maple until the brown edges turn green",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "Give the berry tree to a neighbour with a big garden",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "Read the place first, then the tree, then the label. If the label disagrees with the tree, believe the tree."
+}

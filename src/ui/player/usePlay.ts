@@ -26,7 +26,7 @@ export interface PlayItem extends RunItem {
 /** Which run to play: a new one, or one that is picked up again. */
 export interface RunStart {
   id: string
-  /** Where it is saved: a lesson key, or REVIEW. */
+  /** Where it is saved: a lesson key, or a reviewPlace(). */
   place: string
   /** Decides every shuffle in this run. */
   seed: number

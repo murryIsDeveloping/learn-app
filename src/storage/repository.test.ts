@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { EMPTY_PROGRESS, finishLesson, finishReview, MAX_COUNT, recordBossLoss, type Progress } from '../engine/index.ts'
-import { playSession, SEASONED } from '../../tests/helpers/progress.ts'
+import { EMPTY_PROGRESS, finishLesson, finishReview, MAX_COUNT, recordBossLoss, type Progress, type WorldView } from '../engine/index.ts'
+import { fromView, playSession, SEASONED, WORLD } from '../../tests/helpers/progress.ts'
 import { decode, encode, migrate, STORAGE_VERSION } from './envelope.ts'
 import {
   BACKUP_KEY, CORRUPT_PREFIX, createProgressRepository, MAX_IMPORT_LENGTH, PROGRESS_KEY, REPLACED_KEY, type KeyValueStore,
@@ -8,6 +8,9 @@ import {
 import { salvageProgress } from './salvage.ts'
 
 const SAMPLE: Progress = SEASONED
+/** SAMPLE with other values in one of its worlds. */
+const withWorld = (changes: object): Progress => ({ ...SAMPLE, worlds: { ...SAMPLE.worlds, [WORLD]: { ...SAMPLE.worlds[WORLD]!, ...changes } } })
+const xpIn = (progress: Progress) => progress.worlds[WORLD]?.xp
 const NOW = 5000
 const CORRUPT_KEY = `${CORRUPT_PREFIX}${NOW}`
 
@@ -96,13 +99,13 @@ it('can save again once there is room, without seeing a conflict with itself', (
   const repository = open()
   repository.save(SAMPLE)
   failing.add(PROGRESS_KEY)
-  expect(repository.save({ ...SAMPLE, xp: 130 })).toEqual({ ok: false, reason: 'failed' })
+  expect(repository.save(withWorld({ xp: 130 }))).toEqual({ ok: false, reason: 'failed' })
   failing.clear()
-  expect(repository.save({ ...SAMPLE, xp: 140 })).toEqual({ ok: true })
+  expect(repository.save(withWorld({ xp: 140 }))).toEqual({ ok: true })
 })
 
 describe('two open tabs', () => {
-  const NEWER: Progress = { ...SAMPLE, xp: 999 }
+  const NEWER: Progress = withWorld({ xp: 999 })
   /** Opens both tabs, then tab B saves. The browser may or may not tell tab A. */
   function openTwo() {
     data.set(PROGRESS_KEY, envelope({}))
@@ -134,7 +137,7 @@ describe('two open tabs', () => {
     const { a, b } = openTwo()
     b.save(NEWER)
     expect(a.load().progress).toEqual(NEWER)
-    expect(a.save({ ...NEWER, xp: 1000 })).toEqual({ ok: true })
+    expect(a.save(withWorld({ xp: 1000 }))).toEqual({ ok: true })
     expect(b.save(NEWER)).toEqual({ ok: false, reason: 'conflict' })
   })
   it('are told about newer progress and may then save', () => {
@@ -146,7 +149,7 @@ describe('two open tabs', () => {
     expect(listener.mock.calls).toEqual([[NEWER]])
     notify()
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(a.save({ ...NEWER, xp: 1000 })).toEqual({ ok: true })
+    expect(a.save(withWorld({ xp: 1000 }))).toEqual({ ok: true })
   })
   it('hear nothing about own saves, other keys or after stopping', () => {
     const { a, b } = openTwo()
@@ -155,7 +158,7 @@ describe('two open tabs', () => {
     a.save(NEWER)
     notify()
     b.load()
-    b.save({ ...NEWER, xp: 1 })
+    b.save(withWorld({ xp: 1 }))
     notify(BACKUP_KEY)
     stop()
     notify()
@@ -193,11 +196,11 @@ describe('two open tabs', () => {
   it('let a listener save at once', () => {
     const { a, b } = openTwo()
     const results: unknown[] = []
-    a.subscribe((progress) => results.push(a.save({ ...progress, xp: progress.xp + 1 })))
+    a.subscribe((progress) => results.push(a.save(withWorld({ xp: xpIn(progress)! + 1 }))))
     b.save(NEWER)
     notify()
     expect(results).toEqual([{ ok: true }])
-    expect(saved()).toMatchObject({ progress: { xp: 1000 } })
+    expect(saved()).toMatchObject({ progress: withWorld({ xp: 1000 }) })
     expect(a.save(NEWER)).toEqual({ ok: true })
   })
   it('get out of a blocked state when the other tab saved good data', () => {
@@ -257,10 +260,10 @@ describe('damaged data', () => {
     expect(repository.readCorrupt(CORRUPT_KEY)).toBe('garbage')
   })
   it('keeps the valid parts', () => {
-    const text = envelope({ progress: { ...SAMPLE, xp: -5, lessons: { ...SAMPLE.lessons, 'coffee/tools': { stars: 9 } } } })
+    const text = envelope({ progress: { ...withWorld({ xp: -5 }), lessons: { ...SAMPLE.lessons, 'coffee/tools': { stars: 9 } } } })
     data.set(PROGRESS_KEY, text)
-    expect(open().load()).toEqual({ progress: { ...SAMPLE, xp: 0 }, status: 'recovered', corruptKey: CORRUPT_KEY })
-    expect(open().load().progress).toEqual({ ...SAMPLE, xp: 0 })
+    expect(open().load()).toEqual({ progress: withWorld({ xp: 0 }), status: 'recovered', corruptKey: CORRUPT_KEY })
+    expect(open().load().progress).toEqual(withWorld({ xp: 0 }))
     expect(data.get(CORRUPT_KEY)).toBe(text)
   })
   it('uses the backup when saved data is gone', () => {
@@ -303,7 +306,7 @@ describe('export and import', () => {
     ['not json', 'not a progress export'],
     ['{"app":"other"}', 'not a progress export'],
     [envelope({ version: STORAGE_VERSION + 1 }), 'newer version'],
-    [envelope({ progress: { ...SAMPLE, xp: 'lots' } }), 'damaged'],
+    [envelope({ progress: withWorld({ xp: 'lots' }) }), 'damaged'],
     [envelope({ version: 0 }), 'damaged'],
     [envelope({ version: 1.5 }), 'damaged'],
     ['x'.repeat(MAX_IMPORT_LENGTH + 1), 'too big'],
@@ -358,7 +361,7 @@ describe('export and import', () => {
 
 describe('counters at their limit', () => {
   /** Every count is as high as a valid file can have it. */
-  const full: Progress = {
+  const full: WorldView = {
     xp: MAX_COUNT,
     lessons: { 'coffee/taste': { stars: 1, completions: MAX_COUNT, losses: MAX_COUNT, firstCompletedAt: MAX_COUNT } },
     streak: { current: MAX_COUNT, best: MAX_COUNT, freezes: 2, lastDay: '2026-05-09', lastTimeZone: 'UTC' },
@@ -366,13 +369,14 @@ describe('counters at their limit', () => {
     badges: { flawless: MAX_COUNT },
     review: { 'coffee/taste/s1': { box: 5, dueDay: '2026-05-10', lastDay: '2026-05-01', misses: MAX_COUNT } },
     totals: { correct: MAX_COUNT, perfects: MAX_COUNT, bestCombo: MAX_COUNT, reviews: MAX_COUNT, questDays: MAX_COUNT, comebacks: MAX_COUNT },
+    look: {},
     settings: SAMPLE.settings,
     missions: SAMPLE.missions,
     bookmarks: SAMPLE.bookmarks,
     countedRuns: SAMPLE.countedRuns,
   }
   // Quests start open on an empty day, so that the quest and comeback counters go up as well.
-  const open: Progress = { ...full, days: {}, lessons: { 'coffee/taste': { ...full.lessons['coffee/taste']!, completions: 0 } } }
+  const open: WorldView = { ...full, days: {}, lessons: { 'coffee/taste': { ...full.lessons['coffee/taste']!, completions: 0 } } }
   const clock = { now: Date.parse('2026-05-10T12:00Z'), timeZone: 'UTC' }
   const result = (kind: 'boss' | 'lesson', answers: string) =>
     ({ moduleId: 'coffee', lessonId: 'taste', kind, session: playSession(kind, 'q'.repeat(20), answers) })
@@ -386,24 +390,26 @@ describe('counters at their limit', () => {
       recordBossLoss(progress, result('boss', 'nnn'), clock),
     ]
     for (const after of played) {
-      expect(decode(encode(after, 1))).toEqual({ status: 'ok', progress: after, migratedFrom: null })
+      expect(decode(encode(fromView(after), 1))).toEqual({ status: 'ok', progress: fromView(after), migratedFrom: null })
       expect(after.xp).toBe(MAX_COUNT)
     }
   })
   it('are refused above it', () => {
-    expect(decode(envelope({ progress: { ...SAMPLE, xp: MAX_COUNT + 1 } })).status).toBe('damaged')
+    expect(decode(envelope({ progress: withWorld({ xp: MAX_COUNT + 1 }) })).status).toBe('damaged')
   })
 })
 
 describe('validation', () => {
   it.each<[string, object]>([
-    ['an impossible date', { days: { '2026-02-30': SAMPLE.days['2026-05-10'] } }],
+    ['an impossible date', withWorld({ days: { '2026-02-30': SAMPLE.worlds[WORLD]!.days['2026-05-10'] } })],
     ['too many freezes', { streak: { ...SAMPLE.streak, freezes: 3 } }],
-    ['a fractional number', { xp: 1.5 }],
+    ['a fractional number', withWorld({ xp: 1.5 })],
     ['an unknown goal', { settings: { ...SAMPLE.settings, dailyGoal: 1000 } }],
     ['a box out of range', { review: { 'a/b/c': { ...SAMPLE.review['coffee/taste/s2'], box: 6 } } }],
+    ['a bad world', { worlds: { 'Not An Id': SAMPLE.worlds[WORLD] } }],
+    ['a missing review', { review: undefined }],
     ['a bad key', { review: { 'a/b': SAMPLE.review['coffee/taste/s2'] } }],
-    ['a missing section', { totals: undefined }],
+    ['a missing section', withWorld({ totals: undefined })],
   ])('rejects %s', (_, changes) => {
     expect(decode(envelope({ progress: { ...SAMPLE, ...changes } })).status).toBe('damaged')
   })
@@ -411,22 +417,22 @@ describe('validation', () => {
 
 describe('migration and versions', () => {
   const migrations = {
-    1: (old: unknown) => ({ ...(old as object), xp: (old as { points: number }).points }),
-    2: (old: unknown) => ({ ...(old as object), xp: (old as { xp: number }).xp * 2 }),
+    1: (old: unknown) => ({ ...(old as object), countedRuns: [(old as { points: number }).points] }),
+    2: (old: unknown) => ({ ...(old as object), countedRuns: (old as { countedRuns: number[] }).countedRuns.map((id) => `run-${id * 2}`) }),
   }
   it('runs every step in order', () => {
-    expect(migrate({ points: 5 }, 1, 3, migrations)).toEqual({ points: 5, xp: 10 })
+    expect(migrate({ points: 5 }, 1, 3, migrations)).toEqual({ points: 5, countedRuns: ['run-10'] })
     expect(migrate({ points: 5 }, 3, 3, migrations)).toEqual({ points: 5 })
     expect(() => migrate({}, 1, 4, migrations)).toThrow('version 3')
   })
   it('upgrades an old save', () => {
-    const { xp: _, ...old } = SAMPLE
+    const { countedRuns: _, ...old } = SAMPLE
     const text = envelope({ version: 1, progress: { ...old, points: 60 } })
-    expect(decode(text, 3, migrations)).toEqual({ status: 'ok', progress: SAMPLE, migratedFrom: 1 })
+    expect(decode(text, 3, migrations)).toEqual({ status: 'ok', progress: { ...SAMPLE, countedRuns: ['run-120'] }, migratedFrom: 1 })
   })
   it('hands the migrated shape to salvage when it is still invalid', () => {
-    const old = { ...SAMPLE, points: 60, days: 'broken' }
-    expect(decode(envelope({ version: 1, progress: old }), 2, migrations)).toEqual({ status: 'damaged', data: { ...old, xp: 60 } })
+    const old = { ...SAMPLE, points: 60, review: 'broken' }
+    expect(decode(envelope({ version: 1, progress: old }), 2, migrations)).toEqual({ status: 'damaged', data: { ...old, countedRuns: [60] } })
   })
   it('knows no versions below 1', () => {
     const zero = { 0: (old: unknown) => old }
@@ -455,7 +461,7 @@ describe('salvageProgress', () => {
     expect(salvageProgress(raw)).toEqual(EMPTY_PROGRESS)
   })
   it('does not take list positions for ids', () => {
-    expect(salvageProgress({ badges: [1000, 2000] })).toEqual(EMPTY_PROGRESS)
+    expect(salvageProgress({ badges: [1000, 2000], worlds: [{ xp: 5 }] })).toEqual(EMPTY_PROGRESS)
   })
   it('keeps single fields and entries', () => {
     const result = salvageProgress({
@@ -464,17 +470,18 @@ describe('salvageProgress', () => {
       badges: { flawless: 1, 'Bad Key': 2, late: 'never' },
       days: [],
     })
+    const world = result.worlds[WORLD]
     expect(result.streak).toEqual({ ...SAMPLE.streak, freezes: 0 })
     expect(result.settings).toEqual({ ...EMPTY_PROGRESS.settings, dailyGoal: 60 })
-    expect(result.badges).toEqual({ flawless: 1 })
-    expect(result.days).toEqual({})
+    expect(world?.badges).toEqual({ flawless: 1 })
+    expect(world?.days).toEqual({})
   })
 })
 
 describe('saves from version 1, before progress knew which runs it contains', () => {
   // As the first version wrote it. Never change this text.
   const OLD = '{"app":"learn-app","version":1,"savedAt":1767000000000,"progress":{"xp":45,"lessons":{"coffee/taste":{"stars":2,"completions":1,"losses":0,"firstCompletedAt":1766990000000}},"streak":{"current":2,"best":3,"freezes":1,"lastDay":"2025-12-29","lastTimeZone":"Europe/London"},"days":{"2025-12-29":{"xp":45,"lessons":1,"reviews":0,"correct":5,"perfects":0,"goodRuns":1,"bestCombo":4}},"badges":{"first-steps":1766990000000},"review":{"coffee/taste/s2":{"box":1,"dueDay":"2025-12-30","lastDay":"2025-12-29","misses":1}},"totals":{"correct":5,"perfects":0,"bestCombo":4,"reviews":0,"questDays":0,"comebacks":0},"settings":{"dailyGoal":20,"sound":true,"haptics":false}}}'
-  const upgraded = { ...JSON.parse(OLD).progress, countedRuns: [], missions: {}, bookmarks: {} }
+  const upgraded = fromView({ look: {}, ...JSON.parse(OLD).progress, countedRuns: [], missions: {}, bookmarks: {} })
 
   it('load completely and are saved in the new format', () => {
     data.set(PROGRESS_KEY, OLD)
@@ -490,7 +497,7 @@ describe('saves from version 1, before progress knew which runs it contains', ()
   })
   it('keep their valid parts when damaged', () => {
     data.set(PROGRESS_KEY, OLD.replace('"xp":45,"lessons":{', '"xp":-1,"lessons":{'))
-    expect(open().load()).toMatchObject({ progress: { ...upgraded, xp: 0 }, status: 'recovered' })
+    expect(open().load()).toMatchObject({ progress: fromView({ look: {}, ...JSON.parse(OLD).progress, countedRuns: [], missions: {}, bookmarks: {}, xp: 0 }), status: 'recovered' })
     data.set(PROGRESS_KEY, '{"app":"learn-app","version":1,"progress":null}')
     expect(open().load()).toMatchObject({ progress: EMPTY_PROGRESS, status: 'recovered' })
   })
@@ -499,7 +506,7 @@ describe('saves from version 1, before progress knew which runs it contains', ()
 describe('saves from version 2, before there were missions', () => {
   // As version 2 wrote it. Never change this text.
   const OLD = '{"app":"learn-app","version":2,"savedAt":1767000000000,"progress":{"xp":45,"lessons":{"coffee/taste":{"stars":2,"completions":1,"losses":0,"firstCompletedAt":1766990000000}},"streak":{"current":2,"best":3,"freezes":1,"lastDay":"2025-12-29","lastTimeZone":"Europe/London"},"days":{"2025-12-29":{"xp":45,"lessons":1,"reviews":0,"correct":5,"perfects":0,"goodRuns":1,"bestCombo":4}},"badges":{"first-steps":1766990000000},"review":{"coffee/taste/s2":{"box":1,"dueDay":"2025-12-30","lastDay":"2025-12-29","misses":1}},"totals":{"correct":5,"perfects":0,"bestCombo":4,"reviews":0,"questDays":0,"comebacks":0},"settings":{"dailyGoal":20,"sound":true,"haptics":false},"countedRuns":["run-a"]}}'
-  const upgraded = { ...JSON.parse(OLD).progress, missions: {}, bookmarks: {} }
+  const upgraded = fromView({ look: {}, ...JSON.parse(OLD).progress, missions: {}, bookmarks: {} })
 
   it('load and import completely', () => {
     data.set(PROGRESS_KEY, OLD)
@@ -511,7 +518,7 @@ describe('saves from version 2, before there were missions', () => {
 describe('saves from version 3, before there were bookmarks', () => {
   // As version 3 wrote it. Never change this text.
   const OLD = '{"app":"learn-app","version":3,"savedAt":1767000000000,"progress":{"xp":45,"lessons":{"coffee/taste":{"stars":2,"completions":1,"losses":0,"firstCompletedAt":1766990000000}},"streak":{"current":2,"best":3,"freezes":1,"lastDay":"2025-12-29","lastTimeZone":"Europe/London"},"days":{"2025-12-29":{"xp":45,"lessons":1,"reviews":0,"correct":5,"perfects":0,"goodRuns":1,"bestCombo":4}},"badges":{"first-steps":1766990000000},"review":{"coffee/taste/s2":{"box":1,"dueDay":"2025-12-30","lastDay":"2025-12-29","misses":1}},"totals":{"correct":5,"perfects":0,"bestCombo":4,"reviews":0,"questDays":0,"comebacks":0},"settings":{"dailyGoal":20,"sound":true,"haptics":false},"missions":{"coffee/taste":{"doneAt":1766990500000}},"countedRuns":["run-a"]}}'
-  const upgraded = { ...JSON.parse(OLD).progress, bookmarks: {} }
+  const upgraded = fromView({ look: {}, ...JSON.parse(OLD).progress, bookmarks: {} })
 
   it('load and import completely', () => {
     data.set(PROGRESS_KEY, OLD)

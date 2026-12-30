@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "id": "anybody-in-there",
+  "kind": "lesson",
+  "title": "Is anybody in there?",
+  "goal": "You'll be able to test an old packet of seeds, sow at the right depth and store the rest.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "inside-a-seed",
+      "type": "explore",
+      "title": "A lunch box with a passenger",
+      "body": "Cut a seed open and there is a tiny plant, folded up and waiting. Tap the parts.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "The coat",
+          "icon": "🧥",
+          "detail": "Keeps out water, knocks and hungry mouths. In some seeds, such as wattle, it is seriously tough."
+        },
+        {
+          "id": "h2",
+          "label": "The packed lunch",
+          "icon": "🥪",
+          "detail": "Food for the first days. The sprout lives on it until its leaves reach the light."
+        },
+        {
+          "id": "h3",
+          "label": "The seed leaves",
+          "icon": "🌱",
+          "detail": "Already made and folded up. You met them in the first lesson: the odd pair at the bottom."
+        },
+        {
+          "id": "h4",
+          "label": "The first root",
+          "icon": "🪝",
+          "detail": "Usually the first part to come out. It goes looking for water."
+        }
+      ],
+      "visual": {
+        "kind": "drawing",
+        "alt": "A large seed cut in half. A thin brown coat runs all around it. Inside is a pale filling, and in the middle of that lies a tiny plant: two narrow leaves pressed together, and a short root that points to one end of the seed.",
+        "height": 70,
+        "parts": [
+          {
+            "id": "coat",
+            "shape": "mass",
+            "at": [
+              50,
+              36
+            ],
+            "size": [
+              92,
+              60
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "food",
+            "shape": "mass",
+            "at": [
+              50,
+              36
+            ],
+            "size": [
+              82,
+              50
+            ],
+            "look": "root"
+          },
+          {
+            "id": "leaf-a",
+            "shape": "leaf",
+            "from": [
+              45,
+              35
+            ],
+            "angle": 80,
+            "length": 33,
+            "width": 9,
+            "look": "green"
+          },
+          {
+            "id": "leaf-b",
+            "shape": "leaf",
+            "from": [
+              45,
+              37
+            ],
+            "angle": 100,
+            "length": 33,
+            "width": 9,
+            "look": "green"
+          },
+          {
+            "id": "germ",
+            "shape": "stem",
+            "from": [
+              49,
+              36
+            ],
+            "angle": -90,
+            "length": 27,
+            "width": [
+              6,
+              2.4
+            ],
+            "bend": 0,
+            "look": "dead"
+          }
+        ],
+        "marks": [
+          {
+            "id": "h1",
+            "at": [
+              60,
+              62.6
+            ],
+            "side": "right"
+          },
+          {
+            "id": "h2",
+            "at": [
+              30,
+              51
+            ],
+            "side": "right"
+          },
+          {
+            "id": "h3",
+            "at": [
+              62,
+              33
+            ],
+            "side": "up"
+          },
+          {
+            "id": "h4",
+            "at": {
+              "on": "germ",
+              "at": 0.8
+            },
+            "side": "up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-deep",
+      "type": "choice",
+      "prompt": "Suri has two kinds of seed: acorns as thick as a thumb, and fig seeds as fine as dust. How deep do they go?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Each about as deep as it is thick, or a little more",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Both equally deep, about the length of a thumb",
+          "correct": false,
+          "feedback": "A fig seed carries a crumb for lunch. It would run out on the way up."
+        },
+        {
+          "id": "o3",
+          "text": "The fig deeper, so that the wind can't blow it away",
+          "correct": false,
+          "feedback": "It would use up its food in the dark."
+        },
+        {
+          "id": "o4",
+          "text": "Both on the surface, where they get plenty of light",
+          "correct": false,
+          "feedback": "Good for the fig. The acorn would dry out up there."
+        }
+      ],
+      "explanation": "The packed lunch has to last until the leaves reach the light. A big seed has food for a long trip. Dust has food for almost none, so fig seeds are pressed onto the surface and kept damp."
+    },
+    {
+      "id": "a-third-cant",
+      "type": "concept",
+      "title": "Don't dry the acorns",
+      "body": "Most seeds can be dried and kept cold for years. Some die if they dry out, and oak seeds are the famous case. In trees it is not rare: about **a third** of tree species can't be stored dry in a seed bank.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Can be stored dry",
+            "value": 67,
+            "tone": "info"
+          },
+          {
+            "label": "Die if they dry out",
+            "value": 33,
+            "tone": "warn"
+          }
+        ],
+        "unit": "%",
+        "caption": "Tree species, estimate from a study by Kew"
+      }
+    },
+    {
+      "id": "acorn-diary",
+      "type": "spot",
+      "prompt": "Bram collected acorns, and none of them came up. Tap the step that killed them.",
+      "language": "text",
+      "code": [
+        "Picked up plump, brown acorns",
+        "Threw out the ones with holes",
+        "Rinsed off the dirt",
+        "Kept them dry on a shelf until spring",
+        "Wrote name and date on the bag",
+        "Sowed them about as deep as thick"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "With wattle seeds, a dry winter would have been fine. Acorns have to stay plump, so keep them cool and slightly damp, and sow them soon. Drying \"to be safe\" is the habit that gets them."
+    },
+    {
+      "id": "cut-test",
+      "type": "choice",
+      "prompt": "Nell cuts one seed from an old packet in half. Inside it is firm and full, with a healthy colour. What does she know now?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The whole packet will come up",
+          "correct": false,
+          "feedback": "It was one seed, and even that one was only looked at."
+        },
+        {
+          "id": "o4",
+          "text": "The seeds are fresh, from this year or last",
+          "correct": false,
+          "feedback": "A well-kept old seed can look just as good."
+        },
+        {
+          "id": "o1",
+          "text": "It's a good sign, but no proof that it would sprout",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "This seed will sprout if she plants it now",
+          "correct": false,
+          "feedback": "It is cut in half. Looking inside costs you the seed."
+        }
+      ],
+      "explanation": "The **cut test** finds the empty, shrivelled and mouldy ones. But a seed that died recently can still look healthy. To find out what is alive, you have to let some of them try."
+    },
+    {
+      "id": "old-packet",
+      "type": "scenario",
+      "prompt": "Find out if an old packet is worth a tray, without wasting it.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Behind the flower pots Suri finds 40 wattle seeds, kept dry for years. She would like about nine trees.",
+          "choices": [
+            {
+              "text": "Wake up ten of them as a test.",
+              "next": "count",
+              "quality": "good",
+              "feedback": "Thirty are left for later, whatever happens."
+            },
+            {
+              "text": "Throw them out. Old seeds are dead.",
+              "next": "bin",
+              "quality": "bad",
+              "feedback": "Dry wattle seeds can last for years."
+            },
+            {
+              "text": "Sow all forty in one tray and see.",
+              "next": "blind",
+              "quality": "ok",
+              "feedback": "It could work. Or you get a jungle, or nothing, and no idea why."
+            }
+          ]
+        },
+        {
+          "id": "count",
+          "text": "She treats the ten with hot water and keeps them warm and damp. Three sprout. What now?",
+          "choices": [
+            {
+              "text": "Treat and sow the other thirty.",
+              "next": "nine",
+              "quality": "good",
+              "feedback": "Three in ten. From thirty, that makes about nine."
+            },
+            {
+              "text": "Sow nine more, for nine trees.",
+              "next": "few",
+              "quality": "bad",
+              "feedback": "At three in ten, nine seeds give you about three trees."
+            },
+            {
+              "text": "Bin the rest. Seven of ten failed.",
+              "next": "bin",
+              "quality": "bad",
+              "feedback": "Three of ten lived. That is your answer, not a failure."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "nine",
+          "title": "Eight, as it turns out",
+          "text": "Close enough. Seeds can't count, but they are good at averages.",
+          "success": true
+        },
+        {
+          "id": "blind",
+          "title": "Forty questions",
+          "text": "You learnt what this tray did, and nothing about the next packet.",
+          "success": false
+        },
+        {
+          "id": "few",
+          "title": "A thin row",
+          "text": "Three trees. Lovely ones. You wanted nine.",
+          "success": false
+        },
+        {
+          "id": "bin",
+          "title": "Gone too soon",
+          "text": "There were living seeds in there.",
+          "success": false
+        }
+      ],
+      "explanation": "A **germination test** is honest: give a few seeds what they need, and count. Then sow enough to make up for the ones that won't come. Wake them first, or you are testing your method and not the seeds."
+    },
+    {
+      "id": "parts-jobs",
+      "type": "match",
+      "prompt": "Match each part of a seed to its job.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Outside",
+            "icon": "🧥",
+            "detail": "What you hold in your hand"
+          },
+          {
+            "label": "Below it",
+            "icon": "🥪",
+            "detail": "Takes up most of the room"
+          },
+          {
+            "label": "At the centre",
+            "icon": "🌱",
+            "detail": "Small and folded"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Coat",
+          "right": "Keeps water out and the plant safe"
+        },
+        {
+          "id": "p2",
+          "left": "Food store",
+          "right": "Feeds the sprout until it finds light"
+        },
+        {
+          "id": "p3",
+          "left": "Seed leaves",
+          "right": "Unfold as the lowest, odd-looking pair"
+        },
+        {
+          "id": "p4",
+          "left": "First root",
+          "right": "Goes looking for water"
+        }
+      ],
+      "explanation": "In many seeds the food store sits *inside* the seed leaves, so those two are easy to mix up. The food decides how deep you can sow. The coat decides if you need sandpaper."
+    }
+  ],
+  "takeaway": "Got an old seed packet? Test ten seeds before you give up on it, or before you fill a tray with hope."
+}

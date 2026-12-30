@@ -75,6 +75,12 @@
 .complete.is-lost .complete-scene::before { display: none; }
 .complete-scene > * { position: relative; }
 .complete-scene > .sparks { position: absolute; }
+/* A picture from edge to edge. */
+.complete-scene:has(> .stage) { display: block; margin: 0 -18px 14px; }
+.complete-scene:has(> .stage):first-child { margin-top: calc(-20px - env(safe-area-inset-top)); }
+.complete-scene:has(> .stage)::before { display: none; }
+.complete-scene > .stage ~ *, .complete-scene:has(> .stage) > .sparks { z-index: 1; }
+.complete-scene > .finish-tag { position: absolute; left: 14px; top: calc(14px + env(safe-area-inset-top)); background: #fff3a6; color: #3a2a00; }
 .complete h1, .boss-intro h1 { font: 400 1.875rem/1.15 var(--display); }
 .is-boss .complete-scene { min-height: 190px; }
 .relit { position: absolute !important; top: -4px; left: 0; right: 0; display: flex; justify-content: space-evenly; }

@@ -1,0 +1,652 @@
+{
+  "schemaVersion": 1,
+  "id": "seedling-fell-over",
+  "kind": "lesson",
+  "title": "The seedling that fell over",
+  "goal": "You'll be able to spot damping off early and set up a tray that avoids it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "who-did-it",
+      "type": "choice",
+      "prompt": "On Thursday Suri had forty elm seedlings. On Friday nine lie flat, still green, their stems thin and soft exactly where they meet the soil. What knocked them over?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A disease that attacks at the soil line",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Thirst, after a warm and dry night",
+          "correct": false,
+          "feedback": "Thirsty stems go limp from the top. These are rotten at the bottom."
+        },
+        {
+          "id": "o3",
+          "text": "Too little light, so the stems grew long",
+          "correct": false,
+          "feedback": "Lanky stems lean, but they stay firm at the soil."
+        },
+        {
+          "id": "o4",
+          "text": "The small fan that runs beside the tray",
+          "correct": false,
+          "feedback": "A fan that is too strong bends stems. It does not make them soft."
+        }
+      ],
+      "explanation": "Look at *where* the stem gave up. Soft or sunken at the soil means **damping off**. The leaves are still green because they were fine. The trouble was downstairs.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "Four seedlings in a tray, all with green leaves. Two stand upright, and their stems are about equally thick from the soil to the leaves. Two have toppled over. Their stems are thin as a thread at the soil and normal further up.",
+        "height": 62,
+        "parts": [
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              48
+            ],
+            "size": [
+              98,
+              12
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "u1",
+            "shape": "stem",
+            "from": [
+              11,
+              51
+            ],
+            "angle": 0,
+            "length": 33,
+            "width": [
+              3.2,
+              2.6
+            ],
+            "bend": 5,
+            "look": "green"
+          },
+          {
+            "id": "u1a",
+            "shape": "leaf",
+            "from": {
+              "on": "u1",
+              "at": 1
+            },
+            "angle": -58,
+            "length": 11,
+            "width": 5.5,
+            "look": "green"
+          },
+          {
+            "id": "u1b",
+            "shape": "leaf",
+            "from": {
+              "on": "u1",
+              "at": 1
+            },
+            "angle": 58,
+            "length": 11,
+            "width": 5.5,
+            "look": "green"
+          },
+          {
+            "id": "f1",
+            "shape": "stem",
+            "from": [
+              20,
+              50
+            ],
+            "angle": 52,
+            "length": 29,
+            "width": [
+              0.8,
+              3.2
+            ],
+            "bend": 44,
+            "look": "green"
+          },
+          {
+            "id": "f1a",
+            "shape": "leaf",
+            "from": {
+              "on": "f1",
+              "at": 1
+            },
+            "angle": 62,
+            "length": 10,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "f1b",
+            "shape": "leaf",
+            "from": {
+              "on": "f1",
+              "at": 1
+            },
+            "angle": 124,
+            "length": 10,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "f2",
+            "shape": "stem",
+            "from": [
+              46,
+              50
+            ],
+            "angle": 52,
+            "length": 29,
+            "width": [
+              0.8,
+              3.2
+            ],
+            "bend": 44,
+            "look": "green"
+          },
+          {
+            "id": "f2a",
+            "shape": "leaf",
+            "from": {
+              "on": "f2",
+              "at": 1
+            },
+            "angle": 62,
+            "length": 10,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "f2b",
+            "shape": "leaf",
+            "from": {
+              "on": "f2",
+              "at": 1
+            },
+            "angle": 124,
+            "length": 10,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "u2",
+            "shape": "stem",
+            "from": [
+              90,
+              51
+            ],
+            "angle": 0,
+            "length": 33,
+            "width": [
+              3.2,
+              2.6
+            ],
+            "bend": -5,
+            "look": "green"
+          },
+          {
+            "id": "u2a",
+            "shape": "leaf",
+            "from": {
+              "on": "u2",
+              "at": 1
+            },
+            "angle": -58,
+            "length": 11,
+            "width": 5.5,
+            "look": "green"
+          },
+          {
+            "id": "u2b",
+            "shape": "leaf",
+            "from": {
+              "on": "u2",
+              "at": 1
+            },
+            "angle": 58,
+            "length": 11,
+            "width": 5.5,
+            "look": "green"
+          }
+        ]
+      }
+    },
+    {
+      "id": "damping-off",
+      "type": "concept",
+      "title": "The three things it loves",
+      "body": "Damping off comes from fungi and water moulds that live in soil, dirty pots and old mix. They love it **wet, still and crowded**. A seedling that has it can't be saved, so the whole game is prevention.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Wet, still, crowded",
+            "icon": "💧"
+          },
+          {
+            "id": "n2",
+            "label": "Rot in the mix",
+            "icon": "🦠"
+          },
+          {
+            "id": "n3",
+            "label": "Soft stem",
+            "icon": "🌱",
+            "tone": "bad"
+          },
+          {
+            "id": "n4",
+            "label": "Neighbours next",
+            "icon": "👥",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "suits",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "attacks",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "spreads",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "care-log",
+      "type": "spot",
+      "prompt": "Nine of Suri's seedlings have damping off. **Three** entries in her diary helped it along. Tap them.",
+      "language": "text",
+      "code": [
+        "Day 1   Washed the tray, new mix",
+        "Day 2   Sowed 60 seeds in a tiny pot",
+        "Day 9   They are up! Lamp on, 16 h",
+        "Day 10  Lid on tight for the whole week",
+        "Day 14  Turned the pot, they leaned",
+        "Day 16  Still wet. Watered them again",
+        "Day 18  Nine down, soft at the soil"
+      ],
+      "targets": [
+        2,
+        4,
+        6
+      ],
+      "explanation": "Crowded, still, wet: one line each. Washing the tray and using new mix was right. Turning the pot is harmless. The last entry is the result, not the cause."
+    },
+    {
+      "id": "lean-or-rot",
+      "type": "swipe",
+      "prompt": "Two problems make seedlings lie down. Is this one about the lamp, or about the soil line?",
+      "leftLabel": "The lamp",
+      "rightLabel": "The soil line",
+      "cards": [
+        {
+          "id": "r1",
+          "text": "The stem is pinched and brown at the bottom",
+          "side": "right"
+        },
+        {
+          "id": "r2",
+          "text": "It lies flat, and the lowest bit of stem is mushy",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "It leans to one side, but the stem is firm",
+          "side": "left"
+        },
+        {
+          "id": "l2",
+          "text": "Long and pale, with big gaps between the leaves",
+          "side": "left"
+        },
+        {
+          "id": "r3",
+          "text": "The stem feels soft just above the mix",
+          "side": "right"
+        }
+      ],
+      "explanation": "Touch the stem at the very bottom. Firm means it is only reaching for light, and that can be fixed. Soft means rot. Take it out with the mix around it, and bin it."
+    },
+    {
+      "id": "air-and-water",
+      "type": "simulate",
+      "prompt": "Get a surface that dries a little and stems that sway without bending.",
+      "intro": "Set the fan and the watering for a tray of young trees.",
+      "controls": [
+        {
+          "id": "fan",
+          "label": "Fan",
+          "options": [
+            {
+              "id": "off",
+              "label": "Off"
+            },
+            {
+              "id": "soft",
+              "label": "Low, across the tops"
+            },
+            {
+              "id": "hard",
+              "label": "High, aimed at them"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "You water",
+          "options": [
+            {
+              "id": "daily",
+              "label": "every day anyway"
+            },
+            {
+              "id": "touch",
+              "label": "when the top is dry"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fan": "off",
+            "water": "daily"
+          },
+          "output": "Wet and still.\nExactly what damping off likes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Air",
+                "icon": "🌬️",
+                "detail": "Still and damp",
+                "tone": "bad"
+              },
+              {
+                "label": "Stems",
+                "icon": "🌱",
+                "detail": "Never move, stay thin",
+                "tone": "warn"
+              },
+              {
+                "label": "Soil surface",
+                "icon": "🟫",
+                "detail": "Always wet",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fan": "off",
+            "water": "touch"
+          },
+          "output": "Better. But damp air hangs around,\nand the stems get no exercise.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Air",
+                "icon": "🌬️",
+                "detail": "Still and damp",
+                "tone": "bad"
+              },
+              {
+                "label": "Stems",
+                "icon": "🌱",
+                "detail": "Never move, stay thin",
+                "tone": "warn"
+              },
+              {
+                "label": "Soil surface",
+                "icon": "🟫",
+                "detail": "Dries slowly",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fan": "soft",
+            "water": "daily"
+          },
+          "output": "Nice breeze. The mix never dries.\nHalf a solution.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Air",
+                "icon": "🌬️",
+                "detail": "Gently moving",
+                "tone": "good"
+              },
+              {
+                "label": "Stems",
+                "icon": "🌱",
+                "detail": "Sway, grow sturdier",
+                "tone": "good"
+              },
+              {
+                "label": "Soil surface",
+                "icon": "🟫",
+                "detail": "Always wet",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fan": "soft",
+            "water": "touch"
+          },
+          "output": "A light breeze and a dry top.\nBoring for fungi.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Air",
+                "icon": "🌬️",
+                "detail": "Gently moving",
+                "tone": "good"
+              },
+              {
+                "label": "Stems",
+                "icon": "🌱",
+                "detail": "Sway, grow sturdier",
+                "tone": "good"
+              },
+              {
+                "label": "Soil surface",
+                "icon": "🟫",
+                "detail": "Starts to dry",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "fan": "hard",
+            "water": "daily"
+          },
+          "output": "The stems lie flat.\nThis time it was you.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Air",
+                "icon": "🌬️",
+                "detail": "A storm",
+                "tone": "bad"
+              },
+              {
+                "label": "Stems",
+                "icon": "🌱",
+                "detail": "Bend right over",
+                "tone": "bad"
+              },
+              {
+                "label": "Soil surface",
+                "icon": "🟫",
+                "detail": "Dries fast, watered daily",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fan": "hard",
+            "water": "touch"
+          },
+          "output": "The stems lie flat,\nand the mix dries out in no time.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Air",
+                "icon": "🌬️",
+                "detail": "A storm",
+                "tone": "bad"
+              },
+              {
+                "label": "Stems",
+                "icon": "🌱",
+                "detail": "Bend right over",
+                "tone": "bad"
+              },
+              {
+                "label": "Soil surface",
+                "icon": "🟫",
+                "detail": "Dry within hours",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Plants that are moved about grow shorter and thicker, so a breeze is a tiny gym as well as a dryer. If stems bend sharply, the fan is too close. With a fan, check the water more often."
+    },
+    {
+      "id": "next-tray",
+      "type": "multi",
+      "prompt": "Suri starts a new tray after losing seedlings to damping off. Which choices lower the risk?",
+      "options": [
+        {
+          "id": "n1",
+          "text": "Reuse the old mix, since some seedlings lived",
+          "correct": false
+        },
+        {
+          "id": "y3",
+          "text": "Let the surface start to dry before watering",
+          "correct": true
+        },
+        {
+          "id": "y2",
+          "text": "Use new mix from a sealed bag",
+          "correct": true
+        },
+        {
+          "id": "n2",
+          "text": "Feed early, so that the stems get strong",
+          "correct": false
+        },
+        {
+          "id": "y1",
+          "text": "Sow fewer seeds, further apart",
+          "correct": true
+        }
+      ],
+      "explanation": "The survivors' mix can carry the disease into the next round. Extra food does not harden a stem. Too much of it gives soft growth that pests and disease enjoy. With bagged mix: gloves and a mask before you open it, and wash your hands after."
+    },
+    {
+      "id": "clean-pot",
+      "type": "order",
+      "prompt": "Bram was given an old clay pot. He wants to sow in it without inviting damping off. Put the steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Scrape out the old soil"
+        },
+        {
+          "id": "i2",
+          "text": "Wash it in soapy water, then rinse off all the soap"
+        },
+        {
+          "id": "i3",
+          "text": "Soak it for 20 minutes in 1 part household bleach, 9 parts water"
+        },
+        {
+          "id": "i4",
+          "text": "Rinse out the bleach with clean water"
+        },
+        {
+          "id": "i5",
+          "text": "Fill it with new seed mix"
+        }
+      ],
+      "explanation": "Dirt first, because bleach works badly through mud. Then all the soap has to go: some cleaners make toxic gas with bleach. Use gloves and fresh air. The last rinse protects the seeds. Plastic that held diseased plants is best not reused."
+    },
+    {
+      "id": "small-flies",
+      "type": "choice",
+      "prompt": "Small dark flies rise from a seedling pot every time Nell touches it. The seedlings look fine. What do the flies tell her?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A dead root is rotting somewhere in the pot",
+          "correct": false,
+          "feedback": "Possible, but they need no dead root. Wet mix is invitation enough."
+        },
+        {
+          "id": "o3",
+          "text": "The mix is fresh and full of healthy life",
+          "correct": false,
+          "feedback": "They can arrive in a new bag, but they only thrive where it stays wet."
+        },
+        {
+          "id": "o1",
+          "text": "The mix has been staying wet for too long",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The leaves are getting more light than they need",
+          "correct": false,
+          "feedback": "That would show on the top leaves, not in the air."
+        }
+      ],
+      "explanation": "**Fungus gnats** like soggy soil. Their young feed among the roots, and they may help damping off to spread. Let the top dry between waterings. It is an early warning you get for free."
+    }
+  ],
+  "takeaway": "Give seedlings space, moving air and a surface that starts to dry before you water again. One soft stem at the soil? Take it out today."
+}

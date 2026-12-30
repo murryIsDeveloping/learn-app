@@ -5,6 +5,7 @@ import { arrangeShelves, buildPath, moduleProgress } from '../../engine/index.ts
 import { useIsNew } from '../lib/known.ts'
 import { keepWithEntry, readKept, toHash } from '../lib/router.ts'
 import { useProgress } from '../lib/store.ts'
+import { useScene, useWorld } from '../lib/world.ts'
 import { Icon, Star } from './Icon.tsx'
 import { ModuleCard } from './ModuleCard.tsx'
 
@@ -14,7 +15,8 @@ const MAX_STARTED = 3
 
 /** What the learner folded open or shut, until the app starts again. */
 const remembered = new Map<string, boolean>()
-function useRemembered(key: string, start: boolean) {
+function useRemembered(name: string, start: boolean) {
+  const key = `${useWorld().world.id} ${name}`
   const [value, setValue] = useState(() => remembered.get(key) ?? start)
   return [value, (next: boolean) => {
     remembered.set(key, next)
@@ -132,6 +134,7 @@ function Rows({ id, modules, max = FIRST_ROWS + 1, first = FIRST_ROWS, row = (mo
 
 function PathRow({ module }: { module: Module }) {
   const progress = useProgress()
+  const { words } = useScene()
   const isNew = useIsNew()
   const { completed, total, stars, maxStars } = moduleProgress(buildPath(module, progress.lessons))
   return (
@@ -146,7 +149,7 @@ function PathRow({ module }: { module: Module }) {
       ) : (
         <span className="path-count">
           {isNew(module) && <span className="new-tag">New</span>}
-          <span><i aria-hidden="true" />{total}<span className="sr-only"> lamps to light</span></span>
+          <span><i aria-hidden="true" />{total}<span className="sr-only"> {words.toDo}</span></span>
         </span>
       )}
     </a>

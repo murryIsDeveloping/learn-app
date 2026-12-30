@@ -1,0 +1,2530 @@
+{
+  "schemaVersion": 1,
+  "id": "hidden-tree-boss",
+  "kind": "boss",
+  "title": "Boss: the tree in the shrub",
+  "goal": "Prove that you can find a tree inside a messy shrub, before anyone cuts.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "trunk-line",
+      "type": "choice",
+      "prompt": "The Tangle, the garden's troublemaker, has hidden a tree in this shrub. The leaves are off so that you can see. Which stem would make the best trunk?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A garden-centre shrub in a pot, seen without its leaves. Three stems leave the foot. The left one is thick, bends twice and gets thinner. The middle one is as thick, but straight and equally wide to the top. The right one is very thin and leans outwards.",
+        "height": 90,
+        "parts": [
+          {
+            "id": "r1",
+            "shape": "stem",
+            "from": [
+              42,
+              76
+            ],
+            "angle": -100,
+            "length": 13,
+            "width": [
+              6,
+              1.5
+            ],
+            "bend": -8,
+            "look": "wood"
+          },
+          {
+            "id": "r2",
+            "shape": "stem",
+            "from": [
+              56,
+              76
+            ],
+            "angle": 100,
+            "length": 14,
+            "width": [
+              6,
+              1.5
+            ],
+            "bend": 8,
+            "look": "wood"
+          },
+          {
+            "id": "left",
+            "shape": "stem",
+            "from": [
+              45,
+              82
+            ],
+            "angle": -26,
+            "length": 64,
+            "width": [
+              11,
+              2
+            ],
+            "bend": [
+              46,
+              -58,
+              34
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "l1",
+            "shape": "stem",
+            "from": {
+              "on": "left",
+              "at": 0.5
+            },
+            "angle": -78,
+            "length": 13,
+            "width": [
+              3,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "l2",
+            "shape": "stem",
+            "from": {
+              "on": "left",
+              "at": 0.72
+            },
+            "angle": 50,
+            "length": 9,
+            "width": [
+              2.2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "mid",
+            "shape": "stem",
+            "from": [
+              51,
+              82
+            ],
+            "angle": 8,
+            "length": 66,
+            "width": [
+              10,
+              8.5
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "thin",
+            "shape": "stem",
+            "from": [
+              56,
+              82
+            ],
+            "angle": 38,
+            "length": 58,
+            "width": [
+              3,
+              1.4
+            ],
+            "bend": -14,
+            "look": "wood"
+          },
+          {
+            "id": "pot",
+            "shape": "box",
+            "at": [
+              50,
+              79
+            ],
+            "size": [
+              50,
+              10
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "bends",
+            "at": {
+              "on": "left",
+              "at": 0.62
+            },
+            "side": "left"
+          },
+          {
+            "id": "pole",
+            "at": {
+              "on": "mid",
+              "at": 0.9
+            },
+            "side": "right"
+          },
+          {
+            "id": "twig",
+            "at": {
+              "on": "thin",
+              "at": 0.55
+            },
+            "side": "right"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "bends",
+          "text": "The bent one: it gets thinner towards the top",
+          "correct": true
+        },
+        {
+          "id": "pole",
+          "text": "The straight one: thick, and it needs no work",
+          "correct": false,
+          "feedback": "As thick, but a pole. It would need years to get a shape."
+        },
+        {
+          "id": "twig",
+          "text": "The thin one: it still bends any way you like",
+          "correct": false,
+          "feedback": "The easiest to bend, and years away from being a trunk."
+        }
+      ],
+      "explanation": "Width, movement and taper in one stem: that is ten years of someone else's waiting. The straight one has only width. The thin one has only promise."
+    },
+    {
+      "id": "look-first",
+      "type": "order",
+      "prompt": "You bring home a bushy shrub that could become a bonsai. Nothing gets cut today. Put your inspection in order, so that each step helps the next.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Brush away loose soil until the roots show"
+        },
+        {
+          "id": "i2",
+          "text": "Walk around it and choose the front"
+        },
+        {
+          "id": "i3",
+          "text": "Pick the stem that makes the best trunk from the front"
+        },
+        {
+          "id": "i4",
+          "text": "Measure the foot of that stem and work out the height"
+        },
+        {
+          "id": "i5",
+          "text": "Mark the branch nearest to a third of that height"
+        }
+      ],
+      "explanation": "The roots help to choose the front, the front decides which stem looks best, its foot gives the height, and the height tells you where the lowest branch belongs. Begin with the branches, and you may keep one for a tree that you then turn around."
+    },
+    {
+      "id": "fault-you-can-fix",
+      "type": "choice",
+      "prompt": "Suri has three candidates for a front. Which one should she take?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "SIDE   ROOTS       TRUNK      IN THE WAY",
+          "East   all round   curves     crossing root",
+          "South  right only  curves     nothing",
+          "West   right only  straight   nothing"
+        ],
+        "caption": "Suri's notes"
+      },
+      "options": [
+        {
+          "id": "o4",
+          "text": "None: a tree with faults has no front",
+          "correct": false,
+          "feedback": "Then almost no tree would have one."
+        },
+        {
+          "id": "o2",
+          "text": "West, because nothing at all is in the way there",
+          "correct": false,
+          "feedback": "Nothing in the way of a pole and a one-sided foot."
+        },
+        {
+          "id": "o3",
+          "text": "South, and wait until roots grow on the left",
+          "correct": false,
+          "feedback": "That can take many years, and may never happen."
+        },
+        {
+          "id": "o1",
+          "text": "East, and move or cut that root at repotting",
+          "correct": true
+        }
+      ],
+      "explanation": "East has the two slow things: roots and a line. Its fault can go at the next repotting. West looks clean because there is nothing to see. Choose the side whose problems you can solve."
+    },
+    {
+      "id": "plan-the-tree",
+      "type": "simulate",
+      "prompt": "Plan a believable old tree from this shrub.",
+      "intro": "The foot is 4 cm wide. Both stems leave the same foot. Nothing is cut yet, this is only a plan on paper.",
+      "controls": [
+        {
+          "id": "stem",
+          "label": "Trunk",
+          "options": [
+            {
+              "id": "curve",
+              "label": "The curved stem"
+            },
+            {
+              "id": "pole",
+              "label": "The straight stem"
+            }
+          ]
+        },
+        {
+          "id": "height",
+          "label": "Final height",
+          "options": [
+            {
+              "id": "h12",
+              "label": "12 cm"
+            },
+            {
+              "id": "h24",
+              "label": "24 cm"
+            },
+            {
+              "id": "h48",
+              "label": "48 cm"
+            }
+          ]
+        },
+        {
+          "id": "front",
+          "label": "Lowest branch",
+          "options": [
+            {
+              "id": "b4",
+              "label": "at 2 cm"
+            },
+            {
+              "id": "b8",
+              "label": "at 8 cm"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "stem": "curve",
+            "height": "h12",
+            "front": "b4"
+          },
+          "output": "A trunk with a story.\nThree times the foot: a stump.\nThe branch hides the foot.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a curved trunk that gets thinner, 12 cm tall, with its lowest branch at 2 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 16,
+                "length": 18,
+                "width": [
+                  9,
+                  1.8
+                ],
+                "bend": [
+                  -46,
+                  50,
+                  -28
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.16666666666666666
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.38666666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "curve",
+            "height": "h12",
+            "front": "b8"
+          },
+          "output": "A trunk with a story.\nThree times the foot: a stump.\nThe branch starts near the top.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a curved trunk that gets thinner, 12 cm tall, with its lowest branch at 8 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 16,
+                "length": 18,
+                "width": [
+                  9,
+                  1.8
+                ],
+                "bend": [
+                  -46,
+                  50,
+                  -28
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.6666666666666666
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.8866666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "curve",
+            "height": "h24",
+            "front": "b4"
+          },
+          "output": "A trunk with a story.\nSix times the foot: believable.\nThe branch hides the foot.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a curved trunk that gets thinner, 24 cm tall, with its lowest branch at 2 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 16,
+                "length": 36,
+                "width": [
+                  9,
+                  1.8
+                ],
+                "bend": [
+                  -46,
+                  50,
+                  -28
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.08333333333333333
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.30333333333333334
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "curve",
+            "height": "h24",
+            "front": "b8"
+          },
+          "output": "A trunk with a story.\nSix times the foot: believable.\nThe foot stays in view.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a curved trunk that gets thinner, 24 cm tall, with its lowest branch at 8 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 16,
+                "length": 36,
+                "width": [
+                  9,
+                  1.8
+                ],
+                "bend": [
+                  -46,
+                  50,
+                  -28
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3333333333333333
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5533333333333333
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "stem": "curve",
+            "height": "h48",
+            "front": "b4"
+          },
+          "output": "A trunk with a story.\nTwelve times the foot: still a youth.\nThe branch hides the foot.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a curved trunk that gets thinner, 48 cm tall, with its lowest branch at 2 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 16,
+                "length": 72,
+                "width": [
+                  9,
+                  1.8
+                ],
+                "bend": [
+                  -46,
+                  50,
+                  -28
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.041666666666666664
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.26166666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "curve",
+            "height": "h48",
+            "front": "b8"
+          },
+          "output": "A trunk with a story.\nTwelve times the foot: still a youth.\nThe branch sits rather low.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a curved trunk that gets thinner, 48 cm tall, with its lowest branch at 8 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 16,
+                "length": 72,
+                "width": [
+                  9,
+                  1.8
+                ],
+                "bend": [
+                  -46,
+                  50,
+                  -28
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.16666666666666666
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.38666666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "pole",
+            "height": "h12",
+            "front": "b4"
+          },
+          "output": "A pole, whatever you do on top.\nThree times the foot: a stump.\nThe branch hides the foot.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a straight trunk, equally thick all the way, 12 cm tall, with its lowest branch at 2 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 0,
+                "length": 18,
+                "width": [
+                  9,
+                  7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.16666666666666666
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.38666666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "pole",
+            "height": "h12",
+            "front": "b8"
+          },
+          "output": "A pole, whatever you do on top.\nThree times the foot: a stump.\nThe branch starts near the top.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a straight trunk, equally thick all the way, 12 cm tall, with its lowest branch at 8 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 0,
+                "length": 18,
+                "width": [
+                  9,
+                  7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.6666666666666666
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.8866666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "pole",
+            "height": "h24",
+            "front": "b4"
+          },
+          "output": "A pole, whatever you do on top.\nSix times the foot: believable.\nThe branch hides the foot.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a straight trunk, equally thick all the way, 24 cm tall, with its lowest branch at 2 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 0,
+                "length": 36,
+                "width": [
+                  9,
+                  7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.08333333333333333
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.30333333333333334
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "pole",
+            "height": "h24",
+            "front": "b8"
+          },
+          "output": "A pole, whatever you do on top.\nSix times the foot: believable.\nThe foot stays in view.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a straight trunk, equally thick all the way, 24 cm tall, with its lowest branch at 8 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 0,
+                "length": 36,
+                "width": [
+                  9,
+                  7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3333333333333333
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.5533333333333333
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "pole",
+            "height": "h48",
+            "front": "b4"
+          },
+          "output": "A pole, whatever you do on top.\nTwelve times the foot: still a youth.\nThe branch hides the foot.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a straight trunk, equally thick all the way, 48 cm tall, with its lowest branch at 2 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  9,
+                  7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.041666666666666664
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.26166666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "stem": "pole",
+            "height": "h48",
+            "front": "b8"
+          },
+          "output": "A pole, whatever you do on top.\nTwelve times the foot: still a youth.\nThe branch sits rather low.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A plan for a tree: a straight trunk, equally thick all the way, 48 cm tall, with its lowest branch at 8 cm.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  82
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  9,
+                  7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.16666666666666666
+                },
+                "angle": -78,
+                "length": 14,
+                "width": [
+                  3,
+                  1.2
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "c",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.38666666666666666
+                },
+                "angle": 76,
+                "length": 11,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r1",
+                "shape": "stem",
+                "from": [
+                  45,
+                  78
+                ],
+                "angle": -100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": -8,
+                "look": "wood"
+              },
+              {
+                "id": "r2",
+                "shape": "stem",
+                "from": [
+                  55,
+                  78
+                ],
+                "angle": 100,
+                "length": 12,
+                "width": [
+                  5,
+                  1.4
+                ],
+                "bend": 8,
+                "look": "wood"
+              },
+              {
+                "id": "gb",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 1
+                },
+                "size": [
+                  15,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gc",
+                "shape": "mass",
+                "at": {
+                  "on": "c",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  7
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  18,
+                  11
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  81
+                ],
+                "size": [
+                  46,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Four times six is 24, and a third of 24 is 8. The curved stem gives you the story for free. On the straight one, even perfect numbers make a neat pole with leaves."
+    },
+    {
+      "id": "cliff-candidate",
+      "type": "choice",
+      "prompt": "Bram wants a tree that hangs down as if from a cliff. He will plant it in a tall pot later. Here are three young plants in the pots they came in. Which one is halfway there?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "Three young trees in pots. The one at the top left has a straight trunk. The one at the top right curves gently left and right. The one below leans far to the right just above the pot, and its tip already points down.",
+        "height": 118,
+        "parts": [
+          {
+            "id": "a",
+            "shape": "stem",
+            "from": [
+              24,
+              54
+            ],
+            "angle": 0,
+            "length": 40,
+            "width": [
+              6,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a1",
+            "shape": "stem",
+            "from": {
+              "on": "a",
+              "at": 0.4
+            },
+            "angle": -76,
+            "length": 11,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a2",
+            "shape": "stem",
+            "from": {
+              "on": "a",
+              "at": 0.55
+            },
+            "angle": 76,
+            "length": 10,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "ag1",
+            "shape": "mass",
+            "at": {
+              "on": "a1",
+              "at": 1
+            },
+            "size": [
+              12,
+              6
+            ],
+            "look": "green"
+          },
+          {
+            "id": "ag2",
+            "shape": "mass",
+            "at": {
+              "on": "a2",
+              "at": 1
+            },
+            "size": [
+              12,
+              6
+            ],
+            "look": "green"
+          },
+          {
+            "id": "ag3",
+            "shape": "mass",
+            "at": {
+              "on": "a",
+              "at": 1
+            },
+            "size": [
+              14,
+              9
+            ],
+            "look": "green"
+          },
+          {
+            "id": "pa",
+            "shape": "box",
+            "at": [
+              24,
+              53
+            ],
+            "size": [
+              22,
+              8
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          },
+          {
+            "id": "c",
+            "shape": "stem",
+            "from": [
+              70,
+              54
+            ],
+            "angle": 20,
+            "length": 40,
+            "width": [
+              6,
+              1.4
+            ],
+            "bend": [
+              -48,
+              50,
+              -30
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "c1",
+            "shape": "stem",
+            "from": {
+              "on": "c",
+              "at": 0.45
+            },
+            "angle": -76,
+            "length": 10,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "c2",
+            "shape": "stem",
+            "from": {
+              "on": "c",
+              "at": 0.62
+            },
+            "angle": 76,
+            "length": 9,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "cg1",
+            "shape": "mass",
+            "at": {
+              "on": "c1",
+              "at": 1
+            },
+            "size": [
+              12,
+              6
+            ],
+            "look": "green"
+          },
+          {
+            "id": "cg2",
+            "shape": "mass",
+            "at": {
+              "on": "c2",
+              "at": 1
+            },
+            "size": [
+              11,
+              6
+            ],
+            "look": "green"
+          },
+          {
+            "id": "cg3",
+            "shape": "mass",
+            "at": {
+              "on": "c",
+              "at": 1
+            },
+            "size": [
+              14,
+              9
+            ],
+            "look": "green"
+          },
+          {
+            "id": "pc",
+            "shape": "box",
+            "at": [
+              70,
+              53
+            ],
+            "size": [
+              22,
+              8
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          },
+          {
+            "id": "b",
+            "shape": "stem",
+            "from": [
+              36,
+              104
+            ],
+            "angle": 24,
+            "length": 46,
+            "width": [
+              7,
+              1.4
+            ],
+            "bend": [
+              46,
+              62
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "bg1",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 0.5
+            },
+            "size": [
+              12,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "bg2",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 0.76
+            },
+            "size": [
+              12,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "bg3",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 1
+            },
+            "size": [
+              12,
+              8
+            ],
+            "look": "green"
+          },
+          {
+            "id": "pb",
+            "shape": "box",
+            "at": [
+              36,
+              103
+            ],
+            "size": [
+              22,
+              9
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "straight",
+            "at": {
+              "on": "a",
+              "at": 0.16
+            },
+            "side": "right"
+          },
+          {
+            "id": "diver",
+            "at": {
+              "on": "b",
+              "at": 0.12
+            },
+            "side": "left"
+          },
+          {
+            "id": "curvy",
+            "at": {
+              "on": "c",
+              "at": 0.14
+            },
+            "side": "right"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "diver",
+          "text": "The leaning one: its trunk already turns over",
+          "correct": true
+        },
+        {
+          "id": "straight",
+          "text": "The straight one: wire can take it anywhere",
+          "correct": false,
+          "feedback": "Thick and straight, it would have to turn right round. That is the hardest start."
+        },
+        {
+          "id": "curvy",
+          "text": "The curving one: its trunk is already moving",
+          "correct": false,
+          "feedback": "Its movement goes up. It wants to be an informal upright."
+        }
+      ],
+      "explanation": "Take the plant that already tells the story, and only turn up the volume. The curving one is lovely, but for another tale. A good eye saves more work than a good tool."
+    },
+    {
+      "id": "contradiction",
+      "type": "spot",
+      "prompt": "Nell has written a plan for a juniper. One line contradicts all the others. Tap it.",
+      "language": "text",
+      "code": [
+        "Story: a ridge with wind from the west",
+        "Front: roots show left and right",
+        "Trunk: leans to the east",
+        "Top: ends on the east side as well",
+        "Lowest branch: long, to the west",
+        "Foot 3 cm, so about 18 cm tall"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "West is where the wind comes from, so a long branch can't grow that way. Three times six is 18, so the height is fine. And a leaning trunk still has roots on both sides. The outer one just has to hold harder."
+    },
+    {
+      "id": "without-cutting",
+      "type": "multi",
+      "prompt": "It is the wrong season to cut, and you can hardly wait. Which jobs bring a shrub closer to its shape today without harming it?",
+      "options": [
+        {
+          "id": "n2",
+          "text": "Wash the soil off until all roots lie open",
+          "correct": false
+        },
+        {
+          "id": "n1",
+          "text": "Take off just the lower leaves, to see better",
+          "correct": false
+        },
+        {
+          "id": "y1",
+          "text": "Choose the front and mark it on the pot",
+          "correct": true
+        },
+        {
+          "id": "y3",
+          "text": "Draw the tree you see on a photo of it",
+          "correct": true
+        },
+        {
+          "id": "y2",
+          "text": "Tie ribbons to branches that may go",
+          "correct": true
+        }
+      ],
+      "explanation": "A photo and a pencil are the cheapest scissors in the world: you can undo everything. Leaves feed it, and bare roots dry out. Look at the ribbons again after a week. You will move at least one."
+    },
+    {
+      "id": "two-shrubs",
+      "type": "choice",
+      "prompt": "Same price, same kind, both healthy. You want a small tree that looks old as soon as possible. Which one do you take, and why?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "             PLANT K     PLANT M",
+          "Foot         5 cm        2 cm",
+          "Height       45 cm       90 cm",
+          "First branch 9 cm        40 cm",
+          "Leaves       thin, messy lush, shiny"
+        ],
+        "caption": "Two price tags, one decision"
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Plant K. It makes the older-looking tree",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Plant K. Its trunk will fatten faster in a pot",
+          "correct": false,
+          "feedback": "In a pot nothing fattens fast. It just has the width already."
+        },
+        {
+          "id": "o2",
+          "text": "Plant M. It is taller, so more tree for the money",
+          "correct": false,
+          "feedback": "Height is what you would cut off first."
+        },
+        {
+          "id": "o3",
+          "text": "Plant M. Its lowest branch leaves the trunk free",
+          "correct": false,
+          "feedback": "At 40 cm. The finished tree would be about 12 cm tall."
+        }
+      ],
+      "explanation": "K: 5 cm times six is 30 cm, and there is a branch at 9, close to a third. M: 2 cm times six is 12, and its first branch starts far above that. The numbers did in ten seconds what the leaves tried to hide."
+    }
+  ],
+  "takeaway": "Look before you cut: foot, front, trunk line, height. Four answers first, scissors last."
+}

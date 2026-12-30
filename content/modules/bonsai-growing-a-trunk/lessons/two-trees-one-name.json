@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "id": "two-trees-one-name",
+  "kind": "lesson",
+  "title": "Two trees, one name",
+  "goal": "You'll be able to tell a fine bonsai from a banned weed that shares its name.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "two-elms",
+      "type": "choice",
+      "prompt": "Two neighbours in Australia both say: \"I've got a Chinese elm.\" One tree is a classic bonsai. The other is a declared weed. How can that be?",
+      "explanation": "The everyday name \"Chinese elm\" is used for two trees that are not the same thing at all. One is an elm, *Ulmus parvifolia*. The other is *Celtis sinensis*, also called Chinese celtis or hackberry.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The weed is an elm that was never pruned",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Elms look different in a pot and in a garden",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Two different species share the everyday name",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "An elm turns into a weed when it leaves its pot",
+          "correct": false,
+          "feedback": "Pots keep trees small. They don't decide what a tree is."
+        }
+      ]
+    },
+    {
+      "id": "elm-or-celtis",
+      "type": "explore",
+      "title": "Look closer",
+      "body": "Tap the clues that tell the two apart.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Elm leaf",
+          "icon": "🍃",
+          "detail": "Narrower, with fine teeth along the edge."
+        },
+        {
+          "id": "h2",
+          "label": "Celtis leaf",
+          "icon": "🌿",
+          "detail": "Broader, with teeth only on the upper half. Both trees have shiny leaves and a lopsided base, so ignore those."
+        },
+        {
+          "id": "h3",
+          "label": "Elm fruit",
+          "icon": "🪽",
+          "detail": "Dry and flat, with a thin, papery wing."
+        },
+        {
+          "id": "h4",
+          "label": "Celtis fruit",
+          "icon": "🟠",
+          "detail": "A round berry, orange to reddish brown, as big as a small pea."
+        }
+      ],
+      "visual": {
+        "kind": "drawing",
+        "alt": "Two leaves with their fruits below. The left leaf is narrow, with small teeth along the whole edge. Its fruit is flat and papery with a seed in the middle. The right leaf is broader, with teeth only on the half towards the tip. Its fruit is a small round berry on a stalk.",
+        "height": 106,
+        "parts": [
+          {
+            "id": "elm",
+            "shape": "leaf",
+            "from": [
+              27,
+              64
+            ],
+            "angle": 0,
+            "length": 54,
+            "width": 25,
+            "look": "green",
+            "teeth": "all"
+          },
+          {
+            "id": "celtis",
+            "shape": "leaf",
+            "from": [
+              73,
+              64
+            ],
+            "angle": 0,
+            "length": 54,
+            "width": 35,
+            "look": "green",
+            "teeth": "upper"
+          },
+          {
+            "id": "wing",
+            "shape": "mass",
+            "at": [
+              27,
+              86
+            ],
+            "size": [
+              18,
+              22
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "seed",
+            "shape": "mass",
+            "at": [
+              27,
+              86
+            ],
+            "size": [
+              6,
+              8
+            ],
+            "look": "root"
+          },
+          {
+            "id": "stalk",
+            "shape": "stem",
+            "from": [
+              73,
+              90
+            ],
+            "angle": 20,
+            "length": 18,
+            "width": [
+              1.2,
+              0.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "berry",
+            "shape": "mass",
+            "at": [
+              73,
+              90
+            ],
+            "size": [
+              13,
+              13
+            ],
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "h1",
+            "at": {
+              "on": "elm",
+              "at": 0.72,
+              "side": "right"
+            },
+            "side": "right"
+          },
+          {
+            "id": "h2",
+            "at": {
+              "on": "celtis",
+              "at": 0.12,
+              "side": "left"
+            },
+            "side": "left"
+          },
+          {
+            "id": "h3",
+            "at": [
+              36,
+              86
+            ],
+            "side": "right"
+          },
+          {
+            "id": "h4",
+            "at": [
+              79.5,
+              90
+            ],
+            "side": "right"
+          }
+        ],
+        "caption": "Simplified: on the real trees, both leaves have a lopsided base."
+      }
+    },
+    {
+      "id": "which-chinese-elm",
+      "type": "swipe",
+      "prompt": "Someone is selling a \"Chinese elm\". Does this clue point to the true elm or to the weedy celtis?",
+      "explanation": "Fruit is the quickest clue: wing or berry. No fruit yet? Then look at where the teeth on the leaf begin. A label helps too, but anyone can write a label.",
+      "leftLabel": "Celtis",
+      "rightLabel": "True elm",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Round orange berries",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Dry seeds with a papery wing",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Small, round, fleshy fruit",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Narrow leaves with fine teeth",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "The label says Ulmus parvifolia",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Broad leaves, toothed only near the tip",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "id-number",
+      "type": "concept",
+      "title": "The Latin name is the ID number",
+      "body": "Everyday names are nicknames. Plants share them, and they change from town to town. The botanical name belongs to one species only, in every country. It sounds fussy until the nickname costs you a fine or sells you a weed.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "nick",
+            "label": "\"Chinese elm\"",
+            "icon": "🏷️"
+          },
+          {
+            "id": "elm",
+            "label": "Ulmus parvifolia",
+            "icon": "🌳",
+            "tone": "good"
+          },
+          {
+            "id": "celtis",
+            "label": "Celtis sinensis",
+            "icon": "🚫",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "nick",
+            "to": "elm",
+            "label": "could be"
+          },
+          {
+            "from": "nick",
+            "to": "celtis",
+            "label": "could be"
+          }
+        ]
+      }
+    },
+    {
+      "id": "advert",
+      "type": "spot",
+      "prompt": "You find this advert in an online market in Australia. Two lines show that the tree is not a true elm. Tap both.",
+      "explanation": "Teeth only near the tip and orange berries both say *Celtis sinensis*. The name in the advert is not proof of a lie: the seller may simply know the tree by that name. That is why the trap works.",
+      "language": "text",
+      "code": [
+        "BONSAI STARTERS: PICK UP TODAY",
+        "Chinese elm, 40 cm, healthy",
+        "Broad leaves, teeth only near the tip",
+        "Lots of small orange berries",
+        "Pot and saucer included"
+      ],
+      "targets": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "ask-by-name",
+      "type": "blank",
+      "prompt": "You are writing to a nursery in Australia. Finish the message so that you get the right tree.",
+      "explanation": "*Ulmus* means elm. *Celtis* is the hackberry group. The other two names are real trees as well: *Ficus rubiginosa* is the Port Jackson fig, and *Acer palmatum* is the Japanese maple.",
+      "template": "I would like the bonsai elm, {{1}}. Please don't send me {{2}}, the weed with the orange berries.",
+      "answers": [
+        "Ulmus parvifolia",
+        "Celtis sinensis"
+      ],
+      "distractors": [
+        "Ficus rubiginosa",
+        "Acer palmatum"
+      ],
+      "code": false
+    },
+    {
+      "id": "free-box",
+      "type": "choice",
+      "prompt": "Suri's cousin in Australia has grown five nice seedlings. Now the first orange berries appear, and she knows they are *Celtis sinensis*. She had promised them to her club's free table. What should she do?",
+      "explanation": "It is a declared weed in several Australian states, and passing it on can be an offence, even with an honest label. Pick off the berries so that birds don't spread them. Rules differ, so check yours. Chinese banyan, *Ficus microcarpa*, is another popular bonsai that is invasive in many warm places.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Her seedlings",
+          "tone": "neutral",
+          "lines": [
+            "Broad leaves",
+            "First orange berries",
+            "Healthy and strong"
+          ]
+        },
+        "right": {
+          "title": "The free table",
+          "tone": "neutral",
+          "lines": [
+            "Forty club members",
+            "Gardens all over town",
+            "No questions asked"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Give them away with an honest label: *Celtis sinensis*",
+          "correct": false,
+          "feedback": "Honest, but still passing on a weed. In some places that is an offence."
+        },
+        {
+          "id": "b",
+          "text": "Keep them off the table and check the weed rules in her state",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Give them only to experienced growers",
+          "correct": false,
+          "feedback": "A skilled owner doesn't change what the berries do, or what the law says."
+        },
+        {
+          "id": "d",
+          "text": "Pick off all the berries first, and then give the trees away",
+          "correct": false,
+          "feedback": "There will be new berries next year, in somebody else's garden."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Before you buy, swap or give away a tree, look up its botanical name and your own region's weed list. It takes two minutes."
+}

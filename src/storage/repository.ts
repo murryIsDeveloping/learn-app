@@ -3,7 +3,8 @@
  * never overwritten before a copy of it is safely stored.
  */
 import { EMPTY_PROGRESS, type Progress } from '../engine/index.ts'
-import { APP_ID, decode, encode } from './envelope.ts'
+import { APP_ID, decode, encode, readSavedAt } from './envelope.ts'
+import { isObject } from './is-object.ts'
 import { salvageProgress } from './salvage.ts'
 
 /** The part of localStorage that is needed. Any method may throw. */
@@ -17,8 +18,19 @@ export interface KeyValueStore {
 export const PROGRESS_KEY = `${APP_ID}:progress`
 /** The last progress that loaded without problems. */
 export const BACKUP_KEY = `${APP_ID}:backup`
+/**
+ * Progress as it was before version 5 moved it into worlds, exactly as it was saved. The backup gets
+ * overwritten at the next start, this does not. Nothing may delete it before a later version keeps a
+ * copy of its own that has been in use for months.
+ */
+export const BEFORE_WORLDS_KEY = `${APP_ID}:before-v5`
+const FIRST_WITH_WORLDS = 5
+/** Only such a text is kept as the old copy. One of a later version would replace it for nothing. */
+export const isFromBeforeWorlds = (migratedFrom: number | null): boolean => migratedFrom !== null && migratedFrom < FIRST_WITH_WORLDS
 /** What an import or reset replaced. */
 export const REPLACED_KEY = `${APP_ID}:replaced`
+/** Set by an import or reset. From then on the text from before version 5 is only for a rescue by hand. */
+export const OLD_COPY_RETIRED_KEY = `${APP_ID}:before-v5-retired`
 /** Unreadable data, kept for rescue. Followed by the time it was found. */
 export const CORRUPT_PREFIX = `${APP_ID}:corrupt:`
 
@@ -44,6 +56,8 @@ export interface LoadResult {
   status: LoadStatus
   /** Where damaged data was copied to. Null with 'recovered' or 'lost' means the copy failed. */
   corruptKey: string | null
+  /** The copy from before version 5 filled in, which can be months behind. Tell the learner when it was saved. */
+  oldCopy?: { savedAt: number | null }
 }
 
 export type SaveResult =
@@ -131,20 +145,44 @@ export function createProgressRepository(
     return true
   }
 
-  const loadBackup = (): Progress | null => {
-    const text = read(BACKUP_KEY)
+  const loadGood = (key: string) => {
+    const text = read(key)
     const decoded = text === null ? null : decode(text)
-    return decoded?.status === 'ok' ? decoded.progress : null
+    return text !== null && decoded?.status === 'ok' ? { text, ...decoded } : null
+  }
+  /** The best there is besides the progress itself. */
+  const loadBackup = (): Pick<LoadResult, 'progress' | 'oldCopy'> | null => {
+    const good = loadGood(BACKUP_KEY)
+    if (good) return { progress: good.progress }
+    const old = read(OLD_COPY_RETIRED_KEY) ? null : loadGood(BEFORE_WORLDS_KEY)
+    const oldCopy = old && { oldCopy: { savedAt: readSavedAt(old.text) } }
+    const damaged = decode(read(BACKUP_KEY) ?? '')
+    // It is newer than the old copy, which only fills its gaps.
+    if (damaged.status === 'damaged' && isObject(damaged.data)) return { progress: salvageProgress(damaged.data, old?.progress), ...oldCopy }
+    return old && { progress: old.progress, ...oldCopy }
+  }
+
+  /** Call before anything overwrites `text`. When there is no room, the backup still has it until the next start. */
+  const keepOldFormat = (text: string, migratedFrom: number | null) => {
+    if (isFromBeforeWorlds(migratedFrom)) write(BEFORE_WORLDS_KEY, text)
+  }
+  /** Good progress was loaded, so the backup may be replaced, unless it is the only copy in the old format. */
+  const updateBackup = (text: string): boolean => {
+    const old = read(BEFORE_WORLDS_KEY) === null ? loadGood(BACKUP_KEY) : null
+    if (old) keepOldFormat(old.text, old.migratedFrom)
+    return write(BACKUP_KEY, text)
   }
 
   const recover = (text: string, data: unknown): LoadResult => {
     const corruptKey = `${CORRUPT_PREFIX}${now()}`
     canSave = write(corruptKey, text)
-    const backup = data === undefined ? loadBackup() : null
-    const progress = data === undefined ? (backup ?? EMPTY_PROGRESS) : salvageProgress(data)
+    const backup = loadBackup()
+    const fallback = backup?.progress ?? EMPTY_PROGRESS
+    const progress = data === undefined ? fallback : salvageProgress(data, fallback)
     // Store the repaired version now, so that the next start does not have to recover again.
     if (canSave) writeProgress(progress)
     return {
+      ...backup,
       progress,
       status: data === undefined && !backup ? 'lost' : 'recovered',
       corruptKey: canSave ? corruptKey : null,
@@ -164,13 +202,16 @@ export function createProgressRepository(
       known = text
       if (text === null) {
         const backup = loadBackup()
-        if (backup) return { progress: backup, status: 'recovered', corruptKey: null }
+        if (backup) return { ...backup, status: 'recovered', corruptKey: null }
         return { progress: EMPTY_PROGRESS, status: 'new', corruptKey: null }
       }
       const decoded = decode(text)
       switch (decoded.status) {
         case 'ok':
-          write(BACKUP_KEY, text)
+          keepOldFormat(text, decoded.migratedFrom)
+          // Progress in the old format is in use again, so its copy is as well.
+          if (isFromBeforeWorlds(decoded.migratedFrom) && read(OLD_COPY_RETIRED_KEY)) write(OLD_COPY_RETIRED_KEY, '')
+          updateBackup(text)
           return {
             progress: decoded.progress,
             status: decoded.migratedFrom === null ? 'ok' : 'migrated',
@@ -178,7 +219,7 @@ export function createProgressRepository(
           }
         case 'newer':
           canSave = false
-          return { progress: loadBackup() ?? EMPTY_PROGRESS, status: 'newer', corruptKey: null }
+          return { progress: loadBackup()?.progress ?? EMPTY_PROGRESS, status: 'newer', corruptKey: null }
         case 'damaged':
           return recover(text, decoded.data)
         case 'unreadable':
@@ -216,7 +257,14 @@ export function createProgressRepository(
     replace(progress) {
       const current = read(PROGRESS_KEY)
       if (current !== null && !write(REPLACED_KEY, current)) return { ok: false, reason: 'failed' }
-      if (!writeProgress(progress)) return { ok: false, reason: 'failed' }
+      // The copies would bring back later what the learner replaced on purpose.
+      if (!write(OLD_COPY_RETIRED_KEY, 'true')) return { ok: false, reason: 'failed' }
+      if (!writeProgress(progress)) {
+        write(OLD_COPY_RETIRED_KEY, '')
+        return { ok: false, reason: 'failed' }
+      }
+      // Without room for the new text, no backup is better than the old one. An empty text always fits.
+      if (!updateBackup(known ?? '')) write(BACKUP_KEY, '')
       canSave = true
       return { ok: true }
     },

@@ -99,3 +99,18 @@ it('cannot wait when nothing is saved without it', async () => {
   expect(all('.notice')).toHaveLength(2)
   expect(all('button').map((element) => element.textContent)).toEqual(['Update now'])
 })
+
+it('tells how old the copy is that filled in', async () => {
+  vi.resetModules()
+  const { Notices } = await import('./Notices.tsx')
+  const { createProgressStore, StoreContext } = await import('../lib/store.ts')
+  const show = (oldCopy?: { savedAt: number | null }) => {
+    document.body.innerHTML = ''
+    const repository = { load: () => ({ progress: EMPTY_PROGRESS, status: 'recovered', corruptKey: null, ...(oldCopy && { oldCopy }) }), subscribe: () => () => {} }
+    render(<StoreContext value={createProgressStore(repository as unknown as ProgressRepository)}><Notices /></StoreContext>)
+    return all('.notice p')[0]?.textContent
+  }
+  expect(show()).toContain('Everything readable was kept')
+  expect(show({ savedAt: new Date(2026, 1, 3).getTime() })).toContain('an older copy of 3 February 2026, so')
+  expect(show({ savedAt: null })).toContain('an older copy, so')
+})

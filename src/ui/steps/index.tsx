@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { isGraded, type Step, type StepOf, type StepType } from '../../content/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import { RichText } from '../components/RichText.tsx'
+import { pinnedDrawing } from '../visuals/DrawingVisual.tsx'
 import { VisualView } from '../visuals/index.tsx'
 import { PhraseAfter } from '../speech/PhraseAfter.tsx'
 import { BlankStep } from './BlankStep.tsx'
@@ -54,7 +55,8 @@ export function StepView({ autoFocus = true, ...props }: StepProps<Step> & { aut
         <RichText text={title} />
       </h1>
       {body && <p className="step-body"><RichText text={body} /></p>}
-      {step.visual && <VisualView visual={step.visual} />}
+      {/* A drawing that can be tapped belongs to the interaction. */}
+      {step.visual && !pinnedDrawing(step) && <VisualView visual={step.visual} />}
       <div className="step-answer">
         <Renderer {...props} />
         {step.type === 'blank' && step.phrase && result && <PhraseAfter phraseId={step.phrase} />}

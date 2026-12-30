@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { catalog } from '../../content/index.ts'
-import { countCompleted, countMissionsDone, DAILY_GOALS, EMPTY_PROGRESS, localDay, updateSettings, type Progress, type Settings } from '../../engine/index.ts'
+import { countCompleted, totalXp, countMissionsDone, DAILY_GOALS, EMPTY_PROGRESS, localDay, updateSettings, type Progress, type Settings } from '../../engine/index.ts'
 import { announce } from '../components/Announcer.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { Icon } from '../components/Icon.tsx'
@@ -11,6 +11,7 @@ import { toHash } from '../lib/router.ts'
 import { dropAllRuns } from '../lib/runs.ts'
 import { SpeakingLink } from '../speech/SpeakingLink.tsx'
 import { useProgress, useStore } from '../lib/store.ts'
+import { useChangeLook, useHere, useStage, useScene } from '../lib/world.ts'
 import { GOAL_WORDS } from './goal-words.ts'
 
 const THEMES: [Theme, string][] = [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]
@@ -18,7 +19,11 @@ const THEMES: [Theme, string][] = [['system', 'Auto'], ['light', 'Light'], ['dar
 export function SettingsScreen() {
   const store = useStore()
   const progress = useProgress()
+  const here = useHere()
   const { theme } = usePrefs()
+  const { SceneSettings } = useScene()
+  const stage = useStage()
+  const changeLook = useChangeLook()
   const [asking, setAsking] = useState<{ kind: 'reset' } | { kind: 'import'; progress: Progress } | null>(null)
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -62,7 +67,7 @@ export function SettingsScreen() {
 
   return (
     <main className="page settings">
-      <a className="back-link" href={toHash({ screen: 'profile' })}><Icon name="back" size={20} />You</a>
+      <a className="back-link" href={toHash(here({ screen: 'profile' }))}><Icon name="back" size={20} />You</a>
       <h1 className="page-title">Settings</h1>
 
       <fieldset className="goal-picker">
@@ -85,6 +90,8 @@ export function SettingsScreen() {
         ))}
       </fieldset>
 
+      {SceneSettings && <SceneSettings data={stage} onLook={changeLook} />}
+
       <div className="switches">
         <Switch label="Sound" isOn={settings.sound} onChange={(sound) => change({ sound })} />
         <Switch label="Vibration" isOn={settings.haptics} onChange={(haptics) => change({ haptics })} />
@@ -103,8 +110,8 @@ export function SettingsScreen() {
       </section>
 
       {asking?.kind === 'reset' && (
-        <Dialog title="Put out every lamp?" onClose={() => setAsking(null)}>
-          <p>This clears your {countCompleted(progress, catalog.modules, 'any')} finished lessons, {progress.xp} XP, streak, badges and bookmarks on this device.</p>
+        <Dialog title="Start all over?" onClose={() => setAsking(null)}>
+          <p>In the app you go back to zero: {countCompleted(progress, catalog.modules, 'any')} finished lessons, {totalXp(progress)} XP, your streak, badges and bookmarks are gone. A hidden safety copy stays on this device.</p>
           <button type="button" className="button is-danger" onClick={() => replaceWith(EMPTY_PROGRESS, 'Everything was reset.')}>Yes, start over</button>
           <button type="button" className="button is-quiet" onClick={() => setAsking(null)}>Keep my progress</button>
         </Dialog>
@@ -115,7 +122,7 @@ export function SettingsScreen() {
             <thead><tr><td /><th scope="col">Now</th><th scope="col">File</th></tr></thead>
             <tbody>
               <tr><th scope="row">Finished</th><td>{countCompleted(progress, catalog.modules, 'any')}</td><td>{countCompleted(asking.progress, catalog.modules, 'any')}</td></tr>
-              <tr><th scope="row">XP</th><td>{progress.xp}</td><td>{asking.progress.xp}</td></tr>
+              <tr><th scope="row">XP</th><td>{totalXp(progress)}</td><td>{totalXp(asking.progress)}</td></tr>
               <tr><th scope="row">Missions done</th><td>{countMissionsDone(progress)}</td><td>{countMissionsDone(asking.progress)}</td></tr>
               <tr><th scope="row">Bookmarks</th><td>{Object.keys(progress.bookmarks).length}</td><td>{Object.keys(asking.progress.bookmarks).length}</td></tr>
               <tr><th scope="row">Best streak</th><td>{progress.streak.best}</td><td>{asking.progress.streak.best}</td></tr>

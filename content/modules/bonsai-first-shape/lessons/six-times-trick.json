@@ -1,0 +1,1385 @@
+{
+  "schemaVersion": 1,
+  "id": "six-times-trick",
+  "kind": "lesson",
+  "title": "The six-times trick",
+  "goal": "You'll be able to work out how tall a tree should be so that it looks old.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "which-giant",
+      "type": "choice",
+      "prompt": "Two trees with exactly the same trunk width at the foot. From a distance, which one looks like a mighty old tree?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "Two trees on the same ground with equally wide feet. The left one is short, with a wide crown. The right one is more than twice as tall and has the same small crown at the very top.",
+        "height": 88,
+        "parts": [
+          {
+            "id": "a",
+            "shape": "stem",
+            "from": [
+              27,
+              78
+            ],
+            "angle": 8,
+            "length": 44,
+            "width": [
+              8,
+              1.2
+            ],
+            "bend": [
+              -22,
+              26,
+              -16
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a-l",
+            "shape": "stem",
+            "from": {
+              "on": "a",
+              "at": 0.33
+            },
+            "angle": -74,
+            "length": 13.2,
+            "width": [
+              1.92,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a-r",
+            "shape": "stem",
+            "from": {
+              "on": "a",
+              "at": 0.53
+            },
+            "angle": 74,
+            "length": 11,
+            "width": [
+              1.6,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a-gl",
+            "shape": "mass",
+            "at": {
+              "on": "a-l",
+              "at": 1
+            },
+            "size": [
+              17.2,
+              9.16
+            ],
+            "look": "green"
+          },
+          {
+            "id": "a-gr",
+            "shape": "mass",
+            "at": {
+              "on": "a-r",
+              "at": 1
+            },
+            "size": [
+              15.88,
+              8.72
+            ],
+            "look": "green"
+          },
+          {
+            "id": "a-gt",
+            "shape": "mass",
+            "at": {
+              "on": "a",
+              "at": 1
+            },
+            "size": [
+              19.08,
+              12.8
+            ],
+            "look": "green"
+          },
+          {
+            "id": "b",
+            "shape": "stem",
+            "from": [
+              75,
+              78
+            ],
+            "angle": 2,
+            "length": 70,
+            "width": [
+              8,
+              3
+            ],
+            "bend": 4,
+            "look": "wood"
+          },
+          {
+            "id": "b-1",
+            "shape": "stem",
+            "from": {
+              "on": "b",
+              "at": 0.72
+            },
+            "angle": -70,
+            "length": 9,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b-2",
+            "shape": "stem",
+            "from": {
+              "on": "b",
+              "at": 0.82
+            },
+            "angle": 70,
+            "length": 9,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b-g1",
+            "shape": "mass",
+            "at": {
+              "on": "b-1",
+              "at": 1
+            },
+            "size": [
+              12,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "b-g2",
+            "shape": "mass",
+            "at": {
+              "on": "b-2",
+              "at": 1
+            },
+            "size": [
+              12,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "b-gt",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 1
+            },
+            "size": [
+              17,
+              10
+            ],
+            "look": "green"
+          },
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              77
+            ],
+            "size": [
+              98,
+              8
+            ],
+            "look": "soil"
+          }
+        ],
+        "marks": [
+          {
+            "id": "short",
+            "at": {
+              "on": "a",
+              "at": 0.1
+            },
+            "side": "left"
+          },
+          {
+            "id": "tall",
+            "at": {
+              "on": "b",
+              "at": 0.3
+            },
+            "side": "right"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "short",
+          "text": "The short one with the wide crown",
+          "correct": true
+        },
+        {
+          "id": "tall",
+          "text": "The tall one with the small crown",
+          "correct": false,
+          "feedback": "Tall and thin is how a young tree in a crowd looks."
+        }
+      ],
+      "explanation": "Your eye compares width with height. Thick for its height means many years of growing. Slim and high means young and in a hurry for light. So a tree can look older after losing half its height."
+    },
+    {
+      "id": "times-six",
+      "type": "concept",
+      "title": "Six times the foot",
+      "body": "Here is a rule of thumb: the finished tree is about **six times as tall as its trunk is wide** at the foot. A 3 cm trunk makes an 18 cm tree. The lowest branch starts about a third of the way up. Some fine styles ignore all this, such as the slim literati.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Trunk width",
+            "value": 3
+          },
+          {
+            "label": "Lowest branch at",
+            "value": 6
+          },
+          {
+            "label": "Height of the tree",
+            "value": 18
+          }
+        ],
+        "unit": "cm",
+        "caption": "One example"
+      }
+    },
+    {
+      "id": "do-the-sum",
+      "type": "blank",
+      "prompt": "Nell's fig is 5 cm wide at the foot. Use the six-times rule and finish her plan.",
+      "template": "Final height: about {{1}} cm. The lowest branch starts at about {{2}} cm.",
+      "answers": [
+        "30",
+        "10"
+      ],
+      "distractors": [
+        "15",
+        "60",
+        "5"
+      ],
+      "code": false,
+      "explanation": "Six times 5 is 30, and a third of 30 is 10. Now she knows which branches to look at: those between about 8 and 12 cm. It is a guide for the eye, not a law, so a few centimetres more or less won't hurt."
+    },
+    {
+      "id": "scale-lab",
+      "type": "simulate",
+      "prompt": "Pick a trunk and a height that fit together, so that it looks like a tall old tree.",
+      "intro": "You choose the plant and the height you will let it have.",
+      "controls": [
+        {
+          "id": "foot",
+          "label": "Trunk at the foot",
+          "options": [
+            {
+              "id": "thin",
+              "label": "2 cm"
+            },
+            {
+              "id": "fat",
+              "label": "5 cm"
+            }
+          ]
+        },
+        {
+          "id": "tall",
+          "label": "Height",
+          "options": [
+            {
+              "id": "low",
+              "label": "12 cm"
+            },
+            {
+              "id": "mid",
+              "label": "30 cm"
+            },
+            {
+              "id": "high",
+              "label": "60 cm"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "foot": "thin",
+            "tall": "low"
+          },
+          "output": "Six times. Small enough for a hand,\nand still a real tree.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot, 2 cm wide at the foot and 12 cm tall, so it is 6 times as tall as it is wide.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 8,
+                "length": 13.440000000000001,
+                "width": [
+                  3.8080000000000003,
+                  1
+                ],
+                "bend": [
+                  -22,
+                  26,
+                  -16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.33
+                },
+                "angle": -74,
+                "length": 4.032,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-gl",
+                "shape": "mass",
+                "at": {
+                  "on": "t-l",
+                  "at": 1
+                },
+                "size": [
+                  8.032,
+                  4.881600000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  9.3008,
+                  6.688000000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  36,
+                  7
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "foot": "thin",
+            "tall": "mid"
+          },
+          "output": "Fifteen times. A young tree,\nwaiting for its trunk.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot, 2 cm wide at the foot and 30 cm tall, so it is 15 times as tall as it is wide.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 8,
+                "length": 33.6,
+                "width": [
+                  3.8080000000000003,
+                  1
+                ],
+                "bend": [
+                  -22,
+                  26,
+                  -16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.33
+                },
+                "angle": -74,
+                "length": 10.08,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.53
+                },
+                "angle": 74,
+                "length": 8.4,
+                "width": [
+                  1.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-gl",
+                "shape": "mass",
+                "at": {
+                  "on": "t-l",
+                  "at": 1
+                },
+                "size": [
+                  14.08,
+                  7.704000000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gr",
+                "shape": "mass",
+                "at": {
+                  "on": "t-r",
+                  "at": 1
+                },
+                "size": [
+                  13.072000000000001,
+                  7.368
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  15.752,
+                  10.72
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  36,
+                  7
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "foot": "thin",
+            "tall": "high"
+          },
+          "output": "Thirty times.\nA stick with a hat.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot, 2 cm wide at the foot and 60 cm tall, so it is 30 times as tall as it is wide.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 8,
+                "length": 67.2,
+                "width": [
+                  3.8080000000000003,
+                  1
+                ],
+                "bend": [
+                  -22,
+                  26,
+                  -16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.33
+                },
+                "angle": -74,
+                "length": 20.16,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.53
+                },
+                "angle": 74,
+                "length": 16.8,
+                "width": [
+                  1.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-gl",
+                "shape": "mass",
+                "at": {
+                  "on": "t-l",
+                  "at": 1
+                },
+                "size": [
+                  24.16,
+                  12.408000000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gr",
+                "shape": "mass",
+                "at": {
+                  "on": "t-r",
+                  "at": 1
+                },
+                "size": [
+                  22.144000000000002,
+                  11.736
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  26.504,
+                  17.44
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  36,
+                  7
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "foot": "fat",
+            "tall": "low"
+          },
+          "output": "Not even three times. Strong,\nbut it looks like a stump.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot, 5 cm wide at the foot and 12 cm tall, so it is 2.4 times as tall as it is wide.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 8,
+                "length": 13.440000000000001,
+                "width": [
+                  9.520000000000001,
+                  1.4280000000000002
+                ],
+                "bend": [
+                  -22,
+                  26,
+                  -16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.33
+                },
+                "angle": -74,
+                "length": 4.032,
+                "width": [
+                  2.2848,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-gl",
+                "shape": "mass",
+                "at": {
+                  "on": "t-l",
+                  "at": 1
+                },
+                "size": [
+                  8.032,
+                  4.881600000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  9.3008,
+                  6.688000000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  36,
+                  7
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "foot": "fat",
+            "tall": "mid"
+          },
+          "output": "Six times.\nYou could almost climb it.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot, 5 cm wide at the foot and 30 cm tall, so it is 6 times as tall as it is wide.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 8,
+                "length": 33.6,
+                "width": [
+                  9.520000000000001,
+                  1.4280000000000002
+                ],
+                "bend": [
+                  -22,
+                  26,
+                  -16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.33
+                },
+                "angle": -74,
+                "length": 10.08,
+                "width": [
+                  2.2848,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.53
+                },
+                "angle": 74,
+                "length": 8.4,
+                "width": [
+                  1.9040000000000004,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-gl",
+                "shape": "mass",
+                "at": {
+                  "on": "t-l",
+                  "at": 1
+                },
+                "size": [
+                  14.08,
+                  7.704000000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gr",
+                "shape": "mass",
+                "at": {
+                  "on": "t-r",
+                  "at": 1
+                },
+                "size": [
+                  13.072000000000001,
+                  7.368
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  15.752,
+                  10.72
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  36,
+                  7
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "foot": "fat",
+            "tall": "high"
+          },
+          "output": "Twelve times. Give it the axe,\nor give it years.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot, 5 cm wide at the foot and 60 cm tall, so it is 12 times as tall as it is wide.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 8,
+                "length": 67.2,
+                "width": [
+                  9.520000000000001,
+                  1.4280000000000002
+                ],
+                "bend": [
+                  -22,
+                  26,
+                  -16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.33
+                },
+                "angle": -74,
+                "length": 20.16,
+                "width": [
+                  2.2848,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.53
+                },
+                "angle": 74,
+                "length": 16.8,
+                "width": [
+                  1.9040000000000004,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "t-gl",
+                "shape": "mass",
+                "at": {
+                  "on": "t-l",
+                  "at": 1
+                },
+                "size": [
+                  24.16,
+                  12.408000000000001
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gr",
+                "shape": "mass",
+                "at": {
+                  "on": "t-r",
+                  "at": 1
+                },
+                "size": [
+                  22.144000000000002,
+                  11.736
+                ],
+                "look": "green"
+              },
+              {
+                "id": "t-gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  26.504,
+                  17.44
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  36,
+                  7
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Two answers, one tiny and one middle-sized: it is the relation that counts, not the size. A thin trunk isn't a failure. It just makes a smaller tree. The slim ones are fine as well, as young trees that still grow."
+    },
+    {
+      "id": "lowest-branch",
+      "type": "choice",
+      "prompt": "Three small trees, same trunk, same height. Where do bonsai growers usually put the lowest branch, so that the tree looks big and old?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "Three trees of the same height on one ground. On the first, the lowest branch starts just above the soil. On the second it starts a third of the way up. On the third, the trunk is bare up to the upper quarter.",
+        "height": 74,
+        "parts": [
+          {
+            "id": "a",
+            "shape": "stem",
+            "from": [
+              21,
+              64
+            ],
+            "angle": 4,
+            "length": 48,
+            "width": [
+              8,
+              1.4
+            ],
+            "bend": [
+              -12,
+              12
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a1",
+            "shape": "stem",
+            "from": {
+              "on": "a",
+              "at": 0.17
+            },
+            "angle": -80,
+            "length": 13,
+            "width": [
+              2.4,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a2",
+            "shape": "stem",
+            "from": {
+              "on": "a",
+              "at": 0.4
+            },
+            "angle": 76,
+            "length": 7,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "ag1",
+            "shape": "mass",
+            "at": {
+              "on": "a1",
+              "at": 1
+            },
+            "size": [
+              14,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "ag2",
+            "shape": "mass",
+            "at": {
+              "on": "a2",
+              "at": 1
+            },
+            "size": [
+              13,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "ag3",
+            "shape": "mass",
+            "at": {
+              "on": "a",
+              "at": 1
+            },
+            "size": [
+              16,
+              10
+            ],
+            "look": "green"
+          },
+          {
+            "id": "b",
+            "shape": "stem",
+            "from": [
+              50,
+              64
+            ],
+            "angle": 4,
+            "length": 48,
+            "width": [
+              8,
+              1.4
+            ],
+            "bend": [
+              -12,
+              12
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b1",
+            "shape": "stem",
+            "from": {
+              "on": "b",
+              "at": 0.35
+            },
+            "angle": -78,
+            "length": 13,
+            "width": [
+              2.6,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b2",
+            "shape": "stem",
+            "from": {
+              "on": "b",
+              "at": 0.55
+            },
+            "angle": 76,
+            "length": 11,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "bg1",
+            "shape": "mass",
+            "at": {
+              "on": "b1",
+              "at": 1
+            },
+            "size": [
+              14,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "bg2",
+            "shape": "mass",
+            "at": {
+              "on": "b2",
+              "at": 1
+            },
+            "size": [
+              13,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "bg3",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 1
+            },
+            "size": [
+              16,
+              10
+            ],
+            "look": "green"
+          },
+          {
+            "id": "c",
+            "shape": "stem",
+            "from": [
+              83,
+              64
+            ],
+            "angle": 4,
+            "length": 48,
+            "width": [
+              8,
+              1.4
+            ],
+            "bend": [
+              -12,
+              12
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "c1",
+            "shape": "stem",
+            "from": {
+              "on": "c",
+              "at": 0.76
+            },
+            "angle": -76,
+            "length": 9,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "c2",
+            "shape": "stem",
+            "from": {
+              "on": "c",
+              "at": 0.82
+            },
+            "angle": 76,
+            "length": 9,
+            "width": [
+              2,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "cg1",
+            "shape": "mass",
+            "at": {
+              "on": "c1",
+              "at": 1
+            },
+            "size": [
+              11,
+              6
+            ],
+            "look": "green"
+          },
+          {
+            "id": "cg2",
+            "shape": "mass",
+            "at": {
+              "on": "c2",
+              "at": 1
+            },
+            "size": [
+              11,
+              6
+            ],
+            "look": "green"
+          },
+          {
+            "id": "cg3",
+            "shape": "mass",
+            "at": {
+              "on": "c",
+              "at": 1
+            },
+            "size": [
+              15,
+              9
+            ],
+            "look": "green"
+          },
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              63
+            ],
+            "size": [
+              98,
+              8
+            ],
+            "look": "soil"
+          }
+        ],
+        "marks": [
+          {
+            "id": "floor",
+            "at": {
+              "on": "a1",
+              "at": 0.6
+            },
+            "side": "up"
+          },
+          {
+            "id": "third",
+            "at": {
+              "on": "b1",
+              "at": 0.6
+            },
+            "side": "up"
+          },
+          {
+            "id": "high",
+            "at": {
+              "on": "c1",
+              "at": 0.6
+            },
+            "side": "down"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "third",
+          "text": "A third of the way up, leaving the foot free",
+          "correct": true
+        },
+        {
+          "id": "floor",
+          "text": "Right above the soil, so the tree looks full",
+          "correct": false,
+          "feedback": "It hides the foot and the rise, the best part of the trunk."
+        },
+        {
+          "id": "high",
+          "text": "In the upper quarter, so the trunk is in view",
+          "correct": false,
+          "feedback": "Real trees in a forest can look like this. On a small tree, the crown then seems tiny."
+        }
+      ],
+      "explanation": "A third leaves room for the foot and the rise, and still gives a deep crown. It is a guideline: real old trees can be bare much higher up. If your tree has nothing at that height, take the nearest branch that works."
+    },
+    {
+      "id": "big-or-small",
+      "type": "swipe",
+      "prompt": "You want an 18 cm tree to look twenty metres tall. Does this help the illusion, or break it?",
+      "leftLabel": "Helps it",
+      "rightLabel": "Breaks it",
+      "cards": [
+        {
+          "id": "r3",
+          "text": "The gaps between branches grow towards the top",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "Leaves as small as a fingernail",
+          "side": "left"
+        },
+        {
+          "id": "l3",
+          "text": "A trunk that gets thinner on its way up",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "The thickest branch sits near the top",
+          "side": "right"
+        },
+        {
+          "id": "r2",
+          "text": "One leaf as long as the trunk is high",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "Branches that get shorter towards the top",
+          "side": "left"
+        }
+      ],
+      "explanation": "On big trees the lowest branches are the oldest, so they are the thickest and longest. Turn that around and something feels wrong, even to people who can't say why. Big leaves are honest: they show the true size of everything else."
+    },
+    {
+      "id": "faster-way",
+      "type": "choice",
+      "prompt": "A nursery fig is 4 cm wide at the foot and 60 cm tall. Nell wants it to look old within a few years. By the six-times rule it should be 24 cm. The fig is healthy and grows all year. What gets her there sooner?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Cut it well below 24 cm, and grow a new top",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Keep the height, and wait for a trunk of 10 cm",
+          "correct": false,
+          "feedback": "Possible in open ground, with luck and many years. In a pot, longer still."
+        },
+        {
+          "id": "o3",
+          "text": "Cut off the lower branches, to make it look taller",
+          "correct": false,
+          "feedback": "It is too tall already, and those branches are the useful ones."
+        },
+        {
+          "id": "o4",
+          "text": "Put it in a tiny pot, so that the trunk swells up",
+          "correct": false,
+          "feedback": "A tiny pot slows the growth, and the trunk with it."
+        }
+      ],
+      "explanation": "You can lose height in a minute and gain width only in years. The cut goes well below the final height, because the new, thinner top still needs room. A healthy fig sprouts from old wood, but keep a living branch below the cut if you can. Never do this to a juniper."
+    }
+  ],
+  "takeaway": "Measure the foot of one plant with a stem of wood and multiply it by six. Is it taller than that? Now you know what your eye noticed."
+}

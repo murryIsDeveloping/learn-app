@@ -1,0 +1,2232 @@
+{
+  "schemaVersion": 1,
+  "id": "strangled-boss",
+  "kind": "boss",
+  "title": "Boss: the strangled tree",
+  "goal": "Prove that you can read what the last owner did, and put it right in a sensible order.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "read-the-damage",
+      "type": "multi",
+      "prompt": "The Tangle has sat in this tree for years, together with a lot of wire. It was given away for free. What did a human do to it?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A tree without leaves in a pot. The branch on the left has wire sunk into swollen bark. The trunk ends at the top in a wide flat cut, with a bunch of thin twigs around it. The bark at the foot of the trunk has dark cracks. The branch on the right is long and smooth. Thick roots spread at the foot.",
+        "height": 98,
+        "parts": [
+          {
+            "id": "r1",
+            "shape": "stem",
+            "from": [
+              42,
+              79
+            ],
+            "angle": -100,
+            "length": 14,
+            "width": [
+              6,
+              1.5
+            ],
+            "bend": -8,
+            "look": "wood"
+          },
+          {
+            "id": "r2",
+            "shape": "stem",
+            "from": [
+              58,
+              79
+            ],
+            "angle": 100,
+            "length": 14,
+            "width": [
+              6,
+              1.5
+            ],
+            "bend": 8,
+            "look": "wood"
+          },
+          {
+            "id": "t",
+            "shape": "stem",
+            "from": [
+              50,
+              85
+            ],
+            "angle": 4,
+            "length": 52,
+            "width": [
+              15,
+              11
+            ],
+            "bend": [
+              -12,
+              12
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "l",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.45
+            },
+            "angle": -72,
+            "length": 36,
+            "width": [
+              6,
+              4
+            ],
+            "bend": 8,
+            "look": "wood"
+          },
+          {
+            "id": "r",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.62
+            },
+            "angle": 66,
+            "length": 34,
+            "width": [
+              4.4,
+              1.4
+            ],
+            "bend": -10,
+            "look": "wood"
+          },
+          {
+            "id": "s0",
+            "shape": "mass",
+            "at": {
+              "on": "l",
+              "at": 0.306
+            },
+            "size": [
+              8.6,
+              7.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "s1",
+            "shape": "mass",
+            "at": {
+              "on": "l",
+              "at": 0.592
+            },
+            "size": [
+              7.9,
+              7
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "w",
+            "shape": "coil",
+            "on": "l",
+            "from": 0.08,
+            "to": 0.92,
+            "angle": 52,
+            "width": 1.4
+          },
+          {
+            "id": "a1",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.98
+            },
+            "angle": -34,
+            "length": 17,
+            "width": [
+              1.8,
+              0.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a2",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.99
+            },
+            "angle": -8,
+            "length": 20,
+            "width": [
+              1.8,
+              0.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a3",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.98
+            },
+            "angle": 30,
+            "length": 17,
+            "width": [
+              1.8,
+              0.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "k0",
+            "shape": "stem",
+            "from": [
+              46,
+              83
+            ],
+            "angle": -5,
+            "length": 8,
+            "width": [
+              1,
+              0.6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "k1",
+            "shape": "stem",
+            "from": [
+              49.5,
+              82
+            ],
+            "angle": 6,
+            "length": 11,
+            "width": [
+              1,
+              0.6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "k2",
+            "shape": "stem",
+            "from": [
+              53,
+              83
+            ],
+            "angle": -5,
+            "length": 9,
+            "width": [
+              1,
+              0.6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "k3",
+            "shape": "stem",
+            "from": [
+              56,
+              82
+            ],
+            "angle": 6,
+            "length": 7,
+            "width": [
+              1,
+              0.6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "k4",
+            "shape": "stem",
+            "from": [
+              51,
+              70
+            ],
+            "angle": -5,
+            "length": 6,
+            "width": [
+              1,
+              0.6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "k5",
+            "shape": "stem",
+            "from": [
+              47.5,
+              71
+            ],
+            "angle": 6,
+            "length": 5,
+            "width": [
+              1,
+              0.6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "pot",
+            "shape": "box",
+            "at": [
+              50,
+              84
+            ],
+            "size": [
+              48,
+              8
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "grooves",
+            "at": {
+              "on": "l",
+              "at": 0.75
+            },
+            "side": "down"
+          },
+          {
+            "id": "flat",
+            "at": {
+              "on": "t",
+              "at": 1,
+              "side": "right"
+            },
+            "side": "right"
+          },
+          {
+            "id": "bark",
+            "at": [
+              55.5,
+              77
+            ],
+            "side": "right"
+          },
+          {
+            "id": "long",
+            "at": {
+              "on": "r",
+              "at": 0.85
+            },
+            "side": "down"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "grooves",
+          "text": "The spiral of swollen bark on the left branch",
+          "correct": true
+        },
+        {
+          "id": "flat",
+          "text": "The wide flat top with a bunch of twigs",
+          "correct": true
+        },
+        {
+          "id": "bark",
+          "text": "The rough bark low down on the trunk",
+          "correct": false
+        },
+        {
+          "id": "long",
+          "text": "The long smooth branch on the right",
+          "correct": false
+        }
+      ],
+      "explanation": "Wire that nobody took off, and a trunk cut straight across without choosing a new leader. Rough bark at the foot is just age, and growers love it. A long branch is a tree that did what trees do."
+    },
+    {
+      "id": "rescue-order",
+      "type": "order",
+      "prompt": "You take the tree home. Its leaves fell two weeks ago, the buds are firm and the roots look good. In which order do you work over the next year?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Snip off all the old wire, turn by turn"
+        },
+        {
+          "id": "i2",
+          "text": "Choose one twig as the new top, remove its rivals"
+        },
+        {
+          "id": "i3",
+          "text": "Let it grow and watch how strong it is"
+        },
+        {
+          "id": "i4",
+          "text": "Only then think about new wire"
+        }
+      ],
+      "explanation": "First stop the harm, then decide. New wire comes last, because you don't know yet how strong the tree is. Its first summer with you is an exam, for both."
+    },
+    {
+      "id": "new-top",
+      "type": "choice",
+      "prompt": "The flat top has three twigs. One of them will be the new top of the tree. Which one?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "The upper end of a trunk that leans slightly to the right and ends in a flat cut. Three twigs grow at the cut. The left one points far out to the left. The middle one is as thick as a pencil and carries on in the direction of the trunk. The right one is short, grey and dry.",
+        "height": 92,
+        "parts": [
+          {
+            "id": "t",
+            "shape": "stem",
+            "from": [
+              40,
+              90
+            ],
+            "angle": 12,
+            "length": 44,
+            "width": [
+              20,
+              15
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.94,
+              "side": "left"
+            },
+            "angle": -62,
+            "length": 32,
+            "width": [
+              2.6,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.99
+            },
+            "angle": 14,
+            "length": 33,
+            "width": [
+              5,
+              1.6
+            ],
+            "bend": -10,
+            "look": "wood"
+          },
+          {
+            "id": "c",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.95,
+              "side": "right"
+            },
+            "angle": 58,
+            "length": 18,
+            "width": [
+              3,
+              1.6
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "la",
+            "shape": "leaf",
+            "from": {
+              "on": "a",
+              "at": 1
+            },
+            "angle": -60,
+            "length": 7,
+            "width": 4,
+            "look": "green"
+          },
+          {
+            "id": "lb",
+            "shape": "leaf",
+            "from": {
+              "on": "b",
+              "at": 1
+            },
+            "angle": 4,
+            "length": 8,
+            "width": 5,
+            "look": "green"
+          }
+        ],
+        "marks": [
+          {
+            "id": "side",
+            "at": {
+              "on": "a",
+              "at": 0.6
+            },
+            "side": "up"
+          },
+          {
+            "id": "line",
+            "at": {
+              "on": "b",
+              "at": 0.6
+            },
+            "side": "right"
+          },
+          {
+            "id": "grey",
+            "at": {
+              "on": "c",
+              "at": 0.8
+            },
+            "side": "down"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "line",
+          "text": "The middle one: it carries the trunk on",
+          "correct": true
+        },
+        {
+          "id": "side",
+          "text": "The left one: it has the most room",
+          "correct": false,
+          "feedback": "It would give the trunk a sudden hook at the top."
+        },
+        {
+          "id": "grey",
+          "text": "The right one: it keeps the tree low",
+          "correct": false,
+          "feedback": "Look at its colour: it is dead. It can go today."
+        }
+      ],
+      "explanation": "Thick, alive and in line: it already behaves like a leader. Remove the rivals and it gets all the strength. The flat edge stays visible for years. Later it can be cut at an angle, step by step, so that the wound closes more nicely."
+    },
+    {
+      "id": "last-owner",
+      "type": "spot",
+      "prompt": "You find the last owner's notes in the pot. Which line explains the deep wire grooves in the left branch?",
+      "language": "text",
+      "code": [
+        "SEASON 1  repotted, grew well",
+        "SEASON 2  leafless: wired left branch",
+        "SEASON 2  buds open, bark still flat",
+        "SEASON 2  summer: moved house, no time",
+        "SEASON 3  lost 6 old leaves in the heat",
+        "SEASON 3  cut the top flat, too tall"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The wiring was fine, the season was fine, and he even checked in spring. Then came one busy summer. That is why wire needs a reminder and not good intentions. The flat top is a second story, and has nothing to do with the grooves."
+    },
+    {
+      "id": "cracked-branch",
+      "type": "choice",
+      "prompt": "Behind the leaves you find an old crack in a branch. It has a hard rim of new wood on both sides, and the twigs beyond it are full of buds. What do you do?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Cut the branch off just before the crack, to be safe",
+          "correct": false,
+          "feedback": "You would throw away a healthy branch because of an old scar."
+        },
+        {
+          "id": "o1",
+          "text": "Nothing now, and never bend it at that spot again",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Glue it, so that the two sides can grow together",
+          "correct": false,
+          "feedback": "That is for a fresh split. This one has closed itself its own way."
+        },
+        {
+          "id": "o3",
+          "text": "Bind it with wire, so that it won't break in the wind",
+          "correct": false,
+          "feedback": "It has held for years. New wire would only bring new grooves."
+        }
+      ],
+      "explanation": "The rim is **healed**: the tree has grown new wood around the damage. Live buds beyond the crack prove that water gets through. Some of the best-loved old trees are full of such places. Not every scar is a job."
+    },
+    {
+      "id": "second-chance",
+      "type": "simulate",
+      "prompt": "Give a thin, upright branch a better line, without new scars.",
+      "intro": "The rescued tree has had a year to recover and is strong. The branch is supple. You have time.",
+      "controls": [
+        {
+          "id": "tool",
+          "label": "You use",
+          "options": [
+            {
+              "id": "wire",
+              "label": "wire, a third as thick"
+            },
+            {
+              "id": "rope",
+              "label": "the thickest wire you own"
+            },
+            {
+              "id": "none",
+              "label": "nothing, just hope"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "label": "You start",
+          "options": [
+            {
+              "id": "fall",
+              "label": "right after leaf fall"
+            },
+            {
+              "id": "repot",
+              "label": "the week you repot it"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "label": "You look",
+          "options": [
+            {
+              "id": "year",
+              "label": "a year later"
+            },
+            {
+              "id": "calm",
+              "label": "now and then in rest, often in growth"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "tool": "wire",
+            "when": "fall",
+            "check": "year"
+          },
+          "output": "A lovely bend, with a spiral scar.\nHello again, Tangle.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. The branch curves down, with wire sunk into its bark.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "s0",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 0.19
+                },
+                "size": [
+                  7.4,
+                  6.4
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "s1",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 0.366
+                },
+                "size": [
+                  6.7,
+                  5.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "s2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 0.525
+                },
+                "size": [
+                  6.1,
+                  5
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "s3",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 0.67
+                },
+                "size": [
+                  5.5,
+                  4.3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "s4",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 0.801
+                },
+                "size": [
+                  5,
+                  3.8
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.93,
+                "angle": 52,
+                "width": 1.2
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "wire",
+            "when": "fall",
+            "check": "calm"
+          },
+          "output": "A soft curve and clean bark.\nThe left branch looks jealous.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. The branch curves down softly and its bark is smooth.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "tool": "wire",
+            "when": "repot",
+            "check": "year"
+          },
+          "output": "New roots and new bends at once.\nIt sulks, and drops twigs.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. Thin wire is wound around it, and the tree has hardly any leaves.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.93,
+                "angle": 45,
+                "width": 1.6
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "wire",
+            "when": "repot",
+            "check": "calm"
+          },
+          "output": "New roots and new bends at once.\nIt sulks, and drops twigs.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. Thin wire is wound around it, and the tree has hardly any leaves.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.93,
+                "angle": 45,
+                "width": 1.6
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "rope",
+            "when": "fall",
+            "check": "year"
+          },
+          "output": "You push harder and harder.\nThe wire wins, the branch splits.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. Very thick wire is wound around the branch, and the branch has split.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.9,
+                "angle": 45,
+                "width": 4.5
+              },
+              {
+                "id": "sp1",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.42,
+                  "side": "up"
+                },
+                "angle": -12,
+                "length": 8,
+                "width": [
+                  2.4,
+                  0.8
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "sp2",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.5,
+                  "side": "up"
+                },
+                "angle": 24,
+                "length": 8,
+                "width": [
+                  2.4,
+                  0.8
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "rope",
+            "when": "fall",
+            "check": "calm"
+          },
+          "output": "You push harder and harder.\nThe wire wins, the branch splits.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. Very thick wire is wound around the branch, and the branch has split.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.9,
+                "angle": 45,
+                "width": 4.5
+              },
+              {
+                "id": "sp1",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.42,
+                  "side": "up"
+                },
+                "angle": -12,
+                "length": 8,
+                "width": [
+                  2.4,
+                  0.8
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "sp2",
+                "shape": "stem",
+                "from": {
+                  "on": "r",
+                  "at": 0.5,
+                  "side": "up"
+                },
+                "angle": 24,
+                "length": 8,
+                "width": [
+                  2.4,
+                  0.8
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "rope",
+            "when": "repot",
+            "check": "year"
+          },
+          "output": "New roots and new bends at once.\nIt sulks, and drops twigs.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. Very thick wire is wound around it, and the tree has hardly any leaves.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.9,
+                "angle": 45,
+                "width": 4.5
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "rope",
+            "when": "repot",
+            "check": "calm"
+          },
+          "output": "New roots and new bends at once.\nIt sulks, and drops twigs.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. Very thick wire is wound around it, and the tree has hardly any leaves.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 58,
+                "length": 50,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": [
+                  38,
+                  24,
+                  -24
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "w",
+                "shape": "coil",
+                "on": "r",
+                "from": 0.05,
+                "to": 0.9,
+                "angle": 45,
+                "width": 4.5
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "none",
+            "when": "fall",
+            "check": "year"
+          },
+          "output": "It grows where it always grew: up.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. The branch points up steeply.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 34,
+                "length": 38,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": -14,
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "none",
+            "when": "fall",
+            "check": "calm"
+          },
+          "output": "It grows where it always grew: up.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. The branch points up steeply.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 34,
+                "length": 38,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": -14,
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "none",
+            "when": "repot",
+            "check": "year"
+          },
+          "output": "It grows where it always grew: up.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. The branch points up steeply.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 34,
+                "length": 38,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": -14,
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "tool": "none",
+            "when": "repot",
+            "check": "calm"
+          },
+          "output": "It grows where it always grew: up.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A tree in a pot with one long branch to the right. The branch points up steeply.",
+            "height": 94,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  30,
+                  84
+                ],
+                "angle": 4,
+                "length": 62,
+                "width": [
+                  13,
+                  5
+                ],
+                "bend": [
+                  -12,
+                  14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": -66,
+                "length": 20,
+                "width": [
+                  5,
+                  3
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "r",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.55
+                },
+                "angle": 34,
+                "length": 38,
+                "width": [
+                  5,
+                  2
+                ],
+                "bend": -14,
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  13
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g2",
+                "shape": "mass",
+                "at": {
+                  "on": "r",
+                  "at": 1
+                },
+                "size": [
+                  16,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g3",
+                "shape": "mass",
+                "at": {
+                  "on": "l",
+                  "at": 1
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  32,
+                  83
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The same wire that ruined the left branch shapes the right one. The metal was never the enemy. The difference is a strong tree, one job at a time, and somebody who looks."
+    },
+    {
+      "id": "trace-back",
+      "type": "match",
+      "prompt": "Match what you see on an old tree to what probably happened.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A spiral groove around a branch",
+          "right": "Wire stayed on too long"
+        },
+        {
+          "id": "p2",
+          "left": "Many twigs around one wide, flat cut",
+          "right": "The top was cut, and no leader chosen"
+        },
+        {
+          "id": "p3",
+          "left": "A sharp corner and then thinner wood",
+          "right": "Cut back to a bud, then grown on"
+        },
+        {
+          "id": "p4",
+          "left": "A branch that ends dry and bare on a juniper",
+          "right": "All the green was cut off it"
+        }
+      ],
+      "explanation": "You can now walk through a bonsai show and read the trees like letters. The third one isn't a mistake at all: that is clip and grow, done well. Ask the owners. They like to talk about the scars most of all."
+    },
+    {
+      "id": "what-you-do-now",
+      "type": "multi",
+      "prompt": "You give a freshly wired tree to a friend who has never had one. Which advice do you write on the label?",
+      "options": [
+        {
+          "id": "y2",
+          "text": "Choose the front before you cut anything",
+          "correct": true
+        },
+        {
+          "id": "y3",
+          "text": "If it creaks, stop bending",
+          "correct": true
+        },
+        {
+          "id": "y1",
+          "text": "Look at the wire often once it starts to grow",
+          "correct": true
+        },
+        {
+          "id": "n2",
+          "text": "Put new wire on the same day you repot it",
+          "correct": false
+        },
+        {
+          "id": "n1",
+          "text": "Trim the thin branches often to make them thicker",
+          "correct": false
+        }
+      ],
+      "explanation": "Look, then cut, then bend, and never all at once. That is the whole module on one label. The Tangle has left the garden with a bag full of old wire. It says that it will be back when somebody buys a very small pot."
+    }
+  ],
+  "takeaway": "Every shape is a record of what someone did, and when. Read first. Then do one thing, and wait."
+}

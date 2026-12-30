@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "id": "moving-day-boss",
+  "kind": "boss",
+  "title": "Boss: moving day",
+  "goal": "You'll be able to check a moving plan against the weather, the place and the tree.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "one-idea-too-many",
+      "type": "spot",
+      "prompt": "The Tangle left a note in Nell's plan for the first week outside. Tap the one idea that doesn't belong there.",
+      "language": "text",
+      "code": [
+        "Sat  Cloudy. 3 h in full shade",
+        "Sun  5 h in full shade, no wind",
+        "Mon  Plant food, to help them cope",
+        "Tue  7 h, with a little early sun",
+        "Wed  Two limp at noon, soil dry. Watered",
+        "Thu  8 h, checked the soil twice"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "No food before or during hardening off: it makes soft growth when you want tough leaves. Wednesday looks alarming, but she read it well. Limp plus dry soil means thirst, and pots dry faster outside."
+    },
+    {
+      "id": "patient-outside",
+      "type": "match",
+      "prompt": "Four plants had a bad first week outside. Match what you see to what happened.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Papery patches on the side facing the sun",
+          "right": "More sun than these leaves were used to"
+        },
+        {
+          "id": "p2",
+          "left": "Limp, soil damp, pot too hot to hold",
+          "right": "Roots overheated"
+        },
+        {
+          "id": "p3",
+          "left": "Limp, pot as light as a feather",
+          "right": "Dried out in the wind"
+        },
+        {
+          "id": "p4",
+          "left": "Fell over, stem soft at the soil",
+          "right": "Damping off"
+        }
+      ],
+      "explanation": "Two of them are limp for different reasons, so touch the soil *and* the pot. And the last one has nothing to do with moving. It caught that in the tray, and it only fell over now."
+    },
+    {
+      "id": "pick-a-place",
+      "type": "choice",
+      "prompt": "Three free places in Suri's yard, and a young Japanese maple in a black pot that is done with hardening off. Summer is on its way. Which one fits best?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "PLACE       SUN              WIND",
+          "By the wall after midday     none",
+          "Under tree  early, then      little",
+          "            light shade",
+          "On the roof thin cloth over  strong"
+        ],
+        "caption": "Suri's notes"
+      },
+      "options": [
+        {
+          "id": "o3",
+          "text": "The one on the roof",
+          "correct": false,
+          "feedback": "The soft light is nice. The wind would dry it out all day."
+        },
+        {
+          "id": "o1",
+          "text": "The one under the tree",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "None of them, it should go back inside",
+          "correct": false,
+          "feedback": "It has to live outside, and it is ready."
+        },
+        {
+          "id": "o2",
+          "text": "The one by the wall",
+          "correct": false,
+          "feedback": "A black pot by a hot wall in the afternoon sun is the oven again."
+        }
+      ],
+      "explanation": "Young Japanese maples do best with morning sun and shelter from afternoon sun and wind. \"Light shade\" sounds second best, but for this tree it is the good seat. A juniper would choose differently."
+    },
+    {
+      "id": "two-numbers",
+      "type": "choice",
+      "prompt": "One guide says Japanese maples need 44 days below 10 °C. A grower online says 400 hours below 7 °C. Neither says where the number comes from. How should Bram use them?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Ignore both, as maples need no cold after all",
+          "correct": false,
+          "feedback": "The numbers are shaky. The need for a cold rest is not."
+        },
+        {
+          "id": "o3",
+          "text": "Take the average of the two",
+          "correct": false,
+          "feedback": "Two guesses in different units don't have a useful middle."
+        },
+        {
+          "id": "o1",
+          "text": "As hints that they need real cold, not as limits",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Take the stricter one, to be on the safe side",
+          "correct": false,
+          "feedback": "Stricter isn't truer. Nobody showed where it comes from."
+        }
+      ],
+      "explanation": "All good sources agree that these maples need a cold rest. How much is open: we found no study behind either number. A precise figure without a source is a rumour in a lab coat."
+    },
+    {
+      "id": "pick-the-day",
+      "type": "simulate",
+      "prompt": "Get Nell's lamp-grown maple settled outside before winter comes, without burnt leaves or cooked roots.",
+      "intro": "She lives on a warm coast with hot summers. It is midsummer now.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "Start the move",
+          "options": [
+            {
+              "id": "now",
+              "label": "Tomorrow, in the heat"
+            },
+            {
+              "id": "ease",
+              "label": "When the worst heat is over"
+            },
+            {
+              "id": "winter",
+              "label": "In the middle of winter"
+            }
+          ]
+        },
+        {
+          "id": "place",
+          "label": "Final place",
+          "options": [
+            {
+              "id": "wall",
+              "label": "Sunny, by the west wall"
+            },
+            {
+              "id": "soft",
+              "label": "Morning sun, then shade"
+            },
+            {
+              "id": "shed",
+              "label": "In a dark shed"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "now",
+            "place": "wall"
+          },
+          "output": "Hot air, hot sun, hot wall.\nThe full set.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Limp and scorched",
+                "tone": "bad"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Hot pot, hot afternoons",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "now",
+            "place": "soft"
+          },
+          "output": "The right place, in the\nwrong month.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Limp and scorched",
+                "tone": "bad"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Bright and cool enough",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "now",
+            "place": "shed"
+          },
+          "output": "Safe from the sun.\nAnd from all the light.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Limp and scorched",
+                "tone": "bad"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Too dark for its leaves",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "ease",
+            "place": "wall"
+          },
+          "output": "A gentle move, straight\ninto an oven.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Used to it, step by step",
+                "tone": "good"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Hot pot, hot afternoons",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "ease",
+            "place": "soft"
+          },
+          "output": "Tough leaves, cool roots.\nAnd autumn is coming.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Used to it, step by step",
+                "tone": "good"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Bright and cool enough",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "ease",
+            "place": "shed"
+          },
+          "output": "Weeks of hardening off.\nFor a life in the dark?",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Used to it, step by step",
+                "tone": "good"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Too dark for its leaves",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "winter",
+            "place": "wall"
+          },
+          "output": "Late, and by summer\nthat wall will be hot.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Missed the slow start of autumn",
+                "tone": "warn"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Hot pot, hot afternoons",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "winter",
+            "place": "soft"
+          },
+          "output": "It may cope. But it missed autumn,\nso it had no time to slow down.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Missed the slow start of autumn",
+                "tone": "warn"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Bright and cool enough",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "winter",
+            "place": "shed"
+          },
+          "output": "From an endless summer\nto a dark winter.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The move",
+                "icon": "🚚",
+                "detail": "Missed the slow start of autumn",
+                "tone": "warn"
+              },
+              {
+                "label": "Life there",
+                "icon": "🏡",
+                "detail": "Too dark for its leaves",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Waiting out the heat is our own conclusion: nobody has tested lamp-grown maples in this climate. It follows from what is known. Hot sun burns indoor leaves, and longer nights and cooler days ease a tree into its rest."
+    },
+    {
+      "id": "storm-of-advice",
+      "type": "scenario",
+      "prompt": "Everybody has advice. Get a fig and a maple through to spring.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Early autumn in Bram's town. A weeping fig and a maple have both spent the summer outside. The first cold nights are coming, still without frost.",
+          "choices": [
+            {
+              "text": "Take the fig in. The maple stays out.",
+              "next": "split",
+              "quality": "good",
+              "feedback": "Two trees, two homes, two plans."
+            },
+            {
+              "text": "Take both in, before anything happens.",
+              "next": "bothin",
+              "quality": "bad",
+              "feedback": "Kind to the fig. It steals the maple's winter."
+            },
+            {
+              "text": "Leave both out. They got used to it.",
+              "next": "bothout",
+              "quality": "bad",
+              "feedback": "You can train a fig for wind. Not for frost."
+            }
+          ]
+        },
+        {
+          "id": "split",
+          "text": "Six weeks later the maple is bare. A hard frost is forecast, well below -10 °C. His neighbour says: \"Quick, put it by the radiator!\"",
+          "choices": [
+            {
+              "text": "By the radiator, just until spring.",
+              "next": "bothin",
+              "quality": "bad",
+              "feedback": "That would be the whole winter, cancelled."
+            },
+            {
+              "text": "Leave it. Maples love the cold.",
+              "next": "frozen",
+              "quality": "ok",
+              "feedback": "They love cool. The roots in that pot can't hide in the ground."
+            },
+            {
+              "text": "Move it to the unheated shed.",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Cold, but not brutal. It sleeps on."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "Two happy trees",
+          "text": "The fig sulks at the window, the maple sleeps in the shed. In spring both are fine.",
+          "success": true
+        },
+        {
+          "id": "bothin",
+          "title": "Wide awake",
+          "text": "The maple gets no rest and starts its year tired.",
+          "success": false
+        },
+        {
+          "id": "bothout",
+          "title": "One of two",
+          "text": "The maple is fine. The fig is not.",
+          "success": false
+        },
+        {
+          "id": "frozen",
+          "title": "A gamble",
+          "text": "It might survive. But a shed was right there.",
+          "success": false
+        }
+      ],
+      "explanation": "Two trees on one bench can need opposite winters. \"Used to being outside\" covers sun and wind. It doesn't turn a tropical tree into a hardy one, and it doesn't cancel a maple's winter."
+    },
+    {
+      "id": "normal-or-not",
+      "type": "swipe",
+      "prompt": "You look after a friend's trees in all seasons. Is this normal, or does it need action today?",
+      "leftLabel": "Normal",
+      "rightLabel": "Act today",
+      "cards": [
+        {
+          "id": "r3",
+          "text": "Fresh pale patches since yesterday's sun",
+          "side": "right"
+        },
+        {
+          "id": "r1",
+          "text": "A juniper has spent the winter by a heater",
+          "side": "right"
+        },
+        {
+          "id": "l3",
+          "text": "A few old leaves still have brown edges from last month",
+          "side": "left"
+        },
+        {
+          "id": "l1",
+          "text": "A maple drops all its leaves in late autumn",
+          "side": "left"
+        },
+        {
+          "id": "l2",
+          "text": "A bare tree uses hardly any water",
+          "side": "left"
+        },
+        {
+          "id": "r2",
+          "text": "A black pot is too hot to touch at 3 pm",
+          "side": "right"
+        }
+      ],
+      "explanation": "The most dramatic one, a tree losing every leaf, is the most normal. The quiet ones are worse: a juniper by a heater looks perfectly fine. Know the tree and the season before you judge a leaf."
+    },
+    {
+      "id": "sunroom-maple",
+      "type": "choice",
+      "prompt": "It is early winter. A friend sends Bram these notes about her maple and writes: \"It is dying! Every leaf fell off!\" What should she change?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Tree     Japanese maple",
+          "Leaves   all dropped in late autumn",
+          "Buds     plump and firm",
+          "Twigs    bend, do not snap",
+          "Soil     wet, saucer full",
+          "Place    heated sunroom"
+        ],
+        "caption": "Notes from the friend"
+      },
+      "options": [
+        {
+          "id": "o3",
+          "text": "Move it somewhere cool, and soak it once more",
+          "correct": false,
+          "feedback": "The place is right. The roots are already standing in water."
+        },
+        {
+          "id": "o4",
+          "text": "Keep it there, empty the saucer, and add food",
+          "correct": false,
+          "feedback": "The saucer is right. But it needs its winter, and a sleeper doesn't eat."
+        },
+        {
+          "id": "o1",
+          "text": "Move it somewhere cool, and empty the saucer",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Keep it warm, and water more until it has leaves",
+          "correct": false,
+          "feedback": "It is wet already, and the warmth is the problem."
+        }
+      ],
+      "explanation": "The fallen leaves are the one thing that is *not* wrong. It is trying to go to sleep in a warm room with wet feet. Plump buds say that it is alive. Give it a cool bed and air at the roots, then let it be."
+    }
+  ],
+  "takeaway": "Before any move, ask three things: what is this tree used to, what will the weather do, and does it need a winter?"
+}

@@ -19,6 +19,7 @@ Read before writing:
 - `docs/PRODUCT_SPEC.md` section 4 (what each step type does, quality bar) and section 8 (later decisions). For an experienced learner also section 11 (questions that cannot be guessed). For more of the advanced security track also section 9.
 - [references/writing.md](references/writing.md): progression, voice, and mistakes earlier authors made.
 - [references/step-types.md](references/step-types.md): which step fits which kind of knowledge, with valid JSON to copy.
+- [references/drawings.md](references/drawings.md): only when a shape is the lesson. Drawings with places to tap.
 - One lesson and its boss from an existing module, to see the finished standard.
 
 **Is this the right skill?** A new topic, or a change to a normal module: yes. A question that grew out of one lesson, a request to go deeper from it, or a pasted "Build a side quest" block: use the **side-quest** skill, which comes back here for the writing process.
@@ -34,6 +35,8 @@ Ask at most two questions, together, and only if the answers would change what y
 - if the topic is huge ("history"), choose a slice that makes a satisfying module and name the slice
 
 List `content/modules/` first. If a module already covers the topic, suggest extending it.
+
+**Pick the world before writing.** A world is one area of life with its own XP, level and look. They are in `content/worlds/`. Put the id in `world` in `module.json`, always: a module without it silently lands in the default world. Once the module is published the world never changes, because XP is kept per world and does not move along. If the topic fits no existing world, ask the user before writing. Do not invent one: a world needs its own look, which is a change to the app.
 
 ## 2. Research
 
@@ -55,7 +58,7 @@ If the web is unavailable, say so and ask before continuing.
 
 Write the plan in the conversation, in a compact table: unit, lesson id, what the learner can do afterwards, earlier idea it reuses, main step types, at least two visual moments, and the few lessons that get a mission (see "Missions" in writing.md). Search `content/modules/` for the names of people and companies you invent, and pick others if they are taken. Then check it against "Progression" in writing.md. Do not wait for approval unless the user asked to see it first.
 
-Choose `id` (kebab-case, permanent, unique), `order` (the highest existing one plus 10, side quests included) and `category`. `category` is the shelf on the home screen: reuse one that fits, spelled the same, otherwise name a theme that could hold about 2 to 7 modules, such as "Bread baking", not a whole field such as "Food".
+Choose `id` (kebab-case, permanent, unique), `order` (the highest existing one plus 10, side quests included) and `category`. `category` is the shelf on the home screen of its world: reuse one from that world that fits, spelled the same, otherwise name a theme that could hold about 2 to 7 modules, such as "Bread baking", not a whole field such as "Food".
 
 ## 4. Write
 

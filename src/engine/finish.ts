@@ -12,13 +12,13 @@ import {
   EMPTY_LESSON_RECORD,
   isCompleted,
   type LessonRecord,
-  type Progress,
   type Totals,
 } from './progress.ts'
 import { updateSchedule } from './review.ts'
 import { lessonXp, levelForXp, reviewXp, starsFor, type Stars, type XpAward } from './scoring.ts'
 import { countFirstTryCorrect, type Session } from './session.ts'
 import { recordActivity, type StreakChange } from './streak.ts'
+import type { WorldView } from './worlds.ts'
 
 export interface GainRewards {
   levelBefore: number
@@ -93,7 +93,7 @@ export interface Gain {
 }
 
 /** Adds what was gained to the day and the totals, and hands out what that completes. */
-export function awardGain(progress: Progress, input: Gain): { progress: Progress; rewards: GainRewards } {
+export function awardGain(progress: WorldView, input: Gain): { progress: WorldView; rewards: GainRewards } {
   const { gained, clock } = input
   const today = localDay(clock)
   const before = progress.days[today] ?? EMPTY_DAY
@@ -103,7 +103,7 @@ export function awardGain(progress: Progress, input: Gain): { progress: Progress
   const dayQuests = questsForDay(today)
   const quests = dayQuests.filter((q) => !isQuestDone(q, before) && isQuestDone(q, after))
   const allQuestsDone = quests.length > 0 && dayQuests.every((quest) => isQuestDone(quest, after))
-  const updated: Progress = {
+  const updated: WorldView = {
     ...progress,
     xp: addCount(progress.xp, gained.xp),
     days: { ...progress.days, [today]: after },
@@ -133,9 +133,9 @@ export function awardGain(progress: Progress, input: Gain): { progress: Progress
 
 /** The part that lessons, bosses and reviews share. */
 function applySession(
-  progress: Progress,
+  progress: WorldView,
   { session, xp, ...gain }: Gain & { session: Session; xp: XpAward },
-): { progress: Progress; rewards: Rewards } {
+): { progress: WorldView; rewards: Rewards } {
   const streak = recordActivity(progress.streak, gain.clock)
   const review = updateSchedule(progress.review, session.firstTry, localDay(gain.clock))
   const awarded = awardGain({ ...progress, streak: streak.streak, review }, gain)
@@ -149,11 +149,11 @@ function requirePhase(session: Session, phase: 'won' | 'lost'): void {
 
 /** Call when a lesson or boss session is won. */
 export function finishLesson(
-  progress: Progress,
+  progress: WorldView,
   result: LessonResult,
   modules: readonly Module[],
   clock: Clock,
-): { progress: Progress; rewards: LessonRewards } {
+): { progress: WorldView; rewards: LessonRewards } {
   const { session, kind } = result
   requirePhase(session, 'won')
   const key = lessonKey(result.moduleId, result.lessonId)
@@ -195,11 +195,11 @@ export function finishLesson(
 
 /** Call when a review session is won. */
 export function finishReview(
-  progress: Progress,
+  progress: WorldView,
   session: Session,
   modules: readonly Module[],
   clock: Clock,
-): { progress: Progress; rewards: Rewards } {
+): { progress: WorldView; rewards: Rewards } {
   requirePhase(session, 'won')
   const correct = countFirstTryCorrect(session)
   const xp = reviewXp(correct)
@@ -218,10 +218,10 @@ export function finishReview(
  * count, but the answers still shape what comes up in review.
  */
 export function recordBossLoss(
-  progress: Progress,
+  progress: WorldView,
   result: Pick<LessonResult, 'moduleId' | 'lessonId' | 'session'>,
   clock: Clock,
-): Progress {
+): WorldView {
   requirePhase(result.session, 'lost')
   const key = lessonKey(result.moduleId, result.lessonId)
   const record = progress.lessons[key] ?? EMPTY_LESSON_RECORD

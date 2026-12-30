@@ -8,7 +8,7 @@ import { hashString, isResumable, type Move } from '../../engine/index.ts'
 export interface SavedRun {
   /** One id for the whole run, however often it is picked up again. */
   id: string
-  /** A lesson key, or REVIEW. Each place keeps its latest run. */
+  /** A lesson key, or a reviewPlace(). Each place keeps its latest run. */
   place: string
   seed: number
   /** Step keys in order. A review needs them to find its questions again. */
@@ -20,7 +20,11 @@ export interface SavedRun {
   isLost?: boolean | undefined
 }
 
-export const REVIEW = 'review'
+const REVIEW = 'review'
+/** Every world has its own unfinished review. The default world has the place from before there were worlds. */
+export const reviewPlace = (world: { id: string; default?: true | undefined }): string => (world.default ? REVIEW : `${REVIEW}:${world.id}`)
+/** Lesson keys have a slash and no colon. */
+const isReview = ({ place }: SavedRun): boolean => place === REVIEW || place.startsWith(`${REVIEW}:`)
 const KEY = 'learn-app:runs'
 
 const runSchema = z.object({
@@ -104,7 +108,7 @@ export function readRun(place: string, now: number, counted: readonly string[]):
 /** Lessons and bosses that can go on, latest first. */
 export function readLessonRuns(now: number, counted: readonly string[]): SavedRun[] {
   return read()
-    .filter((run) => run.place !== REVIEW && !run.isLost && isOpen(run, now, counted))
+    .filter((run) => !isReview(run) && !run.isLost && isOpen(run, now, counted))
     .toSorted((a, b) => b.savedAt - a.savedAt)
 }
 

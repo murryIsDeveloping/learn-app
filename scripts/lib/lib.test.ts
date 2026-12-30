@@ -7,7 +7,7 @@ import { normaliseBase } from './base-path.ts'
 import { buildPolicy, inlineScriptHashes } from './csp-plugin.ts'
 import { buildIndex, renderIndex, renderLessons } from './content-plugin.ts'
 import { applyMutation, isTimeoutMessage, judge, mutableFile, mutationFileSchema, summarise, type TestRun } from './mutation.ts'
-import { readContent } from './read-content.ts'
+import { readContent, readWorlds } from './read-content.ts'
 
 it('normalises the base path', () => {
   expect([undefined, '', '/', 'repo', '/repo', '/repo/', 'a/b'].map(normaliseBase)).toEqual(['/', '/', '/', '/repo/', '/repo/', '/repo/', '/a/b/'])
@@ -49,9 +49,9 @@ it('npm run validate checks all, some or several modules and fails on unknown id
   const [all, one, both, unknown] = await Promise.all([
     validate(), validate('tea'), validate('tea', 'coffee'), validate('tea', 'cocoa'),
   ])
-  expect(all).toEqual({ status: 0, output: 'PASSED: 3 module(s) (coffee, espresso, tea), 9 lesson file(s), 0 error(s), 0 warning(s)\n' })
-  expect(one.output).toContain('1 module(s) (tea), 2 lesson file(s)')
-  expect(both.output).toContain('2 module(s) (tea, coffee), 7 lesson file(s)')
+  expect(all).toEqual({ status: 0, output: 'PASSED: 3 module(s) (coffee [security, by default], espresso [security, by default], tea [security, by default]), 9 lesson file(s), 0 error(s), 0 warning(s)\n' })
+  expect(one.output).toContain('1 module(s) (tea [security, by default]), 2 lesson file(s)')
+  expect(both.output).toContain('2 module(s) (tea [security, by default], coffee [security, by default]), 7 lesson file(s)')
   expect(unknown).toEqual({ status: 1, output: 'FAILED: no such module: cocoa. Found: coffee, espresso, tea\n' })
 })
 
@@ -75,6 +75,12 @@ describe('the content index', () => {
     const alike = new Map([['tea/one', 'a.json'], ['tea-time/two', 'b.json']])
     expect(renderLessons(alike, 'tea-time', '/repo')).toMatch(/^import lesson0 from ".*b\.json"\nexport default \{\n {2}"two": lesson0,\n\}$/)
     expect(renderLessons(alike, 'tea', '/repo')).not.toContain('two')
+  })
+  it('carries the worlds, and does not build without a good one', () => {
+    expect(renderIndex(buildIndex(fixtureFiles()))).toMatch(/export const worlds = \[.*"id":"security"/)
+    const world = readWorlds().find(({ text }) => text.includes('"default"'))!
+    expect(() => buildIndex(fixtureFiles(), [{ ...world, text: world.text.replace('lights', 'disco') }])).toThrow(/content\/worlds\/security\.json: scene .*npm run validate/)
+    expect(() => buildIndex(fixtureFiles(), [])).toThrow('no world is the default')
   })
   it('leaves out a broken module and keeps the others', () => {
     const files = fixtureFiles()

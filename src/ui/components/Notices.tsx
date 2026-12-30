@@ -4,7 +4,7 @@ import { localDay, type Gains } from '../../engine/index.ts'
 import { downloadText } from '../lib/download.ts'
 import { useClock } from '../lib/clock.ts'
 import { setPrefs, usePrefs } from '../lib/prefs.ts'
-import { useStore, useStoreState } from '../lib/store.ts'
+import { useStore, useStoreState, type StoreState } from '../lib/store.ts'
 import { installUpdate, putOffUpdate, useUpdates } from '../lib/updates.ts'
 
 const STATUS_TEXT: Partial<Record<LoadStatus, string>> = {
@@ -12,6 +12,13 @@ const STATUS_TEXT: Partial<Record<LoadStatus, string>> = {
   lost: 'Your saved progress could not be read, so this is a fresh start.',
   newer: 'Your progress was saved by a newer version. Update the app before playing, or new progress will not be kept.',
   unavailable: 'This browser is blocking storage. You can play, but nothing will be remembered.',
+}
+
+/** What an older copy filled in can be long out of date, so its day is named. */
+function describeStatus(status: LoadStatus, oldCopy: StoreState['oldCopy']): string | undefined {
+  if (status !== 'recovered' || !oldCopy) return STATUS_TEXT[status]
+  const day = oldCopy.savedAt === null ? '' : ` of ${new Date(oldCopy.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
+  return `Some saved progress was damaged. What could not be read comes from an older copy${day}, so some of it may be missing.`
 }
 
 export function describeGains(gains: Gains | null): string {
@@ -25,10 +32,10 @@ export function describeGains(gains: Gains | null): string {
 /** Messages about saving and updates. During a lesson only SaveWarning shows. */
 export function Notices() {
   const store = useStore()
-  const { status, corruptKey } = useStoreState()
+  const { status, corruptKey, oldCopy } = useStoreState()
   const { hasUpdate, gains, putOffOn } = useUpdates()
   const today = localDay(useClock())
-  const text = STATUS_TEXT[status]
+  const text = describeStatus(status, oldCopy)
   const damaged = corruptKey ? store.repository.readCorrupt(corruptKey) : null
   return (
     <div className="notices">

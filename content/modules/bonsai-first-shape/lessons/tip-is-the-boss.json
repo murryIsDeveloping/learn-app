@@ -1,0 +1,1554 @@
+{
+  "schemaVersion": 1,
+  "id": "tip-is-the-boss",
+  "kind": "lesson",
+  "title": "The tip is the boss",
+  "goal": "You'll be able to use one snip to decide which part of a tree grows next.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "which-bud",
+      "type": "choice",
+      "prompt": "The tip of this twig has just been cut off. Which bud takes over first?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A twig that grows straight up and ends in a flat cut. The missing tip is drawn as a dotted outline. Three buds sit on it: one right below the cut, one halfway down and one near the bottom.",
+        "height": 92,
+        "parts": [
+          {
+            "id": "tip",
+            "shape": "stem",
+            "from": [
+              50,
+              29
+            ],
+            "angle": 0,
+            "length": 25,
+            "width": [
+              6,
+              1.5
+            ],
+            "look": "ghost"
+          },
+          {
+            "id": "twig",
+            "shape": "stem",
+            "from": [
+              50,
+              90
+            ],
+            "angle": 0,
+            "length": 62,
+            "width": [
+              9,
+              6.5
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b1",
+            "shape": "leaf",
+            "from": {
+              "on": "twig",
+              "at": 0.88,
+              "side": "right"
+            },
+            "angle": 32,
+            "length": 11,
+            "width": 6.5,
+            "look": "green"
+          },
+          {
+            "id": "b2",
+            "shape": "leaf",
+            "from": {
+              "on": "twig",
+              "at": 0.52,
+              "side": "left"
+            },
+            "angle": -32,
+            "length": 11,
+            "width": 6.5,
+            "look": "green"
+          },
+          {
+            "id": "b3",
+            "shape": "leaf",
+            "from": {
+              "on": "twig",
+              "at": 0.16,
+              "side": "right"
+            },
+            "angle": 32,
+            "length": 11,
+            "width": 6.5,
+            "look": "green"
+          }
+        ],
+        "marks": [
+          {
+            "id": "high",
+            "at": {
+              "on": "b1",
+              "at": 0.6
+            },
+            "side": "right"
+          },
+          {
+            "id": "middle",
+            "at": {
+              "on": "b2",
+              "at": 0.6
+            },
+            "side": "left"
+          },
+          {
+            "id": "low",
+            "at": {
+              "on": "b3",
+              "at": 0.6
+            },
+            "side": "right"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "high",
+          "text": "The one right below the cut",
+          "correct": true
+        },
+        {
+          "id": "middle",
+          "text": "The one halfway down",
+          "correct": false
+        },
+        {
+          "id": "low",
+          "text": "The one near the bottom",
+          "correct": false
+        }
+      ],
+      "explanation": "The tip held the buds behind it back. With the tip gone, the highest bud left feels that first and becomes the new leader."
+    },
+    {
+      "id": "chemical-boss",
+      "type": "concept",
+      "title": "A tip that gives orders",
+      "body": "The growing tip makes a hormone that travels down the twig and holds the buds behind it back. Growers call it **apical dominance**: the top is the boss. Cut the tip off, and the orders stop. Buds behind it wake up, and one twig becomes two or more."
+    },
+    {
+      "id": "who-eats-first",
+      "type": "explore",
+      "title": "Who gets the strength?",
+      "body": "On most trees strength isn't shared fairly. Tap the places on this elm. Nobody has cut it for two years.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "An elm in a pot. Its top is a large dense crown. The outer ends of the branches are leafy. The inner parts of the branches are bare, and the lowest branch is short and thin with few leaves.",
+        "height": 88,
+        "parts": [
+          {
+            "id": "t",
+            "shape": "stem",
+            "from": [
+              48,
+              80
+            ],
+            "angle": 8,
+            "length": 60,
+            "width": [
+              10,
+              2.4
+            ],
+            "bend": [
+              -26,
+              28
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "low",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.28
+            },
+            "angle": -78,
+            "length": 18,
+            "width": [
+              2,
+              0.9
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "mid",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.5
+            },
+            "angle": 72,
+            "length": 30,
+            "width": [
+              4,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "hi",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.7
+            },
+            "angle": -66,
+            "length": 22,
+            "width": [
+              4,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "gl",
+            "shape": "mass",
+            "at": {
+              "on": "low",
+              "at": 1
+            },
+            "size": [
+              9,
+              5
+            ],
+            "look": "green"
+          },
+          {
+            "id": "gm",
+            "shape": "mass",
+            "at": {
+              "on": "mid",
+              "at": 1
+            },
+            "size": [
+              18,
+              12
+            ],
+            "look": "green"
+          },
+          {
+            "id": "gh",
+            "shape": "mass",
+            "at": {
+              "on": "hi",
+              "at": 1
+            },
+            "size": [
+              18,
+              11
+            ],
+            "look": "green"
+          },
+          {
+            "id": "gt",
+            "shape": "mass",
+            "at": {
+              "on": "t",
+              "at": 1
+            },
+            "size": [
+              34,
+              18
+            ],
+            "look": "green"
+          },
+          {
+            "id": "pot",
+            "shape": "box",
+            "at": [
+              48,
+              79
+            ],
+            "size": [
+              42,
+              8
+            ],
+            "foot": 0.85,
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "crown",
+            "at": {
+              "on": "t",
+              "at": 0.98
+            },
+            "side": "right"
+          },
+          {
+            "id": "ends",
+            "at": {
+              "on": "mid",
+              "at": 0.95
+            },
+            "side": "down"
+          },
+          {
+            "id": "inside",
+            "at": {
+              "on": "mid",
+              "at": 0.3
+            },
+            "side": "down"
+          },
+          {
+            "id": "weak",
+            "at": {
+              "on": "low",
+              "at": 0.8
+            },
+            "side": "down"
+          }
+        ]
+      },
+      "hotspots": [
+        {
+          "id": "crown",
+          "label": "The top",
+          "icon": "👑",
+          "detail": "First in line. Left alone, it gets thick and dense and takes the light from everyone below."
+        },
+        {
+          "id": "ends",
+          "label": "The outer ends",
+          "icon": "🌿",
+          "detail": "Second in line. The branch grows longer, and the leaves move further and further out."
+        },
+        {
+          "id": "inside",
+          "label": "The inside",
+          "icon": "🕳️",
+          "detail": "Shaded and held back. Small twigs die here first, and on many trees they are hard to get back."
+        },
+        {
+          "id": "weak",
+          "label": "The lowest branch",
+          "icon": "🥀",
+          "detail": "Last in line. In your design it should be the thickest one. On its own, that seldom happens."
+        }
+      ]
+    },
+    {
+      "id": "thin-low-branch",
+      "type": "choice",
+      "prompt": "Bram wants his lowest branch to get thicker. He has read that trimming makes trees stronger, so he trims that branch every week. A year later it is as thin as before. Why?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "He should have trimmed the top less often than the branch",
+          "correct": false,
+          "feedback": "He left the top alone. That was the other half of the problem."
+        },
+        {
+          "id": "o4",
+          "text": "Branches near the soil can't get thicker after the first year",
+          "correct": false,
+          "feedback": "They can, for as long as they grow freely."
+        },
+        {
+          "id": "o1",
+          "text": "Each trim took away the leaves that would have fed it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "He used scissors, and should have pinched with his fingers",
+          "correct": false,
+          "feedback": "The tool makes no difference to how much is left to grow."
+        }
+      ],
+      "explanation": "Trimming gives **more** twigs, not thicker ones. Wood gets thick when a branch runs long with many leaves. So: want it finer? Cut. Want it fatter? Hands off, and cut the top that competes with it."
+    },
+    {
+      "id": "feed-the-weak",
+      "type": "simulate",
+      "prompt": "The lowest branch is too thin. Make it the strongest one, and keep the top small.",
+      "intro": "A healthy elm in the growing season. Decide who gets cut, and how often.",
+      "controls": [
+        {
+          "id": "top",
+          "label": "The top",
+          "options": [
+            {
+              "id": "free",
+              "label": "Let it run"
+            },
+            {
+              "id": "cut",
+              "label": "Cut the tips"
+            }
+          ]
+        },
+        {
+          "id": "low",
+          "label": "The lowest branch",
+          "options": [
+            {
+              "id": "free",
+              "label": "Let it run"
+            },
+            {
+              "id": "cut",
+              "label": "Cut the tips"
+            }
+          ]
+        },
+        {
+          "id": "often",
+          "label": "You cut",
+          "options": [
+            {
+              "id": "flush",
+              "label": "when shoots are long"
+            },
+            {
+              "id": "daily",
+              "label": "at every tiny leaf"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "top": "free",
+            "low": "free",
+            "often": "flush"
+          },
+          "output": "You cut nothing. The top wins,\nas it always does.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is big and dense. The lowest branch is thin.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 13,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  6
+                ],
+                "look": "green"
+              },
+              {
+                "id": "up",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 14,
+                "width": [
+                  2,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "up-leaf",
+                "shape": "leaf",
+                "from": {
+                  "on": "up",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 6,
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  17,
+                  9
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  28,
+                  15
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "top": "free",
+            "low": "free",
+            "often": "daily"
+          },
+          "output": "You cut nothing. The top wins,\nas it always does.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is big and dense. The lowest branch is thin.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 13,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  6
+                ],
+                "look": "green"
+              },
+              {
+                "id": "up",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 14,
+                "width": [
+                  2,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "up-leaf",
+                "shape": "leaf",
+                "from": {
+                  "on": "up",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 6,
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  17,
+                  9
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  28,
+                  15
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "top": "free",
+            "low": "cut",
+            "often": "flush"
+          },
+          "output": "You trimmed the weakest one.\nThe top says thank you.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is big and dense. The lowest branch is thin.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 13,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  6
+                ],
+                "look": "green"
+              },
+              {
+                "id": "up",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 14,
+                "width": [
+                  2,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "up-leaf",
+                "shape": "leaf",
+                "from": {
+                  "on": "up",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 6,
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  17,
+                  9
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  28,
+                  15
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "top": "free",
+            "low": "cut",
+            "often": "daily"
+          },
+          "output": "You trimmed the weakest one.\nThe top says thank you.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is big and dense. The lowest branch is thin.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 13,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  6,
+                  3
+                ],
+                "look": "green"
+              },
+              {
+                "id": "up",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 14,
+                "width": [
+                  2,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "up-leaf",
+                "shape": "leaf",
+                "from": {
+                  "on": "up",
+                  "at": 1
+                },
+                "angle": 4,
+                "length": 6,
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  17,
+                  9
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  28,
+                  15
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "top": "cut",
+            "low": "free",
+            "often": "flush"
+          },
+          "output": "The low branch runs and gets fat.\nThe top stays in its place.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is small and tidy. The lowest branch is long and thick.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 30,
+                "width": [
+                  4.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  20,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  17,
+                  9
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "top": "cut",
+            "low": "free",
+            "often": "daily"
+          },
+          "output": "The branch gets fatter, but the top\nis starved and drops twigs.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is thin and nearly bare. The lowest branch is long and thick.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 30,
+                "width": [
+                  4.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  20,
+                  10
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  8.5,
+                  4.5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  11,
+                  6
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "top": "cut",
+            "low": "cut",
+            "often": "flush"
+          },
+          "output": "A neat, dense little tree.\nThe low branch is still thin.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is small and tidy. The lowest branch is thin.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 13,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  12,
+                  6
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  17,
+                  9
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  22,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "top": "cut",
+            "low": "cut",
+            "often": "daily"
+          },
+          "output": "Everything is shaved bare.\nThe whole tree gets weaker.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot after one season. The top is thin and nearly bare. The lowest branch is thin.",
+            "height": 88,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  48,
+                  80
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  8,
+                  2
+                ],
+                "bend": [
+                  -24,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "low",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -76,
+                "length": 13,
+                "width": [
+                  1.6,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "mid",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.58
+                },
+                "angle": 74,
+                "length": 16,
+                "width": [
+                  2.4,
+                  1
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "gl",
+                "shape": "mass",
+                "at": {
+                  "on": "low",
+                  "at": 1
+                },
+                "size": [
+                  6,
+                  3
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gm",
+                "shape": "mass",
+                "at": {
+                  "on": "mid",
+                  "at": 1
+                },
+                "size": [
+                  8.5,
+                  4.5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "gt",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 1
+                },
+                "size": [
+                  11,
+                  6
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  48,
+                  79
+                ],
+                "size": [
+                  40,
+                  8
+                ],
+                "foot": 0.85,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Two opposite treatments on one tree: hold the strong part back and let the weak part run. Treat every branch the same, and the strong stay strong. Ugly for a season, this one: the low branch will stick out like a broom handle. That is the plan."
+    },
+    {
+      "id": "snip-result",
+      "type": "match",
+      "prompt": "Match what you do to what the tree does next.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Cut the tip of one long twig",
+          "right": "Two or more shoots grow from behind the cut"
+        },
+        {
+          "id": "p2",
+          "left": "Let a thin branch grow without cutting",
+          "right": "It gets longer and thicker"
+        },
+        {
+          "id": "p3",
+          "left": "Cut every new leaf as soon as it shows",
+          "right": "The tree slowly runs out of strength"
+        },
+        {
+          "id": "p4",
+          "left": "Let the top grow for some years",
+          "right": "Low and inner twigs get weak"
+        }
+      ],
+      "explanation": "None of these is wrong on its own, apart from the constant snipping. A young tree that needs a trunk should mostly run. Clipping for fine twigs is for later, when trunk and main branches are done."
+    },
+    {
+      "id": "snip-diary",
+      "type": "spot",
+      "prompt": "Nell wants a dense crown of fine twigs on her fig. One entry worked against that. Tap it.",
+      "language": "text",
+      "code": [
+        "WEEK 1   new shoots, 2 leaves: waited",
+        "WEEK 4   7 leaves: cut back to 2",
+        "WEEK 6   white drops at cuts: ignored",
+        "WEEK 9   7 leaves again: cut back to 2",
+        "WEEK 10  one shoot looks fun: let it run",
+        "WEEK 15  most shoots: cut back to 2"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "One free shoot becomes the new boss and pulls strength out of the fine twigs. If you want to thicken a branch, that is just what you use. The white drops are latex, the normal sap of a fig. Keep it off your skin, and don't worry about the tree."
+    },
+    {
+      "id": "weak-tree",
+      "type": "choice",
+      "prompt": "Suri's elm has pale leaves and has hardly grown this year. She wants to trim all tips, \"to wake it up\". What would you tell her?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Wait. New shoots cost strength it hasn't got",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Trim hard. A shock makes a tree grow faster",
+          "correct": false,
+          "feedback": "A healthy one may answer with growth. A weak one may just give up."
+        },
+        {
+          "id": "o2",
+          "text": "Trim only the top. That is where the strength sits",
+          "correct": false,
+          "feedback": "On a healthy elm, yes. This one has no strength to move around."
+        },
+        {
+          "id": "o3",
+          "text": "Trim all tips lightly. Small cuts don't count",
+          "correct": false,
+          "feedback": "They do count, if there are few leaves to begin with."
+        }
+      ],
+      "explanation": "Every bud that wakes is paid for from the stores of the tree. Find out what is wrong first: light, water, roots. Once it grows well for some months, the scissors work again."
+    }
+  ],
+  "takeaway": "Look at a hedge: where it's clipped it is dense, where a shoot escaped it is long and thin. That's the boss at work."
+}

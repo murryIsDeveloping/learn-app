@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "id": "brothers-not-copies",
+  "kind": "lesson",
+  "title": "Brothers, not copies",
+  "goal": "You'll be able to choose between sowing and taking a cutting, and pick the best of a batch.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "red-parent",
+      "type": "choice",
+      "prompt": "Bram's neighbour owns a famous red maple with a fancy name on its label. He gives Bram a handful of its seeds. What will come up?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Copies of the famous tree, just as red",
+          "correct": false,
+          "feedback": "A seed has two parents and its own mix of genes."
+        },
+        {
+          "id": "o3",
+          "text": "Copies, if he raises them the same way",
+          "correct": false,
+          "feedback": "Care shapes a tree, but it can't clone one."
+        },
+        {
+          "id": "o4",
+          "text": "Plain wild trees, with nothing from the parent",
+          "correct": false,
+          "feedback": "They do inherit from it. They just don't repeat it."
+        },
+        {
+          "id": "o1",
+          "text": "Maples that all differ a little, maybe some of them red",
+          "correct": true
+        }
+      ],
+      "explanation": "Every seedling is a new individual. A named variety is one single tree, copied by cuttings or by grafting, which means joining a piece of it onto other roots. Its seeds have some of its looks, in a new mix, and nobody can put that name on them."
+    },
+    {
+      "id": "two-ways",
+      "type": "concept",
+      "title": "Two ways to get a tree",
+      "body": "A **cutting** is a piece of a tree that grows its own roots. Same genes, same tree, second address. A **seed** is a new roll of the dice. Neither is better. It depends on whether you want a copy or a surprise.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Cutting",
+          "tone": "info",
+          "lines": [
+            "Same genes as the parent",
+            "You know what you get",
+            "Not every tree roots easily"
+          ]
+        },
+        "right": {
+          "title": "Seed",
+          "tone": "info",
+          "lines": [
+            "New genes every time",
+            "You get a surprise",
+            "Sow many, keep the best"
+          ]
+        }
+      }
+    },
+    {
+      "id": "copy-or-new",
+      "type": "swipe",
+      "prompt": "Is this young tree a copy of its parent, or a new individual?",
+      "leftLabel": "A copy",
+      "rightLabel": "A new individual",
+      "cards": [
+        {
+          "id": "r1",
+          "text": "A seedling under an old maple",
+          "side": "right"
+        },
+        {
+          "id": "r3",
+          "text": "Two seedlings from one pod",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "A fig twig that grew roots in a pot",
+          "side": "left"
+        },
+        {
+          "id": "l3",
+          "text": "A branch that rooted while still on the tree",
+          "side": "left"
+        },
+        {
+          "id": "r2",
+          "text": "A sprout from a prize bonsai's seed",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "One of twelve cuttings from the same elm",
+          "side": "left"
+        }
+      ],
+      "explanation": "It doesn't matter how famous the parent is or how close by the seed fell. It came from a seed, so it is someone new. A branch that roots on the tree is as much a copy as a cutting is."
+    },
+    {
+      "id": "keep-one",
+      "type": "choice",
+      "prompt": "Four elm seedlings had the same light and water all year. Nell wants a sturdy bonsai trunk and has room for one. Which one should she keep?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Tree  Height  Stem    Leaves",
+          "A     14 cm   thin    pale",
+          "B      9 cm   thick   deep green",
+          "C      4 cm   thin    green",
+          "D      8 cm   medium  yellow spots"
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Tree B",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Tree C",
+          "correct": false,
+          "feedback": "Small now is no head start for a bonsai. It is only weak."
+        },
+        {
+          "id": "o2",
+          "text": "Tree A",
+          "correct": false,
+          "feedback": "The tallest, but it put everything into height, and its leaves are pale."
+        },
+        {
+          "id": "o4",
+          "text": "Tree D",
+          "correct": false,
+          "feedback": "Unusual, yes. But yellow spots on a weak plant may be a problem, not a pattern."
+        }
+      ],
+      "explanation": "All four had the same life, so the difference is in the tree. B has the thick stem and healthy leaves you can build on. The others don't have to go in the bin: practice trees and gifts are welcome."
+    },
+    {
+      "id": "how-many",
+      "type": "simulate",
+      "prompt": "End up with three strong, different trees that fit on one shelf.",
+      "intro": "An imaginary packet: about six in ten seeds come up, and some seedlings are weak.",
+      "controls": [
+        {
+          "id": "sow",
+          "label": "You sow",
+          "options": [
+            {
+              "id": "five",
+              "label": "5 seeds"
+            },
+            {
+              "id": "thirty",
+              "label": "30 seeds"
+            },
+            {
+              "id": "lots",
+              "label": "400 seeds"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "You keep",
+          "options": [
+            {
+              "id": "first",
+              "label": "the first three to sprout"
+            },
+            {
+              "id": "best",
+              "label": "the three strongest after a year"
+            },
+            {
+              "id": "all",
+              "label": "every single one"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "sow": "five",
+            "keep": "first"
+          },
+          "output": "The first three are\nthe only three.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 3
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 1,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "five",
+            "keep": "best"
+          },
+          "output": "Only three came up,\nso there was nothing to choose.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 3
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 1,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "five",
+            "keep": "all"
+          },
+          "output": "You keep all three.\nTwo of them are weak.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 3
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 1,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "thirty",
+            "keep": "first"
+          },
+          "output": "Quick to sprout is not the\nsame as strong. One is.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 18
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 1,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "thirty",
+            "keep": "best"
+          },
+          "output": "Eighteen brothers, one year,\nthree clear winners.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 18
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 3,
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "sow": "thirty",
+            "keep": "all"
+          },
+          "output": "Four are strong. But eighteen pots\ndon't fit on one shelf.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 18
+              },
+              {
+                "label": "Pots to care for",
+                "value": 18,
+                "tone": "bad"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 4,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "lots",
+            "keep": "first"
+          },
+          "output": "Three quick ones, out of 240\nsqueezed into one tray.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 240
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 0,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "lots",
+            "keep": "best"
+          },
+          "output": "So crowded for a year that\nnone of them got strong.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 240
+              },
+              {
+                "label": "Pots to care for",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 0,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sow": "lots",
+            "keep": "all"
+          },
+          "output": "240 seedlings. One shelf.\nThey smother each other.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Came up",
+                "value": 240
+              },
+              {
+                "label": "Pots to care for",
+                "value": 240,
+                "tone": "bad"
+              },
+              {
+                "label": "Strong ones among them",
+                "value": 0,
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Sow more than you need, but no more than you can give space and light. Then let time do the choosing. The first to sprout is only the first to sprout."
+    },
+    {
+      "id": "what-varies",
+      "type": "multi",
+      "prompt": "Bram sows twenty seeds from one Japanese maple and treats them all the same. In what can the seedlings still differ?",
+      "options": [
+        {
+          "id": "n2",
+          "text": "Whether they came with seed leaves",
+          "correct": false
+        },
+        {
+          "id": "y1",
+          "text": "Shape of the leaves",
+          "correct": true
+        },
+        {
+          "id": "n1",
+          "text": "Which species they are",
+          "correct": false
+        },
+        {
+          "id": "y3",
+          "text": "How strongly they grow",
+          "correct": true
+        },
+        {
+          "id": "y2",
+          "text": "Colour of the leaves",
+          "correct": true
+        }
+      ],
+      "explanation": "They are all Japanese maples, and they all start with seed leaves. Within that there is plenty of room for surprises. That is why growers who want something special sow by the tray."
+    },
+    {
+      "id": "friends-fig",
+      "type": "choice",
+      "prompt": "Suri loves a friend's fig because its leaves are unusually small. She wants exactly that. What should she ask for?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A twig from it, to root as a cutting",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The name, to buy seeds of the same species",
+          "correct": false,
+          "feedback": "Same species, different tree. The small leaves may be special to this one."
+        },
+        {
+          "id": "o4",
+          "text": "A photo, to prune another fig to match",
+          "correct": false,
+          "feedback": "You can copy a shape with scissors, but not the genes."
+        },
+        {
+          "id": "o2",
+          "text": "A few ripe figs, to sow the seeds",
+          "correct": false,
+          "feedback": "You get its children. Their leaves are up to chance."
+        }
+      ],
+      "explanation": "You want a copy, so take a piece. Figs are among the trees that root easily this way. Fig sap irritates skin, and with sunlight it can even burn it: wear gloves, wash it off, and keep it out of your eyes. And ask first."
+    }
+  ],
+  "takeaway": "Look at two seedlings of the same tree side by side and find three differences. One of them will be yours to choose."
+}

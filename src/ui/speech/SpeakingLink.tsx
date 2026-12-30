@@ -1,6 +1,7 @@
 import { catalog } from '../../content/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import { toHash } from '../lib/router.ts'
+import { useHere } from '../lib/world.ts'
 import { TRIAL } from './trial/trial.ts'
 
 /** Everyone whose voices are in the app, each named once. */
@@ -9,10 +10,11 @@ export const voiceCredits = (credits: readonly (string | undefined)[]): string =
 
 /** For the settings: the way to "Try speaking", and the credit that the voices need. */
 export function SpeakingLink() {
+  const here = useHere()
   return (
     <section className="speaking-link" aria-labelledby="speaking-title">
       <h2 id="speaking-title" className="section-title">Speaking</h2>
-      <a className="row-link" href={toHash({ screen: 'speaking' })}>
+      <a className="row-link" href={toHash(here({ screen: 'speaking' }))}>
         <Icon name="mic" /><span><strong>Try speaking</strong><small>Test sound and microphone, no XP</small></span><Icon name="forward" />
       </a>
       <p>Voices: {voiceCredits([TRIAL.audioCredit, ...catalog.modules.map((module) => module.audioCredit)])}</p>

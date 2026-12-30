@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 1,
+  "id": "seed-shop-boss",
+  "kind": "boss",
+  "title": "Boss: the Tangle opens a seed shop",
+  "goal": "You'll be able to work out why a sowing failed and what can still be saved.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "false-advert",
+      "type": "spot",
+      "prompt": "The Tangle runs a seed shop. **Two** claims in this advert can't be true. Tap them.",
+      "language": "text",
+      "code": [
+        "RAINBOW MAPLE BONSAI SEEDS, 20 pcs",
+        "Species: Acer palmatum",
+        "Picked from our prize-winning tree",
+        "Every seedling an exact copy of it",
+        "Give them a cold, damp spell first",
+        "Will stay under 20 cm without cutting",
+        "Some seeds may not come up"
+      ],
+      "targets": [
+        4,
+        6
+      ],
+      "explanation": "Seeds make brothers, not copies, and no maple seed can promise to stay tiny. The rest can be true. A prize-winning parent is possible, it just doesn't hand down the prize. And \"some may not come up\" is the most honest line here."
+    },
+    {
+      "id": "four-failures",
+      "type": "match",
+      "prompt": "Four sowings, and not one sprout. Match each to what went wrong.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Maple seeds: straight into a warm, damp tray",
+          "right": "The signal never came"
+        },
+        {
+          "id": "p2",
+          "left": "Fig seeds: under 3 cm of mix",
+          "right": "Out of food on the way up"
+        },
+        {
+          "id": "p3",
+          "left": "Acorns: stored for a winter by the heater",
+          "right": "Dead before they were sown"
+        },
+        {
+          "id": "p4",
+          "left": "Wattle seeds: ripe, rock-hard, sown untreated",
+          "right": "Water never got in"
+        }
+      ],
+      "explanation": "Maple and wattle are the tricky pair, because both seeds are alive and waiting. The maple can drink but has not had its winter. The wattle can't even drink. Both can still be rescued. The acorns can't."
+    },
+    {
+      "id": "warm-tray",
+      "type": "choice",
+      "prompt": "Eight weeks ago Nell sowed maple seeds in a warm, damp tray. Nothing. She digs one up: it is plump, firm and pale inside. What gives the others the best chance?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "A lamp right above the tray, day and night",
+          "correct": false,
+          "feedback": "Light won't replace the winter they missed."
+        },
+        {
+          "id": "o2",
+          "text": "A few more weeks in the same warm tray",
+          "correct": false,
+          "feedback": "She could wait a long time. They are waiting for something else."
+        },
+        {
+          "id": "o3",
+          "text": "A quick bath in water from the kettle",
+          "correct": false,
+          "feedback": "It is plump, so water already got in. The coat is not the problem."
+        },
+        {
+          "id": "o1",
+          "text": "A few months in the fridge, still damp",
+          "correct": true
+        }
+      ],
+      "explanation": "Plump and firm means that it took up water and has not rotted. So this seed is not dead. It is unconvinced. Give it the winter it is counting on, then warmth."
+    },
+    {
+      "id": "wake-the-wattle",
+      "type": "simulate",
+      "prompt": "Get these wattle seeds up and growing.",
+      "intro": "They are ripe, dry and hard as little stones, a kind that takes a hot soak well. Choose a treatment and a depth.",
+      "controls": [
+        {
+          "id": "treat",
+          "label": "First",
+          "options": [
+            {
+              "id": "none",
+              "label": "nothing"
+            },
+            {
+              "id": "hot",
+              "label": "a hot soak, left to cool"
+            },
+            {
+              "id": "fridge",
+              "label": "three damp months in the fridge"
+            }
+          ]
+        },
+        {
+          "id": "depth",
+          "label": "Then sow",
+          "options": [
+            {
+              "id": "top",
+              "label": "on top of the mix"
+            },
+            {
+              "id": "thin",
+              "label": "as deep as they are thick"
+            },
+            {
+              "id": "deep",
+              "label": "ten times as deep"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "treat": "none",
+            "depth": "top"
+          },
+          "output": "Still hard. They could lie there\nfor a very long time.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "Dries out between waterings",
+                "tone": "bad"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Closed. No water gets in",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "none",
+            "depth": "thin"
+          },
+          "output": "Still hard. They could lie there\nfor a very long time.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "Damp, and near the light",
+                "tone": "good"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Closed. No water gets in",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "none",
+            "depth": "deep"
+          },
+          "output": "Still hard. They could lie there\nfor a very long time.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "A long way up",
+                "tone": "bad"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Closed. No water gets in",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "hot",
+            "depth": "top"
+          },
+          "output": "They swelled up, then dried out\non the surface.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "Dries out between waterings",
+                "tone": "bad"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Open. The seed swells",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "hot",
+            "depth": "thin"
+          },
+          "output": "A row of small green hooks.\nGood morning.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "Damp, and near the light",
+                "tone": "good"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Open. The seed swells",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "treat": "hot",
+            "depth": "deep"
+          },
+          "output": "They woke up in the dark, and\nran out of food on the way.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "A long way up",
+                "tone": "bad"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Open. The seed swells",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "fridge",
+            "depth": "top"
+          },
+          "output": "Three months later: cold stones.\nThat was the key for another lock.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "Dries out between waterings",
+                "tone": "bad"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Cold and wet, still closed",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "fridge",
+            "depth": "thin"
+          },
+          "output": "Three months later: cold stones.\nThat was the key for another lock.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "Damp, and near the light",
+                "tone": "good"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Cold and wet, still closed",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "treat": "fridge",
+            "depth": "deep"
+          },
+          "output": "Three months later: cold stones.\nThat was the key for another lock.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Where it lies",
+                "icon": "🟫",
+                "detail": "A long way up",
+                "tone": "bad"
+              },
+              {
+                "label": "Seed coat",
+                "icon": "🧥",
+                "detail": "Cold and wet, still closed",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A treatment opens one lock. Cold says \"winter is over\" to a seed that can already drink, and it does little for a coat that lets no water in. Then depth decides if the sprout reaches the light."
+    },
+    {
+      "id": "how-many-to-sow",
+      "type": "choice",
+      "prompt": "Bram tested ten old pine seeds, and two came up. He has fifty left and would like ten trees. How many should he sow?",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Tested",
+            "value": 10
+          },
+          {
+            "label": "Came up",
+            "value": 2
+          }
+        ],
+        "caption": "Result of the test"
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "All fifty",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "None, a packet this weak is finished",
+          "correct": false,
+          "feedback": "One in five is alive. You only need more of them."
+        },
+        {
+          "id": "o3",
+          "text": "Twenty, to have some to spare",
+          "correct": false,
+          "feedback": "That would be about four trees."
+        },
+        {
+          "id": "o2",
+          "text": "Ten, one for each tree",
+          "correct": false,
+          "feedback": "At two in ten, that makes about two trees."
+        }
+      ],
+      "explanation": "Two in ten means one in five, so ten trees take about fifty seeds. Spread them out, though. Fifty seeds in one small pot is how you meet damping off."
+    },
+    {
+      "id": "can-it-promise",
+      "type": "swipe",
+      "prompt": "A seed packet says \"Japanese maple, Acer palmatum\". Which of these can it know, and which can it not?",
+      "leftLabel": "It can know",
+      "rightLabel": "It can't know",
+      "cards": [
+        {
+          "id": "r3",
+          "text": "Stays small enough for a desk",
+          "side": "right"
+        },
+        {
+          "id": "r2",
+          "text": "All twenty will come up",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "The seedlings will vary",
+          "side": "left"
+        },
+        {
+          "id": "l3",
+          "text": "Left uncut, this becomes a full-size tree",
+          "side": "left"
+        },
+        {
+          "id": "l1",
+          "text": "These seeds need a cold spell",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "Your tree will have dark red leaves",
+          "side": "right"
+        }
+      ],
+      "explanation": "The species tells you about the alarm clock, the climate and the final size. It can't tell you about the one individual in your pot. That part is between the seed and you."
+    },
+    {
+      "id": "order-abroad",
+      "type": "order",
+      "prompt": "Suri finds a rare tree in a seed shop in another country. She wants to buy without breaking any rules. Put the steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Find out the exact botanical name"
+        },
+        {
+          "id": "i2",
+          "text": "Look up her country's import rules for that species"
+        },
+        {
+          "id": "i3",
+          "text": "Ask the shop if it can meet those rules"
+        },
+        {
+          "id": "i4",
+          "text": "Order and pay"
+        }
+      ],
+      "explanation": "Rules differ by country and by species, so you need the name first. \"Ships worldwide\" only means that they will post it. What your border does with it is your problem. Check your own country's rules before every order."
+    },
+    {
+      "id": "two-in-a-bag",
+      "type": "scenario",
+      "prompt": "One bag, two kinds of seed, and only half came up. Save the rest.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Nell kept maple and wattle seeds together in a damp bag in the fridge, for three months. Then she sowed them all. The maples are up, the wattles are not.",
+          "choices": [
+            {
+              "text": "Put the whole tray back in the fridge.",
+              "next": "frozen",
+              "quality": "bad",
+              "feedback": "The maples just believed that spring had come."
+            },
+            {
+              "text": "Give the tray a good, deep watering.",
+              "next": "soggy",
+              "quality": "bad",
+              "feedback": "The seedlings stand in a bog, and the wattles still can't drink."
+            },
+            {
+              "text": "Dig up a wattle seed and look at it.",
+              "next": "stone",
+              "quality": "good",
+              "feedback": "Still hard, still small. It never took up water."
+            }
+          ]
+        },
+        {
+          "id": "stone",
+          "text": "The wattle seeds are like pebbles. The maple seedlings stand right next to them. What now?",
+          "choices": [
+            {
+              "text": "Pour hot water over the tray. It works on wattles.",
+              "next": "cooked",
+              "quality": "bad",
+              "feedback": "It does. And on seedlings it works as well, but differently."
+            },
+            {
+              "text": "Pick out the wattles and rub them with sandpaper.",
+              "next": "both",
+              "quality": "good",
+              "feedback": "Only the stubborn ones get the treatment."
+            },
+            {
+              "text": "Leave them. They will come when they are ready.",
+              "next": "later",
+              "quality": "ok",
+              "feedback": "Some might, in a year or five. That is their natural plan."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "both",
+          "title": "Two kinds, one spring",
+          "text": "The wattles join in a little later. Same tray, different keys.",
+          "success": true
+        },
+        {
+          "id": "frozen",
+          "title": "Winter, again",
+          "text": "The maple seedlings did not find that funny.",
+          "success": false
+        },
+        {
+          "id": "soggy",
+          "title": "A bog",
+          "text": "Now there is a new problem, and you know its name: damping off.",
+          "success": false
+        },
+        {
+          "id": "cooked",
+          "title": "Maple soup",
+          "text": "The right treatment, for the wrong half of the tray.",
+          "success": false
+        },
+        {
+          "id": "later",
+          "title": "A very long wait",
+          "text": "Not wrong. But you will have forgotten what is in that tray.",
+          "success": false
+        }
+      ],
+      "explanation": "The cold worked, but only on the seeds that speak cold. When half a sowing comes up, don't repeat the treatment. Ask what the other half is waiting for, and treat only those."
+    }
+  ],
+  "takeaway": "If nothing comes up, ask four questions: right alarm clock, right depth, alive when sown, damp the whole time?",
+  "mission": {
+    "title": "Find a mother tree",
+    "brief": "Every bonsai starts with some tree dropping seeds. Find one near you, and find out what it would take to wake them.",
+    "minutes": 25,
+    "steps": [
+      "Look in your own garden, or ask a friend if you may look in theirs.",
+      "Find a tree or shrub with seeds, pods or cones. None there now? Take one that had them.",
+      "Find out its botanical name, with a plant app or by asking someone who knows.",
+      "Look up what its seed waits for: cold, a cracked coat, smoke, or nothing."
+    ],
+    "done": "A photo of the tree, and one sentence: what it is called and what wakes its seed.",
+    "caution": "Ask first, and take nothing from parks or wild places. Don't eat anything you find. If you do collect seeds, check whether the plant is a weed where you live."
+  }
+}

@@ -29,9 +29,18 @@ describe('rich text', () => {
 describe('routes', () => {
   it.each<Route>([
     { screen: 'home' }, { screen: 'module', moduleId: 'm' }, { screen: 'lesson', moduleId: 'm', lessonId: 'l' },
-    { screen: 'lesson', moduleId: 'm', lessonId: 'l', resume: true }, { screen: 'review' }, { screen: 'review', resume: true }, { screen: 'missions' }, { screen: 'side-quests' }, { screen: 'profile' }, { screen: 'glossary' }, { screen: 'settings' },
+    { screen: 'lesson', moduleId: 'm', lessonId: 'l', resume: true }, { screen: 'review' }, { screen: 'review', resume: true }, { screen: 'showcase' }, { screen: 'missions' }, { screen: 'side-quests' }, { screen: 'profile' }, { screen: 'glossary' }, { screen: 'settings' },
   ])('round trip %j', (route) => expect(parseRoute(toHash(route))).toEqual(route))
-  it.each(['', '#', '#/nope', '#/module', '#/play/m'])('%j goes home', (hash) => expect(parseRoute(hash)).toEqual({ screen: 'home' }))
+  it.each<[string, Route]>([
+    ['#/world/bonsai', { screen: 'home', worldId: 'bonsai' }],
+    ['#/world/bonsai/review/continue', { screen: 'review', worldId: 'bonsai', resume: true }],
+    ['#/world/bonsai/side-quests', { screen: 'side-quests', worldId: 'bonsai' }],
+  ])('%s names a world', (hash, route) => {
+    expect(parseRoute(hash)).toEqual(route)
+    expect(toHash(route)).toBe(hash)
+  })
+  it.each(['#/world/bonsai/', '#/world/bonsai/nope', '#/world/bonsai/module'])('%s is the home of that world', (hash) => expect(parseRoute(hash)).toEqual({ screen: 'home', worldId: 'bonsai' }))
+  it.each(['#/world', '#/world/', '', '#', '#/nope', '#/module', '#/play/m'])('%j goes home', (hash) => expect(parseRoute(hash)).toEqual({ screen: 'home' }))
 })
 
 describe('code colours', () => {
@@ -91,11 +100,14 @@ describe('what to play next', () => {
 
 it('drops a repeated boss label', () => {
   expect(shortTitle('Boss: The Mimic')).toBe('The Mimic')
+  expect(shortTitle('Boss: moving day')).toBe('Moving day')
   expect(shortTitle('Bossy boots')).toBe('Bossy boots')
 })
 
 it('survives broken preferences', () => {
   const defaults = parsePrefs(null)
   for (const text of ['{', '7', '{"theme":"pink","welcomed":"yes"}']) expect(parsePrefs(text)).toEqual(defaults)
-  expect(parsePrefs('{"theme":"dark","welcomed":true}')).toMatchObject({ theme: 'dark', welcomed: true })
+  expect(parsePrefs('{"lastModules":{"a":"m","b":5},"lastModuleId":"m"}')).toEqual({ ...defaults, lastModules: { a: 'm' }, lastModuleId: 'm' })
+  for (const lastModules of ['["m"]', '"m"', 'null']) expect(parsePrefs(`{"lastModules":${lastModules},"welcomed":true}`)).toEqual({ ...defaults, welcomed: true })
+  for (const theme of ['dark', 'light']) expect(parsePrefs(JSON.stringify({ theme, welcomed: true }))).toMatchObject({ theme, welcomed: true })
 })

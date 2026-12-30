@@ -52,6 +52,20 @@ function readModule(directory: string, folder: string): ModuleFiles {
   return files
 }
 
+/** Next to the modules. Content without its own worlds, such as test content, uses the real ones. */
+export function worldsDirectory(modulesDirectory: string = contentDirectory()): string {
+  const own = join(modulesDirectory, '..', 'worlds')
+  return existsSync(own) ? own : join(REPO_ROOT, 'content', 'worlds')
+}
+
+export function readWorlds(modulesDirectory?: string): ContentFile[] {
+  const directory = worldsDirectory(modulesDirectory)
+  return readdirSync(directory)
+    .filter((name) => name.endsWith('.json') && !isIgnored(name))
+    .toSorted()
+    .map((name) => readContentFile(join(directory, name), name))
+}
+
 /** Reads every module folder, in name order. */
 export function readContent(directory: string = contentDirectory()): ModuleFiles[] {
   if (!existsSync(directory)) return []

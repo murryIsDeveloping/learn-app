@@ -1,8 +1,9 @@
 /** Badges are data: a number to look at and a target to reach. */
 import type { Module } from '../content/schema.ts'
 import { buildPath, moduleProgress } from './path.ts'
-import { isCompleted, type LessonRecord, type Progress } from './progress.ts'
+import { isCompleted, type LessonRecord } from './progress.ts'
 import { levelForXp } from './scoring.ts'
+import type { WorldView } from './worlds.ts'
 
 export interface Badge {
   id: string
@@ -11,11 +12,11 @@ export interface Badge {
   icon: string
   target: number
   /** How far the learner is. May be more than the target. */
-  measure: (progress: Progress, modules: readonly Module[]) => number
+  measure: (progress: WorldView, modules: readonly Module[]) => number
 }
 
 export function countCompleted(
-  progress: Pick<Progress, 'lessons'>,
+  progress: Pick<WorldView, 'lessons'>,
   modules: readonly Pick<Module, 'id' | 'units'>[],
   kind: 'any' | 'boss',
 ): number {
@@ -25,9 +26,10 @@ export function countCompleted(
     .filter((node) => node.status === 'completed' && (kind === 'any' || node.kind === kind)).length
 }
 
-export function countModulesTried(records: Readonly<Record<string, LessonRecord>>): number {
-  const tried = Object.entries(records).filter(([, record]) => isCompleted(record))
-  return new Set(tried.map(([key]) => key.split('/')[0])).size
+/** Of these modules, how many have a finished lesson. */
+export function countModulesTried(records: Readonly<Record<string, LessonRecord>>, modules: readonly Pick<Module, 'id'>[]): number {
+  const finished = Object.keys(records).filter((key) => isCompleted(records[key]))
+  return modules.filter(({ id }) => finished.some((key) => key.startsWith(`${id}/`))).length
 }
 
 const completed: Badge['measure'] = (progress, modules) => countCompleted(progress, modules, 'any')
@@ -49,7 +51,7 @@ export const BADGES: readonly Badge[] = [
   { id: 'memory-keeper', title: 'Memory Keeper', description: 'Finish 10 reviews', icon: '🧠', target: 10, measure: (p) => p.totals.reviews },
   { id: 'quest-master', title: 'Quest Master', description: 'Finish all daily quests on 5 days', icon: '🗺️', target: 5, measure: (p) => p.totals.questDays },
   { id: 'level-10', title: 'Double Digits', description: 'Reach level 10', icon: '🚀', target: 10, measure: (p) => levelForXp(p.xp) },
-  { id: 'curious-mind', title: 'Curious Mind', description: 'Finish a lesson in 3 different modules', icon: '🧭', target: 3, measure: (p) => countModulesTried(p.lessons) },
+  { id: 'curious-mind', title: 'Curious Mind', description: 'Finish a lesson in 3 different modules', icon: '🧭', target: 3, measure: (p, modules) => countModulesTried(p.lessons, modules) },
 ]
 
 /** Every module gets a badge without any code. */
@@ -69,7 +71,7 @@ export function allBadges(modules: readonly Module[]): Badge[] {
 }
 
 /** Badges that are deserved but not recorded yet. A badge is never taken away. */
-export function newlyEarned(progress: Progress, modules: readonly Module[]): Badge[] {
+export function newlyEarned(progress: WorldView, modules: readonly Module[]): Badge[] {
   return allBadges(modules).filter(
     (badge) =>
       !Object.hasOwn(progress.badges, badge.id) && badge.measure(progress, modules) >= badge.target,

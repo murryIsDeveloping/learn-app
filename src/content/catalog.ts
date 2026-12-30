@@ -10,7 +10,9 @@ import {
   type LessonKind,
   type Mission,
   type Module,
+  type World,
 } from './schema.ts'
+import { findDefaultWorld, groupByWorld, type WorldContent } from './worlds.ts'
 
 /** What screens can show without loading the lesson. */
 export interface LessonSummary {
@@ -43,6 +45,10 @@ export interface Catalog {
   /** Sorted by `order`. */
   modules: readonly Module[]
   getModule(moduleId: string): Module | undefined
+  /** Sorted by `order`, each with its modules. */
+  worlds: readonly WorldContent[]
+  /** For a module that is not in the content, the default world. */
+  worldOf(moduleId: string): WorldContent
   getSummary(moduleId: string, lessonId: string): LessonSummary | undefined
   /** Rejects when the lesson does not exist or cannot be loaded. Loads the phrases it plays too. */
   loadLesson(moduleId: string, lessonId: string): Promise<Lesson>
@@ -66,11 +72,14 @@ export function summariseLesson(lesson: Lesson): LessonSummary {
   }
 }
 
-export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLoaders, phraseLoaders: PhraseLoaders = {}): Catalog {
+export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLoaders, worldList: readonly World[], phraseLoaders: PhraseLoaders = {}): Catalog {
   const byId = new Map(entries.map((entry) => [entry.module.id, entry]))
   const modules = entries
     .map((entry) => entry.module)
     .toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+  const worlds = groupByWorld(worldList, modules)
+  const defaultWorld = worlds.find(({ world }) => world === findDefaultWorld(worldList))
+  if (!defaultWorld) throw new Error('No world is the default. Run "npm run validate"')
   const knownSteps = new Set(
     entries.flatMap(({ module, lessons }) =>
       Object.values(lessons).flatMap((lesson) =>
@@ -105,6 +114,8 @@ export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLo
   return {
     modules,
     getModule: (moduleId) => byId.get(moduleId)?.module,
+    worlds,
+    worldOf: (moduleId) => worlds.find((content) => content.modules.some(({ id }) => id === moduleId)) ?? defaultWorld,
     getSummary: (moduleId, lessonId) => byId.get(moduleId)?.lessons[lessonId],
     loadLesson,
     getPhrase: (moduleId, phraseId) => phrases.get(moduleId)?.get(phraseId),

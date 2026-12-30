@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { catalog, type Mission } from '../../content/index.ts'
+import type { Mission } from '../../content/index.ts'
 import {
   completeMission,
   isMissionDone,
@@ -10,7 +10,7 @@ import {
 } from '../../engine/index.ts'
 import { readClock } from '../lib/clock.ts'
 import { cue } from '../lib/feel.ts'
-import { useProgress, useStore } from '../lib/store.ts'
+import { useChangeWorld, useWorld } from '../lib/world.ts'
 import { announce } from './Announcer.tsx'
 import { Icon } from './Icon.tsx'
 import { RichText } from './RichText.tsx'
@@ -37,21 +37,21 @@ export function MissionCard({
   /** Small text above the title, such as where it comes from. */
   label: string
 }) {
-  const store = useStore()
-  const progress = useProgress()
+  const { modules, progress } = useWorld()
+  const change = useChangeWorld()
   const [news, setNews] = useState('')
   const isDone = isMissionDone(progress, missionKey)
   const isRewarded = progress.missions[missionKey] !== undefined
 
   const toggle = () => {
     if (isDone) {
-      store.update((before) => ({ progress: reopenMission(before, missionKey) }))
+      change((before) => ({ progress: reopenMission(before, missionKey) }))
       cue('tap')
       announce('Back on your list.')
       return
     }
     const clock = readClock()
-    const { rewards } = store.update((before) => completeMission(before, missionKey, catalog.modules, clock))
+    const { rewards } = change((before) => completeMission(before, missionKey, modules, clock))
     const text = rewards ? describeRewards(rewards) : ''
     cue(rewards ? 'lamp' : 'tap')
     setNews(text)

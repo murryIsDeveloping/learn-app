@@ -4,8 +4,9 @@ import type { Clock } from './dates.ts'
 import { EMPTY_DAY } from './daily.ts'
 import { awardGain, type GainRewards } from './finish.ts'
 import { lessonKey, type LessonKey } from './keys.ts'
-import { isCompleted, type Progress } from './progress.ts'
+import { isCompleted } from './progress.ts'
 import { XP } from './scoring.ts'
+import type { WorldView } from './worlds.ts'
 
 export interface UnlockedMission {
   key: LessonKey
@@ -19,12 +20,12 @@ export interface MissionRewards extends GainRewards {
   xp: number
 }
 
-export function isMissionDone(progress: Pick<Progress, 'missions'>, key: LessonKey): boolean {
+export function isMissionDone(progress: Pick<WorldView, 'missions'>, key: LessonKey): boolean {
   return (progress.missions[key]?.doneAt ?? null) !== null
 }
 
 /** Done missions, also those that are no longer in the content. */
-export function countMissionsDone(progress: Pick<Progress, 'missions'>): number {
+export function countMissionsDone(progress: Pick<WorldView, 'missions'>): number {
   return Object.keys(progress.missions).filter((key) => isMissionDone(progress, key)).length
 }
 
@@ -35,7 +36,7 @@ export function countMissionsDone(progress: Pick<Progress, 'missions'>): number 
 export function unlockedMissions(
   modules: readonly Module[],
   missionOf: (moduleId: string, lessonId: string) => Mission | undefined,
-  progress: Pick<Progress, 'lessons' | 'missions'>,
+  progress: Pick<WorldView, 'lessons' | 'missions'>,
 ): UnlockedMission[] {
   const finishedAt = (key: LessonKey) => progress.lessons[key]?.firstCompletedAt ?? 0
   return modules
@@ -57,11 +58,11 @@ export function unlockedMissions(
  * it was unticked since. The streak is left alone, because only lessons and reviews count for it.
  */
 export function completeMission(
-  progress: Progress,
+  progress: WorldView,
   key: LessonKey,
   modules: readonly Module[],
   clock: Clock,
-): { progress: Progress; rewards: MissionRewards | null } {
+): { progress: WorldView; rewards: MissionRewards | null } {
   if (!isCompleted(progress.lessons[key]) || isMissionDone(progress, key)) return { progress, rewards: null }
   const wasRewarded = progress.missions[key] !== undefined
   const ticked = { ...progress, missions: { ...progress.missions, [key]: { doneAt: clock.now } } }
@@ -71,7 +72,7 @@ export function completeMission(
 }
 
 /** Keeps the record, which is what stops the XP from being given twice. */
-export function reopenMission(progress: Progress, key: LessonKey): Progress {
+export function reopenMission(progress: WorldView, key: LessonKey): WorldView {
   if (!isMissionDone(progress, key)) return progress
   return { ...progress, missions: { ...progress.missions, [key]: { doneAt: null } } }
 }

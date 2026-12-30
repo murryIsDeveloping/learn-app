@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "id": "sunburn-for-beginners",
+  "kind": "lesson",
+  "title": "Sunburn for beginners",
+  "goal": "You'll be able to move an indoor plant outside without burning it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "first-saturday",
+      "type": "choice",
+      "prompt": "Nell's fig seedlings grew up under a lamp and look superb. On a clear summer Saturday she gives them their first afternoon in full sun, as a treat. What will she probably find?",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Full summer sun",
+            "value": 5
+          },
+          {
+            "label": "A good LED lamp",
+            "value": 10
+          },
+          {
+            "label": "Shop light tubes",
+            "value": 22
+          }
+        ],
+        "unit": "h",
+        "caption": "Hours to collect one day's light. Fewer means stronger"
+      },
+      "options": [
+        {
+          "id": "o4",
+          "text": "A few limp leaves that recover overnight",
+          "correct": false,
+          "feedback": "That is thirst. Sunburnt patches don't recover."
+        },
+        {
+          "id": "o1",
+          "text": "Pale, papery patches on the leaves",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Darker leaves, after so much good light",
+          "correct": false,
+          "feedback": "That can come with time, but not in one afternoon."
+        },
+        {
+          "id": "o3",
+          "text": "No change, since figs love the sun",
+          "correct": false,
+          "feedback": "Figs do. These leaves have never met it."
+        }
+      ],
+      "explanation": "That is **sunscald**, the plant version of falling asleep on the beach. The species loves sun, but these particular leaves were made for a lamp. It is a question of what they are used to."
+    },
+    {
+      "id": "made-for-here",
+      "type": "concept",
+      "title": "A leaf fits the place it was born",
+      "body": "A leaf that grew in weak light is built for weak light. Give it more in **small steps** and it can adjust a bit. The new leaves do it better, because they grow in the new light. Getting plants used to it is called **hardening off**.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Lamp",
+            "icon": "💡"
+          },
+          {
+            "id": "n2",
+            "label": "Full shade",
+            "icon": "⛱️"
+          },
+          {
+            "id": "n3",
+            "label": "Early sun",
+            "icon": "🌅"
+          },
+          {
+            "id": "n4",
+            "label": "Its own spot",
+            "icon": "🌳",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "first",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "then",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "at last",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "small-steps",
+      "type": "order",
+      "prompt": "Bram moves a tray of seedlings outside for good, after the last frost. Put his steps in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Two or three hours in full shade, on a mild day"
+        },
+        {
+          "id": "i2",
+          "text": "Longer each day, with a first bit of early sun"
+        },
+        {
+          "id": "i3",
+          "text": "Ten to twelve hours a day, with more sun"
+        },
+        {
+          "id": "i4",
+          "text": "Outside day and night for a couple of days"
+        },
+        {
+          "id": "i5",
+          "text": "Into their final place"
+        }
+      ],
+      "explanation": "Hours and sun go up together, a little each day. The nights come late, because a night adds cold and wind with nobody watching. Guides say 7 to 14 days. In fierce summer sun, take longer."
+    },
+    {
+      "id": "plan-the-move",
+      "type": "simulate",
+      "prompt": "Get these seedlings used to life outside, with no burnt leaves.",
+      "intro": "They have only ever known a lamp. The weather app offers you some choices.",
+      "controls": [
+        {
+          "id": "start",
+          "label": "Day one",
+          "options": [
+            {
+              "id": "noon",
+              "label": "Midday sun, clear sky"
+            },
+            {
+              "id": "shade",
+              "label": "Full shade, mild and cloudy"
+            },
+            {
+              "id": "heat",
+              "label": "Full shade, in a heatwave"
+            }
+          ]
+        },
+        {
+          "id": "pace",
+          "label": "After that",
+          "options": [
+            {
+              "id": "jump",
+              "label": "Full sun from day two"
+            },
+            {
+              "id": "steps",
+              "label": "A little more each day"
+            },
+            {
+              "id": "never",
+              "label": "Full shade for ever"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "start": "noon",
+            "pace": "jump"
+          },
+          "output": "Burnt on day one.\nAnd day two was worse.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Pale patches",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Few, the plant is busy surviving",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "noon",
+            "pace": "steps"
+          },
+          "output": "A careful plan that\nbegan one day too late.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Pale patches",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Late, after the setback",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "noon",
+            "pace": "never"
+          },
+          "output": "The shade is kind.\nThe scars stay.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Pale patches",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Still made for shade",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "shade",
+            "pace": "jump"
+          },
+          "output": "One nice day in the shade.\nThen a sunburn.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Burnt on day two",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Few, the plant is busy surviving",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "shade",
+            "pace": "steps"
+          },
+          "output": "Two dull weeks.\nNo drama, no burnt leaves.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Fine",
+                "tone": "good"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Made for the sun",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "start": "shade",
+            "pace": "never"
+          },
+          "output": "Not burnt. But one sunny day\nwould still catch them out.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Fine",
+                "tone": "good"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Still made for shade",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "heat",
+            "pace": "jump"
+          },
+          "output": "Hot air, then hot sun.\nCrisp by the evening.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Limp in the hot air",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Few, the plant is busy surviving",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "heat",
+            "pace": "steps"
+          },
+          "output": "The shade was right, the week\nwas wrong. They wilted.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Limp in the hot air",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Late, after the setback",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "start": "heat",
+            "pace": "never"
+          },
+          "output": "Shade can't cool the air.\nThey wilted, and learnt little.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The leaves from indoors",
+                "icon": "🍃",
+                "detail": "Limp in the hot air",
+                "tone": "bad"
+              },
+              {
+                "label": "The new leaves",
+                "icon": "🌱",
+                "detail": "Still made for shade",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Shade first, small steps after. But shade for ever is too careful: the plant never learns. And a heatwave spoils the best plan, because these guides expect mild days. If the worst heat is on, waiting is part of the plan."
+    },
+    {
+      "id": "day-four",
+      "type": "scenario",
+      "prompt": "Day four outside. Get the tray through a setback.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Nell's maple seedlings had their first early sun yesterday. Today the edges of some leaves are crisp. The soil is still moist. What does she do?",
+          "choices": [
+            {
+              "text": "Carry on. They have to get used to it.",
+              "next": "burnt",
+              "quality": "bad",
+              "feedback": "They would, in smaller steps. These were too big."
+            },
+            {
+              "text": "Feed them, so they recover faster.",
+              "next": "fed",
+              "quality": "bad",
+              "feedback": "Guides say no food before or during hardening off."
+            },
+            {
+              "text": "Go back to full shade, and repeat an earlier day.",
+              "next": "calm",
+              "quality": "good",
+              "feedback": "One step back. The plan is still a plan."
+            }
+          ]
+        },
+        {
+          "id": "calm",
+          "text": "Three calm days later there are no new marks. The old edges are still brown. The forecast says a heatwave from tomorrow.",
+          "choices": [
+            {
+              "text": "Move on to more sun before the heat arrives.",
+              "next": "burnt",
+              "quality": "bad",
+              "feedback": "It arrives tomorrow. So would the next setback."
+            },
+            {
+              "text": "Wait for the brown edges to turn green.",
+              "next": "stuck",
+              "quality": "ok",
+              "feedback": "Then you will wait for ever. Look at the new leaves instead."
+            },
+            {
+              "text": "Stay in the shade until the worst heat is over.",
+              "next": "good",
+              "quality": "good",
+              "feedback": "Nobody gives out prizes for speed."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good",
+          "title": "Late, and in good health",
+          "text": "It took three weeks, not two. By autumn nobody will know.",
+          "success": true
+        },
+        {
+          "id": "burnt",
+          "title": "Toast",
+          "text": "More leaves lost, and back to the start.",
+          "success": false
+        },
+        {
+          "id": "fed",
+          "title": "Dinner at the wrong time",
+          "text": "Soft new growth, just when it needed tough leaves.",
+          "success": false
+        },
+        {
+          "id": "stuck",
+          "title": "Still in the shade",
+          "text": "Brown edges never heal. The plant was ready a week ago.",
+          "success": false
+        }
+      ],
+      "explanation": "New damage means one step back, not the end. Old damage tells you nothing about today. Whenever the calendar and the weather disagree, listen to the weather."
+    },
+    {
+      "id": "forward-or-hold",
+      "type": "swipe",
+      "prompt": "A tray of seedlings is halfway through its move outside. Does this mean take the next step, or hold back?",
+      "leftLabel": "Next step",
+      "rightLabel": "Hold back",
+      "cards": [
+        {
+          "id": "l1",
+          "text": "Three days without any new marks",
+          "side": "left"
+        },
+        {
+          "id": "r4",
+          "text": "They hang limp by ten in the morning",
+          "side": "right"
+        },
+        {
+          "id": "l3",
+          "text": "The leaves are firm, and new ones are opening",
+          "side": "left"
+        },
+        {
+          "id": "r3",
+          "text": "A hot, dry wind is on its way",
+          "side": "right"
+        },
+        {
+          "id": "r2",
+          "text": "Tonight there may be frost",
+          "side": "right"
+        },
+        {
+          "id": "r1",
+          "text": "Crisp edges that weren't there yesterday",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "A cloudy, mild day with hardly any wind",
+          "side": "left"
+        }
+      ],
+      "explanation": "Hardening off is a talk with the plant, not a countdown. Wind counts as much as sun: it dries leaves faster than new roots can drink. And limp in the *morning* means trouble. Check the soil first."
+    },
+    {
+      "id": "day-one-check",
+      "type": "multi",
+      "prompt": "Suri takes her seedlings outside for the very first time tomorrow. What belongs on her list?",
+      "options": [
+        {
+          "id": "y3",
+          "text": "A check of the soil in the morning and later on",
+          "correct": true
+        },
+        {
+          "id": "y2",
+          "text": "Shelter from the wind",
+          "correct": true
+        },
+        {
+          "id": "n1",
+          "text": "A weak feed tonight, so that they settle in well",
+          "correct": false
+        },
+        {
+          "id": "y1",
+          "text": "A spot in full shade",
+          "correct": true
+        },
+        {
+          "id": "n2",
+          "text": "Half an hour of noon sun, then back to the shade",
+          "correct": false
+        }
+      ],
+      "explanation": "Outside, small pots dry much faster than under a lamp, so once a day may not be enough. Even weak food makes soft growth, the opposite of what they need now. And the first sun should be early sun, some days from now. Noon comes last."
+    }
+  ],
+  "takeaway": "Before a plant moves outside, plan two weeks, not one afternoon. The first stop is always full shade, out of the wind.",
+  "mission": {
+    "title": "Map your light",
+    "brief": "Every outdoor spot has its own sun. An hour of looking now saves a tree later.",
+    "minutes": 15,
+    "steps": [
+      "Pick one outdoor spot: a balcony, a windowsill, a corner of a garden.",
+      "Look at it around 8, at midday and around 4 on the same day. Note sun or shade, and wind.",
+      "Put a hand on the wall beside it in the afternoon. Is it hot?",
+      "Draw a small sketch. Mark one place for a tree that likes soft morning sun, and one for a tree that wants all of it."
+    ],
+    "done": "A sketch with three times, sun or shade for each, and two marked places.",
+    "caution": "Only look. Your seedlings stay where they are. And watch the shadows, never the sun itself."
+  }
+}

@@ -1,14 +1,15 @@
 import { BOSS_SHIELDS, sessionProgress, type Session } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
-import { Snuffer, type SnufferMood } from '../components/Mascot.tsx'
+import type { SnufferMood } from '../components/Mascot.tsx'
+import { useScene } from '../lib/world.ts'
 import { taunt } from './quips.ts'
 
-/** Below this share of its strength the Snuffer loses its nerve. */
+/** Below this share of its strength the rival loses its nerve. */
 const DESPERATE_BELOW = 0.35
 
 export type BossMood = Exclude<SnufferMood, 'won'>
 
-/** How the Snuffer feels about it. `correct` is null while a question is open. */
+/** How the rival feels about it. `correct` is null while a question is open. */
 export function bossMood(session: Session, correct: boolean | null): BossMood {
   const left = 1 - sessionProgress(session)
   if (correct === false) return 'gloat'
@@ -19,6 +20,7 @@ export function bossMood(session: Session, correct: boolean | null): BossMood {
 
 /** The fight at a glance. It only shows what the session already knows. */
 export function BossBanner({ name, session, correct, seed }: { name: string; session: Session; correct: boolean | null; seed: number }) {
+  const { Rival, lines } = useScene()
   const shields = session.shields ?? 0
   const left = 1 - sessionProgress(session)
   const mood = bossMood(session, correct)
@@ -27,7 +29,7 @@ export function BossBanner({ name, session, correct, seed }: { name: string; ses
     <div className={`boss-banner is-${mood}`}>
       <div className="boss-figure">
         {/* A new key restarts the reaction, also for two hits in a row. */}
-        <Snuffer key={`${mood}-${seed}`} mood={mood} size={76} />
+        <Rival key={`${mood}-${seed}`} mood={mood} size={76} />
         {(mood === 'hit' || mood === 'beaten') && <span key={seed} className="boss-impact" aria-hidden="true" />}
       </div>
       <div className="boss-health">
@@ -36,7 +38,7 @@ export function BossBanner({ name, session, correct, seed }: { name: string; ses
           <span className="boss-health-lost" style={width} />
           <span className="boss-health-left" style={width} />
         </div>
-        <p className="boss-taunt">{taunt(mood === 'smug' ? 'start' : mood, seed)}</p>
+        <p className="boss-taunt">{taunt(lines, mood === 'smug' ? 'start' : mood, seed)}</p>
       </div>
       <div className="boss-shields">
         <div className="shields" role="img" aria-label={`${shields} of ${BOSS_SHIELDS} shields left`}>

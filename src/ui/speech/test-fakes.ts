@@ -59,10 +59,10 @@ export class FakeRecorder {
   }
 }
 
-/** Loudness of the fake microphone, 0 to 1. */
-export const room = { loudness: 0.5 }
+/** Loudness of the fake microphone, 0 to 1, and whether the browser lets us measure it. */
+export const room = { loudness: 0.5, state: 'running' }
 class FakeAudioContext {
-  state = 'running'
+  state = room.state
   resume = async () => {}
   close = async () => {}
   createAnalyser = () => ({ fftSize: 0, getFloatTimeDomainData: (samples: Float32Array) => samples.fill(-room.loudness) })
@@ -113,6 +113,7 @@ export function installFakes() {
   FakeAudio.failWith = null
   FakeRecorder.size = 2000
   room.loudness = 0.5
+  room.state = 'running'
   mic.tracks = []
   mic.requests = []
   mic.answer = async () => mic.open()

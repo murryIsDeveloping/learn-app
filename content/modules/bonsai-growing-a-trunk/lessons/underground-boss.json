@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "id": "underground-boss",
+  "kind": "boss",
+  "title": "Something is wrong below",
+  "goal": "Prove that you can read a tree from the roots up, and choose the right moment to act.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "diary",
+      "type": "spot",
+      "prompt": "The Tangle has a sick elm. \"It must be thirsty,\" says the owner, and shows you her diary. Tap the line that proves it is not.",
+      "explanation": "Hanging leaves mean that no water arrives up there. If the soil is wet, the water is there and the roots are not doing their job. Thirsty soil is dry. One old yellow leaf is normal and proves nothing.",
+      "language": "text",
+      "code": [
+        "Mon  Leaves hang. Watered it",
+        "Tue  Leaves hang. Soil dark and wet",
+        "Wed  One old leaf yellow",
+        "Thu  Watered twice, to be kind",
+        "Fri  Leaves hang. Moved to the shade"
+      ],
+      "targets": [
+        2
+      ]
+    },
+    {
+      "id": "slide-out",
+      "type": "multi",
+      "prompt": "An elm hangs its leaves although its soil has been wet for a week. You slide it out of the pot. What would fit the idea that it is drowning?",
+      "explanation": "Drowned roots go brown, soft and smelly. Pale, firm tips would be good news. A dusty core would mean the opposite trouble: water runs past and never gets in. You only know once you look.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Roots that are brown and soft",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Pale, firm root tips all around",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A sour, rotten smell",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A dry, dusty core in the middle",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Black, slimy bits that come off in your hand",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "not-guilty",
+      "type": "choice",
+      "prompt": "You inspect the pot of a drowning tree. One of these things has nothing to do with the problem. Which one?",
+      "explanation": "Fine soil makes a high wet floor, pressing it squeezes out the last air, and a full saucer stops it from draining. The glaze only makes the pot prettier: water leaves through the hole. A shallow pot makes all of this worse, because there is less height above the wet floor.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "   shiny glaze outside",
+          " |......................|",
+          " |  fine garden soil    |",
+          " |  fine garden soil    |",
+          " |  pressed down hard   |",
+          " +------ one hole ------+",
+          " \\____ full saucer ____/"
+        ],
+        "caption": "The pot, cut open"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Fine garden soil, filled right up to the rim",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Soil pressed down hard with a fist",
+          "correct": false,
+          "feedback": "Fine soil has little air. Pressed soil has even less."
+        },
+        {
+          "id": "c",
+          "text": "A shiny glaze on the outside of the pot",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A saucer that is never emptied",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "drying-lab",
+      "type": "simulate",
+      "prompt": "Save a drowning elm in midsummer: get air back into the soil without losing the leaves.",
+      "explanation": "Drying out a drowned tree is a slow job. Shade lowers what the leaves ask for, moving air dries the soil, and your finger says when it is time for water. No water at all is panic, not medicine.",
+      "intro": "The saucer is gone. The tree is in full leaf, so its roots must not be cut now. You choose the water and the place.",
+      "controls": [
+        {
+          "id": "water",
+          "label": "When do you water?",
+          "options": [
+            {
+              "id": "daily",
+              "label": "Every morning"
+            },
+            {
+              "id": "check",
+              "label": "When the top begins to dry"
+            },
+            {
+              "id": "never",
+              "label": "Not at all for three weeks"
+            }
+          ]
+        },
+        {
+          "id": "place",
+          "label": "Where does it stand?",
+          "options": [
+            {
+              "id": "wall",
+              "label": "By a hot, sunny wall"
+            },
+            {
+              "id": "shade",
+              "label": "In airy, bright shade"
+            },
+            {
+              "id": "shed",
+              "label": "In the dark shed"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "water": "daily",
+            "place": "wall"
+          },
+          "output": "The soil never gets a break.\nThe roots go on rotting.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 95,
+                "tone": "bad"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 15,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "daily",
+            "place": "shade"
+          },
+          "output": "The soil never gets a break.\nThe roots go on rotting.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 95,
+                "tone": "bad"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 35,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "daily",
+            "place": "shed"
+          },
+          "output": "The soil never gets a break.\nThe roots go on rotting.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 95,
+                "tone": "bad"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 15,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "check",
+            "place": "wall"
+          },
+          "output": "The soil dries nicely. So do the leaves.\nSick roots can't supply a tree in the hot sun.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 40,
+                "tone": "good"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 20,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "check",
+            "place": "shade"
+          },
+          "output": "The soil breathes again.\nThe leaves that are left stand up.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 45,
+                "tone": "good"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 75,
+                "tone": "good"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "water": "check",
+            "place": "shed"
+          },
+          "output": "Cool, but dark and still.\nThe soil dries very slowly, and the leaves starve.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 75,
+                "tone": "warn"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 30,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "never",
+            "place": "wall"
+          },
+          "output": "First too wet, now bone dry.\nThe few good roots dry up as well.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 2,
+                "tone": "bad"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 5,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "never",
+            "place": "shade"
+          },
+          "output": "First too wet, now bone dry.\nThe few good roots dry up as well.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 8,
+                "tone": "bad"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 20,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "never",
+            "place": "shed"
+          },
+          "output": "Dark and forgotten.\nNo light, no water, no leaves.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Water in the soil",
+                "value": 8,
+                "tone": "bad"
+              },
+              {
+                "label": "Leaves still alive",
+                "value": 5,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "After three weeks. A sketch, not a measurement"
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "recovery-plan",
+      "type": "order",
+      "prompt": "It is midsummer. A maple stands in a full saucer, in fine garden soil. Its leaves hang, but a good part of its roots is firm. Put the rescue plan in order.",
+      "explanation": "Stop the harm now and do the big work at the signal. It is tempting to change the soil right away. If nearly all roots were mush, you might have to risk that. With enough firm roots, patience has the better odds.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "Throw away the saucer, move it into the shade"
+        },
+        {
+          "id": "s2",
+          "text": "Water only when the top of the soil dries"
+        },
+        {
+          "id": "s3",
+          "text": "Wait until the bare tree shows fat buds"
+        },
+        {
+          "id": "s4",
+          "text": "Comb and trim the roots, use an airy mix"
+        },
+        {
+          "id": "s5",
+          "text": "After that root work, no plant food for a month"
+        }
+      ]
+    },
+    {
+      "id": "the-fig-next-door",
+      "type": "choice",
+      "prompt": "Next to the sick elm stands a fig. It is early summer and the nights are warm. Its leaves are fine, roots circle the pot, and it needs water twice a day. What do you do?",
+      "explanation": "For a fig, warm nights are the signal, so this is the moment. Drinking a pot dry twice a day means it is full of roots. One size up, fresh airy mix, then a few quiet weeks in the shade.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wait for the end of winter, as you would for the elm",
+          "correct": false,
+          "feedback": "Right rule, wrong tree. In winter a fig can't repair cut roots."
+        },
+        {
+          "id": "b",
+          "text": "Trim the roots now and go up one pot size",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Plant it in the biggest tub, so you water less",
+          "correct": false,
+          "feedback": "Less often, yes. Because the soil would stay wet and airless."
+        },
+        {
+          "id": "d",
+          "text": "Leave it: circling roots mean that it is happy",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "act-or-wait",
+      "type": "swipe",
+      "prompt": "You walk along the bench with scissors and a watering can. Would you do this today, or wait?",
+      "explanation": "You can fix the water, or move a growing tree up a pot without touching its roots. Cutting roots needs the tree's signal. Feeding needs roots that can eat.",
+      "leftLabel": "Wait",
+      "rightLabel": "Do it today",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Empty a full saucer under a maple",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Trim the roots of a maple in full leaf",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Trim the roots of a bare maple with fat buds",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Feed an elm that was repotted yesterday",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Trim the roots of a fig in a frosty week",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Move a packed maple up a pot, roots uncut, in summer",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "last-patient",
+      "type": "choice",
+      "prompt": "One more tree. Its leaves hang. The owner says: \"I water it every day!\" You touch the soil: damp at the edge. You slide it out: a solid ball of firm, pale roots, dusty dry in the middle. What now?",
+      "explanation": "Same leaves, opposite trouble. The ball is so packed that water runs down the side and out. A dip of about fifteen minutes reaches the core, then let it drain. Firm and pale means healthy. Brown and soft would have meant drowning. Always look before you treat.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "What you hear",
+          "tone": "neutral",
+          "lines": [
+            "\"I water it every day!\"",
+            "\"The leaves hang.\""
+          ]
+        },
+        "right": {
+          "title": "What you find",
+          "tone": "neutral",
+          "lines": [
+            "Edge: damp",
+            "Core: dusty dry",
+            "Roots: pale and firm"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop watering until the edge is dry as well",
+          "correct": false,
+          "feedback": "You recognised the hanging leaves, but these roots are firm and thirsty."
+        },
+        {
+          "id": "b",
+          "text": "Trim off everything that is firm and pale",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Dip the pot in water until the core is wet. Plan a bigger pot",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Give it a strong feed, because the roots look healthy",
+          "correct": false,
+          "feedback": "Feed on dry roots can burn them. Water comes first."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Hanging leaves are a question, not an answer. Touch the soil, look at the roots, and only then pick up the can."
+}

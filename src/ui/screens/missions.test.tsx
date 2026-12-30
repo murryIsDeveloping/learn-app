@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { Mission, Module } from '../../content/schema.ts'
-import { EMPTY_PROGRESS, type Progress } from '../../engine/index.ts'
+import { EMPTY_PROGRESS, totalXp, type Progress } from '../../engine/index.ts'
 import { createProgressRepository, PROGRESS_KEY, type KeyValueStore } from '../../storage/index.ts'
 import { createProgressStore, StoreContext } from '../lib/store.ts'
 import { all, button, render, tap } from '../test-tools.tsx'
@@ -11,12 +11,15 @@ import { MissionsScreen } from './MissionsScreen.tsx'
 
 vi.mock('../../content/index.ts', async (original) => {
   const module = { id: 'm', title: 'Spanish', color: 'teal', units: [{ id: 'u', title: 'U', lessons: ['cafe', 'bar'], boss: 'boss' }] } as unknown as Module
+  const content = { world: { id: 'security', scene: 'lights', default: true }, modules: [module] }
   const mission = (title: string): Mission => ({ title, brief: 'Why', minutes: 5, steps: ['Order **one**', 'Pay'], done: 'You drank it', caution: 'It is hot' })
   const missions: Record<string, Mission> = { cafe: mission('Order a coffee'), bar: mission('Order a beer') }
   return {
     ...(await original<object>()),
     catalog: {
       modules: [module],
+      worlds: [content],
+      worldOf: () => content,
       getModule: () => module,
       getSummary: (_: string, id: string) => ({ id, kind: 'lesson', title: id, minutes: 2, mission: missions[id] }),
       hasStep: () => true,
@@ -52,7 +55,7 @@ it('ticks a mission off in place, saves it, and lists it as done next time', () 
   const store = open('missions', START)
   expect(lists()).toEqual([['To do', ['Order a beer', 'Order a coffee']]])
   inCard(0, /I did it, \+15 XP/)
-  expect(store.getState().progress).toMatchObject({ xp: 15, missions: { 'm/bar': { doneAt: expect.any(Number) }, 'gone/lesson': { doneAt: 1 } } })
+  expect(store.getState().progress).toMatchObject({ worlds: { security: { xp: 15 } }, missions: { 'm/bar': { doneAt: expect.any(Number) }, 'gone/lesson': { doneAt: 1 } } })
   // It must not jump away under the learner's thumb.
   expect(lists()).toEqual([['To do', ['Order a beer', 'Order a coffee']]])
   expect(all('.mission')[0]?.textContent).toContain('+15 XP.')
@@ -61,7 +64,7 @@ it('ticks a mission off in place, saves it, and lists it as done next time', () 
   tap('Not done after all')
   expect(document.body.textContent).not.toContain('+15 XP.')
   inCard(1, /^I did it$/)
-  expect(later.getState().progress.xp).toBe(15)
+  expect(totalXp(later.getState().progress)).toBe(15)
 })
 
 it('gives the XP once when two tabs tick the same mission', () => {
@@ -71,9 +74,9 @@ it('gives the XP once when two tabs tick the same mission', () => {
   inCard(0, /I did it/)
   document.body.replaceChildren(...page)
   inCard(0, /I did it/)
-  expect(second.getState().progress.xp).toBe(15)
-  expect(first.getState().progress).toMatchObject({ xp: 15, missions: { 'm/bar': { doneAt: expect.any(Number) } } })
-  expect(JSON.parse(data.get(PROGRESS_KEY) ?? '')).toMatchObject({ progress: { xp: 15 } })
+  expect(totalXp(second.getState().progress)).toBe(15)
+  expect(first.getState().progress).toMatchObject({ worlds: { security: { xp: 15 } }, missions: { 'm/bar': { doneAt: expect.any(Number) } } })
+  expect(JSON.parse(data.get(PROGRESS_KEY) ?? '')).toMatchObject({ progress: { worlds: { security: { xp: 15 } } } })
 })
 
 it('has a way in from home once there is one', () => {

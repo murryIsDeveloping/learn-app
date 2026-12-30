@@ -1,0 +1,250 @@
+/*
+ * The tree scene. Two parts that can be used apart: a palette (colours only) and the scene (shapes and
+ * drawings). Put both classes on <html>, or on a card of the chooser.
+ */
+.palette-grove {
+  --bg: light-dark(#dbe6d8, #0f1f18);
+  --surface: light-dark(#fbfdf7, #1b3227);
+  --surface-2: light-dark(#eaf1e5, #26432f);
+  --line: light-dark(#bdcfbb, #34543f);
+  --edge: light-dark(#64806b, #729c82);
+  --ink: light-dark(#15281d, #f1f6e6);
+  --ink-2: light-dark(#42604c, #b5cdb7);
+  --lamp: #a9d84a;
+  --lamp-deep: light-dark(#6d9e22, #8bbf35);
+  --on-lamp: #182608;
+  --lamp-text: light-dark(#3b6410, #c5ee76);
+  --glow: light-dark(rgb(109 158 34 / 0.3), rgb(169 216 74 / 0.3));
+  /* These take their value where they are written, so every palette has to write them again. */
+  --mod: var(--lamp-deep);
+  --mod-ink: var(--lamp-text);
+  --takeaway: light-dark(#dff0b4, #d5eb9f);
+  --on-takeaway: #1a2a0a;
+}
+.scene-tree { --radius: 10px 22px 10px 22px; --corner: 12px 34px 12px 34px; --card-corner: 12px 40px 12px 40px; }
+
+/* --- For every scene other than the lights -------------------------------- */
+:is(.scene-tree, .scene-journey) .star.is-lit path { fill: #ffc640; stroke: #e89a12; }
+:is(.scene-tree, .scene-journey) .bitten { -webkit-mask: none; mask: none; }
+:is(.scene-tree, .scene-journey) .module-head, :is(.scene-tree, .scene-journey) .hero { border-radius: var(--corner); }
+:is(.scene-tree, .scene-journey) .takeaway { border-radius: var(--corner); background: var(--takeaway); color: var(--on-takeaway); }
+:is(.scene-tree, .scene-journey) .takeaway h2 { padding-right: 0; }
+
+.guide, .rival { display: block; flex: none; overflow: visible; }
+.guide-eye, .guide-mouth { fill: #1b1838; }
+.guide-mouth { stroke: #1b1838; stroke-width: 2.4; stroke-linejoin: round; }
+.guide-line { fill: none; stroke: #1b1838; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.guide-cheek { fill: #f6a78e; }
+.guide-tongue { fill: none; stroke: #f0766e; stroke-width: 3.4; stroke-linecap: round; }
+.guide-zzz { fill: none; stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.rival-body { transform-origin: 100px 168px; }
+.rival-eye { fill: #ffe9a8; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.rival-pupil { fill: #1b1838; }
+.rival-mouth { fill: none; stroke: #ffe9a8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.rival-mouth.is-open { fill: #1b1838; }
+.rival-smile { fill: none; stroke: #1b1838; stroke-width: 4.2; stroke-linecap: round; }
+.rival-sweat { fill: #8ccbff; stroke: #1b1838; stroke-width: 2; }
+.feedback-top .guide { margin-top: -30px; }
+.complete-scene > .guide { margin-left: -12px; }
+.boss-intro-scene .guide { margin-top: -14px; }
+
+/* A picture with a guide in front. It fills the width it is given. */
+.stage { position: relative; height: 262px; overflow: hidden; border-bottom: 3px solid #1b1838; }
+.stage.is-card { height: 172px; }
+.stage.is-finish { height: 330px; }
+.stage > .scene-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage > .guide { position: absolute; right: 6px; bottom: 0; }
+/* With a stage, the picture is the hero and the text goes under it. */
+.hero:has(.stage) { padding: 0; background: var(--surface); color: var(--ink); --mod-ink: var(--lamp-text); }
+.hero:has(.stage) .hero-text { padding: 16px 20px 22px; }
+.stage.is-card > .guide { right: 18px; bottom: -4px; }
+
+/* The title and the stars share one block beside the node, so neither lies on the line. */
+:is(.scene-tree, .scene-journey) .node-title .stars { position: static; display: flex; width: fit-content; margin-top: 3px; filter: none; }
+:is(.scene-tree, .scene-journey) .node.is-right .node-title .stars { margin-left: auto; }
+:is(.scene-tree, .scene-journey) .node.is-boss .node-title .stars { margin-inline: auto; }
+:is(.scene-tree, .scene-journey) .trail.is-list .node .node-title .stars { margin-left: 0; }
+:is(.scene-tree, .scene-journey) .node.is-boss .node-title { top: 66px; }
+:is(.scene-tree, .scene-journey) .node button { background: none; }
+:is(.scene-tree, .scene-journey) .unit + .unit { margin-top: 56px; }
+.unit-sign .unit-done { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--good); font-weight: 700; font-size: 0.9375rem; }
+
+/* --- Koke ------------------------------------------------------------------ */
+.koke-skin { fill: #9cc268; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.koke-skin.is-light { fill: #b7d980; }
+.koke-shell { fill: #b9713f; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.koke-rim { fill: #eec27e; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.koke-plates { fill: none; stroke: #7c4630; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+.koke-stem { fill: none; stroke: #6ba534; stroke-width: 4; stroke-linecap: round; }
+.koke-leaves { fill: #a9d84a; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.koke-shine { fill: none; stroke: #dcf0ae; stroke-width: 4.4; stroke-linecap: round; }
+.koke-blade { fill: #c9d0e4; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.koke-blade.is-light { fill: #e6ebf7; }
+.koke-ring { fill: none; stroke: #e0553c; stroke-width: 4; }
+.koke-ring-outline { fill: none; stroke: #1b1838; stroke-width: 9; }
+.koke-head, .koke-sprout { transition: transform 0.4s var(--ease); }
+.koke-sprout { transform-origin: 118px 24px; }
+.koke:is(.is-sleep, .is-sad) .koke-head { transform: translateY(5px); }
+.koke:is(.is-sad, .is-oops) .koke-sprout { transform: rotate(38deg); }
+.koke.is-sleep .koke-sprout { transform: rotate(22deg); }
+.koke.is-cheer .koke-sprout { transform: scale(1.25); }
+
+/* --- The Tangle ------------------------------------------------------------- */
+.tangle-trunk { fill: #8a5a45; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.tangle-pot { fill: #c9683f; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.tangle-pot.is-rim { fill: #e58d5c; }
+.tangle.is-beaten .tangle-pot { fill: #2f62c4; }
+.tangle.is-beaten .tangle-pot.is-rim { fill: #6d9bf0; }
+.tangle-crack { fill: none; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.tangle-shoots { fill: none; stroke: #7d9a3a; stroke-width: 3; stroke-linecap: round; }
+.tangle-shoots.is-outline { stroke: #1b1838; stroke-width: 7; }
+.tangle-shoot-leaves, .tangle-cuttings { fill: #c3cf52; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.tangle-leaves { fill: #4f7436; stroke: #1b1838; stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.tangle-shine { fill: #93a83f; }
+.tangle.is-desperate .tangle-leaves { fill: #6d7f3c; }
+.tangle.is-beaten .tangle-leaves { fill: #6cbf52; }
+.tangle.is-beaten .tangle-shine { fill: #a9e07c; }
+
+/* --- The bonsai -------------------------------------------------------------- */
+.bonsai, .leaf-node { display: block; overflow: visible; flex: none; }
+.bonsai.in-spring, .leaf-node.in-spring { --leaf-0: #4f9142; --leaf-1: #78bd4c; --leaf-2: #a5dd62; --leaf-shine: #d6f59a; --leaf-edge: #2f6a35; }
+.bonsai.in-summer, .leaf-node.in-summer { --leaf-0: #256b47; --leaf-1: #3b9156; --leaf-2: #62b765; --leaf-shine: #a3de8c; --leaf-edge: #17492f; }
+.bonsai.in-autumn, .leaf-node.in-autumn { --leaf-0: #a63a2c; --leaf-1: #dd6430; --leaf-2: #f2963c; --leaf-shine: #ffd071; --leaf-edge: #6e2326; }
+.bonsai.in-winter, .leaf-node.in-winter { --leaf-0: #7c4a35; --leaf-1: #a4653e; --leaf-2: #c58550; --leaf-shine: #e7b57c; --leaf-edge: #4c2b28; }
+.bonsai { --bark: #8a5a45; --bark-dark: #64392f; --bark-light: #b98263; }
+.bonsai.is-young { --bark: #7fae4e; --bark-dark: #558238; }
+.bonsai.is-dry .bonsai-plant { filter: saturate(0.74); }
+.bonsai.is-resting .bonsai-plant { filter: saturate(0.6); }
+.bonsai-shadow { fill: #0b1510; opacity: 0.2; }
+.sprig-outlines { fill: #1b1838; stroke: #1b1838; stroke-width: 5; stroke-linejoin: round; }
+/* The line under the fill, so that only the outer half of it shows. */
+.sprig { fill: var(--leaf-1); stroke: var(--leaf-edge); stroke-width: 2.6; stroke-linejoin: round; paint-order: stroke; }
+.sprig.is-tone-0 { fill: var(--leaf-0); }
+.sprig.is-tone-2 { fill: var(--leaf-2); }
+.sprig-shine { fill: var(--leaf-shine); stroke: none; opacity: 0.8; }
+.sprig.is-fresh { --leaf-shine: #ffc640; fill: #fff3a6; stroke: #e89a12; stroke-width: 4.4; }
+.sprig-rays { fill: none; stroke: #ffc640; stroke-width: 3; stroke-linecap: round; }
+.twigs { fill: none; stroke: #1b1838; stroke-width: 3; stroke-linecap: round; }
+.in-winter .twigs { stroke: #5a3430; stroke-width: 2; }
+.buds { fill: #e88b6b; stroke: #5a3430; stroke-width: 1; }
+.snow { fill: #fbfdff; stroke: #1b1838; stroke-width: 4.4; stroke-linejoin: round; paint-order: stroke; }
+.trunk { fill: var(--bark); stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.trunk-shade { fill: var(--bark-dark); opacity: 0.75; }
+.trunk-grain { fill: none; stroke: var(--bark-light); stroke-width: 2.4; stroke-linecap: round; }
+.limb-wood { fill: var(--bark); stroke: #1b1838; stroke-width: 4.4; stroke-linejoin: round; paint-order: stroke; }
+.limb.is-behind .limb-wood { fill: var(--bark-dark); }
+.wire { fill: none; stroke: #f0a24a; stroke-width: 2.2; stroke-linecap: round; }
+.wire-outline { fill: none; stroke: #1b1838; stroke-width: 4.2; stroke-linecap: round; }
+.seed-leaves { fill: #9bd45a; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+
+.pot { --pot: #c9683f; --pot-dark: #9f4a30; --pot-light: #e58d5c; }
+.pot.is-tray { --pot: #8a5647; --pot-dark: #653b36; --pot-light: #ad7560; }
+.pot.is-cobalt { --pot: #2f62c4; --pot-dark: #20428f; --pot-light: #6d9bf0; }
+.pot.is-celadon { --pot: #8fc7b0; --pot-dark: #5f9c89; --pot-light: #c3e9d6; }
+.pot-body { fill: var(--pot); stroke: #1b1838; stroke-width: 2.8; stroke-linejoin: round; }
+.pot-shade { fill: var(--pot-dark); }
+.pot-foot { fill: var(--pot-dark); stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.pot-shine { fill: none; stroke: var(--pot-light); stroke-width: 4; stroke-linecap: round; }
+.pot-rim { fill: var(--pot-light); stroke: #1b1838; stroke-width: 2.6; }
+.soil { fill: #57392f; stroke: #1b1838; stroke-width: 2.4; }
+.soil.is-dry { fill: #a98a6d; }
+.moss { fill: #5f9d3f; stroke: #1b1838; stroke-width: 5; paint-order: stroke; }
+.moss-blades { fill: none; stroke: #b5de72; stroke-width: 2.4; stroke-linecap: round; }
+.stone { fill: #8c93a8; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.stone-shine { fill: none; stroke: #c4cadb; stroke-width: 2.6; stroke-linecap: round; }
+.wood { fill: #8a5a3b; stroke: #1b1838; stroke-width: 2.6; stroke-linejoin: round; }
+.wood.is-red { fill: #7d463a; }
+.wood.is-dark { fill: #5c332d; }
+.wood-grain { fill: none; stroke: #b98355; stroke-width: 2.3; stroke-linecap: round; }
+
+.tree-stage > .bonsai { position: absolute; left: 50%; bottom: -5px; transform: translateX(-52%); }
+.tree-stage.is-tree { height: 356px; border: 0; border-radius: var(--corner); box-shadow: 0 0 0 3px #1b1838; }
+.alcove-wall { fill: light-dark(#c3d5bd, #1d3a2c); }
+.alcove-side { fill: light-dark(#b2c8ac, #183226); }
+.alcove-post { fill: none; stroke: light-dark(#8eaa8a, #0f2219); stroke-width: 4; }
+.alcove-frame { fill: light-dark(#8a5a3b, #5c3a2b); stroke: #1b1838; stroke-width: 3; }
+.alcove-edge { fill: none; stroke: #1b1838; stroke-width: 3; }
+.alcove-sky { fill: light-dark(#d9f0f2, #24485a); }
+.alcove-light { fill: light-dark(#fff6d8, #ffe6a3); }
+.alcove-hill { fill: light-dark(#7fbf9a, #2f6652); }
+.alcove-hill.is-near { fill: light-dark(#4c9a74, #1f4d3f); }
+.in-spring .alcove-hill { fill: light-dark(#a9d18c, #3f6a50); }
+.in-spring .alcove-hill.is-near { fill: light-dark(#7fb56a, #2c5140); }
+.in-autumn .alcove-hill { fill: light-dark(#e0a05a, #7a4a35); }
+.in-autumn .alcove-hill.is-near { fill: light-dark(#b9653c, #55332c); }
+.in-winter .alcove-sky { fill: light-dark(#bcd3e6, #33465f); }
+.in-winter .alcove-hill { fill: light-dark(#dfe9f2, #6f86a0); }
+.in-winter .alcove-hill.is-near { fill: light-dark(#f2f6fa, #4c627c); }
+.alcove-drift { fill: #fff; }
+.in-spring .alcove-drift { fill: #ffb3cb; }
+.in-autumn .alcove-drift { fill: #e8843a; }
+.alcove-shelf { fill: light-dark(#a5714a, #57382b); }
+.alcove-grain { fill: none; stroke: light-dark(#c4906a, #71493a); stroke-width: 3; stroke-linecap: round; }
+
+/* --- Path ------------------------------------------------------------------- */
+.bud-twig { fill: none; stroke: #8a5a45; stroke-width: 3.4; stroke-linecap: round; }
+.bud-twig.is-outline { stroke: #1b1838; stroke-width: 7; }
+.bud { fill: #a9826a; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.bud-line { fill: none; stroke: #7f5b4b; stroke-width: 3; stroke-linecap: round; }
+.is-available .bud { fill: #c6f07a; }
+.is-available .bud-line { stroke: #7db83e; }
+.bud-leaves { fill: #8ccb4e; stroke: #1b1838; stroke-width: 3; stroke-linejoin: round; }
+.scene-tree .node.is-available:not(.is-boss) button { background: light-dark(#e9f7c8, #35522a); box-shadow: 0 0 0 4px var(--lamp-deep); }
+.trail > svg path:is(.branch-outline, .branch-wood) { stroke-dasharray: none; filter: none; }
+.trail > svg path.branch-outline { stroke: #1b1838; }
+.trail > svg path.branch-wood { stroke: #8a5a45; }
+.trail > svg path.branch-grain { stroke: #b98263; stroke-width: 2.5; stroke-dasharray: 16 22; }
+.trail > svg path.branch-ahead { stroke: var(--edge); stroke-width: 5; stroke-dasharray: 1 13; }
+
+/* --- Today, and your tree ---------------------------------------------------- */
+.sun-dial { flex: none; }
+.sun-sky { fill: light-dark(#bcd6d2, #24504f); }
+.is-high .sun-sky { fill: light-dark(#a9dcec, #2f6f86); }
+.sun-disc { fill: #ffc640; stroke: #e89a12; stroke-width: 2.5; }
+.sun-rays { fill: none; stroke: #ffc640; stroke-width: 3.6; stroke-linecap: round; }
+.sun-hill { fill: #5f9d3f; }
+.sun-hill.is-near { fill: #3f7a35; }
+.sun-rim { fill: none; stroke: light-dark(#1b1838, var(--edge)); stroke-width: 3; }
+.sun-dial.is-full { filter: drop-shadow(0 0 12px rgb(255 198 64 / 0.6)); }
+.tree-facts { display: flex; flex-wrap: wrap; }
+.tree-facts div { flex: 1 1 7rem; }
+.shelf-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: 8px; }
+.shelf-items li { display: grid; }
+.shelf-items button { display: grid; justify-items: center; align-content: space-between; gap: 6px; min-height: 104px; padding: 12px 2px 10px; border-radius: var(--radius); background: var(--surface); font-size: 0.875rem; font-weight: 700; line-height: 1.15; text-align: center; }
+.shelf-items button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--lamp-text); }
+.shelf-items .is-locked { background: transparent; box-shadow: inset 0 0 0 1.5px var(--edge); color: var(--ink-2); font-weight: 600; }
+.shelf-items .is-locked .shelf-picture { filter: grayscale(1); opacity: 0.45; }
+.shelf-items .icon { display: inline; margin-right: 4px; vertical-align: -1px; }
+
+/* Drops are only there while they fall. */
+.rain path { fill: #6cc3f0; stroke: #1b1838; stroke-width: 1.8; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-float { animation: float 3.6s ease-in-out infinite; }
+  .guide.is-cheer .guide-float { animation-duration: 0.9s; }
+  .guide.is-oops { animation: shake 0.5s; }
+  .guide-zzz { animation: smoke 2.6s ease-in-out infinite; }
+  .koke-shears { transform-origin: 181px 134px; animation: sway 1.6s ease-in-out 3; }
+  .rival:is(.is-smug, .is-won) .rival-body { animation: sway 2.6s ease-in-out 2; }
+  .rival.is-hit { animation: shake 0.4s; }
+  .rival.is-gloat .rival-body { animation: gloat 0.9s var(--ease) 2; }
+  .rival.is-desperate .rival-body { animation: tremble 0.22s linear 12; }
+  .boss-banner .rival.is-hit { animation: knocked 0.55s var(--ease); }
+  .rival.is-beaten .rival-body { animation: heal 0.8s var(--ease) backwards; }
+  .tangle-cuttings { animation: fall 0.8s ease-in both; }
+  .bonsai .is-fresh { animation: pop 0.9s 0.3s var(--ease) backwards; }
+  .sprig-rays { animation: appear 0.5s 0.9s backwards; }
+  .is-settling { animation: branch-down 1.4s 1s cubic-bezier(0.45, 0, 0.3, 1) backwards; }
+  .rain path { animation: drop 0.6s ease-in 3; }
+  .is-watered .bonsai-plant { animation: refresh 1.6s 0.7s ease-out backwards; }
+  .is-watered .soil { animation: moisten 1.4s 0.6s ease-out backwards; }
+  .is-available .bud { transform-origin: 0 14px; animation: sway 2.6s ease-in-out infinite; }
+}
+/* A win does not knock these down, it makes them well. */
+@keyframes heal { from { transform: scale(1.18, 0.7); } 60% { transform: scale(0.94, 1.08); } }
+/* Down past its place, and back up a little. */
+@keyframes branch-down { from { transform: rotate(var(--from)); } 70% { transform: rotate(calc(var(--from) * -0.12)); } }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-150px); } 20%, 85% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+@keyframes refresh { from { filter: saturate(0.74); } }
+@keyframes moisten { from { fill: #a98a6d; } }
+@keyframes fall { to { opacity: 0; transform: translateY(46px); } }

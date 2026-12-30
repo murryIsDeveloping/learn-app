@@ -343,6 +343,7 @@ Attach one to the step it explains. In a graded step it is visible before the an
 | things inside each other, or one after the other as barriers | `layers` |
 | exact text, a formula or a document, with lines to point at | `code` |
 | a real command and its output | `terminal` |
+| a shape: where to cut, what is bent, what lies below | `drawing`, see [drawings.md](drawings.md) |
 
 ```json
 {
@@ -413,6 +414,9 @@ Attach one to the step it explains. In a graded step it is visible before the an
 
 ## module.json
 
+- `world` is the id of a file in `content/worlds/`. "food" below is made up. Every module in `prerequisites` must be in the same world.
+- `place` of a unit is optional, and only for a world whose `scene` is `journey`: the station where the unit ends. `local` is its name in its own script, `motif` the drawing on its stamp. Without `place` the unit title is used. Leave it out in other worlds.
+
 ```json
 {
   "schemaVersion": 1,
@@ -423,6 +427,7 @@ Attach one to the step it explains. In a graded step it is visible before the an
   "icon": "🍳",
   "color": "amber",
   "category": "Everyday cooking",
+  "world": "food",
   "order": 110,
   "prerequisites": [],
   "units": [
@@ -431,6 +436,7 @@ Attach one to the step it explains. In a graded step it is visible before the an
       "title": "Playing With Fire",
       "description": "Why food browns, dries out and carries on cooking.",
       "icon": "🔥",
+      "place": { "name": "Naples", "local": "Napoli", "motif": "boat" },
       "lessons": ["why-food-browns", "carryover-cooking", "gentle-or-fierce"],
       "boss": "heat-boss"
     }

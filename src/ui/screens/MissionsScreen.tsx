@@ -2,24 +2,24 @@ import { useState } from 'react'
 import { catalog } from '../../content/index.ts'
 import { isMissionDone, unlockedMissions, type UnlockedMission } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
-import { Mascot } from '../components/Mascot.tsx'
 import { MissionCard } from '../components/MissionCard.tsx'
 import { toHash } from '../lib/router.ts'
-import { useProgress } from '../lib/store.ts'
+import { useHere, useWorld } from '../lib/world.ts'
 
 export function MissionsScreen() {
-  const progress = useProgress()
+  const { modules, progress, scene: { Guide } } = useWorld()
+  const here = useHere()
   // Sorted on arrival. A mission that is ticked off stays where it is, so that it can be unticked.
   const [arrived] = useState(progress)
-  const missions = unlockedMissions(catalog.modules, (...ids) => catalog.getSummary(...ids)?.mission, progress)
+  const missions = unlockedMissions(modules, (...ids) => catalog.getSummary(...ids)?.mission, progress)
   const wasDone = ({ key }: UnlockedMission) => isMissionDone(arrived, key)
   return (
     <main className="page missions-page">
-      <a className="back-link" href={toHash({ screen: 'home' })}><Icon name="back" size={20} />Home</a>
+      <a className="back-link" href={toHash(here({ screen: 'home' }))}><Icon name="back" size={20} />Home</a>
       <h1 className="page-title">Missions</h1>
       {missions.length === 0 ? (
         <div className="empty">
-          <Mascot mood="think" size={130} />
+          <Guide mood="think" size={130} />
           <p>Nothing here yet. Some lessons unlock a mission: something small to do away from this screen.</p>
         </div>
       ) : (

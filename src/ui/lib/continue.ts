@@ -12,7 +12,7 @@ export interface UpNext {
  */
 export function findUpNext(
   modules: readonly Module[],
-  progress: Progress,
+  progress: Pick<Progress, 'lessons'>,
   lastModuleId: string | null,
 ): UpNext | null {
   const rank = (module: Module) =>
@@ -32,7 +32,7 @@ export function findUpNext(
 /** The first of these lesson keys that can still be played. */
 export function findUnfinished(
   modules: readonly Module[],
-  progress: Progress,
+  progress: Pick<Progress, 'lessons'>,
   keys: readonly string[],
 ): UpNext | null {
   for (const key of keys) {

@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "id": "finger-beats-calendar",
+  "kind": "lesson",
+  "title": "The finger beats the calendar",
+  "goal": "You'll be able to decide when a small pot needs water, without a timetable.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "first-move",
+      "type": "choice",
+      "prompt": "Bram's little fig droops. He watered it at some point, probably. What should he do first?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Move it out of the light",
+          "correct": false,
+          "feedback": "That may ease it a little, but he still would not know the cause."
+        },
+        {
+          "id": "o1",
+          "text": "Touch the soil and lift the pot",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Wait for its next watering day",
+          "correct": false,
+          "feedback": "A pot does not own a calendar."
+        },
+        {
+          "id": "o2",
+          "text": "Give it a good drink right away",
+          "correct": false,
+          "feedback": "Right if the soil is dry. If it is soaked, this makes things worse."
+        }
+      ],
+      "explanation": "Thirsty and drowning plants can droop in exactly the same way. The leaves tell you *that* something is wrong. The soil tells you *what*."
+    },
+    {
+      "id": "same-droop",
+      "type": "concept",
+      "title": "Same droop, opposite cause",
+      "body": "Roots need water **and air**. Dry soil has nothing to give. Soaked soil has no air left, the fine roots suffer, and then they can't drink, even while standing in water. So the plant is thirsty in a puddle.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Too dry",
+          "tone": "warn",
+          "lines": [
+            "The pot feels light",
+            "Soil pale and dry",
+            "Roots find no water"
+          ]
+        },
+        "right": {
+          "title": "Too wet",
+          "tone": "info",
+          "lines": [
+            "The pot feels heavy",
+            "Soil dark and sticky",
+            "Roots find no air"
+          ]
+        }
+      }
+    },
+    {
+      "id": "water-or-wait",
+      "type": "swipe",
+      "prompt": "A small pot with a young tree. Does it need water now, or can it wait?",
+      "leftLabel": "Water now",
+      "rightLabel": "Wait and check later",
+      "cards": [
+        {
+          "id": "l3",
+          "text": "The surface is dry two days earlier than last week",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "It is watering day. The soil is still moist",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "You watered it this morning. After a hot, windy day it is dry again",
+          "side": "left"
+        },
+        {
+          "id": "r2",
+          "text": "Some leaves droop. The soil is wet and heavy",
+          "side": "right"
+        },
+        {
+          "id": "r3",
+          "text": "The soil is dark and cool, and the leaves are firm",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "The surface is dry and the pot feels light",
+          "side": "left"
+        }
+      ],
+      "explanation": "The bonsai team of a Harvard collection lays a palm on the soil. Dry: water. Moist: not yet. The day of the week is not part of the test. In summer a small pot may need water once or even twice a day."
+    },
+    {
+      "id": "root-lab",
+      "type": "simulate",
+      "prompt": "Get water all the way down, and let the air come back.",
+      "intro": "A small pot with drainage holes. Choose when you water, and how.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "You water when the soil is",
+          "options": [
+            {
+              "id": "bone",
+              "label": "bone dry, all through"
+            },
+            {
+              "id": "top",
+              "label": "dry on top"
+            },
+            {
+              "id": "moist",
+              "label": "still moist"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "You give it",
+          "options": [
+            {
+              "id": "sip",
+              "label": "a quick splash"
+            },
+            {
+              "id": "full",
+              "label": "plenty, then it drains"
+            },
+            {
+              "id": "stand",
+              "label": "plenty, saucer left full"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "bone",
+            "how": "sip"
+          },
+          "output": "The surface is damp.\nThe roots below got nothing.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Damp",
+                "tone": "neutral"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Bone dry",
+                "tone": "bad"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Bone dry",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "bone",
+            "how": "full"
+          },
+          "output": "Water arrived, but late.\nSome leaves were already crisp.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Damp",
+                "tone": "good"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Damp, some fine roots dead",
+                "tone": "bad"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Damp and airy",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "bone",
+            "how": "stand"
+          },
+          "output": "From desert to swamp.\nRoots dislike both.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Damp",
+                "tone": "neutral"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Fine roots dead",
+                "tone": "bad"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Under water, no air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "top",
+            "how": "sip"
+          },
+          "output": "Looks watered from above.\nThe lower roots stay thirsty.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Damp",
+                "tone": "good"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Drying out",
+                "tone": "warn"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Dry",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "top",
+            "how": "full"
+          },
+          "output": "Wet all through, then drained.\nWater and air. Happy roots.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Damp, dries first",
+                "tone": "good"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Damp and airy",
+                "tone": "good"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Damp and airy",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "top",
+            "how": "stand"
+          },
+          "output": "Good timing, but it can't drain.\nThe lowest roots sit in water.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Damp",
+                "tone": "good"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Very wet",
+                "tone": "warn"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Under water, no air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "moist",
+            "how": "sip"
+          },
+          "output": "A little, too often.\nThe top never dries.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Always wet",
+                "tone": "bad"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Wet",
+                "tone": "warn"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Moist",
+                "tone": "neutral"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "moist",
+            "how": "full"
+          },
+          "output": "Once is harmless. As a habit,\nthe air never gets a turn.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Always wet",
+                "tone": "bad"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Wet, little air",
+                "tone": "bad"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Wet, little air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "moist",
+            "how": "stand"
+          },
+          "output": "A swamp with leaves on top.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Top of the pot",
+                "icon": "🟫",
+                "detail": "Always wet",
+                "tone": "bad"
+              },
+              {
+                "label": "Middle",
+                "icon": "🌱",
+                "detail": "Wet, no air",
+                "tone": "bad"
+              },
+              {
+                "label": "Bottom",
+                "icon": "🕳️",
+                "detail": "Under water, no air",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Let the top start to dry, soak everything, let it run out. The soak brings the water, the pause brings the air. Waiting until all of it is bone dry goes too far: the finest roots start to die."
+    },
+    {
+      "id": "water-twice",
+      "type": "order",
+      "prompt": "The soil of a small bonsai is dry on top. Put this thorough way of watering it in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Lay your palm on the soil and feel that it is dry"
+        },
+        {
+          "id": "i2",
+          "text": "Fill the pot with water up to its rim"
+        },
+        {
+          "id": "i3",
+          "text": "Let that water run out at the bottom"
+        },
+        {
+          "id": "i4",
+          "text": "Fill it to the rim a second time"
+        },
+        {
+          "id": "i5",
+          "text": "Let it drain, then empty the saucer"
+        }
+      ],
+      "explanation": "The second round reaches the dry pockets that the first one ran past. Tipping out the saucer comes last, once everything has drained. Rare and thorough beats a daily sprinkle."
+    },
+    {
+      "id": "heavy-pot",
+      "type": "scenario",
+      "prompt": "A young elm droops at noon. Find out why, and don't make it worse.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Suri lives in a mild city where it rains a lot. Her elm hangs its leaves. The can is full and within reach.",
+          "choices": [
+            {
+              "text": "Lift the pot and feel the soil.",
+              "next": "wet",
+              "quality": "good",
+              "feedback": "Heavy. Dark. Cold. That tells you something."
+            },
+            {
+              "text": "It is drooping, so water it.",
+              "next": "swamp",
+              "quality": "bad",
+              "feedback": "The most natural reflex in the world. The saucer is already full."
+            }
+          ]
+        },
+        {
+          "id": "wet",
+          "text": "The pot is soaked, and there is water in the saucer. What now?",
+          "choices": [
+            {
+              "text": "Add plant food to give it strength.",
+              "next": "swamp",
+              "quality": "bad",
+              "feedback": "Struggling roots can't use it, and too much food burns them."
+            },
+            {
+              "text": "Empty the saucer and wait until the top dries.",
+              "next": "better",
+              "quality": "good",
+              "feedback": "The roots get their air back."
+            },
+            {
+              "text": "Give it half the usual amount today.",
+              "next": "swamp",
+              "quality": "ok",
+              "feedback": "Less than usual is still more than it needs."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "better",
+          "title": "It breathes",
+          "text": "By the end of the week the leaves are up again, and Suri has a new reflex.",
+          "success": true
+        },
+        {
+          "id": "swamp",
+          "title": "Thirsty in a puddle",
+          "text": "More water, less air. The leaves hang lower than before.",
+          "success": false
+        }
+      ],
+      "explanation": "Drooping is a question, not an order for water. Lift, touch, then decide. The hard part is that the right treatment often looks like doing nothing."
+    }
+  ],
+  "takeaway": "Before you water anything this week, touch the soil first. Dry on top: water it well. Still moist: put the can down.",
+  "mission": {
+    "title": "The three-day pot log",
+    "brief": "Your hand can learn what a dry pot weighs. After three days you'll know it without looking.",
+    "minutes": 10,
+    "steps": [
+      "Choose any potted plant in a pot you can lift with one hand. A houseplant is perfect.",
+      "Lift it and guess out loud: \"dry\" or \"not yet\".",
+      "Check with a fingertip at the edge of the pot, away from the stem. Water only if it is dry.",
+      "Do this once a day for three days, and note guess and result."
+    ],
+    "done": "A note with three guesses, three results, and one line on how your pot feels when it is dry.",
+    "caution": "With tiny seedlings, only touch the surface. Wash your hands afterwards, because potting mix can carry harmful bacteria."
+  }
+}

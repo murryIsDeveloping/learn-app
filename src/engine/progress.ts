@@ -40,15 +40,31 @@ export interface Settings {
   haptics: boolean
 }
 
-export interface Progress {
+/** Badge id to when it was earned, in epoch milliseconds. */
+export type EarnedBadges = Readonly<Record<string, number>>
+
+export type WorldId = string
+
+/** What each world counts for itself. */
+export interface WorldProgress {
   xp: number
+  days: Readonly<Record<Day, DayStats>>
+  totals: Totals
+  badges: EarnedBadges
+  /**
+   * What the learner picked for the look of this world, such as a pot. Names and values belong to its
+   * scene, which has to cope with ones it does not know.
+   */
+  look: Readonly<Record<string, string>>
+}
+
+/** All that is saved. To work with it, take a worldView(). Lessons and the like name their module, and that its world. */
+export interface Progress {
   lessons: LessonRecords
   streak: Streak
-  days: Readonly<Record<Day, DayStats>>
-  /** Badge id to when it was earned, in epoch milliseconds. */
-  badges: Readonly<Record<string, number>>
+  /** Only those that belong to no single world, see isSharedBadge(). */
+  badges: EarnedBadges
   review: ReviewSchedule
-  totals: Totals
   settings: Settings
   /** Missions that were ever ticked off, by the lesson they belong to. A record means its XP was given. */
   missions: Readonly<Record<LessonKey, MissionRecord>>
@@ -56,6 +72,8 @@ export interface Progress {
   bookmarks: Readonly<Record<string, Bookmark>>
   /** Ids of the runs that are already part of this progress, oldest first. See countOnce(). */
   countedRuns: readonly string[]
+  /** Also worlds that are not in the content any more. */
+  worlds: Readonly<Record<WorldId, WorldProgress>>
 }
 
 export const EMPTY_TOTALS: Totals = {
@@ -69,18 +87,18 @@ export const EMPTY_TOTALS: Totals = {
 
 export const DEFAULT_SETTINGS: Settings = { dailyGoal: 20, sound: false, haptics: true }
 
+export const EMPTY_WORLD: WorldProgress = { xp: 0, days: {}, totals: EMPTY_TOTALS, badges: {}, look: {} }
+
 export const EMPTY_PROGRESS: Progress = {
-  xp: 0,
   lessons: {},
   streak: EMPTY_STREAK,
-  days: {},
   badges: {},
   review: {},
-  totals: EMPTY_TOTALS,
   settings: DEFAULT_SETTINGS,
   missions: {},
   bookmarks: {},
   countedRuns: [],
+  worlds: {},
 }
 
 export const EMPTY_LESSON_RECORD: LessonRecord = {
@@ -94,6 +112,6 @@ export function isCompleted(record: LessonRecord | undefined): boolean {
   return record !== undefined && record.completions > 0
 }
 
-export function updateSettings(progress: Progress, changes: Partial<Settings>): Progress {
+export function updateSettings<T extends Pick<Progress, 'settings'>>(progress: T, changes: Partial<Settings>): T {
   return { ...progress, settings: { ...progress.settings, ...changes } }
 }

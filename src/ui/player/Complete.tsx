@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { rankForLevel, type LessonRewards, type Rewards } from '../../engine/index.ts'
 import { announce } from '../components/Announcer.tsx'
 import { Flame, Icon, Star } from '../components/Icon.tsx'
-import { Lamp, Mascot, Snuffer } from '../components/Mascot.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
 import { RichText } from '../components/RichText.tsx'
 import { Sparks } from '../components/Sparks.tsx'
 import { cue } from '../lib/feel.ts'
 import { prefersReducedMotion } from '../lib/motion.ts'
+import { useScene, useStage, useWorld } from '../lib/world.ts'
 
 interface Unlock {
   id: string
@@ -42,6 +42,8 @@ export function Complete({
   deeper?: ReactNode
   actions: ReactNode
 }) {
+  const { scene: { FinishNews, FinishPicture, words }, world: { ranks } } = useWorld()
+  const stage = useStage()
   const heading = useRef<HTMLHeadingElement>(null)
   const missionSpot = useRef<HTMLDivElement>(null)
   const [isMissionSeen, setIsMissionSeen] = useState(true)
@@ -74,12 +76,16 @@ export function Complete({
   // The rare things. They get the stage.
   const unlocks: Unlock[] = rewards.badges.map((badge) => ({ id: badge.id, icon: badge.icon, kind: 'New badge', title: badge.title, text: badge.description }))
   if (rewards.levelAfter > rewards.levelBefore) {
-    const rank = rankForLevel(rewards.levelAfter)
-    const isNewRank = rank !== rankForLevel(rewards.levelBefore)
+    const rank = rankForLevel(rewards.levelAfter, ranks)
+    const isNewRank = rank !== rankForLevel(rewards.levelBefore, ranks)
     unlocks.unshift({ id: 'level', icon: rewards.levelAfter, kind: 'Level up', title: `Level ${rewards.levelAfter}`, text: isNewRank ? `You are now: ${rank}` : rank })
   }
+  const sceneNews = unlocks.length > 0 && rewards.levelAfter > rewards.levelBefore && words.levelNews?.(rewards.levelBefore, rewards.levelAfter)
+  const finish = { kind, isFirst: isLesson(rewards) && rewards.isFirstCompletion, isSmall: unlocks.length > 0, data: stage }
+  const tag = finish.isFirst && stars !== null && words.finishTag?.(stars)
   const extras: ReactNode[] = []
-  if (rewards.goalReached) extras.push(<Extra key="goal" icon="🌕" title="Full moon" text="Daily goal reached" />)
+  if (sceneNews) extras.push(<Extra key="scene" icon="🎁" title={sceneNews} text={`From level ${rewards.levelAfter}`} />)
+  if (rewards.goalReached) extras.push(<Extra key="goal" icon={words.goalIcon} title={words.goalReached} text="Daily goal reached" />)
   for (const quest of rewards.quests) {
     extras.push(<Extra key={quest.id} icon={quest.icon} title="Quest done" text={quest.title} />)
   }
@@ -134,20 +140,12 @@ export function Complete({
       <SaveWarning />
       <div className="complete-scene">
         <Sparks count={kind === 'boss' ? 40 : 26} />
-        {kind === 'boss' ? (
-          <>
-            <span className="relit" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((n) => <span key={n} style={{ '--i': n } as CSSProperties}><Lamp lit size={34} /></span>)}
-            </span>
-            <Snuffer mood="beaten" size={112} />
-          </>
-        ) : (
-          <Lamp lit size={78} />
-        )}
-        <Mascot mood="cheer" size={unlocks.length > 0 ? 122 : 150} />
+        <FinishPicture {...finish} />
+        {tag && <span className="finish-tag">{tag}</span>}
       </div>
-      <p className="kicker">{kind === 'boss' ? 'Boss beaten' : kind === 'review' ? 'Review done' : 'Lamp lit'}</p>
+      <p className="kicker">{kind === 'boss' ? words.bossDone : kind === 'review' ? 'Review done' : words.lessonDone}</p>
       <h1 ref={heading} tabIndex={-1}>{title}</h1>
+      {FinishNews && <FinishNews {...finish} />}
 
       {/* Three or more take two rows, which would push the XP under the buttons. */}
       {unlocks.length > 2 ? <>{results}{medals}</> : <>{medals}{results}</>}
@@ -203,6 +201,7 @@ export function BossLost({
   onRetry: () => void
   onLeave: () => void
 }) {
+  const { Guide, Rival, words } = useScene()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
@@ -212,16 +211,16 @@ export function BossLost({
     <main className="complete is-lost">
       <SaveWarning />
       <div className="complete-scene">
-        <Snuffer mood="won" size={140} />
-        <Mascot mood="sad" size={120} />
+        <Rival mood="won" size={140} />
+        <Guide mood="sad" size={120} />
       </div>
       <p className="kicker">Out of shields</p>
-      <h1 ref={heading} tabIndex={-1}>Lights out</h1>
+      <h1 ref={heading} tabIndex={-1}>{words.bossLost}</h1>
       <p className="lost-text">
         You got {right} of the {answered} you answered right first time. The ones you missed will turn up in review. Going again costs nothing.
       </p>
       <div className="page-actions">
-        <button type="button" className="button is-primary" onClick={onRetry}><Icon name="review" size={20} />Relight and retry</button>
+        <button type="button" className="button is-primary" onClick={onRetry}><Icon name="review" size={20} />{words.bossRetry}</button>
         <button type="button" className="button is-quiet" onClick={onLeave}>Back to the path</button>
       </div>
     </main>

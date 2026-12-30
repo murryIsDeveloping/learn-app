@@ -76,6 +76,8 @@ function printModule(id: string): number {
 
 function visualText(visual: Visual): string {
   switch (visual.kind) {
+    case 'drawing':
+      return [visual.alt, ...(visual.marks ?? []).flatMap((mark) => mark.label ?? [])].join('; ')
     case 'flow': {
       const label = new Map(visual.nodes.map((node) => [node.id, node.label]))
       return visual.edges.map((edge) => `${label.get(edge.from)} -${edge.label ? ` ${edge.label} -` : ''}> ${label.get(edge.to)}`).join('; ')

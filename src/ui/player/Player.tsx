@@ -5,9 +5,9 @@ import { announce } from '../components/Announcer.tsx'
 import { BookmarkDialog } from '../components/BookmarkDialog.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { Flame, Icon } from '../components/Icon.tsx'
-import { Mascot } from '../components/Mascot.tsx'
 import { setLeaveGuard } from '../lib/router.ts'
 import { useProgress } from '../lib/store.ts'
+import { useScene } from '../lib/world.ts'
 import { PhraseContext } from '../speech/context.ts'
 import { StepView } from '../steps/index.tsx'
 import { ActionBarContext } from '../steps/StepAction.tsx'
@@ -47,6 +47,7 @@ export function Player({
   onEnd: (session: Session) => boolean
   onQuit: () => void
 }) {
+  const { Guide } = useScene()
   const [bar, setBar] = useState<HTMLElement | null>(null)
   const [isQuitting, setIsQuitting] = useState(false)
   const [isAsking, setIsAsking] = useState(false)
@@ -151,7 +152,7 @@ export function Player({
       {isQuitting && (
         <Dialog title="Leave now?" onClose={() => setIsQuitting(false)}>
           <div className="quit">
-            <Mascot mood="sad" size={104} />
+            <Guide mood="sad" size={104} />
             <p>{isSaved ? 'Your place is kept for a day, so you can carry on later.' : QUIT_TEXT[kind]}</p>
           </div>
           <button type="button" className="button is-primary" onClick={() => setIsQuitting(false)}>Keep playing</button>

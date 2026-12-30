@@ -1,29 +1,48 @@
 import { useState } from 'react'
+import { pinnedIds } from '../../content/drawing.ts'
 import type { StepOf } from '../../content/index.ts'
 import { createRng, shuffle } from '../../engine/index.ts'
 import { RichText } from '../components/RichText.tsx'
 import { cue } from '../lib/feel.ts'
+import { DrawingVisual, letterFor, pinFor, pinnedDrawing } from '../visuals/DrawingVisual.tsx'
 import { StepAction } from './StepAction.tsx'
 import type { StepProps } from './types.ts'
 import { markFor, Verdict } from './Verdict.tsx'
 
 /** Used for one answer (radio buttons) and for several (checkboxes). */
 function OptionList({
+  step,
   options,
   type,
   picked,
   result,
   onPick,
 }: {
+  step: StepOf<'choice' | 'multi'>
   options: readonly { id: string; text: string }[]
   type: 'radio' | 'checkbox'
   picked: readonly string[]
   result: StepProps<StepOf<'choice'>>['result']
   onPick: (id: string) => void
 }) {
+  const drawing = pinnedDrawing(step)
+  // In the order of the list, so that the letters read A, B, C from top to bottom.
+  const pinned = drawing ? pinnedIds(step) : []
+  const lettered = options.filter(({ id }) => pinned.includes(id)).map(({ id }) => id)
+  const pick = (id: string) => {
+    cue('tap')
+    onPick(id)
+  }
   return (
     <fieldset className="options" disabled={result !== null}>
       <legend className="sr-only">{type === 'radio' ? 'Pick one answer' : 'Pick every answer that fits'}</legend>
+      {drawing && (
+        <DrawingVisual
+          visual={drawing}
+          pins={new Map(lettered.map((id, index) => [id, pinFor(index, picked.includes(id), markFor(id, picked.includes(id), result?.grade))]))}
+          onTap={result ? undefined : pick}
+        />
+      )}
       {options.map((option) => {
         const isPicked = picked.includes(option.id)
         const mark = markFor(option.id, isPicked, result?.grade)
@@ -33,12 +52,10 @@ function OptionList({
               type={type}
               name="option"
               checked={isPicked}
-              onChange={() => {
-                cue('tap')
-                onPick(option.id)
-              }}
+              onChange={() => pick(option.id)}
             />
             <span className={`option-box is-${type}`} aria-hidden="true" />
+            {lettered.includes(option.id) && <span className="option-letter" aria-hidden="true">{letterFor(lettered.indexOf(option.id))}</span>}
             <span className="option-text"><RichText text={option.text} /></span>
             <Verdict mark={mark} />
           </label>
@@ -53,7 +70,7 @@ export function ChoiceStep({ step, seed, result, onAnswer }: StepProps<StepOf<'c
   const [picked, setPicked] = useState(result?.answer.type === 'choice' ? result.answer.optionId : null)
   return (
     <>
-      <OptionList options={options} type="radio" picked={picked ? [picked] : []} result={result} onPick={setPicked} />
+      <OptionList step={step} options={options} type="radio" picked={picked ? [picked] : []} result={result} onPick={setPicked} />
       {!result && (
         <StepAction>
           <button
@@ -78,7 +95,7 @@ export function MultiStep({ step, seed, result, onAnswer }: StepProps<StepOf<'mu
   return (
     <>
       {!result && <p className="step-how">Pick every one that fits.</p>}
-      <OptionList options={options} type="checkbox" picked={picked} result={result} onPick={toggle} />
+      <OptionList step={step} options={options} type="checkbox" picked={picked} result={result} onPick={toggle} />
       {!result && (
         <StepAction>
           <button

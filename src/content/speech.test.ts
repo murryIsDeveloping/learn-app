@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createCatalog, type ModuleEntry } from './catalog.ts'
 import { parsePhrases } from './phrases.ts'
-import { isGraded, moduleSchema, stepSchema, type Phrase, type Step } from './schema.ts'
+import { isGraded, moduleSchema, stepSchema, type Phrase, type Step, type World } from './schema.ts'
 import { checkBuild } from './speech-checks.ts'
 import { checkSpeech, LARGE_AUDIO_BYTES, MAX_AUDIO_BYTES, MAX_CLIP_BYTES, type AudioFolder } from './validate-speech.ts'
 import { fixtureFiles, fixtureLesson, fixtureModule } from '../../tests/helpers/content.ts'
@@ -160,6 +160,7 @@ it('a boss is warned about practice, and long tiles about small screens', () => 
 })
 
 describe('the catalog', () => {
+  const WORLDS: World[] = [{ schemaVersion: 1, id: 'main', title: 'Main', order: 1, default: true, scene: 'lights' }]
   const loaded: string[] = []
   const entry: ModuleEntry = { module: fixtureModule('coffee'), lessons: {} }
   const base = fixtureLesson('coffee', 'taste')
@@ -168,6 +169,7 @@ describe('the catalog', () => {
     createCatalog(
       [entry],
       { 'coffee/taste': async () => ({ default: base }), 'coffee/talk': async () => ({ default: withPhrase }) },
+      WORLDS,
       { coffee: async () => (loaded.push('phrases'), { phrases: [phrase('hi', { slow: 'hi-slow.ogg' }), phrase('bye')], audio }) },
     )
   it('loads phrases with the first lesson that needs them, once', async () => {
@@ -184,7 +186,7 @@ describe('the catalog', () => {
   it('fails the lesson when the phrases cannot be loaded, and tries again', async () => {
     let isBroken = true
     let loads = 0
-    const { loadLesson, getPhrase } = createCatalog([entry], { 'coffee/talk': async () => ({ default: withPhrase }), 'coffee/more': async () => ({ default: withPhrase }) }, {
+    const { loadLesson, getPhrase } = createCatalog([entry], { 'coffee/talk': async () => ({ default: withPhrase }), 'coffee/more': async () => ({ default: withPhrase }) }, WORLDS, {
       coffee: async () => {
         if (isBroken) throw new Error('no connection')
         loads++

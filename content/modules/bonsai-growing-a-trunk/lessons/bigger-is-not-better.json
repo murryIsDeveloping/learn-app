@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "id": "bigger-is-not-better",
+  "kind": "lesson",
+  "title": "Bigger is not better",
+  "goal": "You'll be able to choose the next pot for a young tree, and say no to the giant one.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "bucket",
+      "type": "choice",
+      "prompt": "Bram's little tree has filled its pot. He wants it to grow fast, so he plants it in a bucket ten times the size, with holes. What is most likely?",
+      "explanation": "A small tree can only drink from the soil its roots reach. The rest stays wet for days, with little air. Growing room is good. A swamp with a tree in the middle is not.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It grows ten times as fast",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The trunk gets thick before the roots spread",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Nothing changes until the first roots touch the wall",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Much of the soil stays wet, and growth may slow",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "one-size-up",
+      "type": "concept",
+      "title": "One size up",
+      "body": "When a pot is full of fine roots, move the tree up **one** size, not five. It sounds slow, but each time the roots fill the new soil quickly and drink it dry, and fresh air follows. Then you do it again.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "After 3 to 4 years",
+            "value": 15
+          },
+          {
+            "label": "Next step",
+            "value": 22
+          }
+        ],
+        "unit": "cm",
+        "caption": "One Canadian nursery's pots for young maples"
+      }
+    },
+    {
+      "id": "pot-lab",
+      "type": "simulate",
+      "prompt": "Give a young tree with a packed pot a season of steady growth.",
+      "explanation": "A new pot is only half of the job. New soil without roots dries more slowly, so your finger has to decide when to water. The huge tub also fails with careful watering: there is just too much soil for so few roots.",
+      "intro": "Its roots fill the whole pot. It is the right season to act. You choose the new pot and the watering.",
+      "controls": [
+        {
+          "id": "pot",
+          "label": "Which pot next?",
+          "options": [
+            {
+              "id": "same",
+              "label": "Leave it in the old one"
+            },
+            {
+              "id": "one",
+              "label": "One size bigger"
+            },
+            {
+              "id": "huge",
+              "label": "A huge tub"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "When do you water?",
+          "options": [
+            {
+              "id": "daily",
+              "label": "Every day at eight"
+            },
+            {
+              "id": "check",
+              "label": "When the top starts to dry"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "pot": "same",
+            "water": "daily"
+          },
+          "output": "The packed roots drink it all by noon.\nAlive, but stuck.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Air at the roots",
+                "value": 60,
+                "tone": "neutral"
+              },
+              {
+                "label": "Room to grow",
+                "value": 5,
+                "tone": "bad"
+              }
+            ],
+            "caption": "A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "same",
+            "water": "check"
+          },
+          "output": "You water well. Three times a day.\nThere is simply no room left to grow.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Air at the roots",
+                "value": 65,
+                "tone": "neutral"
+              },
+              {
+                "label": "Room to grow",
+                "value": 5,
+                "tone": "bad"
+              }
+            ],
+            "caption": "A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "one",
+            "water": "daily"
+          },
+          "output": "Good pot, stubborn watering.\nOn cool, grey days the soil never gets to breathe.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Air at the roots",
+                "value": 35,
+                "tone": "warn"
+              },
+              {
+                "label": "Room to grow",
+                "value": 60,
+                "tone": "good"
+              }
+            ],
+            "caption": "A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "one",
+            "water": "check"
+          },
+          "output": "Wet, then drier, then wet.\nThe roots follow, and the leaves show it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Air at the roots",
+                "value": 80,
+                "tone": "good"
+              },
+              {
+                "label": "Room to grow",
+                "value": 60,
+                "tone": "good"
+              }
+            ],
+            "caption": "A sketch, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pot": "huge",
+            "water": "daily"
+          },
+          "output": "Wet on Monday. Wetter on Friday.\nThe roots never reach the far side.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Air at the roots",
+                "value": 10,
+                "tone": "bad"
+              },
+              {
+                "label": "Room to grow",
+                "value": 95,
+                "tone": "warn"
+              }
+            ],
+            "caption": "A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "huge",
+            "water": "check"
+          },
+          "output": "You check. Still wet. You check again.\nIt takes a week to dry, and the tree sulks.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Air at the roots",
+                "value": 35,
+                "tone": "warn"
+              },
+              {
+                "label": "Room to grow",
+                "value": 95,
+                "tone": "warn"
+              }
+            ],
+            "caption": "A sketch, not a measurement"
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "ready-to-move",
+      "type": "swipe",
+      "prompt": "You slide a young nursery tree out of its pot to have a look. Does it need the next pot size, or can it stay?",
+      "explanation": "Look at the roots, not at the photo. Few roots and crumbling soil mean that the tree has not used the pot it has. A new tree, or one that was just moved, needs time and not another move.",
+      "leftLabel": "Leave it",
+      "rightLabel": "One size up",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Fine roots circle all around the soil",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "The soil falls off and there are few roots",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Water runs off the top: the pot is solid roots",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "It was moved six weeks ago and looks happy",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Roots are pushing out through the holes",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "The pot looks a bit small in photos",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "ground-paradox",
+      "type": "choice",
+      "prompt": "\"If a huge pot is bad for a small tree,\" says Suri, \"why do trees love the open ground? That's the hugest pot of all!\" What is the best answer?",
+      "explanation": "A pot is a box with an end, and at the end the water stops. In ordinary garden soil it goes on down and away. That is why a pot, however large, never quite behaves like the ground. In heavy clay that puddles, even the ground can drown roots.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The ground is always drier than a pot",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Water keeps sinking into the ground, so no wet floor forms",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Trees in the ground don't need air at their roots",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "The ground has more food, and food cancels out wet roots",
+          "correct": false,
+          "feedback": "Food can't replace air. It makes things worse for sick roots."
+        }
+      ]
+    },
+    {
+      "id": "home-by-stage",
+      "type": "match",
+      "prompt": "A bonsai moves house several times in its life. Match the stage to its home.",
+      "explanation": "The step people skip is the training pot. A tree straight from the ground has few fine roots, and the jump into a tiny bonsai pot often kills it. The training pot is where it learns to live small.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Tiny seedling",
+          "right": "A small pot of its own"
+        },
+        {
+          "id": "p2",
+          "left": "Young tree that should get thick",
+          "right": "Garden bed, or one size up each time"
+        },
+        {
+          "id": "p3",
+          "left": "Tree just lifted out of the garden",
+          "right": "Wide training pot with coarse mix"
+        },
+        {
+          "id": "p4",
+          "left": "Finished, trained tree",
+          "right": "Shallow bonsai pot"
+        }
+      ]
+    },
+    {
+      "id": "starter-kit",
+      "type": "choice",
+      "prompt": "A shop sells a \"real bonsai kit\": a two-year-old seedling with a beautiful shallow pot. The buyer dreams of a thick, old-looking trunk. What is the problem?",
+      "explanation": "A bonsai pot is for the end of the story. It holds a tree back, which is what you want once the trunk is ready. Until then it needs room and leaves. Keep the lovely pot on a shelf: the tree will grow into it.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "A tree that must grow",
+          "tone": "neutral",
+          "lines": [
+            "Room for roots",
+            "Lots of leaves",
+            "Plain plastic is fine"
+          ]
+        },
+        "right": {
+          "title": "A tree that is finished",
+          "tone": "neutral",
+          "lines": [
+            "Slow, small growth",
+            "Fine twigs",
+            "Time for the lovely pot"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A shallow pot keeps it small now, so the trunk stays thin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Seedlings can't ever become bonsai",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The pot is fine, but the tree should be older than two",
+          "correct": false,
+          "feedback": "Older doesn't help if the trunk is still thin. Thickness decides."
+        },
+        {
+          "id": "d",
+          "text": "There is no problem: small pots make thick trunks",
+          "correct": false,
+          "feedback": "Many people think so. A tight pot slows the whole tree, trunk included."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Pot full of roots? Go up one size, and let your finger decide when to water. The beautiful shallow pot can wait."
+}

@@ -4,10 +4,12 @@ import { buildPath, moduleProgress } from '../../engine/index.ts'
 import { useIsNew } from '../lib/known.ts'
 import { toHash } from '../lib/router.ts'
 import { useProgress } from '../lib/store.ts'
+import { useScene } from '../lib/world.ts'
 import { Icon } from './Icon.tsx'
 
 export function ModuleCard({ module, text = module.tagline, from }: { module: Module; text?: string | null; from?: string }) {
   const progress = useProgress()
+  const { words } = useScene()
   const isNew = useIsNew()
   const { completed, total, stars, maxStars } = moduleProgress(buildPath(module, progress.lessons))
   return (
@@ -23,7 +25,7 @@ export function ModuleCard({ module, text = module.tagline, from }: { module: Mo
           ))}
         </span>
         <span className="module-count">
-          {completed === 0 ? `${total} lamps to light` : completed === total ? `All lit, ${stars} of ${maxStars} stars` : `${completed} of ${total} lit`}
+          {completed === 0 ? `${total} ${words.toDo}` : completed === total ? `${words.allFinished}, ${stars} of ${maxStars} stars` : `${completed} of ${total} ${words.finished}`}
         </span>
       </span>
       <Icon name="forward" />

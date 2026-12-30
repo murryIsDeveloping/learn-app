@@ -24,5 +24,7 @@ it('knows a table row by its columns', () => {
 
 it('takes the indent off a line', () => {
   expect(splitIndent('    return x')).toEqual({ text: 'return x', style: { '--indent': '4ch' } })
+  // Spaces at the end are not indent.
+  expect(splitIndent('  a   ')).toEqual({ text: 'a   ', style: { '--indent': '2ch' } })
   expect(splitIndent('')).toEqual({ text: '', style: { '--indent': '0ch' } })
 })

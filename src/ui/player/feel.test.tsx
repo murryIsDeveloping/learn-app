@@ -6,6 +6,7 @@ import type { ProgressRepository, SaveResult } from '../../storage/index.ts'
 import { Dialog } from '../components/Dialog.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
 import { createProgressStore, StoreContext } from '../lib/store.ts'
+import { WorldContext } from '../lib/world.ts'
 import { isSafeToReload } from '../lib/updates.ts'
 import { button, render, tap } from '../test-tools.tsx'
 import { bossMood } from './BossBanner.tsx'
@@ -64,6 +65,23 @@ describe('lesson complete', () => {
     expect(document.querySelectorAll('.unlocks li')).toHaveLength(2)
     expect(text.indexOf('Level 2')).toBeLessThan(text.indexOf(BADGES[0]!.title))
     expect(text.indexOf(BADGES[0]!.title)).toBeLessThan(text.indexOf('Remember this'))
+  })
+  it('tells what a finish and a level brought in this scene, but no new sprig for a replay', () => {
+    const inTree = (changes: Partial<LessonRewards>, kind: 'lesson' | 'boss' = 'lesson') => {
+      document.body.innerHTML = ''
+      render(
+        <StoreContext value={fullPhone().store}>
+          <WorldContext value={{ world: { schemaVersion: 1, id: 'w', title: 'W', order: 1, scene: 'tree' }, modules: [] }}>
+            <Complete kind={kind} title="Done" rewards={rewards(changes)} takeaway={null} actions={null} />
+          </WorldContext>
+        </StoreContext>,
+      )
+      return document.body.textContent!
+    }
+    expect(inTree({ stars: 3 })).toContain('+1 sprig, a full one')
+    expect(inTree({ isFirstCompletion: false })).not.toContain('+1 sprig')
+    expect(inTree({}, 'boss')).toContain('Boss beaten, branch shaped')
+    expect(inTree({ levelBefore: 2, levelAfter: 3 })).toContain('New on your shelf: Moss')
   })
   it('has no empty stage on an ordinary day', () => {
     complete({})

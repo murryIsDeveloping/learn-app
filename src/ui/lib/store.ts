@@ -1,12 +1,13 @@
 /** Holds progress in memory for the screens and saves every change through the repository. */
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { Progress } from '../../engine/index.ts'
-import type { LoadStatus, ProgressRepository, SaveResult } from '../../storage/index.ts'
+import type { LoadResult, LoadStatus, ProgressRepository, SaveResult } from '../../storage/index.ts'
 
 export interface StoreState {
   progress: Progress
   status: LoadStatus
   corruptKey: string | null
+  oldCopy?: LoadResult['oldCopy']
   saveFailed: boolean
 }
 
@@ -56,7 +57,7 @@ export function createProgressStore(repository: ProgressRepository): ProgressSto
       for (let tries = 1; tries < MAX_TRIES && !result.ok && result.reason === 'conflict'; tries++) {
         const loaded = repository.load()
         // A plain load has no news. Keep a message that is still on screen.
-        base = loaded.status === 'ok' ? { ...base, progress: loaded.progress } : { ...base, ...loaded }
+        base = loaded.status === 'ok' ? { ...base, progress: loaded.progress } : { ...base, oldCopy: undefined, ...loaded }
         changed = change(base.progress)
         result = repository.save(changed.progress)
       }

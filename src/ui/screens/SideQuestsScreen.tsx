@@ -1,22 +1,21 @@
 import { useState } from 'react'
-import { catalog } from '../../content/index.ts'
+import type { Module } from '../../content/index.ts'
 import {
   buildPath,
   deleteBookmark,
   isSideQuest,
   moduleProgress,
-  waitingBookmarks,
   type BookmarkEntry,
 } from '../../engine/index.ts'
 import { BookmarkDialog } from '../components/BookmarkDialog.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { HandOverDialog } from '../components/HandOverDialog.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { Mascot } from '../components/Mascot.tsx'
 import { ModuleCard } from '../components/ModuleCard.tsx'
 import { toHash } from '../lib/router.ts'
-import { useProgress, useStore } from '../lib/store.ts'
+import { useStore } from '../lib/store.ts'
 import { sourceOf } from '../lib/titles.ts'
+import { useHere, useWorld, waitingIn } from '../lib/world.ts'
 
 type Open =
   | { name: 'edit' | 'delete'; bookmark: BookmarkEntry }
@@ -24,23 +23,24 @@ type Open =
 
 export function SideQuestsScreen() {
   const store = useStore()
-  const progress = useProgress()
+  const { world, modules, progress, scene: { Guide } } = useWorld()
+  const here = useHere()
   const [open, setOpen] = useState<Open | null>(null)
-  const waiting = waitingBookmarks(progress, catalog.modules)
-  const isFinished = (module: (typeof catalog.modules)[number]) => {
+  const waiting = waitingIn({ world, modules }, progress)
+  const isFinished = (module: Module) => {
     const { completed, total } = moduleProgress(buildPath(module, progress.lessons))
     return completed === total
   }
   // Those with something left to play come first.
-  const built = catalog.modules.filter(isSideQuest).toSorted((a, b) => Number(isFinished(a)) - Number(isFinished(b)))
+  const built = modules.filter(isSideQuest).toSorted((a, b) => Number(isFinished(a)) - Number(isFinished(b)))
   const close = () => setOpen(null)
   return (
     <main className="page side-quests-page">
-      <a className="back-link" href={toHash({ screen: 'home' })}><Icon name="back" size={20} />Home</a>
+      <a className="back-link" href={toHash(here({ screen: 'home' }))}><Icon name="back" size={20} />Home</a>
       <h1 className="page-title">Side quests</h1>
       {built.length === 0 && waiting.length === 0 && (
         <div className="empty">
-          <Mascot mood="think" size={130} />
+          <Guide mood="think" size={130} />
           <p>Did a lesson leave you with a question? Tap the bookmark there, and it waits here until it becomes a side quest.</p>
         </div>
       )}

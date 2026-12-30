@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "id": "fig-that-forgives",
+  "kind": "lesson",
+  "title": "The fig that forgives",
+  "goal": "You'll be able to let a fig teach you cutting, warmth and patience in one summer.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "hard-cut",
+      "type": "choice",
+      "prompt": "It is a warm, wet summer. A grower shortens the long branches of a strong Port Jackson fig, right back to bare wood. What does the fig do next?",
+      "explanation": "Most figs push new shoots out of old, bare wood, and in warm weather they do it fast. You cut, you see the answer the same season. One exception: the **weeping fig**, *Ficus benjamina*. Its branches die back without leaves, so always leave a leaf or bud at the end.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing until next spring, when buds return",
+          "correct": false,
+          "feedback": "A tree with a deep winter sleep might wait. A warm fig has no reason to."
+        },
+        {
+          "id": "b",
+          "text": "It drops the cut branches one after another",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "It only grows on at the very tips",
+          "correct": false,
+          "feedback": "There are no tips left. Many conifers would be stuck here. A fig is not."
+        },
+        {
+          "id": "d",
+          "text": "It sprouts new shoots, even from old wood",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "meet-the-fig",
+      "type": "explore",
+      "title": "Meet your most patient teacher",
+      "body": "Tap each part of a fig in a pot.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Wood",
+          "icon": "🪵",
+          "detail": "In most figs it sprouts again after hard cuts, even low on the trunk. A weeping fig needs a leaf left on every branch."
+        },
+        {
+          "id": "h2",
+          "label": "Roots",
+          "icon": "🌱",
+          "detail": "Vigorous, and they cope with a lot of root pruning. But they rot in soil that stays soaked."
+        },
+        {
+          "id": "h3",
+          "label": "Air roots",
+          "icon": "🪢",
+          "detail": "In very humid air some figs drop roots from their branches. Figs even grip rocks. Curious? Bookmark \"How do I grow a fig over a rock?\" from this lesson."
+        },
+        {
+          "id": "h4",
+          "label": "Leaves",
+          "icon": "🍃",
+          "detail": "They get smaller with good light and regular trimming."
+        },
+        {
+          "id": "h5",
+          "label": "White sap",
+          "icon": "🥛",
+          "detail": "Milky, sticky, and in every fig. It gets its own card next."
+        }
+      ]
+    },
+    {
+      "id": "sap-rules",
+      "type": "concept",
+      "title": "Two rules for the white sap",
+      "body": "Sap of the common fig irritates skin, and **skin with sap on it can burn in sunlight**. Treat every fig as if it could. Wear gloves, wash sap off at once, and keep it out of your eyes. Latex allergy? Ask a doctor first. Weeping fig is listed as toxic to cats and dogs, so keep pets away too.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "cut",
+            "label": "Fresh cut",
+            "icon": "✂️"
+          },
+          {
+            "id": "sap",
+            "label": "White sap",
+            "icon": "🥛",
+            "tone": "warn"
+          },
+          {
+            "id": "skin",
+            "label": "Bare skin",
+            "icon": "✋"
+          },
+          {
+            "id": "sun",
+            "label": "Sunlight",
+            "icon": "☀️",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "cut",
+            "to": "sap",
+            "label": "drips",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "sap",
+            "to": "skin",
+            "label": "irritates",
+            "tone": "warn",
+            "animated": true
+          },
+          {
+            "from": "sun",
+            "to": "skin",
+            "label": "can burn it",
+            "tone": "bad",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fig-lab",
+      "type": "simulate",
+      "prompt": "Get a bushier fig by the end of the season, and leave it strong.",
+      "explanation": "Warmth is the engine and cutting is the steering wheel. Let a shoot make six to eight leaves, then cut back to two. The leaves in between pay for the next round. Trim nonstop and the tree gets weaker.",
+      "intro": "A healthy fig stands in good light, in soil that drains. You set the nights and the scissors.",
+      "controls": [
+        {
+          "id": "nights",
+          "label": "What are the nights like?",
+          "options": [
+            {
+              "id": "cold",
+              "label": "Close to freezing"
+            },
+            {
+              "id": "fresh",
+              "label": "Cool, jumper weather"
+            },
+            {
+              "id": "warm",
+              "label": "Warm, windows open"
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": "How do you cut?",
+          "options": [
+            {
+              "id": "none",
+              "label": "Not at all"
+            },
+            {
+              "id": "long",
+              "label": "Shorten shoots once they are long"
+            },
+            {
+              "id": "every",
+              "label": "Every new leaf, every day"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "nights": "cold",
+            "cut": "none"
+          },
+          "output": "No growth.\nThe fig sits still and hopes for summer.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 0,
+                "tone": "warn"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 45,
+                "tone": "warn"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "cold",
+            "cut": "long"
+          },
+          "output": "No answer to your scissors.\nA cold fig hardly grows, so cuts just sit there.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 5,
+                "tone": "bad"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 30,
+                "tone": "bad"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "cold",
+            "cut": "every"
+          },
+          "output": "No answer to your scissors.\nA cold fig hardly grows, so cuts just sit there.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 2,
+                "tone": "bad"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 10,
+                "tone": "bad"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "fresh",
+            "cut": "none"
+          },
+          "output": "A few long shoots, slowly.\nHealthy, but not bushy.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 15,
+                "tone": "warn"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 70,
+                "tone": "good"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "fresh",
+            "cut": "long"
+          },
+          "output": "It answers, but slowly.\nA few side shoots, then autumn arrives.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 25,
+                "tone": "warn"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 55,
+                "tone": "good"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "fresh",
+            "cut": "every"
+          },
+          "output": "Neat for a while. Then tired.\nNo leaf stays long enough to pay its way.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 15,
+                "tone": "warn"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 10,
+                "tone": "bad"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "warm",
+            "cut": "none"
+          },
+          "output": "Very happy, very long.\nFew branches, all of them racing outwards.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 30,
+                "tone": "warn"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 90,
+                "tone": "good"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "nights": "warm",
+            "cut": "long"
+          },
+          "output": "Each shortened shoot answers with new ones.\nBushy, and the leaves in between fed the tree.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 90,
+                "tone": "good"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 75,
+                "tone": "good"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "nights": "warm",
+            "cut": "every"
+          },
+          "output": "Neat for a while. Then tired.\nNo leaf stays long enough to pay its way.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "New shoots",
+                "value": 35,
+                "tone": "warn"
+              },
+              {
+                "label": "Energy in reserve",
+                "value": 10,
+                "tone": "bad"
+              }
+            ],
+            "caption": "A sketch of the idea, not a measurement"
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "fig-diary",
+      "type": "spot",
+      "prompt": "Nell's fig lives on a warm, sunny balcony and was fine for weeks. Now it has yellow leaves. Tap the line that most likely started the trouble.",
+      "explanation": "A full saucer means soaked soil, and figs rot in soil that cannot drain. The sour smell two weeks later is the result, not the cause. Trimming looks guilty, but a warm fig shrugs that off.",
+      "language": "text",
+      "code": [
+        "Week 1  New leaves. Lots of sun.",
+        "Week 2  Long shoots cut to two leaves",
+        "Week 2  White sap! Gloves on, all fine",
+        "Week 3  Saucer always full now. Handy!",
+        "Week 5  Yellow leaves. Soil smells sour"
+      ],
+      "targets": [
+        4
+      ]
+    },
+    {
+      "id": "fig-days",
+      "type": "swipe",
+      "prompt": "It is about to happen to a potted fig. Good news or bad news for the tree?",
+      "explanation": "Figs want light, warmth and water that runs away. The dim corner is the sneaky one. A fig can survive indoors, but it needs the brightest place you have.",
+      "leftLabel": "Bad news",
+      "rightLabel": "Good news",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A warm, bright spot outside for the summer",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A night out in the frost",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Long shoots cut back in warm weather",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Heavy soil that stays wet for days",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Regular feeding while it grows",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A cosy, dim corner far from the window",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "air-roots",
+      "type": "choice",
+      "prompt": "Bram has a fig in a heated, dry living room. In a photo from the tropics, a fig stands on a dozen roots that hang down from its branches. His fig has none. What is missing?",
+      "explanation": "Air roots are thin, bare and out in the open. In dry air they stop before they start. On a warm, humid coast some figs make them without being asked. Indoors, growers put the tree under a glass cover. No air roots? Still a fine fig.",
+      "options": [
+        {
+          "id": "a",
+          "text": "More plant food",
+          "correct": false,
+          "feedback": "Food makes leaves and shoots. It doesn't bring down air roots."
+        },
+        {
+          "id": "b",
+          "text": "Very humid air around the branches",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A bigger pot for the roots to reach",
+          "correct": false,
+          "feedback": "They have to start growing first, up there in the air."
+        },
+        {
+          "id": "d",
+          "text": "About a hundred more years",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "If you have a warm place, get a small fig and learn its botanical name. Cut one long shoot back to two leaves and watch what it answers."
+}

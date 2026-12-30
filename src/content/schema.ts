@@ -3,6 +3,7 @@
  * All content types are inferred from here.
  */
 import { z } from './zod.ts'
+import { checkDrawing, checkPins } from './drawing.ts'
 import {
   checkBlank,
   checkChoice,
@@ -79,7 +80,89 @@ const compareSide = z.strictObject({
   lines: z.array(richText).min(1),
 })
 
+// A drawing is made of parts on a canvas that is 100 wide. See drawing.ts for how it is measured.
+const side = z.enum(['left', 'right', 'up', 'down'])
+const share = z.number().min(0).max(1)
+const angle = z.number().min(-360).max(360)
+const place = z.union(
+  [z.tuple([z.number(), z.number()]), z.strictObject({ on: id, at: share, side: side.optional() })],
+  { error: 'must be a point such as [50, 40], or a place on a stem such as { "on": "trunk", "at": 0.5 }' },
+)
+const size = z.tuple([z.number().min(1).max(100), z.number().min(1).max(140)])
+
+/** What a part is made of. It decides the colours. */
+export const lookSchema = z.enum(['wood', 'green', 'root', 'rotten', 'dead', 'soil', 'clay', 'metal', 'water', 'plain', 'ghost'])
+
+const partSchema = z.discriminatedUnion('shape', [
+  /** A line that gets thinner: a trunk, a root, a river. */
+  z.strictObject({
+    shape: z.literal('stem'),
+    id,
+    from: place,
+    angle,
+    length: z.number().min(2).max(160),
+    width: z.tuple([z.number().min(0.4).max(50), z.number().min(0.4).max(50)]),
+    /** Degrees that it turns on its way, or several turns one after the other. */
+    bend: z.union([z.number().min(-360).max(360), z.array(z.number().min(-180).max(180)).min(1).max(6)]).optional(),
+    look: lookSchema,
+  }),
+  /** Short and fat, it is a bud. */
+  z.strictObject({
+    shape: z.literal('leaf'),
+    id,
+    from: place,
+    angle,
+    length: z.number().min(2).max(120),
+    width: z.number().min(1).max(80).optional(),
+    look: lookSchema,
+    /** Teeth along the edge, or only on the half towards the tip. */
+    teeth: z.enum(['all', 'upper']).optional(),
+    damage: z.enum(['tip', 'edge', 'between-veins', 'spots', 'one-side']).optional(),
+  }),
+  /** Something round. `at` is its middle. */
+  z.strictObject({ shape: z.literal('mass'), id, at: place, size, look: lookSchema }),
+  /** `at` is the middle of its top edge. `foot` is how wide the bottom is, compared with the top. */
+  z.strictObject({ shape: z.literal('box'), id, at: place, size, foot: z.number().min(0.2).max(2).optional(), look: lookSchema }),
+  /** Something that moves, such as water or a force. */
+  z.strictObject({ shape: z.literal('arrow'), id, from: place, angle, length: z.number().min(5).max(100), look: lookSchema }),
+  /** Wound around a stem. `angle` is the one between the two. */
+  z.strictObject({
+    shape: z.literal('coil'),
+    id,
+    on: id,
+    from: share,
+    to: share,
+    angle: z.number().min(15).max(85),
+    width: z.number().min(0.5).max(8).optional(),
+    look: lookSchema.optional(),
+  }),
+])
+
+const markSchema = z.strictObject({
+  id,
+  at: place,
+  /** Where its sign goes, seen from the place it points at. */
+  side: side.optional(),
+  /** Draws a line through the stem. `slant` tilts it. */
+  cut: z.boolean().optional(),
+  slant: z.number().min(-70).max(70).optional(),
+  /** Left out when a hotspot or option has the same id. Then the mark can be tapped. */
+  label: plainText.max(60).optional(),
+  tone: toneSchema.optional(),
+})
+
 export const visualSchema = z.discriminatedUnion('kind', [
+  z
+    .strictObject({
+      kind: z.literal('drawing'),
+      /** The drawing in words, for everyone who cannot see it. */
+      alt: plainText.min(30).max(400),
+      height: z.number().min(30).max(140).optional(),
+      parts: z.array(partSchema).min(1).max(60),
+      marks: z.array(markSchema).max(8).optional(),
+      caption: richText.optional(),
+    })
+    .superRefine(verify(checkDrawing)),
   z
     .strictObject({
       kind: z.literal('flow'),
@@ -401,7 +484,7 @@ export const stepSchema = z.discriminatedUnion('type', [
   simulateStep,
   sayStep,
   buildStep,
-])
+]).superRefine(verify(checkPins))
 
 // --- Lessons ----------------------------------------------------------------
 
@@ -509,11 +592,22 @@ export const MODULE_COLORS = [
   'pink',
 ] as const
 
+/** Drawings for the stamp of a place, in src/ui/scenes/journey. */
+export const STAMP_MOTIFS = ['boat', 'castle', 'peak', 'gate'] as const
+
 const unitSchema = z.strictObject({
   id,
   title: plainText,
   description: richText,
   icon,
+  /** Where the unit ends, for a scene that travels. Without it the title is the name of the place. */
+  place: z.strictObject({
+    name: plainText.max(24),
+    /** The name in its own script. Decoration, nothing in the app needs reading it. */
+    local: plainText.max(16).optional(),
+    /** Without a drawing the icon of the unit is stamped. */
+    motif: z.enum(STAMP_MOTIFS).optional(),
+  }).optional(),
   lessons: z.array(id).min(1),
   boss: id,
 })
@@ -564,6 +658,23 @@ export const sideQuestSchema = z.strictObject({
     .optional(),
 })
 
+/** How a world shows progress. Each is code in src/ui/scenes, so a new one starts there. */
+export const SCENES = ['lights', 'tree', 'journey'] as const
+
+/** One area of life. It keeps its own XP, level, days and badges under its id, which never changes. */
+export const worldSchema = z.strictObject({
+  schemaVersion: z.literal(CONTENT_SCHEMA_VERSION),
+  /** Progress is looked up by it, so it must not be a name that every object has. */
+  id: id.refine((name) => !(name in {}), { error: 'has a meaning in JavaScript, use another name' }),
+  title: plainText.max(40),
+  order: z.number(),
+  /** Set in one world: the one of all modules that name none. */
+  default: z.literal(true).optional(),
+  scene: z.enum(SCENES),
+  /** Names for the levels, lowest first. The last one stays. */
+  ranks: z.array(plainText.max(24)).min(1).optional(),
+})
+
 /** Something to hear and say. Any language: nothing here is about one of them. */
 export const phraseSchema = z.strictObject({
   id,
@@ -595,6 +706,8 @@ export const moduleSchema = z
     icon,
     color: z.enum(MODULE_COLORS),
     category: plainText,
+    /** The default world when left out. Set it before the first release: progress does not move along. */
+    world: id.optional(),
     order: z.number(),
     prerequisites: z.array(id),
     sideQuest: sideQuestSchema.optional(),
@@ -628,9 +741,12 @@ export type Lesson = z.infer<typeof lessonSchema>
 export type Mission = z.infer<typeof missionSchema>
 export type LessonKind = Lesson['kind']
 export type Module = z.infer<typeof moduleSchema>
+export type World = z.infer<typeof worldSchema>
+export type SceneId = World['scene']
 export type SideQuest = z.infer<typeof sideQuestSchema>
 export type Phrase = z.infer<typeof phraseSchema>
 export type Unit = Module['units'][number]
+export type StampMotif = (typeof STAMP_MOTIFS)[number]
 export type ModuleColor = Module['color']
 
 export function isGraded(step: Step): step is GradedStep {

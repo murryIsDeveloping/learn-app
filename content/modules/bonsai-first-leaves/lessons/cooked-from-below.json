@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "id": "cooked-from-below",
+  "kind": "lesson",
+  "title": "Cooked from below",
+  "goal": "You'll be able to keep roots cool on a hot day, with things you already have.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "damp-and-limp",
+      "type": "choice",
+      "prompt": "A hot, clear afternoon. Bram's juniper cutting looks limp in its black pot by a brick wall. The soil is damp, the leaves are not burnt. What should he check next?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "How long ago it was last fed",
+          "correct": false,
+          "feedback": "Food explains nothing about one hot afternoon."
+        },
+        {
+          "id": "o1",
+          "text": "How hot the side of the pot feels",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Whether it needs a second round of water",
+          "correct": false,
+          "feedback": "Damp soil already answered that."
+        },
+        {
+          "id": "o2",
+          "text": "Whether the plant gets enough light",
+          "correct": false,
+          "feedback": "It is standing in full sun. Darkness is not today's problem."
+        }
+      ],
+      "explanation": "In the ground, roots live in the cool. In a pot they have a thin wall between them and the sun. If the pot is too hot to hold, the roots are in trouble, and they can't supply the leaves even in damp soil."
+    },
+    {
+      "id": "oven-pot",
+      "type": "concept",
+      "title": "A black pot is a small oven",
+      "body": "Researchers put sensors into nursery pots in full sun. In Alabama the black pots reached **51 °C** at the root, the white ones 43. Growth can suffer above about 38 °C, and above about 46 °C roots get injured directly.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Growth suffers from",
+            "value": 38,
+            "tone": "warn"
+          },
+          {
+            "label": "White pot, hottest",
+            "value": 43,
+            "tone": "info"
+          },
+          {
+            "label": "Roots injured from",
+            "value": 46,
+            "tone": "bad"
+          },
+          {
+            "label": "Black pot, hottest",
+            "value": 51,
+            "tone": "bad"
+          }
+        ],
+        "unit": "°C",
+        "caption": "Trials with nursery trees. Kinds of tree differ"
+      }
+    },
+    {
+      "id": "cool-or-hot-pot",
+      "type": "swipe",
+      "prompt": "A hot, sunny afternoon. Do these roots stay cooler, or do they heat up?",
+      "leftLabel": "Cooler",
+      "rightLabel": "Heat up",
+      "cards": [
+        {
+          "id": "r2",
+          "text": "A pot right in front of a sunny brick wall",
+          "side": "right"
+        },
+        {
+          "id": "l2",
+          "text": "A pot behind a board, with its leaves in the sun",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "A black pot alone on dark paving",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "A small pot set inside a bigger one, with a gap",
+          "side": "left"
+        },
+        {
+          "id": "l3",
+          "text": "Pots pushed close together, shading each other",
+          "side": "left"
+        },
+        {
+          "id": "r3",
+          "text": "A tiny pot on a metal table in the sun",
+          "side": "right"
+        }
+      ],
+      "explanation": "It is about shade on the **pot**. The leaves of a sun-loving tree may stay in the sun while its pot sits in the shade. A hot wall heats the pot twice: it bounces the light, and it keeps giving off warmth in the evening."
+    },
+    {
+      "id": "balcony-plan",
+      "type": "spot",
+      "prompt": "A hot week is coming. Tap the one line in Suri's balcony plan that has to change.",
+      "language": "text",
+      "code": [
+        "TREE     POT         PLACE",
+        "Maple    white       shade after 11",
+        "Juniper  clay        sun, board by pot",
+        "Elm      black       sun, by brick wall",
+        "Fig      black       sun, pot in shade",
+        "Gum      small tray  shade, on a shelf"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Black pot, full sun, hot wall: all three at once. The fig has a black pot too, but the sun can't reach it. The maple gets early sun and then a rest, which suits young Japanese maples."
+    },
+    {
+      "id": "forty-degrees",
+      "type": "simulate",
+      "prompt": "Keep the roots below 38 °C **and** give this sun-loving fig enough light.",
+      "intro": "A very hot day. The temperatures are made up for this balcony.",
+      "controls": [
+        {
+          "id": "pot",
+          "label": "Pot",
+          "options": [
+            {
+              "id": "black",
+              "label": "Black"
+            },
+            {
+              "id": "white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "id": "place",
+          "label": "Place",
+          "options": [
+            {
+              "id": "wall",
+              "label": "Sunny, against a wall"
+            },
+            {
+              "id": "open",
+              "label": "Sunny, on a bench"
+            },
+            {
+              "id": "board",
+              "label": "Leaves in sun, pot in shade"
+            },
+            {
+              "id": "garage",
+              "label": "In the dark garage"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "pot": "black",
+            "place": "wall"
+          },
+          "output": "Roots are being injured.\nThe wall is hot as well.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 52,
+                "tone": "bad"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 100,
+                "tone": "good"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "black",
+            "place": "open"
+          },
+          "output": "Too hot to hold,\nand too hot to live in.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 47,
+                "tone": "bad"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 100,
+                "tone": "good"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "black",
+            "place": "board"
+          },
+          "output": "Shade did what the colour couldn't.\nLeaves happy, roots happy.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 36,
+                "tone": "good"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 100,
+                "tone": "good"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pot": "black",
+            "place": "garage"
+          },
+          "output": "Lovely and cool. And dark:\na fig can't live on that.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 27,
+                "tone": "good"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 2,
+                "tone": "bad"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "white",
+            "place": "wall"
+          },
+          "output": "White helps.\nThe wall wins.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 45,
+                "tone": "warn"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 100,
+                "tone": "good"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "white",
+            "place": "open"
+          },
+          "output": "Close. A white pot alone\nis not enough today.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 41,
+                "tone": "warn"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 100,
+                "tone": "good"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "pot": "white",
+            "place": "board"
+          },
+          "output": "Cool roots, sunny leaves.\nNice work.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 34,
+                "tone": "good"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 100,
+                "tone": "good"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "pot": "white",
+            "place": "garage"
+          },
+          "output": "Lovely and cool. And dark:\na fig can't live on that.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Root temperature",
+                "value": 27,
+                "tone": "good"
+              },
+              {
+                "label": "Growth suffers from",
+                "value": 38
+              },
+              {
+                "label": "Light on the leaves",
+                "value": 2,
+                "tone": "bad"
+              }
+            ],
+            "caption": "Roots in °C, light in %"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Shading the pot beat changing its colour. A piece of board, a bigger pot or a wet towel around it all do the job. The garage goes too far: a day or two won't hurt, but it is no summer home for a fig."
+    },
+    {
+      "id": "dry-at-noon",
+      "type": "choice",
+      "prompt": "It is noon on a very hot day. The soil in Nell's maple pot is completely dry. A neighbour says: \"Never water at midday, wait for the evening.\" What should she do?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Wait for the evening, as the neighbour says",
+          "correct": false,
+          "feedback": "On a day like this, a dry pot can't wait until the evening."
+        },
+        {
+          "id": "o3",
+          "text": "Give it a splash, and the rest tonight",
+          "correct": false,
+          "feedback": "A splash wets the top. The roots are further down."
+        },
+        {
+          "id": "o1",
+          "text": "Water the soil now, slowly and well",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Mist the leaves and leave the soil dry",
+          "correct": false,
+          "feedback": "Mist is no drink. The roots are the ones that are thirsty."
+        }
+      ],
+      "explanation": "Gardeners disagree about whether wet leaves burn in the sun. So go round it: pour onto the **soil**. An early soak before the heat is even better. But when it is dry, it is dry."
+    },
+    {
+      "id": "heatwave-list",
+      "type": "multi",
+      "prompt": "Tomorrow will be the hottest day of the year. Which steps help Bram's potted trees?",
+      "options": [
+        {
+          "id": "n2",
+          "text": "Repot them tonight, as bigger pots stay cooler",
+          "correct": false
+        },
+        {
+          "id": "y2",
+          "text": "Put a board in front of the pots",
+          "correct": true
+        },
+        {
+          "id": "n1",
+          "text": "Spray them today, as insects love weakened trees",
+          "correct": false
+        },
+        {
+          "id": "y3",
+          "text": "Move them away from the hot wall",
+          "correct": true
+        },
+        {
+          "id": "y1",
+          "text": "Water them early, before it gets hot",
+          "correct": true
+        }
+      ],
+      "explanation": "Bigger pots do stay cooler, but roots that were disturbed last night can't cope with a day like that. And spray can stress a hot plant. A heatwave is for shade and water. The rest can wait."
+    }
+  ],
+  "takeaway": "On the next hot afternoon, touch the pots, not the leaves. Too hot for your hand? Shade the pot first."
+}

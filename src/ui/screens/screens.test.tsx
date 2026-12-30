@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Module, StepOf } from '../../content/schema.ts'
-import { EMPTY_PROGRESS } from '../../engine/index.ts'
+import { EMPTY_PROGRESS, totalXp } from '../../engine/index.ts'
 import { createProgressRepository, PROGRESS_KEY } from '../../storage/index.ts'
 import { keepWithEntry } from '../lib/router.ts'
 import { createProgressStore, StoreContext } from '../lib/store.ts'
@@ -24,10 +24,13 @@ const { lessons } = vi.hoisted(() => {
 })
 vi.mock('../../content/index.ts', async (original) => {
   const module = { id: 'm', title: 'M', units: [{ id: 'u', title: 'U', lessons: ['first'], boss: 'boss' }] } as unknown as Module
+  const content = { world: { id: 'security', scene: 'lights', default: true }, modules: [module] }
   return {
     ...(await original<object>()),
     catalog: {
       modules: [module],
+      worlds: [content],
+      worldOf: () => content,
       getModule: () => module,
       getSummary: (_: string, id: 'first' | 'boss') => ({ ...lessons[id], minutes: 2 }),
       loadLesson: async (_: string, id: 'first' | 'boss') => lessons[id],
@@ -90,7 +93,7 @@ it('counts a lesson once when it could only be saved on the second try', async (
   isFull = false
   tap('Try again')
   const store = await open('first')
-  const { xp } = store.getState().progress
+  const xp = totalXp(store.getState().progress)
   expect(xp).toBeGreaterThan(0)
   // Not offered again: this is a new run.
   expect(text()).not.toContain('Pick up where you left off?')
@@ -131,10 +134,10 @@ it('offers a lesson again when it was never saved, and counts it then', async ()
   go()
   isFull = false
   const store = await open('first')
-  expect(store.getState().progress.xp).toBe(0)
+  expect(totalXp(store.getState().progress)).toBe(0)
   tap('Carry on')
   go()
-  expect(store.getState().progress.xp).toBeGreaterThan(0)
+  expect(totalXp(store.getState().progress)).toBeGreaterThan(0)
   expect(text()).toContain('Lamp lit')
 })
 
@@ -146,9 +149,9 @@ it('shows the mission after the lesson, also when that was picked up again', asy
   tap('Carry on')
   go()
   expect(text()).toContain('Try it')
-  const { xp } = store.getState().progress
+  const xp = totalXp(store.getState().progress)
   tap('I did it, +15 XP')
-  expect(store.getState().progress).toMatchObject({ xp: xp + 15, missions: { 'm/first': {} } })
+  expect(store.getState().progress).toMatchObject({ worlds: { security: { xp: xp + 15 } }, missions: { 'm/first': {} } })
   button('Home')
 })
 
@@ -165,10 +168,10 @@ it('counts a lesson once when it was open in two tabs', async () => {
   const first = await open('first')
   tap('Carry on')
   go()
-  const { xp } = first.getState().progress
+  const xp = totalXp(first.getState().progress)
   document.body.replaceChildren(...page)
   go()
-  expect(other.getState().progress).toMatchObject({ xp, lessons: { 'm/first': { completions: 1 } } })
+  expect(other.getState().progress).toMatchObject({ worlds: { security: { xp } }, lessons: { 'm/first': { completions: 1 } } })
   expect(text()).not.toContain('Lamp lit')
   expect(location.hash).toBe('#/module/m')
 })
@@ -255,7 +258,7 @@ it('counts a review once when it could only be saved on the second try', async (
   isFull = false
   tap('Try again')
   const store = await open('review')
-  expect(store.getState().progress.totals.reviews).toBe(1)
+  expect(store.getState().progress.worlds['security']?.totals.reviews).toBe(1)
   expect(text()).not.toContain('Pick up where you left off?')
   // Not from a link that picks it up either.
   await open('review', true)
@@ -279,5 +282,5 @@ it('goes back to the overview when the review was finished in another tab', asyn
   document.body.replaceChildren(...page)
   go()
   expect(text()).toContain('Quick review')
-  expect(createProgressRepository(localStorage, () => 1).load().progress.totals.reviews).toBe(1)
+  expect(createProgressRepository(localStorage, () => 1).load().progress.worlds['security']?.totals.reviews).toBe(1)
 })

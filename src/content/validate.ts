@@ -13,9 +13,11 @@ import {
   type Module,
   type Step,
   type StepOf,
+  type World,
 } from './schema.ts'
 import { checkSpeech, type AudioFolder } from './validate-speech.ts'
 import { findCycle, positionWins } from './step-checks.ts'
+import { checkModuleWorlds, validateWorlds } from './validate-worlds.ts'
 
 export interface ContentFile {
   /** Path as shown to people, e.g. content/modules/demo/lessons/intro.json */
@@ -52,6 +54,7 @@ export interface Finding {
 export interface ContentReport {
   findings: Finding[]
   modules: Map<string, { module: Module; lessons: Map<string, Lesson> }>
+  worlds: World[]
 }
 
 // --- Parsing one file -------------------------------------------------------
@@ -437,7 +440,7 @@ function checkLessonFiles(
   return findings
 }
 
-function checkIdMatches(
+export function checkIdMatches(
   folder: string,
   file: string,
   actual: string,
@@ -591,8 +594,11 @@ function checkSideQuest(
   return findings
 }
 
-/** Validates every module given. Prerequisites are looked up among all of them. */
-export function validateContent(input: readonly ModuleFiles[]): ContentReport {
+/**
+ * Validates every module given. Prerequisites are looked up among all of them. Without `worldFiles`
+ * nothing about worlds is checked, for tools that look at a single module.
+ */
+export function validateContent(input: readonly ModuleFiles[], worldFiles?: readonly ContentFile[]): ContentReport {
   const findings: Finding[] = []
   const modules: ContentReport['modules'] = new Map()
   const known = new Set(input.map((files) => files.folder))
@@ -661,5 +667,14 @@ export function validateContent(input: readonly ModuleFiles[]): ContentReport {
       fix: 'remove one of these prerequisites',
     })
   }
-  return { findings, modules }
+  let worlds: World[] = []
+  if (worldFiles) {
+    const checked = validateWorlds(worldFiles)
+    worlds = checked.worlds
+    findings.push(
+      ...checked.findings,
+      ...checkModuleWorlds(modules, worlds, (folder) => `${input.find((files) => files.folder === folder)?.path}/module.json`),
+    )
+  }
+  return { findings, modules, worlds }
 }

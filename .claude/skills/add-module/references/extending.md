@@ -17,6 +17,7 @@ Progress is saved under `module-id/lesson-id/step-id`. Renaming any of these thr
 | Move a lesson to another unit | Keep its id |
 | Remove or split a lesson | Avoid. Keep the old id for the part closest to the original, and create a new lesson for the rest. Ask the user before removing one they may have finished |
 | Reorder modules | Change `order`, never `id` |
+| Move a module to another world | Not once it is published. XP is kept per world and stays behind |
 
 A badge for finishing the module is never taken away when content is added.
 

@@ -72,31 +72,45 @@ const settings = z.object({
   haptics: z.boolean(),
 })
 
+/** Only the form is checked. A strict list would make a choice from a newer app look like damage. */
+const lookName = z.string().regex(/^[a-z][a-zA-Z0-9]{0,29}$/)
+const lookValue = z.string().max(50)
+
+export const worldId = contentId
 export const runId = z.string().min(1).max(100)
 
 /** Sections holding many independent entries. One bad entry must not cost the others. */
 export const recordSections = {
   lessons: { key: lessonKey, value: lessonRecord },
-  days: { key: day, value: dayStats },
-  badges: { key: badgeKey, value: timestamp },
   review: { key: stepKey, value: reviewItem },
   missions: { key: lessonKey, value: missionRecord },
   bookmarks: { key: bookmarkCode, value: bookmark },
 } as const
 
 /** Sections that are kept or dropped field by field. */
-export const objectSections = { streak, totals, settings } as const
+export const objectSections = { streak, settings } as const
+
+export const badgeSection = { key: badgeKey, value: timestamp } as const
+
+/** The sections of each world. */
+export const worldSections = { xp: count, days: { key: day, value: dayStats }, totals, look: { key: lookName, value: lookValue } } as const
+
+const worldProgress = z.object({
+  xp: count,
+  days: z.record(day, dayStats),
+  totals,
+  badges: z.record(badgeKey, timestamp),
+  look: z.record(lookName, lookValue),
+})
 
 export const progressSchema = z.object({
-  xp: count,
   lessons: z.record(lessonKey, lessonRecord),
   streak,
-  days: z.record(day, dayStats),
   badges: z.record(badgeKey, timestamp),
   review: z.record(stepKey, reviewItem),
-  totals,
   settings,
   missions: z.record(lessonKey, missionRecord),
   bookmarks: z.record(bookmarkCode, bookmark),
   countedRuns: z.array(runId),
+  worlds: z.record(worldId, worldProgress),
 }) satisfies z.ZodType<Progress>

@@ -47,16 +47,26 @@ describe('unfinished runs', () => {
   it('keeps the latest run of each place', () => {
     tab.saveRun(run('1', 'm/a'))
     tab.saveRun(run('2', 'm/b', 2000))
-    tab.saveRun(run('3', tab.REVIEW, 3000))
+    tab.saveRun(run('3', tab.reviewPlace({ id: 'a', default: true }), 3000))
     expect(tab.saveRun(run('4', 'm/a', 4000))).toBe(true)
     expect(tab.readRun('m/a', 4000)).toEqual(run('4', 'm/a', 4000))
-    expect(tab.readRun(tab.REVIEW, 4000)?.id).toBe('3')
+    expect(tab.readRun(tab.reviewPlace({ id: 'a', default: true }), 4000)?.id).toBe('3')
     tab.dropRun('m/a')
     expect(tab.readRun('m/a', 4000)).toBeNull()
     expect(tab.readRun('m/b', 4000)?.id).toBe('2')
     tab.dropAllRuns()
     expect(tab.readRun('m/b', 4000)).toBeNull()
-    expect(tab.readRun(tab.REVIEW, 4000)).toBeNull()
+    expect(tab.readRun(tab.reviewPlace({ id: 'a', default: true }), 4000)).toBeNull()
+  })
+
+  it('keeps a review for each world', () => {
+    const [main, garden] = [tab.reviewPlace({ id: 'main', default: true }), tab.reviewPlace({ id: 'garden' })]
+    // Where it was before there were worlds.
+    expect(main).toBe('review')
+    tab.saveRun(run('1', main))
+    tab.saveRun(run('2', garden))
+    expect([main, garden].map((place) => tab.readRun(place, 1000)?.id)).toEqual(['1', '2'])
+    expect(tab.readLessonRuns(1000)).toEqual([])
   })
 
   it('does not mix up lessons whose names start the same', () => {
@@ -71,7 +81,7 @@ describe('unfinished runs', () => {
     tab.saveRun(run('oldest', 'm/a', 1000))
     tab.saveRun(run('middle', 'm/c', 2000))
     tab.saveRun(run('newest', 'm/b', 3000))
-    tab.saveRun(run('review', tab.REVIEW, 3000))
+    tab.saveRun(run('review', tab.reviewPlace({ id: 'a', default: true }), 3000))
     expect(tab.readLessonRuns(3000).map(({ id }) => id)).toEqual(['newest', 'middle', 'oldest'])
   })
 

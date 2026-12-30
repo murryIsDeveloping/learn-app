@@ -80,8 +80,8 @@ export function levelForXp(xp: number): number {
 }
 
 /** Levels go on forever, the last rank is kept. */
-export function rankForLevel(level: number): string {
-  return RANKS[Math.min(level, RANKS.length) - 1] ?? RANKS[0]
+export function rankForLevel(level: number, ranks: readonly string[] = RANKS): string {
+  return ranks[Math.min(level, ranks.length) - 1] ?? RANKS[0]
 }
 
 export interface LevelInfo {
@@ -93,12 +93,12 @@ export interface LevelInfo {
   xpNeeded: number
 }
 
-export function levelInfo(xp: number): LevelInfo {
+export function levelInfo(xp: number, ranks: readonly string[] = RANKS): LevelInfo {
   const level = levelForXp(xp)
   const start = xpForLevel(level)
   return {
     level,
-    rank: rankForLevel(level),
+    rank: rankForLevel(level, ranks),
     xpIntoLevel: xp - start,
     xpNeeded: xpForLevel(level + 1) - start,
   }

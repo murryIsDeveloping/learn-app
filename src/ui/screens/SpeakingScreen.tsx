@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon.tsx'
 import { RichText } from '../components/RichText.tsx'
 import { cue } from '../lib/feel.ts'
 import { navigate } from '../lib/router.ts'
+import { useHere } from '../lib/world.ts'
 import { PhraseContext, SpeechLog, type SpeechEvent } from '../speech/context.ts'
 import { describeDevice, summariseTrial } from '../speech/trial/results.ts'
 import { TRIAL } from '../speech/trial/trial.ts'
@@ -28,7 +29,8 @@ export function SpeakingScreen() {
   const [events, setEvents] = useState<readonly SpeechEvent[]>([])
   const [graded, setGraded] = useState<Readonly<Record<string, boolean>>>({})
   const log = useCallback((event: SpeechEvent) => setEvents((before) => [...before, event]), [])
-  const close = () => navigate({ screen: 'settings' }, { replace: true })
+  const here = useHere()
+  const close = () => navigate(here({ screen: 'settings' }), { replace: true })
 
   if (place < 0) return <Start onStart={() => setPlace(0)} onClose={close} />
   const step = steps[place]

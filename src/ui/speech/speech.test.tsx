@@ -13,6 +13,7 @@ import { setUnderstood, UNDERSTOOD_KEY } from './understood.ts'
 import type { PlayablePhrase, Step } from '../../content/index.ts'
 import { gradeStep, type Answer } from '../../engine/index.ts'
 import { configureFeel } from '../lib/feel.ts'
+import { WorldContext } from '../lib/world.ts'
 import { StepView } from '../steps/index.tsx'
 import { all, button, render, tap } from '../test-tools.tsx'
 
@@ -102,6 +103,17 @@ describe('listening', () => {
     expect(text()).toContain('Hola, Ana')
     expect(text()).toContain('silent')
     expect(events).toEqual([{ kind: 'played' }])
+  })
+  it('lets the guide speak while the model plays', async () => {
+    const { unmount } = render(<WorldContext value={{ world: { schemaVersion: 1, id: 'w', title: 'W', order: 1, scene: 'journey' }, modules: [] }}><PhraseContext value={() => phrase}><StepView step={say} seed={1} result={null} onAnswer={() => {}} onContinue={() => {}} /></PhraseContext></WorldContext>)
+    leave.push(unmount)
+    const isSpeaking = () => all('.pon.is-speak').length === 1
+    expect(isSpeaking()).toBe(false)
+    tap('Slower')
+    await settle()
+    expect(isSpeaking()).toBe(true)
+    await endSound()
+    expect(isSpeaking()).toBe(false)
   })
   it('plays slowly with the slow file, or else the normal one at a lower speed', async () => {
     show(say)
@@ -397,6 +409,14 @@ describe('recording', () => {
     await recordFor(1000)
     expect(text()).toContain(PROBLEM_TEXT.failed.title)
     expect(mic.tracks.every((track) => track.isStopped)).toBe(true)
+  })
+  it('does not call a recording silent when the loudness could not be measured', async () => {
+    show(say)
+    room.state = 'suspended'
+    room.loudness = 0
+    await recordFor(1000)
+    expect(all('.voice-problem')).toHaveLength(0)
+    expect(text()).toContain('Play me')
   })
   it('lets the microphone go when recording breaks off', async () => {
     show(say)

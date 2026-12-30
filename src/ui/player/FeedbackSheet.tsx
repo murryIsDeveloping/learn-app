@@ -3,9 +3,9 @@ import type { GradedStep } from '../../content/index.ts'
 import type { Session } from '../../engine/index.ts'
 import { announce } from '../components/Announcer.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { Mascot } from '../components/Mascot.tsx'
 import { RichText } from '../components/RichText.tsx'
 import type { StepResult } from '../steps/types.ts'
+import { useScene } from '../lib/world.ts'
 import { reactTo } from './quips.ts'
 
 /** Continue appears where Check was. Ignoring it briefly stops a double tap from skipping the answer. */
@@ -34,7 +34,8 @@ export function FeedbackSheet({
   onContinue: () => void
 }) {
   const { correct } = result.grade
-  const reaction = reactTo({ correct, combo: session.combo, isRetry, seed })
+  const { Guide, lines } = useScene()
+  const reaction = reactTo({ correct, combo: session.combo, isRetry, seed }, lines)
   const button = useRef<HTMLButtonElement>(null)
   const shownAt = useRef(0)
   const textId = useId()
@@ -51,7 +52,7 @@ export function FeedbackSheet({
   return (
     <section className={`feedback ${correct ? 'is-right' : 'is-wrong'}`} aria-label={correct ? 'Correct' : 'Not right'}>
       <div className="feedback-top">
-        <Mascot mood={reaction.mood} size={84} />
+        <Guide mood={reaction.mood} size={84} />
         <h2>
           <span className="feedback-verdict">
             <Icon name={correct ? 'check' : 'cross'} size={16} />

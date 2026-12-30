@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "id": "soil-is-mostly-air",
+  "kind": "lesson",
+  "title": "Soil is mostly air",
+  "goal": "You'll be able to judge a potting mix by where its water goes.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "cat-litter",
+      "type": "choice",
+      "prompt": "You peek into a bonsai pot. No dark earth, just little grains, like cat litter. Why would anyone plant a tree in that?",
+      "explanation": "Roots breathe. Water runs through the gaps, clings to the grains, and pulls fresh air in behind it. In fine, packed soil the gaps are so small that water stays in them and the air never gets a turn.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The grains feed the tree slowly for years",
+          "correct": false,
+          "feedback": "Most of these grains hold hardly any food. That's what feeding is for."
+        },
+        {
+          "id": "b",
+          "text": "It is heavy, so that a tall tree can't fall over in wind",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The gaps between the grains hold air for the roots",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "It dries out fast, which makes roots tough",
+          "correct": false,
+          "feedback": "Drying out kills fine roots. It doesn't train them."
+        }
+      ]
+    },
+    {
+      "id": "wet-floor",
+      "type": "concept",
+      "title": "Every pot has a wet floor",
+      "body": "After watering, the lowest layer stays soaked. How high it reaches depends on the grains: the finer, the higher. It does **not** depend on the pot. So with the same soil, a shallow pot can be soaked nearly to the top while a tall one still has air.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A tall pot and a shallow pot, both cut open and standing on the same floor. In both, a soaked layer of the same height lies at the bottom. Above it, the tall pot has a deep layer of moist soil. In the shallow pot the soaked layer reaches almost to the top.",
+        "height": 80,
+        "parts": [
+          {
+            "id": "tall",
+            "shape": "box",
+            "at": [
+              26,
+              10
+            ],
+            "size": [
+              36,
+              66
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "tall-soil",
+            "shape": "box",
+            "at": [
+              26,
+              14
+            ],
+            "size": [
+              29,
+              58
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "tall-wet",
+            "shape": "box",
+            "at": [
+              26,
+              54
+            ],
+            "size": [
+              29,
+              18
+            ],
+            "look": "water"
+          },
+          {
+            "id": "low",
+            "shape": "box",
+            "at": [
+              74,
+              46
+            ],
+            "size": [
+              44,
+              30
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "low-soil",
+            "shape": "box",
+            "at": [
+              74,
+              50
+            ],
+            "size": [
+              37,
+              22
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "low-wet",
+            "shape": "box",
+            "at": [
+              74,
+              54
+            ],
+            "size": [
+              37,
+              18
+            ],
+            "look": "water"
+          }
+        ],
+        "marks": [
+          {
+            "id": "air",
+            "at": [
+              17,
+              34
+            ],
+            "side": "right",
+            "label": "Moist, with air in it"
+          },
+          {
+            "id": "wet",
+            "at": [
+              17,
+              63
+            ],
+            "side": "right",
+            "label": "Soaked soil: the same height in both"
+          }
+        ],
+        "caption": "Same soil, same watering"
+      }
+    },
+    {
+      "id": "mix-lab",
+      "type": "simulate",
+      "prompt": "After one good watering, keep most of the pot moist AND airy until the evening of a hot day.",
+      "explanation": "A shallow pot punishes fine soil most, because the wet floor fills it. That is why bonsai growers sieve out the dust. But bigger is not always better: with stones, the water leaves before the roots have had a drink.",
+      "intro": "You choose the grains and the pot. Then you water until it runs out below, and wait.",
+      "controls": [
+        {
+          "id": "grain",
+          "label": "How big are the grains?",
+          "options": [
+            {
+              "id": "dust",
+              "label": "Like flour"
+            },
+            {
+              "id": "pea",
+              "label": "About 4 to 5 mm"
+            },
+            {
+              "id": "stone",
+              "label": "Like walnuts"
+            }
+          ]
+        },
+        {
+          "id": "pot",
+          "label": "Which pot?",
+          "options": [
+            {
+              "id": "tall",
+              "label": "A tall pot"
+            },
+            {
+              "id": "tray",
+              "label": "A shallow bonsai pot"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "grain": "dust",
+            "pot": "tall"
+          },
+          "output": "Mud at the bottom, paste on top.\nHalf of the roots can't breathe.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Soaked, no air",
+                "value": 60,
+                "tone": "bad"
+              },
+              {
+                "label": "Moist, with air",
+                "value": 40,
+                "tone": "warn"
+              },
+              {
+                "label": "Dry by evening",
+                "value": 0,
+                "tone": "neutral"
+              }
+            ],
+            "unit": "%",
+            "caption": "Share of the pot. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grain": "dust",
+            "pot": "tray"
+          },
+          "output": "The wet floor reaches the surface.\nThe whole pot is mud.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Soaked, no air",
+                "value": 95,
+                "tone": "bad"
+              },
+              {
+                "label": "Moist, with air",
+                "value": 5,
+                "tone": "bad"
+              },
+              {
+                "label": "Dry by evening",
+                "value": 0,
+                "tone": "neutral"
+              }
+            ],
+            "unit": "%",
+            "caption": "Share of the pot. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grain": "pea",
+            "pot": "tall"
+          },
+          "output": "Water ran straight through.\nEach grain kept a little, with air in between.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Soaked, no air",
+                "value": 10,
+                "tone": "neutral"
+              },
+              {
+                "label": "Moist, with air",
+                "value": 85,
+                "tone": "good"
+              },
+              {
+                "label": "Dry by evening",
+                "value": 5,
+                "tone": "neutral"
+              }
+            ],
+            "unit": "%",
+            "caption": "Share of the pot. A sketch, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "grain": "pea",
+            "pot": "tray"
+          },
+          "output": "Water ran straight through.\nA thin wet floor, and plenty of air above it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Soaked, no air",
+                "value": 25,
+                "tone": "neutral"
+              },
+              {
+                "label": "Moist, with air",
+                "value": 70,
+                "tone": "good"
+              },
+              {
+                "label": "Dry by evening",
+                "value": 5,
+                "tone": "neutral"
+              }
+            ],
+            "unit": "%",
+            "caption": "Share of the pot. A sketch, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "grain": "stone",
+            "pot": "tall"
+          },
+          "output": "Air everywhere. Water nowhere.\nIt rushed through, and by evening the roots are dry.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Soaked, no air",
+                "value": 3,
+                "tone": "neutral"
+              },
+              {
+                "label": "Moist, with air",
+                "value": 17,
+                "tone": "warn"
+              },
+              {
+                "label": "Dry by evening",
+                "value": 80,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "Share of the pot. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "grain": "stone",
+            "pot": "tray"
+          },
+          "output": "Air everywhere. Water nowhere.\nIt rushed through, and by evening the roots are dry.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Soaked, no air",
+                "value": 6,
+                "tone": "neutral"
+              },
+              {
+                "label": "Moist, with air",
+                "value": 19,
+                "tone": "warn"
+              },
+              {
+                "label": "Dry by evening",
+                "value": 75,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "Share of the pot. A sketch, not a measurement"
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "more-air",
+      "type": "swipe",
+      "prompt": "You are preparing a mix for a tree in a pot. Does this give the roots more air or less?",
+      "explanation": "Even grains leave gaps. Small ones fall into those gaps and close them, and so does your fist. The cheapest improvement is an old kitchen sieve. Use it outdoors and with a mask on, because that dust doesn't belong in your lungs.",
+      "leftLabel": "Less air",
+      "rightLabel": "More air",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Sieving out the dust",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Adding fine garden soil",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Grains that are all about the same size",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A mix that squeezes into a muddy ball",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Lava or pumice that stays hard when wet",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Pressing the soil down firmly with your fists",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "gravel-layer",
+      "type": "choice",
+      "prompt": "Suri's potting soil is fine and muddy. Somebody tells her: \"Just put a layer of gravel at the bottom.\" What is the best advice?",
+      "explanation": "Experts disagree about gravel. Many say it pushes the wet floor up. A test from 2025 found that it often drains a pot a little better, or changes nothing. Nobody claims that it cures muddy soil, and it takes room from the roots. Good grains help the whole pot.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          " |            |",
+          " | fine, muddy|",
+          " | fine, muddy|",
+          " | fine, muddy|",
+          " |oo gravel oo|",
+          " +---- hole --+"
+        ],
+        "caption": "Suri's plan"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Do it: gravel turns any soil into good soil",
+          "correct": false,
+          "feedback": "The soil above the gravel stays as fine and muddy as it was."
+        },
+        {
+          "id": "b",
+          "text": "Use an airy mix from top to bottom instead",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Do it, and then the pot needs no holes",
+          "correct": false,
+          "feedback": "Without holes the water has nowhere to go, gravel or not."
+        },
+        {
+          "id": "d",
+          "text": "Fill half of the pot with gravel, to be sure",
+          "correct": false,
+          "feedback": "Then the roots have half a pot, still full of mud."
+        }
+      ]
+    },
+    {
+      "id": "two-recipes",
+      "type": "choice",
+      "prompt": "One famous grower uses akadama (a baked Japanese clay), pumice and lava. A botanic garden uses coarse sand, peat and sieved loam. Both have healthy old trees. What does that tell you?",
+      "explanation": "Recipes follow what is sold nearby, how much it rains and how often someone can water. The test stays the same: extra water leaves at once, the grains stay moist, and air gets in.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The recipe with the oldest trees must be better",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The most expensive ingredients always work best",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Any soil will do, once a tree is old",
+          "correct": false,
+          "feedback": "Old trees drown just as well as young ones."
+        },
+        {
+          "id": "d",
+          "text": "Drainage and air matter more than the recipe",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "open-the-bag",
+      "type": "order",
+      "prompt": "You are about to use a bag of potting mix. Such mixes can carry *Legionella*, bacteria that can cause a serious lung infection. Put the safe routine in order.",
+      "explanation": "Health authorities in Australia say: mask and gloves come **before** you open the bag, since the first puff of dust is the risk. Then wet the mix. Wash your hands with soap even if you wore gloves. Read the warning on your bag, too.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "Put on gloves and a mask"
+        },
+        {
+          "id": "s2",
+          "text": "Open the bag, away from your face"
+        },
+        {
+          "id": "s3",
+          "text": "Dampen the mix, so that no dust flies"
+        },
+        {
+          "id": "s4",
+          "text": "Pot up your tree"
+        },
+        {
+          "id": "s5",
+          "text": "Wash your hands before you eat or drink"
+        }
+      ]
+    }
+  ],
+  "takeaway": "Next time you water a pot, watch it. If water stands on top or trickles out slowly, the roots are running short of air."
+}

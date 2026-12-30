@@ -7,7 +7,6 @@ import {
   buildPath,
   createSession,
   DEFAULT_SETTINGS,
-  EMPTY_PROGRESS,
   finishLesson,
   finishReview,
   lessonXp,
@@ -15,9 +14,10 @@ import {
   nextNode,
   recordBossLoss,
   stepKey,
-  type Progress,
+  type WorldView,
 } from '../src/engine/index.ts'
 import { continueSession, submitAnswer, type Session, type SessionKind } from '../src/engine/session.ts'
+import { EMPTY_VIEW } from './helpers/progress.ts'
 import { readContent } from '../scripts/lib/read-content.ts'
 
 const report = validateContent(readContent())
@@ -39,7 +39,7 @@ function play(kind: SessionKind, moduleId: string, lesson: Lesson, correct = tru
 
 /** Plays like a learner, and never looks at more than `modules`: every finish checks all their badges. */
 function newGame(modules: readonly Module[]) {
-  const game = { progress: EMPTY_PROGRESS as Progress, day: 0 }
+  const game = { progress: EMPTY_VIEW as WorldView, day: 0 }
   const clock = () => ({ now: Date.UTC(2026, 0, 1 + game.day, 12), timeZone: 'UTC' })
   const finish = (moduleId: string, lesson: Lesson) => {
     if (lesson.kind === 'boss') {

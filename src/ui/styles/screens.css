@@ -274,3 +274,46 @@ label:has(:focus-visible) { outline: 3px solid var(--lamp-text); outline-offset:
 .question-care { display: flex; gap: 8px; color: var(--ink-2); font-size: 0.9375rem; }
 .player-mark.is-on { color: var(--lamp-text); }
 .mission-cue { display: flex; align-items: center; justify-content: center; gap: 8px; justify-self: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--surface); color: var(--lamp-text); font-weight: 700; font-size: 0.9375rem; }
+
+/* --- Choosing a world ------------------------------------------------------ */
+.wordmark.is-world { flex: 1 1 0; min-width: 6ch; font-size: 1.5rem; line-height: 1.05; overflow-wrap: break-word; }
+.world-switch { display: flex; align-items: center; gap: 9px; min-height: 48px; text-decoration: none; }
+.world-switch i { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 3px; width: 20px; }
+.world-switch b { height: 8.5px; border-radius: 3px; background: var(--ink-2); }
+.world-switch b:first-child { background: var(--lamp-deep); }
+
+/* The picture of a scene that has a screen of its own. */
+.hero-view { position: relative; display: block; color: inherit; text-decoration: none; }
+.hero-tag, .finish-tag { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; min-height: 34px; padding: 4px 13px; border-radius: 17px; background: var(--surface); color: var(--ink); font-weight: 750; font-size: 0.9375rem; line-height: 1.2; box-shadow: 0 0 0 2.5px #1b1838; }
+.hero .hero-note { margin: -8px 0 16px; color: var(--ink-2); }
+.showcase .stats { margin-block: 16px 22px; }
+.chooser-ask { font: 400 1.75rem/1.15 var(--display); margin: 2px 0 14px; }
+.chooser-note { margin: -6px 0 16px; color: var(--ink-2); }
+.worlds { display: grid; gap: 16px; }
+.world-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--card-corner, 28px);
+  box-shadow: 0 0 0 3px #1b1838;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s var(--ease);
+}
+.world-card:active { transform: scale(0.98); }
+.world-view { height: 172px; overflow: hidden; }
+.world-label { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 10px 12px 10px 18px; border-top: 3px solid #1b1838; }
+.world-label > div { flex: 1; min-width: 0; }
+.world-label h2 { font: 400 1.4375rem/1.15 var(--display); overflow-wrap: break-word; }
+.world-label p { color: var(--ink-2); font-size: 0.9375rem; font-weight: 600; }
+.world-go { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 25px; background: var(--lamp); color: var(--on-lamp); box-shadow: 0 0 0 4px var(--glow); }
+.world-tag { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 2.5px #1b1838; font-size: 0.875rem; font-weight: 750; }
+
+.lights-card { position: relative; height: 100%; background: radial-gradient(circle at 46% 50%, rgb(255 198 64 / 0.34), transparent 46%), #2b2359; }
+.lights-card > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lights-card > svg:first-child path { fill: none; stroke: #6d6a9b; stroke-width: 3.5; }
+.lights-card > span { position: absolute; }
+.lights-card > .bobbin { position: absolute; left: 64%; bottom: 2px; transform: translateX(-50%); }
+.lights-card .bobbin-antenna .bobbin-line { stroke: #f3dfc0; }

@@ -101,6 +101,7 @@ Load the **add-module** skill and follow its steps 2 to 8 (research, plan, write
 - `question` is the generalised question in the learner's spirit. It is shorter than a bookmark's question may be, so rewrite and do not cut off.
 - `bookmarks` lists the code of every request this side quest answers, copied exactly. Leave the field out only if the request had none. Never invent one.
 - `id` and `title` name the subject, not the lesson number. `category` is normally the source module's, spelled the same. `order` is the highest existing one plus 10: it only sorts side quests among themselves.
+- `world` is not taken over from the source lesson by itself. Copy it from the source module, and leave it out if that has none. The validator rejects a side quest in another world than its lesson.
 - `prerequisites` is normally empty. The app already shows the source lesson, and a module listed here makes it say "Easier after ..." until that whole module is finished. List one only if the side quest really needs all of it.
 
 Before reporting, run `outline.ts` without arguments. Your side quest must be listed, with every code from the request.

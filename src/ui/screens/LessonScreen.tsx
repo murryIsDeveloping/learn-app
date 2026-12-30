@@ -20,17 +20,16 @@ import {
 import { requestPersistentStorage } from '../../storage/index.ts'
 import { Deeper } from '../components/Deeper.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { Mascot, Snuffer } from '../components/Mascot.tsx'
 import { MissionCard } from '../components/MissionCard.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
 import { readClock } from '../lib/clock.ts'
 import { packFinished, unpackFinished } from '../lib/finished.ts'
 import { markOpened } from '../lib/known.ts'
-import { setPrefs } from '../lib/prefs.ts'
+import { rememberModule } from '../lib/prefs.ts'
 import { keepWithEntry, navigate, readKept } from '../lib/router.ts'
 import { dropRun, readRun, type SavedRun } from '../lib/runs.ts'
 import { shortTitle } from '../lib/titles.ts'
-import { useProgress, useStore } from '../lib/store.ts'
+import { useChangeWorld, useHere, useWorld } from '../lib/world.ts'
 import { BossLost, Complete } from '../player/Complete.tsx'
 import { Player } from '../player/Player.tsx'
 import { isLost, newRun, restoreRun, type RunStart } from '../player/usePlay.ts'
@@ -68,12 +67,13 @@ export function LessonScreen({ moduleId, lessonId, resume = false }: { moduleId:
 }
 
 function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson; resume: boolean }) {
-  const store = useStore()
-  const progress = useProgress()
+  const { world, modules, progress, scene: { Guide, Rival, words } } = useWorld()
+  const here = useHere()
+  const change = useChangeWorld()
   const place = lessonKey(module.id, lesson.id)
   const items = lesson.steps.map((step) => ({ key: stepKey(module.id, lesson.id, step.id), step }))
   const [stage, setStage] = useState<Stage>(() => {
-    const finished = unpackFinished(readKept(), progress.countedRuns, catalog.modules)
+    const finished = unpackFinished(readKept(), progress.countedRuns, modules)
     if (finished) return { name: 'won', rewards: finished }
     const saved = readRun(place, Date.now(), progress.countedRuns)
     const run = restoreRun(lesson.kind, items, saved)
@@ -90,14 +90,14 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
   const toPath = () => navigate({ screen: 'module', moduleId: module.id }, { replace: true })
 
   useEffect(() => {
-    setPrefs({ lastModuleId: module.id })
+    rememberModule(world.id, module.id)
     markOpened(module.id)
-  }, [module.id])
+  }, [world.id, module.id])
 
   const ids = { moduleId: module.id, lessonId: lesson.id }
   const countLoss = (runId: string, session: Session) => {
     const clock = readClock()
-    store.update((before) =>
+    change((before) =>
       countOnce(before, runId, (progress) => ({ progress: recordBossLoss(progress, { ...ids, session }, clock) })),
     )
   }
@@ -111,9 +111,9 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
   if (!canPlay) {
     return (
       <main className="page status-page">
-        <Mascot mood="think" size={140} />
-        <h1>Still in the dark</h1>
-        <p>Finish the lessons before this one to light the way.</p>
+        <Guide mood="think" size={140} />
+        <h1>{words.lockedTitle}</h1>
+        <p>{words.lockedText}</p>
         <button type="button" className="button is-primary" onClick={toPath}>Show me the path</button>
       </main>
     )
@@ -127,9 +127,9 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
       return true
     }
     const clock = readClock()
-    const { counted } = store.update((before) =>
+    const { counted } = change((before) =>
       countOnce(before, runId, (progress) =>
-        finishLesson(progress, { ...ids, kind: lesson.kind, session }, catalog.modules, clock),
+        finishLesson(progress, { ...ids, kind: lesson.kind, session }, modules, clock),
       ),
     )
     if (!counted) return false
@@ -159,14 +159,14 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
         <main className="boss-intro">
           <button type="button" className="icon-button" aria-label="Quit" onClick={toPath}><Icon name="close" /></button>
           <div className="boss-intro-scene">
-            <Snuffer size={190} />
-            <Mascot mood="brave" size={120} />
+            <Rival size={190} />
+            <Guide mood="brave" size={120} />
           </div>
           <SaveWarning />
           <p className="kicker">Boss</p>
           <h1>{shortTitle(lesson.title)}</h1>
           <p>
-            The Snuffer is back, and it wants every light in this unit. You have {BOSS_SHIELDS} shields, and each mistake breaks one.
+            {words.bossIntro(BOSS_SHIELDS)}
           </p>
           <div className="page-actions">
             <button type="button" className="button is-primary" onClick={play}>Bring it on</button>
@@ -223,7 +223,7 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
               <button type="button" className={`button ${next ? 'is-quiet' : 'is-primary'}`} onClick={toPath}>
                 {next ? 'See the path' : 'Module done. See the path'}
               </button>
-              <button type="button" className="button is-quiet" onClick={() => navigate({ screen: 'home' }, { replace: true })}>Home</button>
+              <button type="button" className="button is-quiet" onClick={() => navigate(here({ screen: 'home' }), { replace: true })}>Home</button>
               </div>
             </>
           }
@@ -246,12 +246,13 @@ function Unfinished({
   onRestart: () => void
   onLeave: () => void
 }) {
+  const { scene: { Guide } } = useWorld()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   const done = Math.round(sessionProgress(session) * session.total)
   return (
     <main className="page status-page">
-      <Mascot mood="happy" size={140} />
+      <Guide mood="happy" size={140} />
       <p className="kicker">{title}</p>
       <h1 ref={heading} tabIndex={-1}>Pick up where you left off?</h1>
       <p>

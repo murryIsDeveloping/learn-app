@@ -13,10 +13,10 @@ export function WelcomeScreen() {
         <span className="welcome-lamp"><Lamp lit size={110} /></span>
         <span className="welcome-bobbin"><Mascot mood="happy" size={190} /></span>
       </div>
-      <h1>I'm Bobbin. I like small bright things.</h1>
-      <p>Each lesson is a lamp. Light one in a few minutes, then come back for another.</p>
+      <h1>Small lessons that stick.</h1>
+      <p>Each one takes a few minutes. Finish one now, then come back for another.</p>
       <fieldset className="goal-picker">
-        <legend>How bright should a day be?</legend>
+        <legend>How much is a good day?</legend>
         {DAILY_GOALS.map((goal) => (
           <label key={goal} className={settings.dailyGoal === goal ? 'is-picked' : ''}>
             <input

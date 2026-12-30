@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "id": "art-of-doing-nothing",
+  "kind": "lesson",
+  "title": "The art of doing nothing",
+  "goal": "You'll be able to leave a young tree alone, and explain why that is the work.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "new-scissors",
+      "type": "choice",
+      "prompt": "Nell's maple is a few months old and has ten leaves. She dreams of a thick trunk, and she has just bought bonsai scissors. What gets her there fastest?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Take the lowest leaves, so the top gets more food",
+          "correct": false,
+          "feedback": "Leaves make the food. Take some away, and there is less for everyone."
+        },
+        {
+          "id": "o1",
+          "text": "Let it grow as it likes, with every leaf left on",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Snip the tip once, so its strength goes into the trunk",
+          "correct": false,
+          "feedback": "It sounds logical. But fewer leaves make less wood, so the trunk waits too."
+        },
+        {
+          "id": "o4",
+          "text": "Keep it in a tiny pot, so the stem thickens and not the roots",
+          "correct": false,
+          "feedback": "Cramped roots slow the whole tree, trunk included."
+        }
+      ],
+      "explanation": "The more a tree grows in a season, the more its trunk thickens. Any cut means less growth. So the first job of a bonsai grower is to keep the scissors in the drawer."
+    },
+    {
+      "id": "leaves-pay",
+      "type": "concept",
+      "title": "Every leaf pays rent",
+      "body": "A leaf turns light into sugar, and the sugar becomes roots, stem and more leaves. Take leaves away and the payments stop. A baby tree with everything left on it looks messy. That mess is its future trunk.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Light",
+            "icon": "💡"
+          },
+          {
+            "id": "n2",
+            "label": "Leaves",
+            "icon": "🍃",
+            "tone": "good"
+          },
+          {
+            "id": "n3",
+            "label": "Sugar",
+            "icon": "🍬"
+          },
+          {
+            "id": "n4",
+            "label": "Thicker trunk",
+            "icon": "🪵",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "caught by",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "make",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "builds",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "help-or-hold",
+      "type": "swipe",
+      "prompt": "Someone wants a thick trunk one day. Does this help a first-year seedling, or hold it back?",
+      "leftLabel": "Helps",
+      "rightLabel": "Holds it back",
+      "cards": [
+        {
+          "id": "l2",
+          "text": "Soaking the pot once the top is dry",
+          "side": "left"
+        },
+        {
+          "id": "r2",
+          "text": "Trimming the roots every month, to fit a tiny pot",
+          "side": "right"
+        },
+        {
+          "id": "r3",
+          "text": "Stripping leaves so that the new ones are smaller",
+          "side": "right"
+        },
+        {
+          "id": "r4",
+          "text": "Full-strength plant food with every watering",
+          "side": "right"
+        },
+        {
+          "id": "l1",
+          "text": "Leaving every leaf where it is",
+          "side": "left"
+        },
+        {
+          "id": "r1",
+          "text": "Removing the green seed leaves, because they look odd",
+          "side": "right"
+        },
+        {
+          "id": "l3",
+          "text": "A lamp at the right height",
+          "side": "left"
+        }
+      ],
+      "explanation": "Taking off leaves and trimming roots are real bonsai techniques, for the right tree at the right moment. This isn't it. A few growers even trim seedling roots once, early, for a better base. A beginner with two seedlings can wait."
+    },
+    {
+      "id": "first-summer",
+      "type": "simulate",
+      "prompt": "Let this seedling grow well, with no damage.",
+      "intro": "One summer in the life of a seedling. The mix came with a little plant food in it.",
+      "controls": [
+        {
+          "id": "cut",
+          "label": "Scissors",
+          "options": [
+            {
+              "id": "none",
+              "label": "Leave them in the drawer"
+            },
+            {
+              "id": "often",
+              "label": "A trim every week"
+            }
+          ]
+        },
+        {
+          "id": "food",
+          "label": "Plant food",
+          "options": [
+            {
+              "id": "no",
+              "label": "None"
+            },
+            {
+              "id": "weak",
+              "label": "Half strength, now and then"
+            },
+            {
+              "id": "strong",
+              "label": "Full strength, every time"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cut": "none",
+            "food": "no"
+          },
+          "output": "Growing steadily on what is\nalready in the mix.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Growth this summer",
+                "value": 70,
+                "tone": "good"
+              },
+              {
+                "label": "A good summer",
+                "value": 70
+              }
+            ],
+            "unit": "%",
+            "caption": "Imagined numbers"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cut": "none",
+            "food": "weak"
+          },
+          "output": "Growing well. Nothing burnt.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Growth this summer",
+                "value": 80,
+                "tone": "good"
+              },
+              {
+                "label": "A good summer",
+                "value": 70
+              }
+            ],
+            "unit": "%",
+            "caption": "Imagined numbers"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cut": "none",
+            "food": "strong"
+          },
+          "output": "Brown leaf edges.\nThe roots are getting too much.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Growth this summer",
+                "value": 30,
+                "tone": "bad"
+              },
+              {
+                "label": "A good summer",
+                "value": 70
+              }
+            ],
+            "unit": "%",
+            "caption": "Imagined numbers"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "often",
+            "food": "no"
+          },
+          "output": "Neat and tiny.\nIt will be tiny next year too.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Growth this summer",
+                "value": 28,
+                "tone": "bad"
+              },
+              {
+                "label": "A good summer",
+                "value": 70
+              }
+            ],
+            "unit": "%",
+            "caption": "Imagined numbers"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "often",
+            "food": "weak"
+          },
+          "output": "You feed it, then cut off\nwhat the food made.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Growth this summer",
+                "value": 32,
+                "tone": "bad"
+              },
+              {
+                "label": "A good summer",
+                "value": 70
+              }
+            ],
+            "unit": "%",
+            "caption": "Imagined numbers"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "often",
+            "food": "strong"
+          },
+          "output": "Burnt below, cut above.\nPoor thing.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Growth this summer",
+                "value": 12,
+                "tone": "bad"
+              },
+              {
+                "label": "A good summer",
+                "value": 70
+              }
+            ],
+            "unit": "%",
+            "caption": "Imagined numbers"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "With the scissors away, both no food and weak food got there. Too much was worse than none. Full strength at every watering is more than a small root system can take."
+    },
+    {
+      "id": "dinner-debate",
+      "type": "concept",
+      "title": "Growers argue about dinner",
+      "body": "Ask three growers how to feed a baby maple and you get a debate. Nobody is wrong to try. For a **seedling**, a light hand is the safe start: dilute it, don't begin too early, and never use it as medicine.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Some say",
+          "tone": "neutral",
+          "lines": [
+            "Food with plenty of nitrogen",
+            "It makes strong growth"
+          ]
+        },
+        "right": {
+          "title": "Others say",
+          "tone": "neutral",
+          "lines": [
+            "A balanced food, half strength",
+            "Wait for several true leaves"
+          ]
+        }
+      }
+    },
+    {
+      "id": "feed-line",
+      "type": "blank",
+      "prompt": "Complete Suri's note about feeding young trees.",
+      "template": "To be safe, no more than {{1}} of the dose on the label, and only while the tree is {{2}}.",
+      "answers": [
+        "half",
+        "growing"
+      ],
+      "distractors": [
+        "double",
+        "resting",
+        "wilting"
+      ],
+      "code": false,
+      "explanation": "A classic guide to bonsai says a quarter to half of the houseplant dose, during active growth. A resting tree can't use it. A wilting one has a different problem, and food makes it worse."
+    },
+    {
+      "id": "itchy-fingers",
+      "type": "choice",
+      "prompt": "Bram can't stand waiting. He wants to practise cutting this weekend. What costs his seedlings nothing?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Trying it on a cheap garden-centre shrub",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Snipping off the green seed leaves, now that true ones are out",
+          "correct": false,
+          "feedback": "While they are green, they still feed the tree. They drop by themselves."
+        },
+        {
+          "id": "o4",
+          "text": "Winding wire loosely around the stems, to bend them",
+          "correct": false,
+          "feedback": "Soft young stems are easy to crush or scar."
+        },
+        {
+          "id": "o2",
+          "text": "Taking just one leaf off each seedling",
+          "correct": false,
+          "feedback": "One in ten is a tenth of its income."
+        }
+      ],
+      "explanation": "The itch is real, so give it another tree. Many growers keep one plant to practise on, and one to leave in peace. Your seedlings' to-do list for year one: light, water, air, time."
+    }
+  ],
+  "takeaway": "The next time you want to cut your seedling, count its leaves instead. Every one of them is building the trunk."
+}

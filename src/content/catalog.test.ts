@@ -8,7 +8,9 @@ const entries = [
   { module: fixtureModule('tea'), lessons: {} },
   { module: fixtureModule('coffee'), lessons: { taste: summariseLesson(taste), tools: summariseLesson(tools) } },
 ]
-const create = (loaders: LessonLoaders) => createCatalog(entries, loaders)
+const world = { schemaVersion: 1, title: 'W', scene: 'lights' } as const
+const WORLDS = [{ ...world, id: 'garden', order: 1 }, { ...world, id: 'main', order: 2, default: true as const }]
+const create = (loaders: LessonLoaders) => createCatalog(entries, loaders, WORLDS)
 const loadersFor = (value: unknown = taste) => ({
   'coffee/taste': vi.fn(async () => ({ default: value })),
   'coffee/tools': vi.fn(async () => ({ default: tools as unknown })),
@@ -21,11 +23,19 @@ it('summarises graded steps only', () => {
   expect(summariseLesson(tools)).not.toHaveProperty('mission')
 })
 
+it('knows the world of every module', () => {
+  const inGarden = entries.map((entry) => (entry.module.id === 'tea' ? { ...entry, module: { ...entry.module, world: 'garden' } } : entry))
+  const catalog = createCatalog(inGarden, {}, WORLDS)
+  expect(catalog.worlds.map((content) => [content.world.id, content.modules.map(({ id }) => id)])).toEqual([['garden', ['tea']], ['main', ['coffee']]])
+  expect(['tea', 'coffee', 'gone'].map((id) => catalog.worldOf(id).world.id)).toEqual(['garden', 'main', 'main'])
+  expect(() => createCatalog(entries, {}, [])).toThrow('npm run validate')
+})
+
 it('sorts modules and finds things', () => {
   const catalog = create(loadersFor())
   expect(catalog.modules.map((module) => module.id)).toEqual(['coffee', 'tea'])
   const sameOrder = entries.map((entry) => ({ ...entry, module: { ...entry.module, order: 5 } }))
-  expect(createCatalog(sameOrder, {}).modules.map((module) => module.id)).toEqual(['coffee', 'tea'])
+  expect(createCatalog(sameOrder, {}, WORLDS).modules.map((module) => module.id)).toEqual(['coffee', 'tea'])
   expect(catalog.getModule('tea')?.title).toBe('Tea')
   expect(catalog.getModule('cocoa')).toBeUndefined()
   expect(catalog.getSummary('coffee', 'taste')?.title).toBe('Why coffee tastes off')

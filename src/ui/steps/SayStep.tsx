@@ -3,6 +3,7 @@ import type { PlayablePhrase, StepOf } from '../../content/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import { RichText } from '../components/RichText.tsx'
 import { isSoundOn } from '../lib/feel.ts'
+import { useScene } from '../lib/world.ts'
 import { PhraseContext } from '../speech/context.ts'
 import { PhrasePlayer } from '../speech/PhrasePlayer.tsx'
 import { getQuiet, setQuiet, useQuiet } from '../speech/quiet.ts'
@@ -41,6 +42,8 @@ function Speak({ step, phrase, onContinue }: { step: StepOf<'say'>; phrase: Play
   const isRecall = step.mode === 'recall'
   const showWords = voice.hasHeard || recording !== null || isAskedFor || (!isRecall && !canListen)
   const isRecording = doing === 'recording'
+  const isModelSpeaking = doing === 'model' || doing === 'slow' || doing === 'compare-model'
+  const { Guide } = useScene()
 
   useEffect(() => {
     if (!isRecall && isSoundOn() && getQuiet().canListen) void voice.play('model', false)
@@ -62,6 +65,7 @@ function Speak({ step, phrase, onContinue }: { step: StepOf<'say'>; phrase: Play
 
   return (
     <div className="say">
+      <div className="say-guide"><Guide mood={isModelSpeaking ? 'speak' : 'idle'} size={84} /></div>
       <PhrasePlayer phrase={phrase} voice={voice} showWords={showWords} showMeaning placeholder={isRecall ? 'Say it, then check' : 'Listen first'} onShowWords={() => setIsAskedFor(true)} />
       {step.listenFor && showWords && (
         <p className="say-tip"><Icon name="hint" size={20} /><span><RichText text={step.listenFor} /></span></p>

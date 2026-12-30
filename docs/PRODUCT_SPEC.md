@@ -30,7 +30,9 @@ What success looks like:
 | `src/content/` | Zod schema, inferred types, loader | The schema is the single source of truth for section 4 |
 | `src/storage/` | Persistence | |
 | `src/ui/` | Screens, step renderers, visual renderers | One renderer per step type and visual kind, looked up in an exhaustive registry |
+| `src/ui/scenes/` | How a world looks and talks | One entry per scene, looked up in an exhaustive registry |
 | `content/modules/` | All learning content, JSON only | Auto-discovered |
+| `content/worlds/` | One JSON file per world, see section 13 | Auto-discovered |
 | `scripts/` | Content validation, mutation runner | |
 | `.claude/skills/` | Project skills | |
 
@@ -76,6 +78,7 @@ IDs are kebab-case and permanent, because progress is keyed to them. Unknown fie
   "color": "violet",               // violet | blue | teal | green | amber | orange | red | pink
   "category": "Web, API and mobile", // the shelf on the home screen, see section 8
   "order": 20,
+  "world": "security",             // optional: the area of life, see section 13. Without it, the default world
   "prerequisites": ["security-foundations"], // module ids, may be empty
   "sideQuest": {                  // optional: makes this a branch of one lesson, see section 10
     "from": { "module": "...", "lesson": "..." }, // must exist, may be in another side quest, no circles
@@ -84,7 +87,8 @@ IDs are kebab-case and permanent, because progress is keyed to them. Unknown fie
   },
   "units": [
     { "id": "injection", "title": "...", "description": "...", "icon": "💉",
-      "lessons": ["sqli-basics", "..."], "boss": "injection-boss" }
+      "lessons": ["sqli-basics", "..."], "boss": "injection-boss",
+      "place": { "name": "Kyoto", "local": "きょうと", "motif": "gate" } }  // optional, only for journey worlds: see section 13
   ],
   "phrases": [ /* optional, see section 12 */ ],
   "audioCredit": "...",          // who made the recordings, required with phrases, max 80 chars
@@ -156,6 +160,9 @@ Options, cards, banks, pairs and order items are shuffled by the app. Never refe
 | `terminal` | `lines: [{kind: "input"/"output"/"error"/"success", text}]` |
 | `bars` | `items: [{label, value, tone?}]` (2-6), `unit?`, `caption?` |
 | `timeline` | `events: [{label, detail, icon?, tone?}]` (2-6) |
+| `drawing` | `alt`, `height?`, `parts: [stem / leaf / mass / box / arrow / coil]`, `marks?: [{id, at, side?, cut?, slant?, label?, tone?}]`, `caption?` |
+
+A `drawing` is a schematic picture on a canvas 100 wide, for shapes that words can't carry. A mark without a `label` belongs to the hotspot or option with the same id and can be tapped (`explore`, `choice`, `multi`). The list stays the way for keyboards and screen readers, and `alt` describes the picture in words.
 
 `tone` is `neutral`, `good`, `bad`, `warn` or `info`. Colour is never the only signal. Everything must be legible at 360px wide.
 
@@ -408,3 +415,46 @@ Phrases are built into the file with the module's lessons, not into the index, s
 ### Try speaking
 
 You, Settings, Try speaking: every exercise type with test phrases that belong to no module, no XP, nothing saved, and a result box for a screenshot. Its content is in `src/ui/speech/trial/` and follows the same rules as a module.
+
+## 13. Worlds
+
+A world is one area of life, with its own modules, XP, level, days, badges and look. The plan with all looks is in `docs/worlds/design.md`. All three looks are built. No world uses `journey` yet.
+
+```jsonc
+// content/worlds/<id>.json
+{
+  "schemaVersion": 1,
+  "id": "security",                // same as the filename, permanent
+  "title": "Security and software",
+  "order": 10,
+  "default": true,                 // in exactly one world: modules without "world" belong to it
+  "scene": "lights",               // the look, one of SCENES in the schema
+  "ranks": ["..."]                 // optional: own rank names, lowest first
+}
+```
+
+- A module may only build on modules of its own world, and a side quest belongs to the world of the lesson it grew from.
+- The build stops when no world is the default or a world file has errors, because progress would seem to be gone.
+- **Shared**: streak with its badges (`streak-*`), settings. Lessons, reviews, missions, bookmarks and counted runs are also in one list, because their world follows from the module. **Per world**: XP, days, totals, all other badges, and `look`: what the learner picked for the look, as names and values that only the scene understands (`{ "pot": "clay" }`), so a new scene needs no migration. A world that is no longer in the content keeps its progress.
+- The engine works on a `WorldView`: one world together with what is shared. `changeWorld` applies a change to one world only.
+- A scene (`src/ui/scenes/types.ts`) gets everything as props and only decorates. What it shows is also said in text. `StageData` in the engine is what its pictures can show.
+- Every scene says the same things in its own words (`Words`, `Lines`). A lesson is a lamp in `lights`, a sprig in `tree` and a stop in `journey`. Stars are a fuller sprig in `tree`, where a beaten boss makes the branch settle and a review waters the soil. In `journey` a beaten boss gives a stamp.
+- A scene can have a screen of its own (`showcase`): "Your tree" with the shelf, or the stamp book. The picture on the home of the world opens it. It can also add to the settings of its world: the tree follows the real season, and the learner can say which half of the world to use. The time zone is the first guess.
+- Nothing about a tree or a stamp is saved except what the learner chose. The tree follows from the order in which lessons were first finished. The shape and ink of a stamp follow from the module and unit ids, and its number from the order of the first boss wins. So new content never changes what is there already.
+- In `journey` a unit ends at a station: its `place`, or the unit title without one. `local` is decoration, nobody has to read it. Without a `motif` the icon of the unit is stamped.
+- A new level can put something on the shelf. Until the learner picks something, the best of what is unlocked is out.
+
+**With one world** nothing on screen and no address speaks of worlds. A world without modules is not offered. **With more than one:**
+
+- The app starts at the chooser every time. It has neutral colours that belong to no world, and each card has the colours of its own. The back button and the button beside the title of a world lead there.
+- Addresses: `#/` is the chooser, `#/world/<id>` the home of a world, and `#/world/<id>/review`, `/missions`, `/side-quests`, `/profile`, `/glossary`, `/settings`, `/speaking` and `/showcase` its screens. Modules and lessons keep their addresses, because their world follows from the module. Addresses from before, such as `#/review`, open the default world. In code, every link to a screen of a world goes through `useHere()`.
+- Per world as well: reviews that are due, a half-played review, the module that comes first, missions, side quests, bookmarks and the glossary. A bookmark whose module is gone shows up in the default world.
+- "Days away" counts from the last play in that world. The streak counts a day in any of them.
+
+Saved progress is at version 5. Version 4 and older had no worlds, and everything in them goes to `security`, so that id can never change.
+
+- Opening an old save writes nothing over it. The first thing the learner finishes does.
+- The old text is kept in `learn-app:before-v5`, and is used when both the progress and its backup cannot be read. Nothing may delete it before a later version keeps a copy of its own that has been in use for months.
+- Once version 5 has saved, an older app refuses the save and changes nothing. So a release with version 5 cannot be rolled back: fix it with a newer one.
+- After an import or a reset nothing old comes back by itself. The backup is replaced as well, and `learn-app:before-v5` is no longer used (`learn-app:before-v5-retired`). It stays on the device for a rescue by hand, and so does `learn-app:replaced`.
+- Damaged values come from the backup, one by one. A damaged backup is repaired before the old copy is used, and the app tells the date of that copy. Entries that are missing are not brought back, because they may have been deleted on purpose.

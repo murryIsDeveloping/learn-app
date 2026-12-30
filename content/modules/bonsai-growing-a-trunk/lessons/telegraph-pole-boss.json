@@ -1,0 +1,826 @@
+{
+  "schemaVersion": 1,
+  "id": "telegraph-pole-boss",
+  "kind": "boss",
+  "title": "The telegraph pole",
+  "goal": "Prove that you can turn a thick, straight pole into a trunk with a future.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "history",
+      "type": "choice",
+      "prompt": "The Tangle has left an elm in a garden bed: as thick as a wrist, taller than a person, the same width all the way up. Which life story fits?",
+      "explanation": "Fat means many leaves and lots of room. No taper means that nobody ever cut it back to a thinner top. That is half of the work done: the thickness is there. Now it needs a shape.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A tall, straight trunk that runs out of the top of the picture, with two leafy shoots high up. It is as thick at the top of the picture as at the ground, and there is no step or scar anywhere on it.",
+        "height": 116,
+        "parts": [
+          {
+            "id": "elm",
+            "shape": "stem",
+            "from": [
+              50,
+              108
+            ],
+            "angle": 0,
+            "length": 108,
+            "width": [
+              15,
+              14
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "s1",
+            "shape": "stem",
+            "from": {
+              "on": "elm",
+              "at": 0.78
+            },
+            "angle": -40,
+            "length": 14,
+            "width": [
+              2.4,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "s2",
+            "shape": "stem",
+            "from": {
+              "on": "elm",
+              "at": 0.83
+            },
+            "angle": 38,
+            "length": 14,
+            "width": [
+              2.4,
+              1
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "e1",
+            "shape": "leaf",
+            "from": {
+              "on": "s1",
+              "at": 1
+            },
+            "angle": -50,
+            "length": 10,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "e2",
+            "shape": "leaf",
+            "from": {
+              "on": "s1",
+              "at": 0.6
+            },
+            "angle": 20,
+            "length": 9,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "e3",
+            "shape": "leaf",
+            "from": {
+              "on": "s2",
+              "at": 1
+            },
+            "angle": 50,
+            "length": 10,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "e4",
+            "shape": "leaf",
+            "from": {
+              "on": "s2",
+              "at": 0.6
+            },
+            "angle": -15,
+            "length": 9,
+            "width": 5,
+            "look": "green"
+          },
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              107
+            ],
+            "size": [
+              98,
+              8
+            ],
+            "look": "soil"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Years in a shallow pot, trimmed every week",
+          "correct": false,
+          "feedback": "That gives you a thin trunk. This one is fat."
+        },
+        {
+          "id": "b",
+          "text": "Years in the ground, never once cut back",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Years in the ground, cut back every third year",
+          "correct": false,
+          "feedback": "Then you would see steps from thick to thinner."
+        },
+        {
+          "id": "d",
+          "text": "One wild year in a big tub, then a rest",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "real-faults",
+      "type": "multi",
+      "prompt": "You inspect the wild, pole-like elm. Which findings need a plan if it is to become a good bonsai?",
+      "explanation": "Huge leaves are what a wild, well-fed tree makes. They get smaller once it is trimmed and in a pot. Moss does no harm. Width and roots don't fix themselves, so they need you.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The trunk is as thick at the top as at the foot",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Its leaves are huge",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "All the thick roots are on one side",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "There is moss on the shady side of the bark",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "One root climbs over another",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "first-cut",
+      "type": "choice",
+      "prompt": "Winter is ending and the buds are getting fat. Where do you cut this elm, if the finished tree should be about knee-high and have a real step in its trunk?",
+      "explanation": "The first cut decides how long the fat, straight part is, so it goes low: well below the final height, and just above a bud. Growers report that big cuts on elms can die back, so many leave a short stub and seal the wound. It feels terrible, but the roots will push into that bud.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A straight trunk, equally thick all the way up, with three buds: one high on the right, one halfway up on the left, one low on the right. Four cuts are marked: just above the high bud, just above the middle one, just above the low one, and just below the low one.",
+        "height": 116,
+        "parts": [
+          {
+            "id": "elm",
+            "shape": "stem",
+            "from": [
+              50,
+              110
+            ],
+            "angle": 0,
+            "length": 104,
+            "width": [
+              15,
+              14
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b1",
+            "shape": "leaf",
+            "from": {
+              "on": "elm",
+              "at": 0.76,
+              "side": "right"
+            },
+            "angle": 32,
+            "length": 11,
+            "width": 7,
+            "look": "green"
+          },
+          {
+            "id": "b2",
+            "shape": "leaf",
+            "from": {
+              "on": "elm",
+              "at": 0.5,
+              "side": "left"
+            },
+            "angle": -32,
+            "length": 11,
+            "width": 7,
+            "look": "green"
+          },
+          {
+            "id": "b3",
+            "shape": "leaf",
+            "from": {
+              "on": "elm",
+              "at": 0.085,
+              "side": "right"
+            },
+            "angle": 32,
+            "length": 11,
+            "width": 7,
+            "look": "green"
+          },
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              107
+            ],
+            "size": [
+              98,
+              8
+            ],
+            "look": "soil"
+          }
+        ],
+        "marks": [
+          {
+            "id": "a",
+            "at": {
+              "on": "elm",
+              "at": 0.9
+            },
+            "side": "left",
+            "cut": true
+          },
+          {
+            "id": "b",
+            "at": {
+              "on": "elm",
+              "at": 0.63
+            },
+            "side": "right",
+            "cut": true
+          },
+          {
+            "id": "c",
+            "at": {
+              "on": "elm",
+              "at": 0.19
+            },
+            "side": "left",
+            "cut": true
+          },
+          {
+            "id": "d",
+            "at": {
+              "on": "elm",
+              "at": 0.055
+            },
+            "side": "left",
+            "cut": true
+          }
+        ],
+        "caption": "The top is above your head. Your knee would be about a quarter of the way up."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Just above the highest bud",
+          "correct": false,
+          "feedback": "Hardly anything changes. It would be a slightly shorter pole."
+        },
+        {
+          "id": "b",
+          "text": "Just above the bud in the middle",
+          "correct": false,
+          "feedback": "This makes a tall pole with a thin tip, and most of it would still be higher than your knee."
+        },
+        {
+          "id": "c",
+          "text": "Just above the lowest bud",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Just below the lowest bud",
+          "correct": false,
+          "feedback": "Lower still, but with nothing left that is sure to grow."
+        }
+      ]
+    },
+    {
+      "id": "after-the-cut",
+      "type": "simulate",
+      "prompt": "Six years after the cut: a trunk that is clearly thinner in the middle than at the foot, and thinner again at the top.",
+      "explanation": "Low first cut, then the rhythm: run, cut back, run. Neat from day one gives you a stump with a twig. Freedom forever gives you the next pole. Taper lives in the rhythm.",
+      "intro": "The foot is 5 cm thick. You choose how low you cut, and what the new top is allowed to do.",
+      "controls": [
+        {
+          "id": "cut",
+          "label": "Where do you cut the pole?",
+          "options": [
+            {
+              "id": "high",
+              "label": "High up, at chest height"
+            },
+            {
+              "id": "low",
+              "label": "Low, above the lowest bud"
+            },
+            {
+              "id": "below",
+              "label": "At the soil, below every bud"
+            }
+          ]
+        },
+        {
+          "id": "top",
+          "label": "What happens to the new top?",
+          "options": [
+            {
+              "id": "neat",
+              "label": "It is kept neat from day one"
+            },
+            {
+              "id": "cycle",
+              "label": "It runs, gets cut back, runs again"
+            },
+            {
+              "id": "free",
+              "label": "It runs and is never cut again"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "cut": "high",
+            "top": "neat"
+          },
+          "output": "Up to your chest it is still the same old pole.\nThe change starts far above your future tree.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 5,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 4.8,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "high",
+            "top": "cycle"
+          },
+          "output": "Up to your chest it is still the same old pole.\nThe change starts far above your future tree.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 5,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 4.8,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "high",
+            "top": "free"
+          },
+          "output": "Up to your chest it is still the same old pole.\nThe change starts far above your future tree.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 5,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 4.8,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "low",
+            "top": "neat"
+          },
+          "output": "A fat stump with a hairdo.\nThe new top never had the leaves to thicken.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 0.6,
+                "tone": "warn"
+              },
+              {
+                "label": "Top",
+                "value": 0.4,
+                "tone": "warn"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "low",
+            "top": "cycle"
+          },
+          "output": "Foot, middle, top: each thinner than the last.\nThe scars will need a few more years.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5.4
+              },
+              {
+                "label": "Middle",
+                "value": 3.4,
+                "tone": "good"
+              },
+              {
+                "label": "Top",
+                "value": 1.6,
+                "tone": "good"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "cut": "low",
+            "top": "free"
+          },
+          "output": "The new top caught up.\nTwo poles, one on top of the other.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5.4
+              },
+              {
+                "label": "Middle",
+                "value": 5,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 4.6,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "below",
+            "top": "neat"
+          },
+          "output": "Nothing came back.\nYoung trees often need a bud below the cut.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 0,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "below",
+            "top": "cycle"
+          },
+          "output": "Nothing came back.\nYoung trees often need a bud below the cut.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 0,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "cut": "below",
+            "top": "free"
+          },
+          "output": "Nothing came back.\nYoung trees often need a bud below the cut.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Foot",
+                "value": 5
+              },
+              {
+                "label": "Middle",
+                "value": 0,
+                "tone": "bad"
+              },
+              {
+                "label": "Top",
+                "value": 0,
+                "tone": "bad"
+              }
+            ],
+            "unit": "cm",
+            "caption": "Thickness after six years. A sketch, not a measurement"
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "owners-plan",
+      "type": "spot",
+      "prompt": "The owner has written a plan for the elm's next years. One line works against all the others. Tap it.",
+      "explanation": "In years 2 and 3 the new top should run wild and thicken, but weekly pinching stops exactly that. In year 4 there would be nothing worth cutting back. Pinching is for the fine twigs of a finished tree.",
+      "language": "text",
+      "code": [
+        "Buds fat: cut low, above a bud",
+        "Same day: leave the roots in peace",
+        "Summer: pick one shoot as the new top",
+        "Years 2 and 3: pinch its tips each week",
+        "Year 4: cut the new top back a little"
+      ],
+      "targets": [
+        4
+      ]
+    },
+    {
+      "id": "one-sided",
+      "type": "choice",
+      "prompt": "All the thick roots of the elm are on its left side. On the right there are only fine ones. You have lifted it for repotting, buds fat. What gives the right side a chance?",
+      "explanation": "Today's fine roots are tomorrow's thick ones, if they get light work and room. Shorten the big ones so they don't take everything, lay the fine ones out like spokes, and let the tree recover in peace. It takes years, so begin now.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cut off the fine roots, as they are too late",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Shorten the thick ones, spread the fine ones to the right",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Bury the trunk deeper, so nobody sees the gap",
+          "correct": false,
+          "feedback": "Hidden isn't repaired."
+        },
+        {
+          "id": "d",
+          "text": "Leave all the roots alone until the trunk is finished",
+          "correct": false,
+          "feedback": "By then the thick ones are thicker and the gap is wider."
+        }
+      ]
+    },
+    {
+      "id": "move-house",
+      "type": "order",
+      "prompt": "The elm's trunk is finished after years in the garden bed. Put its way into a bonsai pot in order.",
+      "explanation": "The training pot is the step that impatient people skip. Straight from the ground into a tiny bonsai pot, the chances of survival are poor. The tree first needs a dense ball of fine roots that fits into so little soil.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "Lift it from the bed when the buds are fat"
+        },
+        {
+          "id": "s2",
+          "text": "Shorten the thick, diving roots"
+        },
+        {
+          "id": "s3",
+          "text": "Plant it in a wide training pot with coarse mix"
+        },
+        {
+          "id": "s4",
+          "text": "Wait until that pot is full of fine roots"
+        },
+        {
+          "id": "s5",
+          "text": "Move it to a shallow bonsai pot"
+        }
+      ]
+    },
+    {
+      "id": "impatient-owner",
+      "type": "scenario",
+      "prompt": "The elm was cut low at the end of winter. In early summer its owner calls. Keep the plan alive.",
+      "explanation": "After a big cut a tree needs leaves and peace, not a stage. Growing and showing are different jobs, and no tree does both in the same year.",
+      "start": "call",
+      "nodes": [
+        {
+          "id": "call",
+          "text": "\"It has six shoots, it looks like a broom, and my club has a show in autumn!\"",
+          "choices": [
+            {
+              "text": "\"Keep the best shoot as the top, and one low one as a helper.\"",
+              "next": "wire",
+              "quality": "good",
+              "feedback": "One new top, one sacrifice branch to fatten the foot."
+            },
+            {
+              "text": "\"Trim all six into a nice round ball.\"",
+              "next": "ball",
+              "quality": "bad",
+              "feedback": "A neat ball on a stump, and it will stay that way."
+            },
+            {
+              "text": "\"Leave all six for now. We'll choose in winter.\"",
+              "next": "wire",
+              "quality": "ok",
+              "feedback": "Fine for a while: more leaves, more strength. Just don't forget to choose."
+            }
+          ]
+        },
+        {
+          "id": "wire",
+          "text": "\"Good. But for the show I could put it in my blue pot. Only for a few weeks!\"",
+          "choices": [
+            {
+              "text": "\"Go on, a few weeks won't hurt.\"",
+              "next": "blue",
+              "quality": "bad",
+              "feedback": "Big cut in spring, root cut in leaf, tiny pot in summer. That's three shocks in a row."
+            },
+            {
+              "text": "\"Bring a photo of the stump. People love a before picture.\"",
+              "next": "patient",
+              "quality": "good",
+              "feedback": "The tree stays put, and she still has something to show."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "patient",
+          "title": "Before and after",
+          "text": "The photo gets more questions than the trees. In four years she brings the tree.",
+          "success": true
+        },
+        {
+          "id": "ball",
+          "title": "The lollipop",
+          "text": "It is tidy, green and stuck. The trunk hasn't changed since the day you called.",
+          "success": false
+        },
+        {
+          "id": "blue",
+          "title": "A lovely pot, though",
+          "text": "The leaves hang on the second day of the show. The plan starts again next year, if the elm does.",
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "best-start",
+      "type": "choice",
+      "prompt": "Nell has a warm, frost-free balcony, no garden, and about five years. She wants a fat trunk with taper. Which of these three should she take?",
+      "explanation": "The table makes the fig look worst: no taper, no buds. But a healthy Port Jackson fig sprouts from old wood in the warmth, so she can cut it low. The thickness is already there, and thickness is what takes years. The climate suits it as well.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Tree            Foot   Taper  Lowest bud",
+          "Maple seedling  1 cm   good   3 cm up",
+          "Maple pole      5 cm   none   40 cm up",
+          "Port J. fig     5 cm   none   none visible"
+        ],
+        "caption": "Three trees for sale"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The maple seedling, because its shape is already right",
+          "correct": false,
+          "feedback": "Taper at 1 cm is easy. In a pot, the thickness would take far longer than five years."
+        },
+        {
+          "id": "b",
+          "text": "The maple pole, because it has buds to cut back to",
+          "correct": false,
+          "feedback": "The buds start at 40 cm. Cut there, and most of the pole stays."
+        },
+        {
+          "id": "c",
+          "text": "The Port Jackson fig, as it can sprout from bare wood",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "None: without a garden there is no way to get there",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "Thickness first, taper second, fine twigs last. When you are not sure what to do, ask which of the three your tree is working on."
+}
