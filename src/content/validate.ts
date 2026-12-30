@@ -589,6 +589,7 @@ export function validateContent(input: readonly ModuleFiles[]): ContentReport {
   const known = new Set(input.map((files) => files.folder))
   const prerequisites = new Map<string, readonly string[]>()
   const orders = new Map<number, string>()
+  const shelves = new Map<string, Module>()
 
   for (const files of input) {
     const result = validateModule(files)
@@ -602,6 +603,19 @@ export function validateContent(input: readonly ModuleFiles[]): ContentReport {
       files.folder,
       module.prerequisites.filter((id) => id !== files.folder),
     )
+    const shelf = module.category.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    const sameShelf = shelves.get(shelf) ?? module
+    if (sameShelf.category !== module.category) {
+      findings.push({
+        severity: 'warning',
+        module: files.folder,
+        file,
+        field: 'category',
+        problem: `is "${module.category}", but module "${sameShelf.id}" has "${sameShelf.category}", so they are shown on two shelves`,
+        fix: 'spell both the same way',
+      })
+    }
+    shelves.set(shelf, sameShelf)
     const sameOrder = orders.get(module.order)
     if (sameOrder !== undefined) {
       findings.push({

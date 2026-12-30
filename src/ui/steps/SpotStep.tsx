@@ -1,6 +1,7 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import type { StepOf } from '../../content/index.ts'
 import { cue } from '../lib/feel.ts'
+import { fitStyle, splitIndent } from '../lib/fit.ts'
 import { CodeLine } from '../visuals/CodeLine.tsx'
 import { StepAction } from './StepAction.tsx'
 import type { StepProps } from './types.ts'
@@ -23,10 +24,11 @@ export function SpotStep({ step, result, onAnswer }: StepProps<StepOf<'spot'>>) 
   return (
     <div className="spot">
       {wanted > 1 && !result && <p className="step-how">Tap {wanted} lines.</p>}
-      <ol className="screen spot-code" aria-label={`Code, ${step.language}`}>
+      <ol className="screen spot-code" style={fitStyle(step.code)} aria-label={`Code, ${step.language}`}>
         {step.code.map((text, index) => {
           const line = index + 1
           const isPicked = picked.includes(line)
+          const { text: code, style } = splitIndent(text)
           const mark = markFor(String(line), isPicked, result?.grade)
           return (
             <li key={line}>
@@ -38,8 +40,8 @@ export function SpotStep({ step, result, onAnswer }: StepProps<StepOf<'spot'>>) 
                 onClick={() => tap(line)}
               >
                 <span className="code-gutter"><span className="sr-only">Line </span>{line}<span className="sr-only">: {!text.trim() && 'empty'}</span></span>
-                <code className="spot-text" style={{ '--indent': `${text.length - text.trimStart().length}ch` } as CSSProperties}>
-                  <CodeLine text={text.trimStart()} language={step.language} />
+                <code className="spot-text" style={style}>
+                  <CodeLine text={code} language={step.language} />
                 </code>
               </button>
               {mark && <span className={`spot-note is-${mark}`}><Verdict mark={mark} words={{ right: '', wrong: '', missed: '' }} />{VERDICTS[mark]}</span>}

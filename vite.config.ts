@@ -25,7 +25,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       injectManifest: {
         // Lessons are built into .js files, so this covers all content.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2,mp3,wav,ogg}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2,mp3,wav,ogg}', 'contents.json'],
         globIgnores: ['404.html', '**/404-*.css'],
         manifestTransforms: [integrity.transform],
       },

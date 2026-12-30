@@ -4,8 +4,13 @@ import { createRng, shuffle } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import { RichText } from '../components/RichText.tsx'
 import { cue } from '../lib/feel.ts'
+import { fitStyle, splitIndent } from '../lib/fit.ts'
 import { StepAction } from './StepAction.tsx'
 import type { StepProps } from './types.ts'
+
+/** A line with its gaps filled by the longest word. A gap also has an edge around the word. */
+export const widestWith = (words: readonly string[]) => (line: string): string =>
+  line.replaceAll(/\{\{\d+\}\}/g, 'x'.repeat(Math.max(...words.map((word) => word.length)) + 3))
 
 export function BlankStep({ step, seed, result, onAnswer }: StepProps<StepOf<'blank'>>) {
   const [bank] = useState(() => shuffle([...step.answers, ...step.distractors], createRng(seed)))
@@ -17,6 +22,7 @@ export function BlankStep({ step, seed, result, onAnswer }: StepProps<StepOf<'bl
       return index === -1 ? null : index
     })
   })
+  const lines = step.template.split('\n')
   const nextGap = filled.indexOf(null)
 
   const place = (bankIndex: number) => {
@@ -63,7 +69,14 @@ export function BlankStep({ step, seed, result, onAnswer }: StepProps<StepOf<'bl
   return (
     <div className="blank">
       {step.code ? (
-        <div className="screen blank-code" tabIndex={0} role="group" aria-label="Code with gaps"><code>{renderText(step.template)}</code></div>
+        <div className="screen blank-code" role="group" aria-label="Code with gaps">
+          <code style={fitStyle(lines.map(widestWith(bank)))}>
+            {lines.map((line, index) => {
+              const { text, style } = splitIndent(line)
+              return <span key={index} className="blank-line" style={style}>{text ? renderText(text) : '\u200b'}</span>
+            })}
+          </code>
+        </div>
       ) : (
         <p className="blank-text"><RichText text={step.template} renderText={renderText} /></p>
       )}

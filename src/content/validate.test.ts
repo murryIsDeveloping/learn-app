@@ -146,6 +146,14 @@ describe('across modules', () => {
       ['coffee', 'coffee -> espresso -> tea -> coffee'], ['espresso', 'espresso -> tea -> coffee -> espresso'], ['tea', 'tea -> coffee -> espresso -> tea'],
     ])
   })
+  it('warns about one category in two spellings', () => {
+    const category = (name: string) => withFile('module', (m) => { m['category'] = name })
+    expect(category('Something else')).toEqual([])
+    // The first spelling counts, and here the changed module comes first.
+    expect(category('KITCHEN!')).toMatchObject(['espresso', 'tea'].map((module) => ({
+      severity: 'warning', module, field: 'category', problem: 'is "Kitchen", but module "coffee" has "KITCHEN!", so they are shown on two shelves',
+    })))
+  })
   it('warns about the same order', () => {
     expect(withFile('module', (m) => { m['order'] = 2 })).toMatchObject([{ severity: 'warning', module: 'tea', field: 'order' }])
   })

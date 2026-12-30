@@ -10,6 +10,7 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { summariseLesson, type ModuleEntry } from '../../src/content/catalog.ts'
 import { validateContent, type Finding, type ModuleFiles } from '../../src/content/validate.ts'
+import { contentsOf } from '../../src/engine/contents.ts'
 import { contentDirectory, readContent, REPO_ROOT } from './read-content.ts'
 
 export const VIRTUAL_ID = 'virtual:content-index'
@@ -95,6 +96,11 @@ export function contentPlugin(): Plugin {
         )
       }
       return { code: renderIndex(index), moduleType: 'js' }
+    },
+    /** Shows a page of the previous version what this one adds. */
+    generateBundle() {
+      const modules = getIndex().entries.map((entry) => entry.module)
+      this.emitFile({ type: 'asset', fileName: 'contents.json', source: JSON.stringify(contentsOf(modules)) })
     },
     configureServer(server) {
       server.watcher.add(directory)

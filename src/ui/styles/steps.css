@@ -112,8 +112,10 @@
 /* --- Blank ----------------------------------------------------------------- */
 .blank { display: grid; gap: 20px; }
 .blank-text { font-size: 1.25rem; line-height: 2.35; }
-.blank-code { padding: 14px; overflow-x: auto; }
-.blank-code code { display: block; width: max-content; min-width: 100%; font: 500 0.9375rem/2.9 var(--mono); white-space: pre; }
+.blank-code { padding: 14px; }
+.blank-code code { display: block; font: 500 0.9375rem/2.9 var(--mono); font-size: clamp(0.75rem, calc((100cqi - 0px) / var(--chars) / 0.61), 0.9375rem); }
+.blank-line { display: block; }
+.blank-line .gap { text-indent: 0; max-width: 100%; }
 .gap { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 62px; min-height: 40px; padding: 2px 12px; border: 2px dashed var(--edge); border-radius: 12px; line-height: 1.2; vertical-align: middle; font-weight: 700; color: var(--ink-2); background: var(--surface-2); position: relative; }
 /* The touch area is 44px even where the line is lower. */
 button.gap::after { content: ''; position: absolute; inset: -4px; }
@@ -168,7 +170,7 @@ button.gap::after { content: ''; position: absolute; inset: -4px; }
 .spot-code { padding: 6px; }
 .spot-line { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 0; border-radius: 10px; color: var(--screen-ink); box-shadow: inset 0 0 0 2px transparent; }
 .spot-line.is-empty { min-height: 24px; padding-block: 0; }
-.spot-text { flex: 1; min-width: 0; font: 500 0.875rem/1.4 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc(var(--indent) + 1.5ch); text-indent: -1.5ch; }
+.spot-text { font: 500 0.875rem/1.4 var(--mono); font-size: clamp(0.75rem, calc((100cqi - 50px) / var(--chars) / 0.61), 0.875rem); }
 .spot-line.is-picked { background: #4a3b1c; box-shadow: inset 0 0 0 2px var(--lamp); }
 .spot-line.is-right, .spot-line.is-missed { background: #143d35; box-shadow: inset 0 0 0 2px #6be6aa; }
 .spot-line.is-wrong { background: #4a1f33; box-shadow: inset 0 0 0 2px #ff9b87; }
@@ -202,7 +204,11 @@ button.gap::after { content: ''; position: absolute; inset: -4px; }
 .lab { display: grid; gap: 12px; }
 .lab-controls { display: grid; gap: 11px; }
 .lab legend { font-weight: 750; margin-bottom: 5px; }
-.lab-todo { margin-left: 8px; padding: 1px 9px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 0.875rem; font-weight: 650; }
+.lab-todo { display: inline-block; white-space: nowrap; margin-left: 8px; padding: 1px 9px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 0.875rem; font-weight: 650; }
+/* "Run it" was pressed before this was chosen. */
+.lab fieldset { scroll-margin: 16px; }
+.lab .is-wanted { border-radius: 14px; outline: 3px solid var(--lamp-text); outline-offset: 7px; }
+.is-wanted .lab-todo { background: var(--lamp); color: var(--on-lamp); }
 .lab-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .lab-option { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; min-width: 72px; padding: 5px 12px; border: 2px solid var(--edge); border-radius: 14px; background: var(--surface); font-weight: 650; line-height: 1.25; text-align: center; cursor: pointer; }
 .lab-option.is-picked { background: var(--lamp); border-color: var(--lamp-deep); color: var(--on-lamp); }
@@ -212,8 +218,8 @@ button.gap::after { content: ''; position: absolute; inset: -4px; }
 .lab-bulb { width: 16px; height: 16px; border-radius: 8px; background: #1d1840; border: 2px solid #a79be8; }
 .is-solved .lab-bulb { background: var(--lamp); border-color: #ffe6a8; box-shadow: 0 0 18px 6px rgb(255 198 64 / 0.55); }
 .lab-screen { position: relative; min-height: 66px; padding: 10px 12px; overflow: hidden; }
-.lab-screen p { font: 500 0.9375rem/1.5 var(--mono); white-space: pre-wrap; }
-.lab-screen .lab-idle { font-family: var(--text); color: var(--screen-dim); }
+.lab-screen p { font: 500 0.9375rem/1.5 var(--mono); font-size: clamp(0.75rem, calc((100cqi - 0px) / var(--chars) / 0.61), 0.9375rem); white-space: pre-wrap; }
+.lab-screen .lab-idle { font: 500 0.9375rem/1.5 var(--text); color: var(--screen-dim); }
 .lab-machine .visual { padding: 12px 10px; border-radius: 16px; background: var(--bg); color: var(--ink); }
 .lab-machine .visual-code, .lab-machine .visual-terminal { padding: 0; background: none; color: inherit; }
 .lab-machine .visual-code figcaption { color: #e5e0fb; }

@@ -1,18 +1,9 @@
 import type { Module } from '../../content/index.ts'
-import { buildPath, isPlayable, isSideQuest, lessonKey, nextNode, type PathNode, type Progress } from '../../engine/index.ts'
+import { buildPath, isPlayable, isSideQuest, lastFinishedAt, lessonKey, nextNode, type PathNode, type Progress } from '../../engine/index.ts'
 
 export interface UpNext {
   module: Module
   node: PathNode
-}
-
-function lastFinishedAt(module: Module, progress: Progress): number {
-  return Math.max(
-    0,
-    ...module.units
-      .flatMap((unit) => [...unit.lessons, unit.boss])
-      .map((id) => progress.lessons[lessonKey(module.id, id)]?.firstCompletedAt ?? 0),
-  )
 }
 
 /**
@@ -25,7 +16,7 @@ export function findUpNext(
   lastModuleId: string | null,
 ): UpNext | null {
   const rank = (module: Module) =>
-    module.id === lastModuleId ? Number.POSITIVE_INFINITY : lastFinishedAt(module, progress)
+    module.id === lastModuleId ? Number.POSITIVE_INFINITY : lastFinishedAt(module, progress.lessons)
   const isOffered = (module: Module) => !isSideQuest(module) || rank(module) > 0
   const byRecency = modules.filter(isOffered).toSorted((a, b) => {
     const [rankA, rankB] = [rank(a), rank(b)]

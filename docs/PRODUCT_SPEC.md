@@ -73,7 +73,7 @@ IDs are kebab-case and permanent, because progress is keyed to them. Unknown fie
   "description": "...",            // max 240 chars
   "icon": "🕸️",
   "color": "violet",               // violet | blue | teal | green | amber | orange | red | pink
-  "category": "Cybersecurity",
+  "category": "Web, API and mobile", // the shelf on the home screen, see section 8
   "order": 20,
   "prerequisites": ["security-foundations"], // module ids, may be empty
   "sideQuest": {                  // optional: makes this a branch of one lesson, see section 10
@@ -200,6 +200,9 @@ About 4 units per module, each with 3-4 lessons plus a boss.
 - Offline copy: one file per module, not per lesson, and the service worker (`src/sw/`) fetches several at a time. It keeps Workbox's cache name, so an update only fetches what changed. The app says that it works with no signal only once everything is saved.
 - Every file in the offline copy has a sha256 hash, because GitHub's servers may send an old `index.html` next to a new `sw.js`. A file that does not match is refused, the old version keeps running, and the update is tried again at the next visit. The build fails when a hash in `sw.js` does not match the finished file, because that would block every later update. Nothing may change files in `dist` after the build.
 - A history entry without a trail is the start of a new trail, unless a link or `navigate` just opened it. The first release left such entries, and going back past them could leave the app.
+- List of paths: in progress first (the last played on top, three at first), then one foldable shelf per `category`, then the finished ones, folded. With one category there are no shelves. A list of more than six shows five and a button. So a category is a theme of about 2 to 7 modules, not a whole field: "Web, API and mobile", not "Cybersecurity". The order of the shelves is that of their first module. Changing a category loses nothing.
+- "New" is on a module that arrived after the first visit on this device, until it is opened or played. New modules go first on their shelf, and that shelf goes first. The known module ids have their own storage key (`learn-app:known`), outside the progress format, because losing them only means that nothing is new. A device without the list starts with everything known.
+- The build writes `contents.json`: module ids and lesson counts. When an update waits, the page asks the waiting service worker for it and says what is added. It can be put off until the next day or the next page load, except when progress was saved by a newer version, because nothing is saved until then. Once the app was closed completely, the browser starts the new version by itself.
 - Back button: every history entry remembers the screens before it. Closing a lesson goes back to the path if the learner came from there, and replaces the lesson otherwise. The entry of a finished lesson keeps its result, so a reload shows it again and rewards nothing twice.
 - `simulate.output` and `defaultOutput` are plain text, never parsed for markup, because real output contains `*` and backticks.
 - `simulate.defaultOutput` is required only when some control combination matches no outcome. The app shows it only after a run that matches nothing. Before the first run it shows its own neutral idle state.

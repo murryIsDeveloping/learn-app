@@ -5,6 +5,7 @@ import type { StepOf } from '../../content/index.ts'
 import { gradeStep } from '../../engine/index.ts'
 import { Announcer } from '../components/Announcer.tsx'
 import { all, button, click, playStep, render, tap, wait } from '../test-tools.tsx'
+import { widestWith } from './BlankStep.tsx'
 import { StepView } from './index.tsx'
 import { throwSide } from './SwipeStep.tsx'
 
@@ -214,6 +215,28 @@ describe('simulate', () => {
     controls: [...step.controls, { id: 'm', label: 'Mode', options: [{ id: 'x', label: 'Slow' }, { id: 'y', label: 'Fast' }] }],
   }
 
+  it('points at the open control when Run is pressed too early', () => {
+    const moved: string[] = []
+    let isCalm = false
+    vi.stubGlobal('matchMedia', () => ({ matches: isCalm }))
+    Element.prototype.animate = function () { moved.push(this.querySelector('legend')!.firstChild!.textContent!); return {} as Animation }
+    playStep(two)
+    const wanted = () => all('.is-wanted').map((e) => e.querySelector('legend')!.firstChild!.textContent)
+    expect(wanted()).toEqual([])
+    tap('Run it')
+    expect(wanted()).toEqual(['Knob'])
+    tap('Run it')
+    expect(moved).toEqual(['Knob', 'Knob'])
+    choose('High')
+    expect(wanted()).toEqual([])
+    isCalm = true
+    tap('Run it')
+    expect(wanted()).toEqual(['Mode'])
+    expect(moved).toHaveLength(2)
+    vi.unstubAllGlobals()
+    Reflect.deleteProperty(Element.prototype, 'animate')
+  })
+
   it('starts with nothing chosen and says what is missing until everything is', () => {
     playStep(two)
     const reason = () => document.getElementById(button('Run it').getAttribute('aria-describedby')!)?.textContent
@@ -331,4 +354,8 @@ describe('simulate', () => {
     tap('Why did that work?')
     expect(answers).toEqual([{ type: 'simulate', settings: { k: 'b' } }])
   })
+})
+
+it('leaves room for the longest word in every gap of a code line', () => {
+  expect(widestWith(['id', 'select'])('  a = {{1}}, {{2}}')).toBe(`  a = ${'x'.repeat(9)}, ${'x'.repeat(9)}`)
 })

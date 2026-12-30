@@ -83,18 +83,18 @@
       "prompt": "In summer, Snaglist adds AI search. A buyer asks about her cracks and reads about someone else's kitchen. In this code, one line does the right thing **too late**. Tap it.",
       "language": "typescript",
       "code": [
-        "async function ask(user: User, question: string) {",
-        "  const hits = await index.search(question, 8);",
-        "  const text = await llm.answer(question, hits);",
-        "  const own = hits.filter(h => user.canOpen(h.project));",
-        "  await log.search(user.id, question);",
-        "  return { text, sources: own };",
+        "async function ask(u, q) {",
+        "  const res = await search(q);",
+        "  const a = await llm(q, res);",
+        "  const own = visible(u, res);",
+        "  await log(u, q);",
+        "  return { a, sources: own };",
         "}"
       ],
       "targets": [
         4
       ],
-      "explanation": "The list of sources is spotless. The answer was written one line earlier, from *all* the hits. Check rights while searching, or before the model reads. A tidy source list even makes it harder to notice, because nothing on the screen looks foreign."
+      "explanation": "The list of sources is spotless. The answer was written one line earlier, from *all* the results. Check rights while searching, or before the model reads. A tidy source list even makes it harder to notice, because nothing on the screen looks foreign."
     },
     {
       "id": "insurers",

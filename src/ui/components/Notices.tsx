@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { LoadStatus } from '../../storage/index.ts'
+import { localDay, type Gains } from '../../engine/index.ts'
 import { downloadText } from '../lib/download.ts'
+import { useClock } from '../lib/clock.ts'
 import { setPrefs, usePrefs } from '../lib/prefs.ts'
 import { useStore, useStoreState } from '../lib/store.ts'
-import { installUpdate, useUpdates } from '../lib/updates.ts'
+import { installUpdate, putOffUpdate, useUpdates } from '../lib/updates.ts'
 
 const STATUS_TEXT: Partial<Record<LoadStatus, string>> = {
   recovered: 'Some saved progress was damaged. Everything readable was kept.',
@@ -12,11 +14,20 @@ const STATUS_TEXT: Partial<Record<LoadStatus, string>> = {
   unavailable: 'This browser is blocking storage. You can play, but nothing will be remembered.',
 }
 
+export function describeGains(gains: Gains | null): string {
+  const count = (n: number, name: string) => (n > 0 ? [`${n} new ${name}${n === 1 ? '' : 's'}`] : [])
+  const parts = gains ? [...count(gains.paths, 'path'), ...count(gains.sideQuests, 'side quest'), ...count(gains.lessons, 'lesson')] : []
+  if (parts.length === 0) return 'A new version is ready.'
+  const last = parts.pop()
+  return `The next version brings ${parts.length > 0 ? `${parts.join(', ')} and ` : ''}${last}.`
+}
+
 /** Messages about saving and updates. During a lesson only SaveWarning shows. */
 export function Notices() {
   const store = useStore()
   const { status, corruptKey } = useStoreState()
-  const { hasUpdate } = useUpdates()
+  const { hasUpdate, gains, putOffOn } = useUpdates()
+  const today = localDay(useClock())
   const text = STATUS_TEXT[status]
   const damaged = corruptKey ? store.repository.readCorrupt(corruptKey) : null
   return (
@@ -33,10 +44,14 @@ export function Notices() {
           </div>
         </div>
       )}
-      {hasUpdate && (
+      {hasUpdate && putOffOn !== today && (
         <div className="notice" role="status">
-          <p>A new version is ready.</p>
-          <div><button type="button" className="button is-small" onClick={installUpdate}>Update now</button></div>
+          <p><strong>{describeGains(gains)}</strong> Your progress stays.</p>
+          <div>
+            <button type="button" className="button is-small" onClick={installUpdate}>Update now</button>
+            {/* Nothing is saved until the update in that case, so it cannot wait. */}
+            {status !== 'newer' && <button type="button" className="button is-small is-quiet" onClick={() => putOffUpdate(today)}>Later</button>}
+          </div>
         </div>
       )}
       <OfflineNotice />

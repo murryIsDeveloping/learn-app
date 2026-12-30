@@ -82,7 +82,7 @@ it('opens a side quest whose lesson is gone', async () => {
 
 it('keeps side quests off the main list, with a way in from home', async () => {
   await open(<HomeScreen />, { bookmarks: { waits: bookmark } })
-  expect(all('.module-card').map((card) => card.getAttribute('href'))).toEqual(['#/module/main'])
+  expect(all('.paths a').map((card) => card.getAttribute('href'))).toEqual(['#/module/main'])
   expect(all('[href="#/side-quests"]')[0]?.textContent).toContain('4 ready, 1 waiting')
 })
 

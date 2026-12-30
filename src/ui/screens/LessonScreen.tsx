@@ -25,6 +25,7 @@ import { MissionCard } from '../components/MissionCard.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
 import { readClock } from '../lib/clock.ts'
 import { packFinished, unpackFinished } from '../lib/finished.ts'
+import { markOpened } from '../lib/known.ts'
 import { setPrefs } from '../lib/prefs.ts'
 import { keepWithEntry, navigate, readKept } from '../lib/router.ts'
 import { dropRun, readRun, type SavedRun } from '../lib/runs.ts'
@@ -88,7 +89,10 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
   const [canPlay] = useState(() => isPlayable(path, lesson.id))
   const toPath = () => navigate({ screen: 'module', moduleId: module.id }, { replace: true })
 
-  useEffect(() => setPrefs({ lastModuleId: module.id }), [module.id])
+  useEffect(() => {
+    setPrefs({ lastModuleId: module.id })
+    markOpened(module.id)
+  }, [module.id])
 
   const ids = { moduleId: module.id, lessonId: lesson.id }
   const countLoss = (runId: string, session: Session) => {

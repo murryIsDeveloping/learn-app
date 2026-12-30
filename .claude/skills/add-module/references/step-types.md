@@ -367,7 +367,7 @@ Attach one to the step it explains. In a graded step it is visible before the an
   "description": "Learn what heat, salt and acid really do, so you can rescue a bland soup and improvise dinner from whatever is in the fridge.",
   "icon": "🍳",
   "color": "amber",
-  "category": "Food",
+  "category": "Everyday cooking",
   "order": 110,
   "prerequisites": [],
   "units": [

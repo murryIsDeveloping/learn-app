@@ -68,19 +68,19 @@
       "prompt": "Tweak lets nine staff correct any customer record. In six months someone asks: \"Who changed this bank account, and what was it before?\" Tap the line that makes this impossible to answer.",
       "language": "typescript",
       "code": [
-        "app.post(\"/fix\", staffOnly, async (req, res) => {",
-        "  const { table, id, field, value } = req.body;",
-        "  assertAllowed(table, field);",
-        "  const before = await db.read(table, id, field);",
-        "  await db.update(table, id, field, value);",
-        "  log.info(\"fixed\", { table, id, field });",
+        "async function fix(req, res) {",
+        "  const c = req.body;",
+        "  assertAllowed(req.user, c);",
+        "  const old = await read(c);",
+        "  await save(c);",
+        "  log(\"fixed\", c.table, c.id);",
         "  res.redirect(\"/done\");",
-        "});"
+        "}"
       ],
       "targets": [
         6
       ],
-      "explanation": "The old value is read, and then dropped. The log knows *where* something changed, but not who, from what or to what. An **audit trail** needs all of those, kept where the nine can't edit it. The update is alarming too, yet it is the tool's job."
+      "explanation": "The old value is read, and then dropped. The log knows *where* something changed, but not who, from what or to what. An **audit trail** needs all of those, kept where the nine can't edit it. The save is alarming too, yet it is the tool's job."
     },
     {
       "id": "reach",

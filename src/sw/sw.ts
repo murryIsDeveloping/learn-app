@@ -38,7 +38,15 @@ cleanupOutdatedCaches()
 registerRoute(new PrecacheRoute(controller))
 registerRoute(new NavigationRoute(controller.createHandlerBoundToURL('index.html')))
 
-// The learner chose to update.
 self.addEventListener('message', (event) => {
+  // The learner chose to update.
   if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting()
+  // A page of the version before asks what this one adds.
+  if (event.data?.type === 'CONTENTS') {
+    const answer = async () => {
+      const file = await controller.matchPrecache('contents.json')
+      event.ports[0]?.postMessage(await file?.json())
+    }
+    event.waitUntil(answer())
+  }
 })

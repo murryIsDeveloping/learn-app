@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { catalog, type Module, type Unit } from '../../content/index.ts'
 import { buildPath, moduleProgress, nextNode, sideQuestsFrom, type PathNode, type PathUnit } from '../../engine/index.ts'
 import { Deeper } from '../components/Deeper.tsx'
@@ -6,13 +6,14 @@ import { Dialog } from '../components/Dialog.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { Lamp, Mascot, Snuffer } from '../components/Mascot.tsx'
 import { RichText } from '../components/RichText.tsx'
+import { markOpened } from '../lib/known.ts'
 import { navigate, toHash } from '../lib/router.ts'
+import { BOBBIN_SIZE, placeBobbin, TRAIL_WIDTH as WIDTH } from '../lib/trail.ts'
 import { useTextScale } from '../lib/text-scale.ts'
 import { shortTitle, sourceOf } from '../lib/titles.ts'
 import { useProgress } from '../lib/store.ts'
 import { NotFound } from './Status.tsx'
 
-const WIDTH = 320
 const STEP = 118
 const TOP = 56
 /** Extra room below a lesson for each side quest that grows from it. */
@@ -22,6 +23,13 @@ const FIRST_BRANCH = 78
 const BOSS_BRANCH = 158
 /** How far each node leans from the middle. The boss is always in the middle. */
 const LEANS = [-62, 44, 84, 6, -72, -28, 60]
+
+/** Back to the same place in the list, where the learner may want to open the next path. */
+function goUp(event: MouseEvent) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return
+  event.preventDefault()
+  navigate({ screen: 'home' }, { replace: true })
+}
 
 export function ModuleScreen({ moduleId }: { moduleId: string }) {
   const module = catalog.getModule(moduleId)
@@ -44,6 +52,8 @@ function ModulePath({ module }: { module: Module }) {
     return done.completed < done.total ? [needed] : []
   })
 
+  useEffect(() => markOpened(module.id), [module.id])
+
   // Returning learners land on the lamp they are up to.
   useEffect(() => {
     if (totals.completed > 0) current.current?.scrollIntoView({ block: 'center' })
@@ -53,7 +63,7 @@ function ModulePath({ module }: { module: Module }) {
   return (
     <main className={`page module-page mod-${module.color}`}>
       {!origin ? (
-        <a className="back-link" href={toHash({ screen: 'home' })}><Icon name="back" size={20} />All paths</a>
+        <a className="back-link" href={toHash({ screen: 'home' })} onClick={goUp}><Icon name="back" size={20} />All paths</a>
       ) : catalog.getModule(origin.from.module) ? (
         <a className="back-link" href={toHash({ screen: 'module', moduleId: origin.from.module })}><Icon name="back" size={20} />{catalog.getModule(origin.from.module)?.title}</a>
       ) : (
@@ -214,7 +224,7 @@ function UnitPath({
                     ))}
                   </ul>
                 )}
-                {isCurrent && <span className="node-bobbin"><Mascot size={74} mood={node.kind === 'boss' ? 'brave' : 'idle'} /></span>}
+                {isCurrent && <span className="node-bobbin" style={isList ? undefined : placeBobbin(point.x, node.kind === 'boss')}><Mascot size={BOBBIN_SIZE} mood={node.kind === 'boss' ? 'brave' : 'idle'} /></span>}
               </li>
             )
           })}

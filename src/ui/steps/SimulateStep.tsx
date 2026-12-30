@@ -4,6 +4,7 @@ import { createRng, maybeReverse, openControls, runSimulation, type SimulationRe
 import { announce } from '../components/Announcer.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { cue } from '../lib/feel.ts'
+import { fitStyle, isTableRow } from '../lib/fit.ts'
 import { prefersReducedMotion } from '../lib/motion.ts'
 import { VisualView } from '../visuals/index.tsx'
 import { StepAction } from './StepAction.tsx'
@@ -16,6 +17,7 @@ interface Run {
 }
 
 const RUN_MS = 550
+const WIGGLE = [0, -7, 6, -4, 2, 0].map((x) => ({ transform: `translateX(${x}px)` }))
 
 export function SimulateStep({ step, seed, result, onAnswer }: StepProps<StepOf<'simulate'>>) {
   // Which way round is chance, so that a place on the screen is never a good guess.
@@ -29,6 +31,8 @@ export function SimulateStep({ step, seed, result, onAnswer }: StepProps<StepOf<
     result ? [{ settings, result: runSimulation(step, settings) }] : [],
   )
   const [isRunning, setIsRunning] = useState(false)
+  /** The control to look at, after "Run it" was pressed too early. */
+  const [wantedId, setWantedId] = useState<string | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const screen = useRef<HTMLDivElement>(null)
   const controlList = useRef<HTMLDivElement>(null)
@@ -55,7 +59,11 @@ export function SimulateStep({ step, seed, result, onAnswer }: StepProps<StepOf<
     if (isRunning) return
     if (open.length > 0) {
       // Show what is missing, also when it is above the visible part of the screen.
-      controlList.current?.querySelector<HTMLElement>('.is-open input')?.focus()
+      const control = controlList.current?.querySelector<HTMLElement>('.is-open')
+      setWantedId(open[0]?.id ?? null)
+      control?.querySelector('input')?.focus({ preventScroll: true })
+      control?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
+      if (!prefersReducedMotion()) control?.animate?.(WIGGLE, 450)
       return
     }
     setIsRunning(true)
@@ -73,7 +81,7 @@ export function SimulateStep({ step, seed, result, onAnswer }: StepProps<StepOf<
     <div className="lab">
       <div ref={controlList} className="lab-controls">
         {controls.map((control) => (
-          <fieldset key={control.id} className={open.some(({ id }) => id === control.id) ? 'is-open' : ''} disabled={result !== null || isRunning}>
+          <fieldset key={control.id} className={open.some(({ id }) => id === control.id) ? `is-open ${wantedId === control.id ? 'is-wanted' : ''}` : ''} disabled={result !== null || isRunning}>
             <legend>
               {control.label}
               {open.some(({ id }) => id === control.id) && <span className="lab-todo" aria-hidden="true">Choose one</span>}
@@ -108,7 +116,7 @@ export function SimulateStep({ step, seed, result, onAnswer }: StepProps<StepOf<
         </div>
         <div className="screen lab-screen">
           {last ? (
-            <p key={runs.length}>{last.result.output}</p>
+            <p key={runs.length} style={fitStyle(last.result.output.split('\n').filter(isTableRow))}>{last.result.output}</p>
           ) : (
             <p id={statusId} className="lab-idle">
               {open.length > 0 ? `Still to choose: ${open.map(({ label }) => label).join(', ')}.` : 'All set. Run it and see what happens.'}

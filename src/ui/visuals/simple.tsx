@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { VisualOf } from '../../content/index.ts'
 import { RichText } from '../components/RichText.tsx'
+import { fitStyle, isTableRow, splitIndent } from '../lib/fit.ts'
 import { CodeLine } from './CodeLine.tsx'
 import { ToneBadge } from './tone.tsx'
 
@@ -57,18 +58,18 @@ export function CompareVisual({ visual }: { visual: VisualOf<'compare'> }) {
 export function CodeVisual({ visual }: { visual: VisualOf<'code'> }) {
   return (
     <figure className="code-figure">
-      {/* Focusable, so that a keyboard can scroll long lines. */}
-      <div className="screen code-scroll" tabIndex={0} role="group" aria-label={`Code, ${visual.language}`}>
+      <div className="screen code-box" role="group" aria-label={`Code, ${visual.language}`}>
         <span className="code-language" aria-hidden="true">{visual.language}</span>
-        <code className="code-lines">
+        <code className="code-lines" style={fitStyle(visual.lines)}>
           {visual.lines.map((line, index) => {
             const isMarked = visual.highlight?.includes(index + 1)
+            const { text, style } = splitIndent(line)
             return (
               <span key={index} className={`code-line ${isMarked ? 'is-marked' : ''}`}>
                 <span className="code-gutter" aria-hidden="true">{isMarked ? '▸' : ''}{index + 1}</span>
-                <span className="code-text">
+                <span className="code-text" style={style}>
                   {isMarked && <span className="sr-only">Highlighted: </span>}
-                  <CodeLine text={line} language={visual.language} />
+                  <CodeLine text={text} language={visual.language} />
                 </span>
               </span>
             )
@@ -85,7 +86,7 @@ const TERMINAL_WORD = { input: 'Typed: ', output: '', error: 'Error: ', success:
 
 export function TerminalVisual({ visual }: { visual: VisualOf<'terminal'> }) {
   return (
-    <div className="screen terminal" role="group" aria-label="Terminal">
+    <div className="screen terminal" style={fitStyle(visual.lines.map((line) => line.text).filter(isTableRow))} role="group" aria-label="Terminal">
       {visual.lines.map((line, index) => (
         <div key={index} className={`terminal-line is-${line.kind}`} style={delay(index)}>
           <span className="terminal-sign" aria-hidden="true">{TERMINAL_SIGN[line.kind]}</span>

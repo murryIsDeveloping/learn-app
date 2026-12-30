@@ -42,7 +42,8 @@ export function App() {
       return
     }
     const heading = document.querySelector<HTMLElement>('main h1')
-    if (!heading) return
+    // Unless the screen already went back to where the learner was.
+    if (!heading || document.activeElement?.closest('main')) return
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
   }, [hash])

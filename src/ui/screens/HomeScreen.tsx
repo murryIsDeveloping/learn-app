@@ -5,6 +5,7 @@ import {
   isGoalReached,
   isQuestDone,
   isSideQuest,
+  lastFinishedAt,
   levelInfo,
   localDay,
   mainModules,
@@ -18,9 +19,10 @@ import {
 import { Flame, Icon } from '../components/Icon.tsx'
 import { Lamp, Mascot, Moon } from '../components/Mascot.tsx'
 import { Meter } from '../components/Meter.tsx'
-import { ModuleCard } from '../components/ModuleCard.tsx'
+import { PathList } from '../components/PathList.tsx'
 import { useClock } from '../lib/clock.ts'
 import { findUnfinished, findUpNext } from '../lib/continue.ts'
+import { useIsNew } from '../lib/known.ts'
 import { usePrefs } from '../lib/prefs.ts'
 import { navigate, toHash } from '../lib/router.ts'
 import { readLessonRuns, readRun, REVIEW } from '../lib/runs.ts'
@@ -31,6 +33,7 @@ import { InstallHint } from './InstallHint.tsx'
 export function HomeScreen() {
   const progress = useProgress()
   const { lastModuleId } = usePrefs()
+  const isNew = useIsNew()
   const clock = useClock()
   const today = localDay(clock)
   const day = progress.days[today] ?? EMPTY_DAY
@@ -45,7 +48,8 @@ export function HomeScreen() {
   const due = pickQuickReview(dueSteps(progress.review, today, catalog.hasStep)).length
 
   const missions = unlockedMissions(catalog.modules, (...ids) => catalog.getSummary(...ids)?.mission, progress)
-  const sideQuests = catalog.modules.filter(isSideQuest).length
+  const sideQuests = catalog.modules.filter(isSideQuest)
+  const newSideQuests = sideQuests.filter((module) => isNew(module) && lastFinishedAt(module, progress.lessons) === 0).length
   const waiting = waitingBookmarks(progress, catalog.modules).length
   const openMissions = missions.filter((mission) => !mission.isDone).length
 
@@ -133,9 +137,9 @@ export function HomeScreen() {
               <Icon name="flag" /><span><strong>Missions</strong><small>{openMissions > 0 ? `${openMissions} to do` : 'All done'}</small></span>
             </a>
           )}
-          {sideQuests + waiting > 0 && (
+          {sideQuests.length + waiting > 0 && (
             <a className="row-link" href={toHash({ screen: 'side-quests' })}>
-              <Icon name="branch" /><span><strong>Side quests</strong><small>{[sideQuests > 0 && `${sideQuests} ready`, waiting > 0 && `${waiting} waiting`].filter(Boolean).join(', ')}</small></span>
+              <Icon name="branch" /><span><strong>Side quests</strong><small>{[newSideQuests > 0 && `${newSideQuests} new`, sideQuests.length > newSideQuests && `${sideQuests.length - newSideQuests} ready`, waiting > 0 && `${waiting} waiting`].filter(Boolean).join(', ')}</small></span>
             </a>
           )}
         </div>
@@ -143,14 +147,7 @@ export function HomeScreen() {
 
       <InstallHint hasFinishedLesson={Object.keys(progress.lessons).length > 0} />
 
-      <section aria-labelledby="modules-title">
-        <h2 id="modules-title" className="section-title">Pick a path</h2>
-        <ul className="modules">
-          {mainModules(catalog.modules).map((module) => (
-            <li key={module.id}><ModuleCard module={module} /></li>
-          ))}
-        </ul>
-      </section>
+      <PathList modules={mainModules(catalog.modules)} />
     </main>
   )
 }

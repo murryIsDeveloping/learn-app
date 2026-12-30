@@ -55,7 +55,7 @@ If the web is unavailable, say so and ask before continuing.
 
 Write the plan in the conversation, in a compact table: unit, lesson id, what the learner can do afterwards, earlier idea it reuses, main step types, at least two visual moments, and the few lessons that get a mission (see "Missions" in writing.md). Search `content/modules/` for the names of people and companies you invent, and pick others if they are taken. Then check it against "Progression" in writing.md. Do not wait for approval unless the user asked to see it first.
 
-Choose `id` (kebab-case, permanent, unique), `order` (the highest existing one plus 10, side quests included) and `category` (reuse one that fits, otherwise a short, broad one such as "Food").
+Choose `id` (kebab-case, permanent, unique), `order` (the highest existing one plus 10, side quests included) and `category`. `category` is the shelf on the home screen: reuse one that fits, spelled the same, otherwise name a theme that could hold about 2 to 7 modules, such as "Bread baking", not a whole field such as "Food".
 
 ## 4. Write
 

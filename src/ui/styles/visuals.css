@@ -37,19 +37,22 @@ figcaption { margin-top: 8px; font-size: 0.9375rem; color: var(--ink-2); }
 .compare-side ul { display: grid; gap: 8px; font-size: 0.9375rem; line-height: 1.32; }
 
 /* --- Code, terminal -------------------------------------------------------- */
-.code-scroll { position: relative; overflow-x: auto; padding: 26px 0 12px; }
+/* --chars comes from lib/fit.ts. A letter is about 0.61 times as wide as it is high. */
+.code-box, .terminal, .blank-code, .spot-code, .lab-screen { container-type: inline-size; }
+.code-box { position: relative; padding: 26px 0 12px; }
 .code-language { position: absolute; top: 6px; left: 14px; font-size: 0.8125rem; color: var(--screen-dim); }
-.code-lines { display: block; width: max-content; min-width: 100%; font: 500 0.875rem/1.7 var(--mono); }
+.code-lines { display: block; font: 500 0.875rem/1.6 var(--mono); font-size: clamp(0.75rem, calc((100cqi - 48px) / var(--chars) / 0.61), 0.875rem); }
 .code-line { display: flex; padding-right: 14px; }
 .code-line.is-marked { background: #4a3b1c; box-shadow: inset 4px 0 var(--lamp); }
 .code-gutter { width: 32px; flex: none; padding-right: 9px; text-align: right; color: var(--screen-dim); user-select: none; font: 500 0.8125rem/inherit var(--mono); }
 .code-line.is-marked .code-gutter { color: var(--lamp); }
-.code-text { white-space: pre; }
+.code-text, .spot-text, .blank-line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc(var(--indent) + 1.5ch); text-indent: -1.5ch; }
+.code-text, .spot-text { flex: 1; min-width: 0; }
 .tok-string { color: #ffc98f; }
 .tok-comment { color: #9fb0a4; font-style: italic; }
 .tok-number { color: #9fd6ff; }
 .terminal { padding: 12px 14px; font: 500 0.875rem/1.5 var(--mono); display: grid; gap: 3px; }
-.terminal-line { display: grid; grid-template-columns: 1.4em 1fr; white-space: pre-wrap; }
+.terminal-line { display: grid; grid-template-columns: 1.4em 1fr; white-space: pre-wrap; font-size: clamp(0.75rem, calc((100cqi - 1.3rem) / var(--chars) / 0.61), 0.875rem); }
 .terminal-line > span { min-width: 0; }
 .terminal-line.is-input { color: #ffd977; }
 .terminal-line.is-error { color: #ffa392; }
