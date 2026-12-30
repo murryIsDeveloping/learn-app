@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": 1,
+  "id": "giant-leaves-boss",
+  "kind": "boss",
+  "title": "Boss: the giant leaves",
+  "goal": "Prove that you can turn a wild, greedy tree into a fine one, in the right order.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "why-giant",
+      "type": "multi",
+      "prompt": "The Tangle, the garden's troublemaker, is proud of this fig. The trunk is thick enough, but the leaves are enormous. Which lines of the diary explain that? Choose all.",
+      "explanation": "Room, rich food and no scissors: full speed. The watering is sensible, and sun makes leaves smaller rather than bigger. These are fine habits for building a trunk. This trunk is built.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "FIG IN THE CORNER, DIARY OF THE TANGLE",
+          "Pot       deep tub, lots of room",
+          "Feed      strong, twice a week",
+          "Water     when the surface feels dry",
+          "Scissors  never",
+          "Light     sun all day",
+          "Leaves    huge, long gaps between them",
+          "Inside    3 old leaves yellow, then fell",
+          "Low twigs thin, few leaves"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The deep tub",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Watering when the surface is dry",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Strong feed twice a week",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "No cutting, ever",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Sun all day",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "three-yellow",
+      "type": "choice",
+      "prompt": "A strong fig makes new green shoots at every tip. Deep inside the crown, three of its oldest leaves turned yellow and dropped. What do you do?",
+      "explanation": "Leaves don't live forever. Old ones in the shade are dropped first, and that is normal. Many at once, or young ones, would be a different story. Not every yellow leaf is a message.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Water less, since yellow leaves mean wet roots",
+          "correct": false,
+          "feedback": "They can. But then the new growth would suffer too."
+        },
+        {
+          "id": "b",
+          "text": "Feed it once more, since yellow leaves mean hunger",
+          "correct": false,
+          "feedback": "Hunger would show on more than three old leaves in the shade."
+        },
+        {
+          "id": "c",
+          "text": "Nothing special, and see if it stays at a few old ones",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Spray it, since falling leaves mean a pest",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "who-keeps",
+      "type": "choice",
+      "prompt": "This fig is strong at the top and weak on the inner twigs near the trunk. Somebody will take off some leaves. Which part should keep **all** of its leaves?",
+      "explanation": "Leaves are income. Take them from the rich parts, leave them on the poor ones, and more light reaches the inside as well. Strip everything alike, and the weak twigs may never come back.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A fig in a pot. A large mass of leaves at the top, two large masses at the ends of the long side branches, and close to the trunk a few tiny twigs with one or two small leaves each.",
+        "height": 96,
+        "parts": [
+          {
+            "id": "t",
+            "shape": "stem",
+            "from": [
+              50,
+              82
+            ],
+            "angle": 4,
+            "length": 60,
+            "width": [
+              10,
+              3
+            ],
+            "bend": [
+              -20,
+              24,
+              -10
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "a",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.4
+            },
+            "angle": -80,
+            "length": 32,
+            "width": [
+              3.4,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.5
+            },
+            "angle": 80,
+            "length": 32,
+            "width": [
+              3.4,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "i1",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.24,
+              "side": "left"
+            },
+            "angle": -58,
+            "length": 9,
+            "width": [
+              1.4,
+              0.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "i2",
+            "shape": "stem",
+            "from": {
+              "on": "t",
+              "at": 0.3,
+              "side": "right"
+            },
+            "angle": 58,
+            "length": 9,
+            "width": [
+              1.4,
+              0.8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "l1",
+            "shape": "leaf",
+            "from": {
+              "on": "i1",
+              "at": 1
+            },
+            "angle": -60,
+            "length": 6,
+            "width": 3.4,
+            "look": "green"
+          },
+          {
+            "id": "l2",
+            "shape": "leaf",
+            "from": {
+              "on": "i2",
+              "at": 1
+            },
+            "angle": 60,
+            "length": 6,
+            "width": 3.4,
+            "look": "green"
+          },
+          {
+            "id": "ga",
+            "shape": "mass",
+            "at": {
+              "on": "a",
+              "at": 0.95
+            },
+            "size": [
+              25,
+              17
+            ],
+            "look": "green"
+          },
+          {
+            "id": "gb",
+            "shape": "mass",
+            "at": {
+              "on": "b",
+              "at": 0.95
+            },
+            "size": [
+              25,
+              17
+            ],
+            "look": "green"
+          },
+          {
+            "id": "gt",
+            "shape": "mass",
+            "at": {
+              "on": "t",
+              "at": 0.96
+            },
+            "size": [
+              38,
+              24
+            ],
+            "look": "green"
+          },
+          {
+            "id": "pot",
+            "shape": "box",
+            "at": [
+              50,
+              80
+            ],
+            "size": [
+              46,
+              10
+            ],
+            "foot": 0.9,
+            "look": "clay"
+          }
+        ],
+        "marks": [
+          {
+            "id": "a",
+            "at": {
+              "on": "t",
+              "at": 0.97
+            }
+          },
+          {
+            "id": "b",
+            "at": {
+              "on": "b",
+              "at": 0.95
+            }
+          },
+          {
+            "id": "c",
+            "at": {
+              "on": "i1",
+              "at": 0.8
+            },
+            "side": "left"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The very top",
+          "correct": false,
+          "feedback": "The strongest part. It can lose the most."
+        },
+        {
+          "id": "b",
+          "text": "The ends of the long branches",
+          "correct": false,
+          "feedback": "These get plenty of light and strength."
+        },
+        {
+          "id": "c",
+          "text": "The weak twigs near the trunk",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "the-plan",
+      "type": "order",
+      "prompt": "A healthy, thick-trunked fig in a deep tub should end up in a shallow pot, with small leaves. Put the plan in order.",
+      "explanation": "The easy swap: taking the leaves off as soon as the first shoots appear. Shoots that only stretch are still spending. Firm leaves show that the new roots deliver. Feeding soft new leaves makes them big again.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "Wait for warm nights, then repot it and trim the roots"
+        },
+        {
+          "id": "s2",
+          "text": "Watch for the first new shoots after the repotting"
+        },
+        {
+          "id": "s3",
+          "text": "Wait until these shoots are long and firm"
+        },
+        {
+          "id": "s4",
+          "text": "Take the big leaves off the strong parts"
+        },
+        {
+          "id": "s5",
+          "text": "Let the second, smaller leaves harden"
+        },
+        {
+          "id": "s6",
+          "text": "Feed lightly, now that the small leaves are firm"
+        }
+      ]
+    },
+    {
+      "id": "balance-it",
+      "type": "simulate",
+      "prompt": "Make the weak inner twigs stronger this season. The top may lose a little.",
+      "explanation": "Two questions decide it. Is the tree over its last operation? And who can afford to lose leaves? Doing nothing right after repotting is correct care, but it does not change the balance.",
+      "intro": "A warm month. The fig is strong outside and weak inside. You choose the moment and what comes off.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "The fig today",
+          "options": [
+            {
+              "id": "firm",
+              "label": "New shoots long and firm"
+            },
+            {
+              "id": "fresh",
+              "label": "Repotted two weeks ago"
+            }
+          ]
+        },
+        {
+          "id": "what",
+          "label": "Leaves off",
+          "options": [
+            {
+              "id": "every",
+              "label": "All of them"
+            },
+            {
+              "id": "outer",
+              "label": "Only the strong outer ones"
+            },
+            {
+              "id": "zero",
+              "label": "None"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "firm",
+            "what": "every"
+          },
+          "output": "Small new leaves on top.\nThe weak twigs had no savings: some died.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A fig in a pot with a full green top. The two lower branches are bare.",
+            "height": 90,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  78
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  10,
+                  1.4
+                ],
+                "bend": [
+                  -26,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "a",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": 78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "k0",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 0.96
+                },
+                "size": [
+                  30,
+                  19
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  76
+                ],
+                "size": [
+                  48,
+                  9
+                ],
+                "foot": 0.9,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "firm",
+            "what": "outer"
+          },
+          "output": "Light falls in, and the weak twigs keep earning.\nBelow, it fills up.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A fig in a pot with a green top and two well filled green branches below it.",
+            "height": 90,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  78
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  10,
+                  1.4
+                ],
+                "bend": [
+                  -26,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "a",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": 78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g0",
+                "shape": "mass",
+                "at": {
+                  "on": "a",
+                  "at": 0.95
+                },
+                "size": [
+                  21,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 0.95
+                },
+                "size": [
+                  21,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "k0",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 0.96
+                },
+                "size": [
+                  27,
+                  17
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  76
+                ],
+                "size": [
+                  48,
+                  9
+                ],
+                "foot": 0.9,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "firm",
+            "what": "zero"
+          },
+          "output": "The top grows, and shades what is below.\nThe rich get richer.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A fig in a pot with a huge green top and two tiny tufts below it.",
+            "height": 90,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  78
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  10,
+                  1.4
+                ],
+                "bend": [
+                  -26,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "a",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": 78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g0",
+                "shape": "mass",
+                "at": {
+                  "on": "a",
+                  "at": 0.95
+                },
+                "size": [
+                  6,
+                  4
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 0.95
+                },
+                "size": [
+                  6,
+                  4
+                ],
+                "look": "green"
+              },
+              {
+                "id": "k0",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 0.96
+                },
+                "size": [
+                  44,
+                  27
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  76
+                ],
+                "size": [
+                  48,
+                  9
+                ],
+                "foot": 0.9,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "fresh",
+            "what": "every"
+          },
+          "output": "No roots to drink, no leaves to earn.\nThe tree stands still for months.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A fig in a pot with bare branches and no leaves at all.",
+            "height": 90,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  78
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  10,
+                  1.4
+                ],
+                "bend": [
+                  -26,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "a",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": 78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  76
+                ],
+                "size": [
+                  48,
+                  9
+                ],
+                "foot": 0.9,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "fresh",
+            "what": "outer"
+          },
+          "output": "The roots were still healing.\nOnly a few new leaves, everywhere.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A fig in a pot with three very small tufts of leaves.",
+            "height": 90,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  78
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  10,
+                  1.4
+                ],
+                "bend": [
+                  -26,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "a",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": 78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g0",
+                "shape": "mass",
+                "at": {
+                  "on": "a",
+                  "at": 0.95
+                },
+                "size": [
+                  6,
+                  4
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 0.95
+                },
+                "size": [
+                  6,
+                  4
+                ],
+                "look": "green"
+              },
+              {
+                "id": "k0",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 0.96
+                },
+                "size": [
+                  13,
+                  8
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  76
+                ],
+                "size": [
+                  48,
+                  9
+                ],
+                "foot": 0.9,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "fresh",
+            "what": "zero"
+          },
+          "output": "It heals in peace, a good choice for now.\nBut inside, nothing changes yet.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A fig in a pot with a big green top and two very small tufts below.",
+            "height": 90,
+            "parts": [
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  78
+                ],
+                "angle": 6,
+                "length": 58,
+                "width": [
+                  10,
+                  1.4
+                ],
+                "bend": [
+                  -26,
+                  30,
+                  -14
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "a",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.3
+                },
+                "angle": -78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "b",
+                "shape": "stem",
+                "from": {
+                  "on": "t",
+                  "at": 0.42
+                },
+                "angle": 78,
+                "length": 24,
+                "width": [
+                  3,
+                  0.7
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g0",
+                "shape": "mass",
+                "at": {
+                  "on": "a",
+                  "at": 0.95
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "g1",
+                "shape": "mass",
+                "at": {
+                  "on": "b",
+                  "at": 0.95
+                },
+                "size": [
+                  8,
+                  5
+                ],
+                "look": "green"
+              },
+              {
+                "id": "k0",
+                "shape": "mass",
+                "at": {
+                  "on": "t",
+                  "at": 0.96
+                },
+                "size": [
+                  32,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  76
+                ],
+                "size": [
+                  48,
+                  9
+                ],
+                "foot": 0.9,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "tangle-leaflet",
+      "type": "spot",
+      "prompt": "The Tangle has printed a leaflet, \"Fine twigs for everyone\". Tap the **two** lines that would harm a tree.",
+      "explanation": "Stripping takes savings, and a weak tree has none. A shallow pot holds little food, so no feed at all means hunger. \"Shorten once firm\" looks strict, but it is the right moment.",
+      "language": "text",
+      "code": [
+        "A trunk you like comes before twigs",
+        "Shorten shoots once leaves are firm",
+        "Weak tree? Strip it, that wakes it up",
+        "Repotted? Let it recover first",
+        "Shallow pot? Then feed it nothing",
+        "Fine twigs take many seasons"
+      ],
+      "targets": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "today-or-not",
+      "type": "swipe",
+      "prompt": "A warm week in the growing season. Every tree here is finished and healthy unless the card says otherwise. Is this job fine today?",
+      "explanation": "Almost every \"not today\" is the right job on the wrong tree or in the wrong week. The exception is double feed: more food never made finer twigs.",
+      "leftLabel": "Not today",
+      "rightLabel": "Fine today",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Cutting firm, long elm shoots back to two leaves",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Stripping a maple whose new leaves are still soft",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Light feed for a fig that is growing",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Pinching the tips of a maple with a pencil trunk",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Cutting some big outer leaves off a strong fig",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Double feed for an elm, to get finer twigs",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "two-wishes",
+      "type": "choice",
+      "prompt": "Nell wants two things from her fig this summer: a **thicker lowest branch**, and small leaves everywhere else. Which plan can do both?",
+      "explanation": "One tree can have two speeds. Leaves thicken the wood they hang on, so the lowest branch keeps its long, wild shoot. The rest is refined around it. It looks ridiculous for a year, which is normal in this hobby.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Let the lowest branch grow uncut, and keep trimming the rest",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Trim everything hard, so that all the strength goes down",
+          "correct": false,
+          "feedback": "Each cut below also takes away leaves that would thicken the branch."
+        },
+        {
+          "id": "c",
+          "text": "Strip the lowest branch, so that it has to work harder",
+          "correct": false,
+          "feedback": "It would earn nothing, and stay thin."
+        },
+        {
+          "id": "d",
+          "text": "Give strong feed all summer, and trim the whole tree evenly",
+          "correct": false,
+          "feedback": "Then everything gets coarser, the lowest branch no more than the rest."
+        }
+      ]
+    }
+  ],
+  "takeaway": "For the next cut you plan, name what that part of the tree should become: thicker, or finer."
+}

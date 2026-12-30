@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "id": "clean-hands-sharp-tools",
+  "kind": "lesson",
+  "title": "Clean hands, sharp tools",
+  "goal": "You'll be able to work on several trees without carrying an illness from one to the next.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "passenger-on-the-blade",
+      "type": "concept",
+      "title": "A passenger on the blade",
+      "body": "A cut is an open door, and a blade can carry a guest from tree to tree. One is **verticillium wilt**, a fungus that blocks the water pipes: one branch wilts suddenly, often with dark streaks in the wood. Maples get it. It lives on in soil, and there is no cure. So cut healthy trees first, sick ones last.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "sick",
+            "label": "Sick branch",
+            "icon": "🥀"
+          },
+          {
+            "id": "blade",
+            "label": "Blade",
+            "icon": "✂️"
+          },
+          {
+            "id": "cut",
+            "label": "Fresh cut",
+            "icon": "🚪"
+          },
+          {
+            "id": "next",
+            "label": "Next tree",
+            "icon": "🌳"
+          }
+        ],
+        "edges": [
+          {
+            "from": "sick",
+            "to": "blade"
+          },
+          {
+            "from": "blade",
+            "to": "cut"
+          },
+          {
+            "from": "cut",
+            "to": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dirt-is-a-shield",
+      "type": "concept",
+      "title": "Clean first, then disinfect",
+      "body": "Germs hide under sap and soil, so wipe or brush the blade clean first. Then wipe it with 70% alcohol. After a tree that may have wilt, keep it wet for at least 30 seconds. Old soil can't be cleaned: bin it. **Alcohol burns and is poisonous: no flames, let it dry, lock it away from children.**",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "dirty",
+            "label": "Sap and soil",
+            "icon": "✂️"
+          },
+          {
+            "id": "clean",
+            "label": "Brush, wipe",
+            "icon": "🧽"
+          },
+          {
+            "id": "alc",
+            "label": "70% alcohol",
+            "icon": "🧴"
+          },
+          {
+            "id": "dry",
+            "label": "Let it dry",
+            "icon": "💨"
+          },
+          {
+            "id": "next",
+            "label": "Next tree",
+            "icon": "🌳"
+          }
+        ],
+        "edges": [
+          {
+            "from": "dirty",
+            "to": "clean"
+          },
+          {
+            "from": "clean",
+            "to": "alc"
+          },
+          {
+            "from": "alc",
+            "to": "dry"
+          },
+          {
+            "from": "dry",
+            "to": "next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "between-trees",
+      "type": "order",
+      "prompt": "A sick branch has to come off, and a healthy tree is next. Put the steps in order.",
+      "explanation": "Alcohol before brushing is the common slip. It feels thorough, but it only cleans the top of the dirt. And the bag comes first, because a sick branch on the bench infects the bench.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "Cut off the sick branch and put it in a bag"
+        },
+        {
+          "id": "s2",
+          "text": "Brush sap and dirt off the blades"
+        },
+        {
+          "id": "s3",
+          "text": "Wipe the blades with 70% alcohol"
+        },
+        {
+          "id": "s4",
+          "text": "Let the blades dry"
+        },
+        {
+          "id": "s5",
+          "text": "Make the first cut on the healthy tree"
+        }
+      ]
+    },
+    {
+      "id": "cleaning-shelf",
+      "type": "explore",
+      "title": "The cleaning shelf",
+      "body": "Four things for clean, safe cuts. Tap each one.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Sharp blade",
+          "icon": "✂️",
+          "detail": "It cuts, and leaves a smooth edge that a tree can close. A blunt one crushes the wood, and crushed wood dies back."
+        },
+        {
+          "id": "h2",
+          "label": "70% alcohol",
+          "icon": "🧴",
+          "detail": "Quick and simple. It burns, so use it away from flames and hot things."
+        },
+        {
+          "id": "h3",
+          "label": "Bleach",
+          "icon": "🧪",
+          "detail": "Works too, thinned with water as the label says, but it eats metal: rinse, dry, oil. Wear gloves and let fresh air in. **Never mix it** with vinegar, alcohol or other cleaners. That can release poisonous gas."
+        },
+        {
+          "id": "h4",
+          "label": "A lock",
+          "icon": "🔒",
+          "detail": "Both are poisonous. Keep them in their own labelled bottles, locked away from children and pets."
+        }
+      ]
+    },
+    {
+      "id": "two-cuts",
+      "type": "choice",
+      "prompt": "Two cuts through the same kind of twig. Which one will the tree close more easily?",
+      "explanation": "A sharp blade cuts, a blunt one crushes. Smooth edges close over more neatly, and crushed wood dies back a little further. If you have to squeeze hard or twist, the scissors want sharpening.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "The cut ends of two twigs, drawn large. The left one ends in a flat, even surface. The right one ends in several uneven splinters of different length.",
+        "height": 76,
+        "parts": [
+          {
+            "id": "s1",
+            "shape": "stem",
+            "from": [
+              27,
+              74
+            ],
+            "angle": 0,
+            "length": 46,
+            "width": [
+              15,
+              14
+            ],
+            "bend": 0,
+            "look": "wood"
+          },
+          {
+            "id": "f1",
+            "shape": "mass",
+            "at": [
+              27,
+              28
+            ],
+            "size": [
+              15,
+              5
+            ],
+            "look": "root"
+          },
+          {
+            "id": "s2",
+            "shape": "stem",
+            "from": [
+              73,
+              74
+            ],
+            "angle": 0,
+            "length": 36,
+            "width": [
+              15,
+              15
+            ],
+            "bend": 0,
+            "look": "wood"
+          },
+          {
+            "id": "sp0",
+            "shape": "stem",
+            "from": [
+              68,
+              40
+            ],
+            "angle": -14,
+            "length": 12,
+            "width": [
+              4.4,
+              0.8
+            ],
+            "look": "root"
+          },
+          {
+            "id": "sp1",
+            "shape": "stem",
+            "from": [
+              71.5,
+              40
+            ],
+            "angle": -4,
+            "length": 7,
+            "width": [
+              4.4,
+              0.8
+            ],
+            "look": "root"
+          },
+          {
+            "id": "sp2",
+            "shape": "stem",
+            "from": [
+              75,
+              40
+            ],
+            "angle": 6,
+            "length": 14,
+            "width": [
+              4.4,
+              0.8
+            ],
+            "look": "root"
+          },
+          {
+            "id": "sp3",
+            "shape": "stem",
+            "from": [
+              78.4,
+              40
+            ],
+            "angle": 18,
+            "length": 8,
+            "width": [
+              4.4,
+              0.8
+            ],
+            "look": "root"
+          }
+        ],
+        "marks": [
+          {
+            "id": "a",
+            "at": {
+              "on": "s1",
+              "at": 0.5
+            },
+            "side": "left"
+          },
+          {
+            "id": "b",
+            "at": {
+              "on": "s2",
+              "at": 0.5
+            },
+            "side": "right"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The smooth one: the edge is clean all round",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The frayed one: rough edges grip each other",
+          "correct": false,
+          "feedback": "Torn fibres don't knit. They dry out and leave gaps for rot."
+        }
+      ]
+    },
+    {
+      "id": "safe-cleaning",
+      "type": "multi",
+      "prompt": "Nell gets a bottle of 70% alcohol and some household bleach for her tools. Which of these habits are safe? Choose all.",
+      "explanation": "**Never mix bleach with vinegar, alcohol or other cleaners: it can release poisonous gas.** Bleach also rusts tools, so rinse, dry and oil them. For everyday work, alcohol is simpler. Keep both in their own bottles, locked away from children and pets.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use alcohol away from flames and hot things",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Mix bleach with vinegar to make it stronger",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Wear gloves and air the room when using bleach",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Rinse bleach off the blades, because it eats metal",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Keep the rest in an unlabelled drink bottle",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "best-order",
+      "type": "choice",
+      "prompt": "Five trees need trimming today. Four are healthy, one has black spots and dead twigs. How do you plan the round?",
+      "explanation": "Order costs nothing, and it works even if you forget something. Clean the tools afterwards anyway. When a disease is about, disinfect between trees, and always before you cut a tree you could not replace.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The sick one first, while you are still fresh",
+          "correct": false,
+          "feedback": "Then every other tree comes after it."
+        },
+        {
+          "id": "b",
+          "text": "Start with the four healthy ones, finish with the spotted one",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Healthy and sick by turns, to spread the risk",
+          "correct": false,
+          "feedback": "It would spread. That is the problem."
+        },
+        {
+          "id": "d",
+          "text": "Any order, if you wear a fresh pair of gloves",
+          "correct": false,
+          "feedback": "Gloves don't change what sticks to the blade."
+        }
+      ]
+    },
+    {
+      "id": "keep-or-bin",
+      "type": "swipe",
+      "prompt": "After a tree with a disease, what can you use again, and what goes in the bin?",
+      "explanation": "Hard, smooth things can be cleaned. Soil and leaves cannot. The wilt fungus can live in soil for years, so that maple's soil is no bargain. Leaves with black spots are the seed of next spring's spots, so sweep them up.",
+      "leftLabel": "Bin it",
+      "rightLabel": "Use it again",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Soil from a maple that died of wilt",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "A glazed pot, scrubbed and disinfected",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Fallen elm leaves with black spots",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Steel scissors, cleaned and wiped with alcohol",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Twigs from the sick branch",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Wire cutters that never touched the tree",
+          "side": "right"
+        }
+      ]
+    }
+  ],
+  "takeaway": "Keep a cloth and 70% alcohol with your scissors, away from flames and locked away from children. Clean, wipe, dry, next tree."
+}

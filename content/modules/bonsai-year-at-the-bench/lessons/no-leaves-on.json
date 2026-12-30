@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "id": "no-leaves-on",
+  "kind": "lesson",
+  "title": "A tree with no leaves on",
+  "goal": "You'll be able to decide when stripping a tree of its leaves is clever, and when it is cruel.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "no-pay",
+      "type": "concept",
+      "title": "A month without wages",
+      "body": "Cutting off the leaves on purpose is called **defoliation**. A strong tree answers with new leaves that stay smaller, and with more side twigs. Until they are firm, it lives on savings. One fig needed up to eight weeks. So: only a **strong** tree, in **warm growing weather**, and for a beginner once a year at most.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "off",
+            "label": "Leaves off",
+            "icon": "✂️"
+          },
+          {
+            "id": "save",
+            "label": "Lives on savings",
+            "icon": "🏦"
+          },
+          {
+            "id": "new",
+            "label": "Small new leaves",
+            "icon": "🌱"
+          },
+          {
+            "id": "pay",
+            "label": "They earn again",
+            "icon": "☀️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "off",
+            "to": "save"
+          },
+          {
+            "from": "save",
+            "to": "new"
+          },
+          {
+            "from": "new",
+            "to": "pay",
+            "label": "weeks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "why-strip",
+      "type": "choice",
+      "prompt": "High summer. A grower cuts every leaf off a big, strong fig, on purpose, and looks pleased. What is she after?",
+      "explanation": "The buds beside the leaf stalks wake up, and the new leaves are usually smaller. The price is high: the tree pays for a whole new set out of its savings. And only leaves shrink like this. Flowers and fruit keep the size of their kind.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A rest for the tree, as if winter had come",
+          "correct": false,
+          "feedback": "It is the opposite of a rest. The tree must build everything again."
+        },
+        {
+          "id": "b",
+          "text": "Less thirst, so that she can water once a week",
+          "correct": false,
+          "feedback": "It will drink less for a while. But she would lose her small tree's whole kitchen for that."
+        },
+        {
+          "id": "c",
+          "text": "Finer growth: tinier leaves and denser twigs",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Fatter wood, because the leaves used up its food",
+          "correct": false,
+          "feedback": "Leaves make the food. Without them the wood gets nothing."
+        }
+      ]
+    },
+    {
+      "id": "strip-or-leave",
+      "type": "swipe",
+      "prompt": "It is warm, and somebody wants to take all the leaves off this tree. Good candidate, or hands off?",
+      "explanation": "Strong, finished, and time to regrow: all three or nothing. The seedling needs every leaf it has. The juniper is a conifer: strip its green and the branches usually die. And \"warm\" alone doesn't help a tree whose roots are still healing.",
+      "leftLabel": "Hands off",
+      "rightLabel": "Good candidate",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Finished fig, strong shoots everywhere, leaves firm",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Finished maple, half its roots cut this spring",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Two-year-old seedling with nine leaves",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Finished trident maple, vigorous, weeks of warmth ahead",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Finished fig, already stripped six weeks ago",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Juniper with a slightly untidy crown",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "where-on-the-leaf",
+      "type": "choice",
+      "prompt": "You take a big leaf off a strong fig. Gloves on: the milky sap irritates skin. The bud for the next leaf sits where the stalk meets the twig. Where do you cut?",
+      "explanation": "The stump of the stalk keeps your blades away from the bud. It dries up and falls by itself. Sap on skin can burn in sunlight, so wash it off at once and keep it out of your eyes. Then put the cut leaves in the bin, where no child or pet can chew them.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A twig with one large leaf, drawn big. The leaf has a long stalk. A small bud sits in the corner between stalk and twig. Three cuts are marked: across the tip of the leaf, across the middle of the stalk, and flat against the twig.",
+        "height": 96,
+        "parts": [
+          {
+            "id": "stalk",
+            "shape": "stem",
+            "from": [
+              32,
+              66
+            ],
+            "angle": 62,
+            "length": 27,
+            "width": [
+              3,
+              2.4
+            ],
+            "look": "green"
+          },
+          {
+            "id": "leaf",
+            "shape": "leaf",
+            "from": {
+              "on": "stalk",
+              "at": 1
+            },
+            "angle": 58,
+            "length": 40,
+            "width": 27,
+            "look": "green"
+          },
+          {
+            "id": "twig",
+            "shape": "stem",
+            "from": [
+              30,
+              94
+            ],
+            "angle": 0,
+            "length": 86,
+            "width": [
+              8,
+              6
+            ],
+            "bend": 3,
+            "look": "wood"
+          },
+          {
+            "id": "bud",
+            "shape": "leaf",
+            "from": [
+              34.5,
+              61
+            ],
+            "angle": 28,
+            "length": 9,
+            "width": 5,
+            "look": "green"
+          }
+        ],
+        "marks": [
+          {
+            "id": "a",
+            "at": {
+              "on": "stalk",
+              "at": 0.55
+            },
+            "side": "down",
+            "cut": true
+          },
+          {
+            "id": "b",
+            "at": {
+              "on": "stalk",
+              "at": 0.04
+            },
+            "side": "left",
+            "cut": true,
+            "slant": 60
+          },
+          {
+            "id": "c",
+            "at": {
+              "on": "leaf",
+              "at": 0.82
+            },
+            "side": "up",
+            "cut": true
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Through the stalk, so that a short piece stays",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Flat against the twig, for a clean surface",
+          "correct": false,
+          "feedback": "Tidy. And the bud may go with it."
+        },
+        {
+          "id": "c",
+          "text": "Through the leaf, close to its tip",
+          "correct": false,
+          "feedback": "That only shortens the leaf. It is still there."
+        }
+      ]
+    },
+    {
+      "id": "growers-differ",
+      "type": "concept",
+      "title": "Growers disagree about maples",
+      "body": "With Japanese maples, some growers strip a very healthy tree completely. Others never do: they take one leaf of each pair, or cut leaves in half. All agree: a weak maple keeps its leaves, and so do weak twigs on a strong tree. Not sure how strong it is? Do less.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "All off",
+          "tone": "neutral",
+          "lines": [
+            "Biggest effect",
+            "Biggest cost",
+            "Only a very strong tree"
+          ]
+        },
+        "right": {
+          "title": "Some off",
+          "tone": "neutral",
+          "lines": [
+            "One of each pair, for example",
+            "Lets light into the crown",
+            "The tree keeps earning"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nells-fig",
+      "type": "scenario",
+      "prompt": "Help Nell on her warm, humid coast. Her finished fig has big leaves, and her scissors are sharp.",
+      "explanation": "One big job at a time. After root work, wait for shoots that grow **and** harden, not just for a few new leaves. A bare tree mostly drinks less, so ask the soil. Bare bark can burn, too: out of strong midday sun until the new leaves are firm.",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Three weeks ago she repotted the fig and cut its roots. It stands still, with no new shoots yet. \"Off with the leaves,\" says Nell.",
+          "choices": [
+            {
+              "text": "\"Wait until new shoots have grown and hardened\"",
+              "next": "later",
+              "quality": "good",
+              "feedback": "New roots first. The shoots will tell you when they work."
+            },
+            {
+              "text": "\"Yes, two jobs in one go, then it has peace\"",
+              "next": "double",
+              "quality": "bad",
+              "feedback": "Roots cut, leaves gone. Now it has neither a mouth nor a kitchen."
+            },
+            {
+              "text": "\"Only the top half, as a compromise\"",
+              "next": "later",
+              "quality": "ok",
+              "feedback": "It survives that, but it slows down the healing. Better to wait. Nell puts the scissors down after three leaves."
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Seven weeks on. The fig has pushed long shoots, the leaves are firm, and many warm weeks lie ahead. She cuts the leaves off, stalk by stalk. The next morning she reaches for the watering can.",
+          "choices": [
+            {
+              "text": "Give it the same amount as every day",
+              "next": "wet",
+              "quality": "bad",
+              "feedback": "No leaves, hardly any thirst. The soil stays soaked."
+            },
+            {
+              "text": "Feel the soil first, and water when it starts to dry",
+              "next": "fine",
+              "quality": "good",
+              "feedback": "It mostly drinks less now. The finger knows."
+            },
+            {
+              "text": "Strong feed, to help the new leaves along",
+              "next": "soft",
+              "quality": "bad",
+              "feedback": "Many growers wait with feed until the new leaves have hardened."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "fine",
+          "title": "Small leaves, big smile",
+          "text": "Weeks later the crown is full of new leaves, clearly smaller. Next year she may do it again. Or not. The tree decides.",
+          "success": true
+        },
+        {
+          "id": "double",
+          "title": "Two operations at once",
+          "text": "For weeks nothing moves, then a few pale leaves. It may pull through. Nell loses the season.",
+          "success": false
+        },
+        {
+          "id": "wet",
+          "title": "Wet feet",
+          "text": "The buds wait, the roots sit in water. She notices the smell just in time.",
+          "success": false
+        },
+        {
+          "id": "soft",
+          "title": "Big again",
+          "text": "The new shoots come long and soft, with large leaves. All that work, and back to saucers.",
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "tiny-apples",
+      "type": "choice",
+      "prompt": "Suri wants a crab apple bonsai with tiny leaves **and** tiny apples. She plans to shrink both with trimming and patience. What should she know?",
+      "explanation": "Bonsai growing makes smaller leaves. Flowers and fruit keep the size of their kind. So choose a kind with small fruit from the start. A normal apple on a hand-high tree looks like a delivery mistake.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both shrink, but the apples need more years",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The leaves get smaller, the apples stay their size",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The apples get smaller, the leaves stay their size",
+          "correct": false,
+          "feedback": "The other way round."
+        },
+        {
+          "id": "d",
+          "text": "Neither changes, small bonsai leaves are a photo trick",
+          "correct": false,
+          "feedback": "Leaves really do get smaller."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Before a big job, ask three things: is the tree strong, is it finished, and does it have warm weeks ahead?"
+}

@@ -1,0 +1,1247 @@
+{
+  "schemaVersion": 1,
+  "id": "infirmary-boss",
+  "kind": "boss",
+  "title": "Boss: the infirmary",
+  "goal": "Prove that you can tell four patients apart, including the one who isn't ill.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "patient-maple",
+      "type": "choice",
+      "prompt": "Patient one, a maple. The Tangle, who runs this infirmary, says: \"Fungus! Spray!\" Read the card. What fits better?",
+      "explanation": "Damage on one side has a cause on one side. Move the maple away from the wall and leave the half-green leaves on, they still work. No bottle in the world cools a wall.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "PATIENT 1, MAPLE",
+          "Leaves    brown, but only on the west side",
+          "Newest    green on the east side",
+          "Soil      moist, smells fresh",
+          "Place     30 cm from a white wall, west sun",
+          "Began     in the hot week"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Thirst: the pot must have been dry for days",
+          "correct": false,
+          "feedback": "Then every side would suffer, and the soil was moist."
+        },
+        {
+          "id": "b",
+          "text": "Heat from the wall: only the side facing it is brown",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A fungus: brown on many leaves means it spreads",
+          "correct": false,
+          "feedback": "A fungus doesn't check which way a leaf is facing."
+        },
+        {
+          "id": "d",
+          "text": "Hunger: brown leaves are leaves without food",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "patient-juniper",
+      "type": "multi",
+      "prompt": "Patient two, a juniper. Somebody has already found one cause and stopped looking. Which **two** problems does this card show?",
+      "explanation": "Moving dots and fine webbing: mites. A light pot that is dry to the bottom: thirst. They belong together, since many mites do best on dry, thirsty trees. Rinse off the mites but leave the pot dry, and they will be back.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "PATIENT 2, JUNIPER",
+          "Needles   dull grey, fine webbing inside",
+          "Paper     tiny dots, and they walk",
+          "Pot       very light",
+          "Soil      dry down to the drain hole",
+          "Feed      none this month",
+          "Weather   three hot weeks, no rain"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Spider mites",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Drowned roots",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Too little water",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Slugs",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Too much feed",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "patient-fig",
+      "type": "choice",
+      "prompt": "Patient three, a fig. The Tangle has written five bottles on its bill. What does this tree need?",
+      "explanation": "The newest leaves are the best witnesses, and they are fine. Old leaves in deep shade get dropped. The most difficult thing to write on a prescription is \"nothing\".",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "PATIENT 3, FIG",
+          "Tips      four new leaves, rich green",
+          "Inside    4 old leaves yellow, 3 fell",
+          "Bark      smooth, no bumps, not sticky",
+          "Soil      drying on top, moist below",
+          "Growth    2 cm since last week"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A pest spray, because the leaves are falling",
+          "correct": false,
+          "feedback": "Four leaves. No insects, nothing sticky."
+        },
+        {
+          "id": "b",
+          "text": "A new pot, because yellow leaves mean sick roots",
+          "correct": false,
+          "feedback": "Roots that feed four green tips are not sick."
+        },
+        {
+          "id": "c",
+          "text": "Strong feed, because yellow means hunger",
+          "correct": false,
+          "feedback": "Then the new leaves would not be a rich green."
+        },
+        {
+          "id": "d",
+          "text": "Its usual care, and to be left in peace",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "patient-elm",
+      "type": "simulate",
+      "prompt": "Treat patient four, an elm with black spots and falling leaves, so that the **next** leaves stay clean.",
+      "explanation": "Remove the source, keep the leaves dry, and leave the tree enough to live on. Cut dead twigs back to a healthy side branch. Stripping looks thorough, but it is a job for strong trees, and this one is weak.",
+      "intro": "A cool, wet spring that won't end. The elm stands in a crowd of pots. The spots are a fungus that needs wet leaves.",
+      "controls": [
+        {
+          "id": "leaves",
+          "label": "Spotted leaves",
+          "options": [
+            {
+              "id": "off",
+              "label": "Take the worst, sweep up"
+            },
+            {
+              "id": "stay",
+              "label": "Leave them where they are"
+            },
+            {
+              "id": "all",
+              "label": "Strip the whole tree"
+            }
+          ]
+        },
+        {
+          "id": "stand",
+          "label": "Place",
+          "options": [
+            {
+              "id": "airy",
+              "label": "Airy, bright, out of the rain"
+            },
+            {
+              "id": "crowd",
+              "label": "In the crowd, sprayed daily"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "leaves": "off",
+            "stand": "airy"
+          },
+          "output": "The new leaves hardly get wet now.\nThey open clean, and stay clean.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot standing alone. Eight clean green leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "s",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 0,
+                "length": 52,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "bend": 6,
+                "look": "wood"
+              },
+              {
+                "id": "sl0",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.125
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl1",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.25
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl2",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.375
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl3",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.5
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl4",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.625
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl5",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.75
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl6",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.875
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "sl7",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 1
+                },
+                "angle": 5.800000000000001,
+                "length": 15,
+                "width": 8.25,
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  71
+                ],
+                "size": [
+                  34,
+                  13
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "leaves": "off",
+            "stand": "crowd"
+          },
+          "output": "A good clean-up. Then every evening a wet crown.\nThe spots are back in two weeks.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot squeezed between two other pots. Seven leaves, all with dark spots.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "s",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 0,
+                "length": 52,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "bend": 6,
+                "look": "wood"
+              },
+              {
+                "id": "sl0",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.14285714285714285
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl1",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.2857142857142857
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl2",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.42857142857142855
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl3",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.5714285714285714
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl4",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.7142857142857143
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl5",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.8571428571428571
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl6",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 1
+                },
+                "angle": -5.800000000000001,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "n1",
+                "shape": "mass",
+                "at": [
+                  14,
+                  52
+                ],
+                "size": [
+                  26,
+                  34
+                ],
+                "look": "green"
+              },
+              {
+                "id": "n2",
+                "shape": "mass",
+                "at": [
+                  86,
+                  52
+                ],
+                "size": [
+                  26,
+                  34
+                ],
+                "look": "green"
+              },
+              {
+                "id": "q1",
+                "shape": "box",
+                "at": [
+                  14,
+                  70
+                ],
+                "size": [
+                  28,
+                  14
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "q2",
+                "shape": "box",
+                "at": [
+                  86,
+                  70
+                ],
+                "size": [
+                  28,
+                  14
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  71
+                ],
+                "size": [
+                  34,
+                  13
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "leaves": "stay",
+            "stand": "airy"
+          },
+          "output": "More air, fewer new spots.\nBut the old leaves keep handing them on.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot standing alone. Seven leaves with dark spots. More spotted leaves lie on the ground.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "s",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 0,
+                "length": 52,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "bend": 6,
+                "look": "wood"
+              },
+              {
+                "id": "sl0",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.14285714285714285
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl1",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.2857142857142857
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl2",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.42857142857142855
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl3",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.5714285714285714
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl4",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.7142857142857143
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl5",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.8571428571428571
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl6",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 1
+                },
+                "angle": -5.800000000000001,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  71
+                ],
+                "size": [
+                  34,
+                  13
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "d0",
+                "shape": "leaf",
+                "from": [
+                  36,
+                  88
+                ],
+                "angle": 80,
+                "length": 10,
+                "width": 5,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "d1",
+                "shape": "leaf",
+                "from": [
+                  50,
+                  89
+                ],
+                "angle": 90,
+                "length": 10,
+                "width": 5,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "d2",
+                "shape": "leaf",
+                "from": [
+                  64,
+                  88
+                ],
+                "angle": 100,
+                "length": 10,
+                "width": 5,
+                "look": "green",
+                "damage": "spots"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "leaves": "stay",
+            "stand": "crowd"
+          },
+          "output": "Wet leaves above, sick leaves below.\nThe fungus could not wish for more.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot squeezed between two other pots. Only four leaves are left, all with dark spots. More spotted leaves lie on the ground.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "s",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 0,
+                "length": 52,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "bend": 6,
+                "look": "wood"
+              },
+              {
+                "id": "sl0",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.25
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl1",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.5
+                },
+                "angle": 58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl2",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.75
+                },
+                "angle": -58,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl3",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 1
+                },
+                "angle": 5.800000000000001,
+                "length": 15,
+                "width": 8.25,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "n1",
+                "shape": "mass",
+                "at": [
+                  14,
+                  52
+                ],
+                "size": [
+                  26,
+                  34
+                ],
+                "look": "green"
+              },
+              {
+                "id": "n2",
+                "shape": "mass",
+                "at": [
+                  86,
+                  52
+                ],
+                "size": [
+                  26,
+                  34
+                ],
+                "look": "green"
+              },
+              {
+                "id": "q1",
+                "shape": "box",
+                "at": [
+                  14,
+                  70
+                ],
+                "size": [
+                  28,
+                  14
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "q2",
+                "shape": "box",
+                "at": [
+                  86,
+                  70
+                ],
+                "size": [
+                  28,
+                  14
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  71
+                ],
+                "size": [
+                  34,
+                  13
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "d0",
+                "shape": "leaf",
+                "from": [
+                  36,
+                  88
+                ],
+                "angle": 80,
+                "length": 10,
+                "width": 5,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "d1",
+                "shape": "leaf",
+                "from": [
+                  50,
+                  89
+                ],
+                "angle": 90,
+                "length": 10,
+                "width": 5,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "d2",
+                "shape": "leaf",
+                "from": [
+                  64,
+                  88
+                ],
+                "angle": 100,
+                "length": 10,
+                "width": 5,
+                "look": "green",
+                "damage": "spots"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "leaves": "all",
+            "stand": "airy"
+          },
+          "output": "No spots, because there are hardly any leaves.\nA weak tree now has to pay for a full new set.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot standing alone. Only three tiny green leaves.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "s",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 0,
+                "length": 52,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "bend": 6,
+                "look": "wood"
+              },
+              {
+                "id": "sl0",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.3333333333333333
+                },
+                "angle": -58,
+                "length": 8,
+                "width": 4.4,
+                "look": "green"
+              },
+              {
+                "id": "sl1",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.6666666666666666
+                },
+                "angle": 58,
+                "length": 8,
+                "width": 4.4,
+                "look": "green"
+              },
+              {
+                "id": "sl2",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 1
+                },
+                "angle": -5.800000000000001,
+                "length": 8,
+                "width": 4.4,
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  71
+                ],
+                "size": [
+                  34,
+                  13
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "leaves": "all",
+            "stand": "crowd"
+          },
+          "output": "Bare, crowded and wet.\nThe few new leaves get spots at once.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "An elm in a pot squeezed between two other pots. Only three tiny leaves, with dark spots.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "s",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 0,
+                "length": 52,
+                "width": [
+                  3,
+                  1.4
+                ],
+                "bend": 6,
+                "look": "wood"
+              },
+              {
+                "id": "sl0",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.3333333333333333
+                },
+                "angle": -58,
+                "length": 8,
+                "width": 4.4,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl1",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 0.6666666666666666
+                },
+                "angle": 58,
+                "length": 8,
+                "width": 4.4,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "sl2",
+                "shape": "leaf",
+                "from": {
+                  "on": "s",
+                  "at": 1
+                },
+                "angle": -5.800000000000001,
+                "length": 8,
+                "width": 4.4,
+                "look": "green",
+                "damage": "spots"
+              },
+              {
+                "id": "n1",
+                "shape": "mass",
+                "at": [
+                  14,
+                  52
+                ],
+                "size": [
+                  26,
+                  34
+                ],
+                "look": "green"
+              },
+              {
+                "id": "n2",
+                "shape": "mass",
+                "at": [
+                  86,
+                  52
+                ],
+                "size": [
+                  26,
+                  34
+                ],
+                "look": "green"
+              },
+              {
+                "id": "q1",
+                "shape": "box",
+                "at": [
+                  14,
+                  70
+                ],
+                "size": [
+                  28,
+                  14
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "q2",
+                "shape": "box",
+                "at": [
+                  86,
+                  70
+                ],
+                "size": [
+                  28,
+                  14
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  71
+                ],
+                "size": [
+                  34,
+                  13
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "round-with-scissors",
+      "type": "order",
+      "prompt": "You have to cut something on four trees today. Begin with the tree whose loss would hurt most, and end with the most dangerous illness.",
+      "explanation": "From the most precious and healthy to the most dangerous. Black spot on an elm is often just a nuisance, though in cool, wet places it can attack branches too. A wilt that blocks the pipes has no cure, so its tree comes last, and then the tools get a real clean.",
+      "items": [
+        {
+          "id": "s1",
+          "text": "A healthy maple you could never replace"
+        },
+        {
+          "id": "s2",
+          "text": "A healthy elm that you grew from a cutting"
+        },
+        {
+          "id": "s3",
+          "text": "An elm with a few black spots"
+        },
+        {
+          "id": "s4",
+          "text": "A maple with one wilting branch, perhaps wilt"
+        }
+      ]
+    },
+    {
+      "id": "one-branch",
+      "type": "choice",
+      "prompt": "One branch of a maple goes limp overnight. The rest looks perfect. The soil is moist, there are no insects. When the dead branch is cut off, the wood shows dark streaks inside. What do you suspect?",
+      "explanation": "One branch, a sudden wilt, streaks in the wood: that points to wilt, though only a laboratory can prove it. There is no cure. Keep the tree apart, disinfect your tools, don't reuse the soil, and care for it well. It may still live for years.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scorch, since the leaves dried out",
+          "correct": false,
+          "feedback": "Scorch browns the edges, on a whole side or everywhere."
+        },
+        {
+          "id": "b",
+          "text": "Verticillium wilt, which blocks the pipes in the wood",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Aphids, since they suck the sap out of one branch",
+          "correct": false,
+          "feedback": "You would see them, and the sticky leaves."
+        },
+        {
+          "id": "d",
+          "text": "Drowned roots, since a branch died",
+          "correct": false,
+          "feedback": "Roots serve more than one branch."
+        }
+      ]
+    },
+    {
+      "id": "tangle-prescription",
+      "type": "spot",
+      "prompt": "The Tangle has written a prescription for the whole infirmary. **Three** lines are bad medicine. Tap them.",
+      "explanation": "\"Just in case\" kills helpers and cures no scorch. More than the label says can burn leaves, and in many countries it is illegal. The sick tree comes last. \"Clean, then wipe\" is the right order, even if it sounds fussy.",
+      "language": "text",
+      "code": [
+        "Look at the newest leaves first",
+        "Feel the soil before you water",
+        "Any brown leaf: spray, just in case",
+        "Clean the blade, then wipe with alcohol",
+        "Stronger mix than on the label",
+        "Sick tree: trim it first, then the rest",
+        "Sweep up spotted leaves"
+      ],
+      "targets": [
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "act-or-watch",
+      "type": "swipe",
+      "prompt": "Today's finds in the infirmary. Do something today, or just keep an eye on it?",
+      "explanation": "Count, and look for change. Three aphids with a guard on duty are a balance. Scale everywhere on a **small** tree is a heavy load. Old scars stay the same from week to week, and a problem doesn't.",
+      "leftLabel": "Just watch",
+      "rightLabel": "Act today",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Scale on every branch of a small fig",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Last month's brown edges, new leaves green",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "One whole branch wilting in moist soil",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Three aphids and a ladybird",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A dry juniper with mites",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A little moss at the foot of a healthy elm",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "two-week-question",
+      "type": "choice",
+      "prompt": "A friend sends a photo of a sad bonsai and asks: \"Which spray do I need?\" You may ask just one question back. Which one helps the most?",
+      "explanation": "Most sick bonsai were weak before anything bit them, and water is the usual reason: too little, or too much. If the soil turns out fine, look for the pattern: which leaves, which side, since when. The bottle is the last question.",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"How old is it, and where did you buy it?\"",
+          "correct": false,
+          "feedback": "Nice story. It rarely tells you what happened this month."
+        },
+        {
+          "id": "b",
+          "text": "\"Which sprays do you have at home?\"",
+          "correct": false,
+          "feedback": "That starts at the end."
+        },
+        {
+          "id": "c",
+          "text": "\"What does the soil feel like, deep down?\"",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "\"What kind of clay is the pot made of?\"",
+          "correct": false,
+          "feedback": "Holes matter. The clay hardly does."
+        }
+      ]
+    }
+  ],
+  "takeaway": "When a tree looks ill, write down three things before you act: which leaves, which side, how wet the soil is."
+}

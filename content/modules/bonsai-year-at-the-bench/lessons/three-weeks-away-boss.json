@@ -1,0 +1,1681 @@
+{
+  "schemaVersion": 1,
+  "id": "three-weeks-away-boss",
+  "kind": "boss",
+  "title": "Boss: three weeks away",
+  "goal": "Prove that you can read what happened while nobody was looking, and help the right tree first.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "elm-mystery",
+      "type": "choice",
+      "prompt": "Suri comes home after three weeks. Her elm with the dense crown has crisp brown leaf edges, and the damage began around day 9. Which entry in the sitter's notes explains it best?",
+      "explanation": "A dense crown sheds rain, so the elm stood dry in the wet. \"Rain does it\" was the first mistake, the heat hit a thirsty tree, and the feed landed on stressed roots. Put events in order before you blame the loudest one.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "THREE WEEKS, NOTES BY THE SITTER",
+          "Day 1-6   mild. Checked soil daily",
+          "Day 7     rain on and off, 2 days",
+          "Day 7-9   no watering, rain does it",
+          "Day 10-13 heatwave. Watered 7 am, 6 pm",
+          "Day 14    moved fig to the white wall",
+          "Day 15    elm sad, gave it strong feed",
+          "Day 16-21 warm, humid, still. All fine?"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The heatwave, days 10 to 13",
+          "correct": false,
+          "feedback": "It made things worse. But the damage began before it."
+        },
+        {
+          "id": "b",
+          "text": "No watering during the rain, days 7 to 9",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The strong feed on day 15",
+          "correct": false,
+          "feedback": "Bad idea, but too late to be the start."
+        },
+        {
+          "id": "d",
+          "text": "Checking the soil every day, days 1 to 6",
+          "correct": false,
+          "feedback": "That was the best part of the three weeks."
+        }
+      ]
+    },
+    {
+      "id": "triage",
+      "type": "choice",
+      "prompt": "You come home on a hot afternoon. Six trees, one pair of hands. Which tree do you go to first?",
+      "explanation": "Dry roots die in hours, everything else has at least until evening. Mess is not an emergency. The same hanging leaves mean \"water\" in a light, dry pot and \"shade\" in a wet one.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "TREE      LEAVES         POT     ALSO",
+          "Elm       hanging        light   -",
+          "Maple     hanging        heavy   full sun",
+          "Fig       fine           normal  tight wire",
+          "Juniper   fine           normal  long shoots",
+          "Olive     fine           normal  weeds",
+          "Birch     3 yellow ones  normal  shade"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "The elm: hanging leaves, pot light as a feather",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The maple: hanging leaves, soil wet, full sun",
+          "correct": false,
+          "feedback": "Second. Carry it into the shade. It has water, the elm has none."
+        },
+        {
+          "id": "c",
+          "text": "The fig: wire pressing into a branch",
+          "correct": false,
+          "feedback": "This afternoon, yes. An hour changes nothing."
+        },
+        {
+          "id": "d",
+          "text": "The juniper: untidy, long shoots everywhere",
+          "correct": false,
+          "feedback": "It looks the wildest and is the healthiest."
+        }
+      ]
+    },
+    {
+      "id": "harmless-one",
+      "type": "choice",
+      "prompt": "After three weeks away, one of these finds needs nothing but a shrug. Which one?",
+      "explanation": "Moss likes a damp surface and does no harm as long as you can still feel the soil below it and water runs through. The saucer looks just as peaceful, and slowly drowns the roots.",
+      "options": [
+        {
+          "id": "a",
+          "text": "White dust on the young leaves of a maple",
+          "correct": false,
+          "feedback": "Probably powdery mildew. It will spread."
+        },
+        {
+          "id": "b",
+          "text": "Wire on a fig that sits deep against the bark",
+          "correct": false,
+          "feedback": "Cut it off today."
+        },
+        {
+          "id": "c",
+          "text": "Moss on the soil of a juniper that drains well",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A saucer under an elm, full of old rainwater",
+          "correct": false,
+          "feedback": "Roots need air. Empty it."
+        }
+      ]
+    },
+    {
+      "id": "first-aid",
+      "type": "simulate",
+      "prompt": "First aid for a small elm: the leaves hang, the soil is bone dry, the roots are alive.",
+      "explanation": "Very dry soil sheds water, so give it slowly and more than once until the whole root ball is wet. A short dunk until the bubbles stop works too. Then drain, shade, patience. Food is for growing trees.",
+      "intro": "It is a hot afternoon. Two decisions.",
+      "controls": [
+        {
+          "id": "water",
+          "label": "Water",
+          "options": [
+            {
+              "id": "splash",
+              "label": "A small splash, then see"
+            },
+            {
+              "id": "soak",
+              "label": "Soak well, let it drain"
+            },
+            {
+              "id": "leave",
+              "label": "Leave it in a bucket for days"
+            }
+          ]
+        },
+        {
+          "id": "extra",
+          "label": "And then",
+          "options": [
+            {
+              "id": "shade",
+              "label": "Shade, and wait"
+            },
+            {
+              "id": "feed",
+              "label": "Strong feed, for energy"
+            },
+            {
+              "id": "sun",
+              "label": "Back to its sunny place"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "water": "splash",
+            "extra": "shade"
+          },
+          "output": "The splash ran down the side of the dry root ball.\nThe shade helps, but shade is not water.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree under a shade cloth. Its leaves hang and are brown.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "cloth",
+                "shape": "box",
+                "at": [
+                  50,
+                  10
+                ],
+                "size": [
+                  70,
+                  3
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "p1",
+                "shape": "stem",
+                "from": [
+                  17,
+                  84
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  2,
+                  2
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "p2",
+                "shape": "stem",
+                "from": [
+                  83,
+                  84
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  2,
+                  2
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "splash",
+            "extra": "feed"
+          },
+          "output": "The splash ran down the side of the dry root ball.\nAnd the feed lands on dry roots.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree with grains of feed on the soil, in the sun. Its leaves hang and are brown.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  88,
+                  13
+                ],
+                "size": [
+                  15,
+                  15
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "f0",
+                "shape": "mass",
+                "at": [
+                  39,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f1",
+                "shape": "mass",
+                "at": [
+                  43,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f2",
+                "shape": "mass",
+                "at": [
+                  57,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f3",
+                "shape": "mass",
+                "at": [
+                  61,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "splash",
+            "extra": "sun"
+          },
+          "output": "The splash ran down the side of the dry root ball.\nAnd the sun takes the rest.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree in the sun. Its leaves hang and are brown.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  88,
+                  13
+                ],
+                "size": [
+                  15,
+                  15
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -138,
+                "length": 17,
+                "width": 8,
+                "look": "wood"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "soak",
+            "extra": "shade"
+          },
+          "output": "By evening most leaves are up again.\nSome edges stay brown. That is a scar, not a relapse.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree under a shade cloth. Its leaves stand up, some with brown edges.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "cloth",
+                "shape": "box",
+                "at": [
+                  50,
+                  10
+                ],
+                "size": [
+                  70,
+                  3
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "p1",
+                "shape": "stem",
+                "from": [
+                  17,
+                  84
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  2,
+                  2
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "p2",
+                "shape": "stem",
+                "from": [
+                  83,
+                  84
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  2,
+                  2
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -62,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "tip"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 62,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "tip"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -62,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "tip"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 62,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "tip"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -62,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "tip"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "water": "soak",
+            "extra": "feed"
+          },
+          "output": "The water would have saved it.\nThe strong feed burns the stressed roots.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree with grains of feed on the soil, in the sun. Its leaves droop, with brown edges.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  88,
+                  13
+                ],
+                "size": [
+                  15,
+                  15
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -112,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "edge"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 112,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "edge"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -112,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "edge"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 112,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "edge"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -112,
+                "length": 17,
+                "width": 8,
+                "look": "green",
+                "damage": "edge"
+              },
+              {
+                "id": "f0",
+                "shape": "mass",
+                "at": [
+                  39,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f1",
+                "shape": "mass",
+                "at": [
+                  43,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f2",
+                "shape": "mass",
+                "at": [
+                  57,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f3",
+                "shape": "mass",
+                "at": [
+                  61,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "soak",
+            "extra": "sun"
+          },
+          "output": "The sun takes the water out as fast as it goes in.\nIt hangs again within the hour.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree in the sun. Its green leaves hang down.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  88,
+                  13
+                ],
+                "size": [
+                  15,
+                  15
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "leave",
+            "extra": "shade"
+          },
+          "output": "First it stood up. Two days later the roots have no air.\nIt hangs again, now in wet soil.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree under a shade cloth, its pot standing in water. Its green leaves hang down.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "cloth",
+                "shape": "box",
+                "at": [
+                  50,
+                  10
+                ],
+                "size": [
+                  70,
+                  3
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "p1",
+                "shape": "stem",
+                "from": [
+                  17,
+                  84
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  2,
+                  2
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "p2",
+                "shape": "stem",
+                "from": [
+                  83,
+                  84
+                ],
+                "angle": 0,
+                "length": 72,
+                "width": [
+                  2,
+                  2
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "tub",
+                "shape": "box",
+                "at": [
+                  50,
+                  78
+                ],
+                "size": [
+                  46,
+                  9
+                ],
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "leave",
+            "extra": "feed"
+          },
+          "output": "First it stood up. Two days later the roots have no air.\nIt hangs again, now in wet soil.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree with grains of feed on the soil, in the sun, its pot standing in water. Its green leaves hang down.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  88,
+                  13
+                ],
+                "size": [
+                  15,
+                  15
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "f0",
+                "shape": "mass",
+                "at": [
+                  39,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f1",
+                "shape": "mass",
+                "at": [
+                  43,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f2",
+                "shape": "mass",
+                "at": [
+                  57,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "f3",
+                "shape": "mass",
+                "at": [
+                  61,
+                  71
+                ],
+                "size": [
+                  3,
+                  3
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "tub",
+                "shape": "box",
+                "at": [
+                  50,
+                  78
+                ],
+                "size": [
+                  46,
+                  9
+                ],
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "water": "leave",
+            "extra": "sun"
+          },
+          "output": "First it stood up. Two days later the roots have no air.\nIt hangs again, now in wet soil.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A small tree in the sun, its pot standing in water. Its green leaves hang down.",
+            "height": 92,
+            "parts": [
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  88,
+                  13
+                ],
+                "size": [
+                  15,
+                  15
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "t",
+                "shape": "stem",
+                "from": [
+                  50,
+                  74
+                ],
+                "angle": 3,
+                "length": 40,
+                "width": [
+                  6,
+                  2.4
+                ],
+                "bend": [
+                  -14,
+                  16
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "l0",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.5
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l1",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.62
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l2",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.8
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l3",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 0.9
+                },
+                "angle": 126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "l4",
+                "shape": "leaf",
+                "from": {
+                  "on": "t",
+                  "at": 1
+                },
+                "angle": -126,
+                "length": 17,
+                "width": 8,
+                "look": "green"
+              },
+              {
+                "id": "pot",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  32,
+                  12
+                ],
+                "foot": 0.86,
+                "look": "clay"
+              },
+              {
+                "id": "tub",
+                "shape": "box",
+                "at": [
+                  50,
+                  78
+                ],
+                "size": [
+                  46,
+                  9
+                ],
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        }
+      ]
+    },
+    {
+      "id": "worst-hours",
+      "type": "spot",
+      "prompt": "A sitter kept this diary in a warm, humid summer. **Two** lines are real mistakes. Tap them.",
+      "explanation": "Limp in wet soil needs shade, not more water. And pots that stand close are right in a heatwave and wrong afterwards: in humid, still air the leaves never dry. A good measure needs an end date.",
+      "language": "text",
+      "code": [
+        "Heat forecast: moved pots into shade",
+        "7 am: soil dry, soaked them well",
+        "3 pm: elm limp, soil wet: soaked it",
+        "6 pm: elm upright again in the shade",
+        "Day 2, 39 °C: pots together for shade",
+        "Heat over: left them tight for 2 weeks",
+        "Found one spotted leaf, took it off"
+      ],
+      "targets": [
+        2,
+        5
+      ]
+    },
+    {
+      "id": "today-or-later",
+      "type": "swipe",
+      "prompt": "You are back. The heatwave is over, it is warm and humid, and the trees are weak from drought. Do this job now, or wait until they grow strongly?",
+      "explanation": "Now: everything that removes a danger. Later: everything the tree has to pay for. Warm weather alone is no reason to strip a fig. It also has to be strong.",
+      "leftLabel": "When it has recovered",
+      "rightLabel": "Now",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Cutting off wire that presses into the bark",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Feeding the tree that dried out",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Emptying saucers after rain",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Stripping a fig, because it is warm",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Giving crowded pots their gaps back",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Shortening every shoot, for a tidy look",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "what-was-it",
+      "type": "match",
+      "prompt": "Nell, Bram and Suri compare notes after their holidays. Match each find to its most likely cause.",
+      "explanation": "The pair people mix up: the white dust and the rain. Most leaf fungi need wet leaves. Powdery mildew does not. And a tree that stands up again by itself in the evening was hot, not sick.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Dry pot after two rainy days",
+          "right": "A dense crown over a small pot"
+        },
+        {
+          "id": "p2",
+          "left": "White dust in a shady, still corner",
+          "right": "Too little air and light"
+        },
+        {
+          "id": "p3",
+          "left": "A spiral dent in a branch",
+          "right": "Wire that stayed on in the fast season"
+        },
+        {
+          "id": "p4",
+          "left": "Limp at 3 pm, upright at 8 pm",
+          "right": "Heat that beat the roots for a few hours"
+        }
+      ]
+    },
+    {
+      "id": "next-calendar",
+      "type": "choice",
+      "prompt": "Suri's cousin in Australia flies out in the first week of January. Her English book says about January: \"Trees rest. Water rarely. A good month for a trip.\" What should his plan look like?",
+      "explanation": "South of the equator January is the hot season, the worst time to leave pots alone. The month in the book was right, for somebody else's tree. Ask what your tree does that week, then plan the trip around it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "As in the book: rest is rest, a tree sleeps in January",
+          "correct": false,
+          "feedback": "Not when January is midsummer."
+        },
+        {
+          "id": "b",
+          "text": "Plan for midsummer: shade, daily checks, a tested sitter",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Repot everything before the trip, for fresh soil",
+          "correct": false,
+          "feedback": "A big operation, in the heat, with nobody at home."
+        },
+        {
+          "id": "d",
+          "text": "Water double on the last day, so that it lasts longer",
+          "correct": false,
+          "feedback": "A pot can only hold one pot of water."
+        }
+      ]
+    }
+  ],
+  "takeaway": "When you find a tree in trouble, ask first what will kill it within hours. Everything else can wait until evening."
+}

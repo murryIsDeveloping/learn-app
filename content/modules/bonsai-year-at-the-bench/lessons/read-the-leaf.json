@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "id": "read-the-leaf",
+  "kind": "lesson",
+  "title": "Read the leaf",
+  "goal": "You'll be able to narrow down what is wrong with a tree by where the damage sits.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "four-leaves",
+      "type": "explore",
+      "title": "Four leaves, four stories",
+      "body": "The **place** of the damage is the first clue. Tap each leaf. Then look at the newest leaves: old damage never heals, so the young ones show how the tree is today. A few yellow old leaves deep inside are normal.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "Four green leaves. The first is brown along its whole edge. The second has small dark spots scattered over it. The third is brown on one half only. The fourth is yellow between veins that are still green.",
+        "height": 104,
+        "parts": [
+          {
+            "id": "la",
+            "shape": "leaf",
+            "from": [
+              24,
+              49
+            ],
+            "angle": 0,
+            "length": 42,
+            "width": 25,
+            "look": "green",
+            "damage": "edge"
+          },
+          {
+            "id": "lb",
+            "shape": "leaf",
+            "from": [
+              70,
+              49
+            ],
+            "angle": 0,
+            "length": 42,
+            "width": 25,
+            "look": "green",
+            "damage": "spots"
+          },
+          {
+            "id": "lc",
+            "shape": "leaf",
+            "from": [
+              24,
+              101
+            ],
+            "angle": 0,
+            "length": 42,
+            "width": 25,
+            "look": "green",
+            "damage": "one-side"
+          },
+          {
+            "id": "ld",
+            "shape": "leaf",
+            "from": [
+              70,
+              101
+            ],
+            "angle": 0,
+            "length": 42,
+            "width": 25,
+            "look": "green",
+            "damage": "between-veins"
+          }
+        ],
+        "marks": [
+          {
+            "id": "h1",
+            "at": {
+              "on": "la",
+              "at": 0.4,
+              "side": "right"
+            },
+            "side": "right"
+          },
+          {
+            "id": "h2",
+            "at": {
+              "on": "lb",
+              "at": 0.4,
+              "side": "right"
+            },
+            "side": "right"
+          },
+          {
+            "id": "h3",
+            "at": {
+              "on": "lc",
+              "at": 0.4,
+              "side": "right"
+            },
+            "side": "right"
+          },
+          {
+            "id": "h4",
+            "at": {
+              "on": "ld",
+              "at": 0.4,
+              "side": "right"
+            },
+            "side": "right"
+          }
+        ]
+      },
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Brown all along the edge",
+          "icon": "🏜️",
+          "detail": "The edge is the last stop for water. It dries first when the leaf loses more than the roots send. This is called **scorch**."
+        },
+        {
+          "id": "h2",
+          "label": "Small dark spots",
+          "icon": "🔎",
+          "detail": "Scattered spots point to a fungus or to somebody who sucks sap. Look at the underside with your phone camera."
+        },
+        {
+          "id": "h3",
+          "label": "Brown on one side",
+          "icon": "☀️",
+          "detail": "Something hit it from one direction: hot sun, a wall that glows at night, or salty wind."
+        },
+        {
+          "id": "h4",
+          "label": "Yellow, veins still green",
+          "icon": "🟡",
+          "detail": "The leaf lacks something it needs to stay green. Often the food is in the soil, but the roots can't take it up."
+        }
+      ]
+    },
+    {
+      "id": "same-end-many-starts",
+      "type": "concept",
+      "title": "One symptom, many roads",
+      "body": "Drought, soaked soil, hot wind, salty wind, frost, too much feed: all can end in the same brown edge. So a leaf tells you **where to look**, not what to buy. Feed is a salt: too much holds water back from the roots. A white crust on the soil can be a hint, and plenty of water rinses it out.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "dry",
+            "label": "Dry pot",
+            "icon": "🏜️"
+          },
+          {
+            "id": "wet",
+            "label": "Drowned roots",
+            "icon": "💦"
+          },
+          {
+            "id": "wind",
+            "label": "Hot or salty wind",
+            "icon": "💨"
+          },
+          {
+            "id": "feed",
+            "label": "Too much feed",
+            "icon": "🧂"
+          },
+          {
+            "id": "edge",
+            "label": "Brown edge",
+            "icon": "🍂"
+          }
+        ],
+        "edges": [
+          {
+            "from": "dry",
+            "to": "edge"
+          },
+          {
+            "from": "wet",
+            "to": "edge"
+          },
+          {
+            "from": "wind",
+            "to": "edge"
+          },
+          {
+            "from": "feed",
+            "to": "edge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "last-stop",
+      "type": "choice",
+      "prompt": "All over Bram's maple the leaf edges are brown and dry. The middle of each leaf is green. What should he do before anything else?",
+      "explanation": "Brown edges say: too little water arrived. They don't say why. The pot may be dry. Or so wet that the roots can't work. Or the wind was faster than any root. The soil sorts these in five seconds.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Spray against fungus, before it reaches the middle",
+          "correct": false,
+          "feedback": "A fungus rarely follows every edge so evenly."
+        },
+        {
+          "id": "b",
+          "text": "Feel how wet the soil is, right down in the pot",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Cut off all brown leaves, so that nothing spreads",
+          "correct": false,
+          "feedback": "Scorch doesn't spread. The green middle still works for the tree."
+        },
+        {
+          "id": "d",
+          "text": "Give it strong feed, since the leaves look starved",
+          "correct": false,
+          "feedback": "If roots are the trouble, feed can make it worse."
+        }
+      ]
+    },
+    {
+      "id": "sign-to-question",
+      "type": "match",
+      "prompt": "A sign on a leaf is a reason to ask one good question. Match them.",
+      "explanation": "The wall and the soil are easily swapped. Trouble at the roots shows on all sides of a tree. Trouble from outside shows on the side it came from.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Brown edges on every leaf",
+          "right": "How wet is the soil, deep down?"
+        },
+        {
+          "id": "p2",
+          "left": "Brown only on the side of the wall",
+          "right": "How hot does it get there in the afternoon?"
+        },
+        {
+          "id": "p3",
+          "left": "Spots and pale dots, here and there",
+          "right": "Who sits on the underside?"
+        },
+        {
+          "id": "p4",
+          "left": "Yellow old leaves deep inside, new ones fine",
+          "right": "Is it only a few?"
+        }
+      ]
+    },
+    {
+      "id": "worry-or-not",
+      "type": "swipe",
+      "prompt": "Would this make you look for a problem, or is it part of normal life?",
+      "explanation": "Old damage never turns green again, so brown edges from spring are history. Judge a tree by its **newest** leaves, and by change: damage that grows from week to week has a cause that is still there.",
+      "leftLabel": "Normal",
+      "rightLabel": "Look closer",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A few old leaves deep in the crown turn yellow",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "The newest leaves at every tip turn brown",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A maple turns red as the nights get cool",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Every week a few more leaves get brown edges",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Scorched edges from spring, all newer leaves clean",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Half the leaves drop in midsummer",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "white-crust",
+      "type": "choice",
+      "prompt": "Suri fed her elm twice as much as the label says, \"because it is growing so well\". Now the leaf edges are brown and there is a white crust on the soil. The pot drains well. What helps?",
+      "explanation": "Fertiliser is salt. Too much of it holds water back from the roots, in soil that feels moist. Rinse it out through the holes, more than once. And the crust alone proves little: hard tap water leaves one too.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Water it thoroughly several times, and stop feeding for now",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Keep it dry for a week, so that the crust can crumble",
+          "correct": false,
+          "feedback": "Then the salt around the roots gets even stronger."
+        },
+        {
+          "id": "c",
+          "text": "Feed it once more, but with a natural product this time",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Scrape off the crust, that is where the damage comes from",
+          "correct": false,
+          "feedback": "You can remove it. But the salt around the roots is still there."
+        }
+      ]
+    },
+    {
+      "id": "crisp-elm",
+      "type": "scenario",
+      "prompt": "Help Suri in her rainy city. Her little elm has crisp leaf edges, and more every week.",
+      "explanation": "A tree with drowned roots looks thirsty, because it is: the water stands there and can't get in. Look, touch, then choose the smallest step that removes the cause.",
+      "start": "look",
+      "nodes": [
+        {
+          "id": "look",
+          "text": "She has the watering can in her hand already.",
+          "choices": [
+            {
+              "text": "Water it. Crisp means dry",
+              "next": "drown",
+              "quality": "bad",
+              "feedback": "Maybe. But she hasn't asked the soil."
+            },
+            {
+              "text": "Push a finger deep into the soil",
+              "next": "wet",
+              "quality": "good",
+              "feedback": "Five seconds, and half the suspects are gone."
+            },
+            {
+              "text": "Search the undersides for pests",
+              "next": "wet",
+              "quality": "ok",
+              "feedback": "Nothing there. Good to know, but edges point to water first. She checks the soil next."
+            }
+          ]
+        },
+        {
+          "id": "wet",
+          "text": "The soil is wet to the bottom, though she hasn't watered for four days. It smells a bit sour. It is midsummer.",
+          "choices": [
+            {
+              "text": "Tip out the saucer, stop watering, clear the drain holes",
+              "next": "air",
+              "quality": "good",
+              "feedback": "Air first. The gentlest help comes first, too."
+            },
+            {
+              "text": "Wash off all the soil today and cut the roots back hard",
+              "next": "shock",
+              "quality": "bad",
+              "feedback": "In midsummer, on a weak tree? Only as a last resort."
+            },
+            {
+              "text": "Feed it, so that it grows new roots",
+              "next": "shock",
+              "quality": "bad",
+              "feedback": "Damaged roots can't eat."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "air",
+          "title": "It breathes",
+          "text": "A hole was blocked by a root. Two weeks later the tips are green. The brown edges stay, and that is fine. In spring it gets fresh soil.",
+          "success": true
+        },
+        {
+          "id": "drown",
+          "title": "Crisp and drowning",
+          "text": "She pours more water on roots that were drowning. The next leaves go brown faster.",
+          "success": false
+        },
+        {
+          "id": "shock",
+          "title": "Too much medicine",
+          "text": "The elm was weak and is now weaker. The illness might have gone away. The treatment stayed.",
+          "success": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "Before you treat a leaf, ask three things: where on the leaf, where on the tree, and what does the soil say?"
+}
