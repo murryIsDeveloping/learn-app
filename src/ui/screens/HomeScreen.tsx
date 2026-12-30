@@ -1,4 +1,5 @@
 import { catalog } from '../../content/index.ts'
+import { isQuietLesson } from '../../content/tone.ts'
 import {
   dueSteps,
   EMPTY_DAY,
@@ -26,6 +27,7 @@ import { usePrefs } from '../lib/prefs.ts'
 import { navigate, toHash } from '../lib/router.ts'
 import { readLessonRuns, readRun, reviewPlace } from '../lib/runs.ts'
 import { shortTitle } from '../lib/titles.ts'
+import { bossWords } from '../lib/tone.tsx'
 import { hasChoice, useHere, useStage, useWorld, waitingIn } from '../lib/world.ts'
 import { InstallHint } from './InstallHint.tsx'
 
@@ -44,6 +46,7 @@ export function HomeScreen() {
   const next = unfinished ?? findUpNext(modules, progress, lastModules[world.id] ?? lastModuleId)
   const hasOpenReview = readRun(reviewPlace(world), Date.now(), progress.countedRuns) !== null
   const summary = next && catalog.getSummary(next.module.id, next.node.lessonId)
+  const isQuiet = next ? isQuietLesson(next.module, next.node.lessonId) : false
   const goal = progress.settings.dailyGoal
   const goalDone = isGoalReached(day, goal)
   const due = pickQuickReview(dueSteps(progress.review, today, hasStep)).length
@@ -87,9 +90,9 @@ export function HomeScreen() {
 
       {next && summary ? (
         <section className={`hero mod-${next.module.color}`} aria-label={unfinished ? 'Unfinished' : 'Up next'}>
-          {picture(next.node.kind)}
+          {picture(isQuiet ? 'lesson' : next.node.kind)}
           <div className="hero-text">
-          <p className="kicker">{next.module.title}{next.node.kind === 'boss' && ', boss'}{unfinished && ', half done'}</p>
+          <p className="kicker">{next.module.title}{next.node.kind === 'boss' && `, ${bossWords(isQuiet).inText}`}{unfinished && ', half done'}</p>
           <h2>{shortTitle(summary.title)}</h2>
           {note && <p className="hero-note">{note}</p>}
           <button
@@ -98,7 +101,7 @@ export function HomeScreen() {
             onClick={() => navigate({ screen: 'lesson', moduleId: next.module.id, lessonId: next.node.lessonId, resume: unfinished !== null })}
           >
             <Icon name="play" size={20} />
-            {unfinished ? 'Carry on' : next.node.kind === 'boss' ? 'Face the boss' : `Play, ${summary.minutes} min`}
+            {unfinished ? 'Carry on' : next.node.kind === 'boss' ? bossWords(isQuiet).open : `Play, ${summary.minutes} min`}
           </button>
           </div>
         </section>

@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "id": "how-much-is-enough",
+  "kind": "lesson",
+  "title": "How much is enough?",
+  "goal": "You'll be able to work out how much water your home needs for three days.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-litres",
+      "type": "concept",
+      "title": "The number to remember: 3",
+      "body": "Plan at least **3 litres per person per day**, for drinks, hot or cold. Cooking, washing and flushing come on top. Some countries say a bit more, so if your local advice is higher, take that.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Drinking, one day",
+            "value": 3
+          },
+          {
+            "label": "Drinking, three days",
+            "value": 9
+          }
+        ],
+        "unit": "litres",
+        "caption": "For one person"
+      }
+    },
+    {
+      "id": "theo-alone",
+      "type": "choice",
+      "prompt": "Theo lives alone and has nothing at home but a tap. He wants drinking water for three days. What is the least he should put on the shelf?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "3 litres",
+          "correct": false,
+          "feedback": "That is one day."
+        },
+        {
+          "id": "o2",
+          "text": "6 litres",
+          "correct": false,
+          "feedback": "That covers two days. The third is usually when it gets annoying."
+        },
+        {
+          "id": "o3",
+          "text": "9 litres",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "30 litres",
+          "correct": false,
+          "feedback": "That would be lovely, and it is ten days. It's a goal for later."
+        }
+      ],
+      "explanation": "3 litres times 3 days. Nine litres is six big bottles, so it fits under a bed. Three days is a common first goal. Some countries say one or two weeks, and you can grow into that."
+    },
+    {
+      "id": "small-people-count",
+      "type": "concept",
+      "title": "Small people get a full share",
+      "body": "A toddler drinks less than you do. Plan the full 3 litres anyway: heat, fever, spills and porridge eat the rest. **Babies under six months are different: breast milk or formula, not water**, unless your health service says so."
+    },
+    {
+      "id": "faisal-and-noor",
+      "type": "blank",
+      "prompt": "Faisal lives with his daughter Noor, who is two. He plans water for three days, at 3 litres per person per day.",
+      "template": "He counts {{1}} shares a day. For three days, that makes {{2}} litres.",
+      "answers": [
+        "2",
+        "18"
+      ],
+      "distractors": [
+        "1",
+        "9",
+        "12"
+      ],
+      "code": false,
+      "explanation": "Noor counts as a whole share, so 2 people times 3 litres times 3 days. If you got 12, you may have given her a third. She may drink less, but on a hot day with a fever you'll be glad."
+    },
+    {
+      "id": "the-dog-too",
+      "type": "concept",
+      "title": "The dog isn't in the number",
+      "body": "Animals come **on top**. How much a dog drinks depends on size, food and heat. Guides differ, from about 40 to 80 ml per kilo a day. So measure what yours drinks on a normal day and on a hot one."
+    },
+    {
+      "id": "what-comes-on-top",
+      "type": "multi",
+      "prompt": "\"3 litres per person per day\" is Hattie's plan. What does she still have to add?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Water for her dog, Biscuit",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Water for washing up",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Water for her morning tea",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Water for flushing the toilet",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A second share for her nephew, seven, who is counted already",
+          "correct": false
+        }
+      ],
+      "explanation": "Drinks are inside the 3 litres, whether they are hot or cold. Dogs, dishes and toilets are not. The good news: flushing doesn't need drinking water, so bath water will do."
+    },
+    {
+      "id": "fill-the-shelf",
+      "type": "simulate",
+      "prompt": "Put three days of drinking water for four people on Marta's shelf.",
+      "intro": "The shelf carries 60 litres. Marta lives with her father and her twins, who are five.",
+      "controls": [
+        {
+          "id": "each",
+          "label": "Litres per person, per day",
+          "options": [
+            {
+              "id": "one",
+              "label": "1 litre"
+            },
+            {
+              "id": "three",
+              "label": "3 litres"
+            },
+            {
+              "id": "six",
+              "label": "6 litres"
+            }
+          ]
+        },
+        {
+          "id": "days",
+          "label": "How many days?",
+          "options": [
+            {
+              "id": "one",
+              "label": "1 day"
+            },
+            {
+              "id": "three",
+              "label": "3 days"
+            },
+            {
+              "id": "ten",
+              "label": "10 days"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "each": "one",
+            "days": "one"
+          },
+          "output": "4 litres\nIt fits. By noon they are thirsty.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 4,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "one",
+            "days": "three"
+          },
+          "output": "12 litres\nIt fits. By noon they are thirsty.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 12,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "one",
+            "days": "ten"
+          },
+          "output": "40 litres\nTen days of thirst.\nMany days don't replace litres.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 40,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "three",
+            "days": "one"
+          },
+          "output": "12 litres\nPlenty for today.\nAnd tomorrow?",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 12,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "three",
+            "days": "three"
+          },
+          "output": "36 litres\nIt fits, with a little room.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 36,
+                "tone": "good"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "each": "three",
+            "days": "ten"
+          },
+          "output": "120 litres\nThe shelf groans and comes down.\nIf it won't fit, nobody has it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 120,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "six",
+            "days": "one"
+          },
+          "output": "24 litres\nPlenty for today.\nAnd tomorrow?",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 24,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "six",
+            "days": "three"
+          },
+          "output": "72 litres\nThe shelf groans and comes down.\nIf it won't fit, nobody has it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 72,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "each": "six",
+            "days": "ten"
+          },
+          "output": "240 litres\nThe shelf groans and comes down.\nIf it won't fit, nobody has it.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "On the shelf",
+                "value": 240,
+                "tone": "warn"
+              },
+              {
+                "label": "What it carries",
+                "value": 60
+              }
+            ],
+            "unit": "litres"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "4 people, 3 litres, 3 days: 36 litres. Aiming for ten days at once is how shelves break and plans get dropped. First three days, then a second place for more."
+    }
+  ],
+  "takeaway": "Count people times 3 litres times 3 days, then add the animals.",
+  "mission": {
+    "title": "The water shelf",
+    "brief": "After this, a dry tap is an inconvenience. Start with one day if three don't fit yet.",
+    "minutes": 15,
+    "steps": [
+      "Count people, multiply by 3 litres, and add something for your animals.",
+      "Look at what you have already. Bought bottles are easiest. Your own need clean containers made for drinking water, with tight lids.",
+      "Choose a cool, dark, low place that can carry the weight.",
+      "Write today's date on them. Change water that you filled yourself every six months."
+    ],
+    "done": "You can point at the first containers, with a date on each.",
+    "caution": "Never use a container that once held anything but drinks. Keep lids tight: open water is a danger for small children."
+  }
+}

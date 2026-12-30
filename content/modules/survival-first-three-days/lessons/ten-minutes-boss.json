@@ -1,0 +1,769 @@
+{
+  "schemaVersion": 1,
+  "id": "ten-minutes-boss",
+  "kind": "boss",
+  "title": "Boss: ten minutes",
+  "goal": "You'll be able to use the whole hand when it has to be fast.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "which-message",
+      "type": "spot",
+      "prompt": "17:10. Rain for days. Marta's phone is glowing with messages. Which one is her trigger?",
+      "language": "text",
+      "code": [
+        "17:02 Aunt: I had a bad dream!",
+        "17:05 Chat: flood warning!! RUN!",
+        "17:08 City: flood warning, Hill River",
+        "17:09 Shop: rubber boots 20% off",
+        "17:10 Chat: it never floods here"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "Her trigger is an *official* flood warning. The chat says the same, only louder and without a source. \"It never floods here\" is the most comfortable message. But she fixed her trigger on a calm day, and so she needn't weigh one shout against another. From now on: ten minutes."
+    },
+    {
+      "id": "go-or-stay-tonight",
+      "type": "choice",
+      "prompt": "The water is expected at midnight. The house has one floor. \"It's dry outside! Wait and see!\" says the Kerfuffle, unusually softly. What is right?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A one-storey house with a dry road leading uphill to the right. A second road runs down to the left, to a river that is already high. Two bags and a basket stand by the door.",
+        "height": 80,
+        "parts": [
+          {
+            "id": "ground",
+            "shape": "box",
+            "at": [
+              42,
+              68
+            ],
+            "size": [
+              60,
+              11
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "riv",
+            "shape": "box",
+            "at": [
+              8,
+              64
+            ],
+            "size": [
+              16,
+              15
+            ],
+            "look": "water"
+          },
+          {
+            "id": "hill",
+            "shape": "stem",
+            "from": [
+              68,
+              73
+            ],
+            "angle": 72,
+            "length": 34,
+            "width": [
+              12,
+              14
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "road2",
+            "shape": "stem",
+            "from": [
+              58,
+              65
+            ],
+            "angle": 72,
+            "length": 40,
+            "width": [
+              3,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "road1",
+            "shape": "stem",
+            "from": [
+              34,
+              67
+            ],
+            "angle": -94,
+            "length": 18,
+            "width": [
+              3,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "roof",
+            "shape": "box",
+            "at": [
+              44,
+              28
+            ],
+            "size": [
+              22,
+              12
+            ],
+            "foot": 1.8,
+            "look": "clay"
+          },
+          {
+            "id": "wall",
+            "shape": "box",
+            "at": [
+              44,
+              40
+            ],
+            "size": [
+              34,
+              28
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "door",
+            "shape": "box",
+            "at": [
+              50,
+              50
+            ],
+            "size": [
+              8,
+              18
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "win",
+            "shape": "box",
+            "at": [
+              36,
+              48
+            ],
+            "size": [
+              9,
+              8
+            ],
+            "look": "water"
+          },
+          {
+            "id": "bg1",
+            "shape": "box",
+            "at": [
+              60,
+              60
+            ],
+            "size": [
+              5,
+              7
+            ],
+            "look": "green"
+          },
+          {
+            "id": "bg2",
+            "shape": "box",
+            "at": [
+              66,
+              59
+            ],
+            "size": [
+              5,
+              7
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "bk",
+            "shape": "box",
+            "at": [
+              58,
+              55
+            ],
+            "size": [
+              6,
+              4
+            ],
+            "look": "metal"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Wait until nine, and then decide with better information",
+          "correct": false,
+          "feedback": "The information will be better. The road will be worse."
+        },
+        {
+          "id": "o2",
+          "text": "Go now, while the road is dry and it's still light",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Stay, and prepare the roof space for the night",
+          "correct": false,
+          "feedback": "In rising water a closed roof space is a trap."
+        },
+        {
+          "id": "o4",
+          "text": "Stay, and carry the valuable things up on the tables",
+          "correct": false,
+          "feedback": "Good for the television. You'd still be sitting beside it."
+        }
+      ],
+      "explanation": "Haste isn't the Kerfuffle's only disguise: sometimes it dresses up as comfort. No upstairs, water on its way, road dry: the thumb says go. With two small children and her father's bad knee, even more so."
+    },
+    {
+      "id": "the-ten-minutes",
+      "type": "order",
+      "prompt": "Marta's phone is charged, and the bags are packed in the hall. Her twins, five, are having a nap. Which order works, if they are to be on the road in ten minutes?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Wake Otto and say in one sentence what is happening"
+        },
+        {
+          "id": "i2",
+          "text": "Together, wake the twins: calmly, with rabbit and shoes"
+        },
+        {
+          "id": "i3",
+          "text": "Children into their seats, belts done up"
+        },
+        {
+          "id": "i4",
+          "text": "Everyone is buckled in: text the contact who, where to, when"
+        },
+        {
+          "id": "i5",
+          "text": "Drive off, over the hill"
+        }
+      ],
+      "explanation": "Two calm grown-ups first, then the children: it saves you from tears in the hallway. The text comes when everyone is in the car, because then it's true. And not while driving."
+    },
+    {
+      "id": "what-comes-along",
+      "type": "multi",
+      "prompt": "Nine minutes left. The bags are in the hall, and there's a cat. What else really has to come along?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The twins' car seats",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The cat, in its carrier",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Otto's heart tablets from the bathroom",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The 20-litre canister of water",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "The freezer food, before it thaws",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "The full file with 12 years of bills",
+          "correct": false
+        }
+      ],
+      "explanation": "Living things, medicine, safety on the way. The canister has done its job even though it stays at home: it was for staying. Copies of the important papers have been in the bag for a long time."
+    },
+    {
+      "id": "the-twins-ask",
+      "type": "choice",
+      "prompt": "\"Is our house going to drown?\" asks one of the twins in the hallway. What does Marta say?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"No, no, nothing at all will happen to it!\"",
+          "correct": false,
+          "feedback": "If something does, she'll believe less next time."
+        },
+        {
+          "id": "o2",
+          "text": "\"I'll explain that later, just hurry up!\"",
+          "correct": false,
+          "feedback": "Now he has the same question, plus a frightened mother."
+        },
+        {
+          "id": "o3",
+          "text": "\"Water may come. So we're going to my aunt's, together.\"",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "\"Maybe. Floods are really very dangerous, you know.\"",
+          "correct": false,
+          "feedback": "True, and much too big for a child in a hallway."
+        }
+      ],
+      "explanation": "Short, true, and what happens next. Then a small job: \"You're in charge of the rabbit.\" A child with a job has less time for the Kerfuffle."
+    },
+    {
+      "id": "the-way-there",
+      "type": "simulate",
+      "prompt": "Get Marta's family to her aunt's safely, with the car full.",
+      "intro": "It's 17:20. The river road is 15 minutes, the hill road 35. In between there's a dip.",
+      "controls": [
+        {
+          "id": "road",
+          "label": "The way",
+          "options": [
+            {
+              "id": "river",
+              "label": "Along the river"
+            },
+            {
+              "id": "hill",
+              "label": "Over the hill"
+            }
+          ]
+        },
+        {
+          "id": "dip",
+          "label": "Water across the road",
+          "options": [
+            {
+              "id": "through",
+              "label": "Slowly through, it looks shallow"
+            },
+            {
+              "id": "back",
+              "label": "Turn round, look for another way"
+            },
+            {
+              "id": "wait",
+              "label": "Stop in front of it, engine running"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "road": "river",
+            "dip": "through"
+          },
+          "output": "The water lifts the car. Belts off,\nout by the windows, onto the roof.\nOnly then do they call.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "17:20",
+                "detail": "Leave the house",
+                "icon": "🚗"
+              },
+              {
+                "label": "17:30",
+                "detail": "Water across the road",
+                "icon": "🌊"
+              },
+              {
+                "label": "Later",
+                "detail": "Call for help",
+                "icon": "🚨",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "road": "river",
+            "dip": "back"
+          },
+          "output": "They have to go all the way back.\nThen the road behind is wet as well.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "17:20",
+                "detail": "Leave the house",
+                "icon": "🚗"
+              },
+              {
+                "label": "17:30",
+                "detail": "Water across the road",
+                "icon": "🌊"
+              },
+              {
+                "label": "Later",
+                "detail": "Stuck",
+                "icon": "🚨",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "road": "river",
+            "dip": "wait"
+          },
+          "output": "The water comes to them.\nIt was going that way anyway.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "17:20",
+                "detail": "Leave the house",
+                "icon": "🚗"
+              },
+              {
+                "label": "17:30",
+                "detail": "Water across the road",
+                "icon": "🌊"
+              },
+              {
+                "label": "Later",
+                "detail": "Stuck",
+                "icon": "🚨",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "road": "hill",
+            "dip": "through"
+          },
+          "output": "It looked like ten centimetres.\nThe road below had gone.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "17:20",
+                "detail": "Leave the house",
+                "icon": "🚗"
+              },
+              {
+                "label": "17:40",
+                "detail": "Water across the road",
+                "icon": "🌊"
+              },
+              {
+                "label": "Later",
+                "detail": "Call for help",
+                "icon": "🚨",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "road": "hill",
+            "dip": "back"
+          },
+          "output": "They turn round. The next hill road\nis dry. 18:05: pancakes.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "17:20",
+                "detail": "Leave the house",
+                "icon": "🚗"
+              },
+              {
+                "label": "17:40",
+                "detail": "Water across the road",
+                "icon": "🌊"
+              },
+              {
+                "label": "18:05",
+                "detail": "Pancakes",
+                "icon": "🥞",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "road": "hill",
+            "dip": "wait"
+          },
+          "output": "An hour later the dip is a pond,\nand it has got dark.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "17:20",
+                "detail": "Leave the house",
+                "icon": "🚗"
+              },
+              {
+                "label": "17:40",
+                "detail": "Water across the road",
+                "icon": "🌊"
+              },
+              {
+                "label": "Later",
+                "detail": "Stuck",
+                "icon": "🚨",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Even on the good road there can be water. Nobody can see how deep it is, or whether there's still a road underneath. Turning round isn't failure: late for pancakes, not for more. Car floating? Don't phone first: belts, windows, big children out first, small ones held tight."
+    },
+    {
+      "id": "group-on-the-way",
+      "type": "swipe",
+      "prompt": "From the back seat Otto reads out what the street is writing. Should he pass this on to the others?",
+      "leftLabel": "Not like this",
+      "rightLabel": "Pass it on",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "City, 17:35: \"Sports hall open, bring medicine\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"They're looting already!!!\", nobody knows where",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "\"Hill road: water in the dip, 17:40, we turned back.\" By Marta",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "A photo of a crocodile in a high street",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"The army is coming at eight\", from a cousin",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Warning app, 17:42: \"Leave the river road\"",
+          "side": "right"
+        }
+      ],
+      "explanation": "Marta's own message is one of the best: who, where, when, seen with her own eyes. The \"looting\" is worth a word: after disasters most people help each other. Looting does happen, but in most disasters that were studied it was rare."
+    },
+    {
+      "id": "evening-in-the-hall",
+      "type": "match",
+      "prompt": "In the sports hall, two hundred people and one very big cloud. Which question of the hand does each scene belong to?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Someone is lighting a camping stove between the beds",
+          "right": "**Safe**"
+        },
+        {
+          "id": "p2",
+          "left": "A man is slurring his words and is ice-cold",
+          "right": "**Body**"
+        },
+        {
+          "id": "p3",
+          "left": "The floor is cold, and mats are left over",
+          "right": "**Shelter**"
+        },
+        {
+          "id": "p4",
+          "left": "A boy, about three, is alone and crying",
+          "right": "**People**"
+        },
+        {
+          "id": "p5",
+          "left": "\"They say we have to stay for a month!\"",
+          "right": "**Word**"
+        }
+      ],
+      "explanation": "The boy needs **People**, and quickly: read his label, stay with him, tell the staff. The man looks drunk. But cold and confused is an emergency until someone has checked."
+    },
+    {
+      "id": "boy-with-a-label",
+      "type": "choice",
+      "prompt": "The boy in the hall wears a bracelet with a phone number. He's shivering a bit and won't speak. What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Walk round the hall with him and call out for his parents",
+          "correct": false,
+          "feedback": "Then you're moving, and his parents are moving too."
+        },
+        {
+          "id": "o2",
+          "text": "Stay with him there, call the number, have staff informed",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Take him to your family, where it's warm and quiet",
+          "correct": false,
+          "feedback": "Meant well. For his parents he has now vanished."
+        },
+        {
+          "id": "o4",
+          "text": "Ask him his surname until he gives you an answer",
+          "correct": false,
+          "feedback": "Frightened children go quiet. That's why there's a bracelet."
+        }
+      ],
+      "explanation": "He stays where he was lost, because that's where they'll look first. A blanket round him, someone to sit with, and the bracelet does the talking. Six minutes later his father runs through the door."
+    },
+    {
+      "id": "zombie-check",
+      "type": "choice",
+      "prompt": "**Zombie check.** The app now warns: \"Zombies in the valley. They're slow. They can't climb hills.\" The Kerfuffle is beside itself. What changes in Marta's plan?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "All of it, since zombies are something completely different",
+          "correct": false,
+          "feedback": "Look again: something's coming, slowly, through the valley. You've done that today."
+        },
+        {
+          "id": "o2",
+          "text": "Almost nothing: early, uphill, together, and check the source",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "She has to fight, so she goes back for the axe",
+          "correct": false,
+          "feedback": "Nobody goes back. They're slow, and you have a car."
+        },
+        {
+          "id": "o4",
+          "text": "She stays in the house and is very, very quiet",
+          "correct": false,
+          "feedback": "Something that comes into the valley and to your door: that's a go."
+        }
+      ],
+      "explanation": "Can this place hurt me? Then go early, by the high road, with everyone, and ask who says so. The hand doesn't care *what* comes. By the way: a health agency once really taught people to pack an emergency kit with zombies."
+    },
+    {
+      "id": "last-cloud",
+      "type": "scenario",
+      "prompt": "22:00, the hall. The Kerfuffle fills the whole ceiling. This is its last chance, and yours.",
+      "start": "roar",
+      "nodes": [
+        {
+          "id": "roar",
+          "text": "\"EVERYONE FOR THEMSELVES!\" it roars. Some people begin to grab blankets.",
+          "choices": [
+            {
+              "text": "\"Who can help me count how many we have?\"",
+              "next": "ration",
+              "quality": "good",
+              "feedback": "Three hands go up. Counting is the opposite of panic."
+            },
+            {
+              "text": "Quickly get five for your own family",
+              "next": "storm",
+              "quality": "bad",
+              "feedback": "Four of you, five blankets. And the woman beside you has seen it."
+            }
+          ]
+        },
+        {
+          "id": "ration",
+          "text": "\"THE WATER! NOBODY MAY DRINK UNTIL TOMORROW!\" There are 300 litres, and the next delivery is at eight.",
+          "choices": [
+            {
+              "text": "\"There's enough. Everyone drinks what they need tonight\"",
+              "next": "stranger",
+              "quality": "good",
+              "feedback": "300 litres for 200 people for one night. The cloud hates arithmetic."
+            },
+            {
+              "text": "\"Then only the children, and everyone else waits\"",
+              "next": "storm",
+              "quality": "ok",
+              "feedback": "That sounds noble. By midnight the helpers have headaches."
+            }
+          ]
+        },
+        {
+          "id": "stranger",
+          "text": "It's now very small. \"And... and who's going to look after ME?\" it whispers.",
+          "choices": [
+            {
+              "text": "Give it a blanket and a job: counting cups",
+              "next": "win",
+              "quality": "good",
+              "feedback": "It counts to eleven, loses count, and starts again, quite happily."
+            },
+            {
+              "text": "\"Nobody. Go away.\"",
+              "next": "storm",
+              "quality": "ok",
+              "feedback": "It goes. And comes back at three in the morning."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "The calm house on the street",
+          "text": "White, small and useful. You went early, everyone is here, and somebody has found pancakes.",
+          "success": true
+        },
+        {
+          "id": "storm",
+          "title": "A loud night",
+          "text": "All safe, and nobody has slept. The cloud needs a number, a job, or a glass of water. Try again.",
+          "success": false
+        }
+      ],
+      "explanation": "Panic doesn't go away when you fight it. It goes when people have something to count, to drink and to do. That's the whole hand: safe, well, sheltered, watered, informed, together."
+    }
+  ],
+  "takeaway": "You don't need to know what is coming. You need one hand, and a plan that everyone knows.",
+  "mission": {
+    "title": "The fridge-door plan",
+    "brief": "One page for every kind of trouble. It takes twenty minutes, and works for floods, power cuts and zombies.",
+    "minutes": 20,
+    "steps": [
+      "Sit down with everyone you live with. Alone? Then with a friend or a neighbour.",
+      "Write down: one meeting place nearby, one further off, one contact in another town, and your numbers.",
+      "Fill in: who fetches whom, who takes the animal and to where, and who does it instead.",
+      "Write one trigger: \"If ..., then we go.\"",
+      "Take a photo for every phone, and hang the paper on the fridge."
+    ],
+    "done": "The page hangs on the fridge, and another person can tell you both meeting places without looking.",
+    "caution": "With small children, practise it as a game, without sirens. Stop when it stops being fun."
+  }
+}

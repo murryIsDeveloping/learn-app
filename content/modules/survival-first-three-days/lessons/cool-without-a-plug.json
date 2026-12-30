@@ -1,0 +1,1279 @@
+{
+  "schemaVersion": 1,
+  "id": "cool-without-a-plug",
+  "kind": "lesson",
+  "title": "Cool without a plug",
+  "goal": "You'll be able to keep people cool in a heatwave without power.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "house-as-cool-box",
+      "type": "concept",
+      "title": "Your home is a cool box",
+      "body": "A cool box stays shut while it's hot outside. So does your home. **By day:** windows shut, sun kept out. **At night,** when it is cooler outside than in: open up. Small children? Windows only a hand's width open, or with a guard. A fly screen doesn't hold a child.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Early morning",
+            "detail": "Still cool. Then shut the windows",
+            "icon": "🌅"
+          },
+          {
+            "label": "Midday",
+            "detail": "Shut, blinds and curtains down",
+            "icon": "☀️"
+          },
+          {
+            "label": "Night",
+            "detail": "Cooler outside than inside? Open up",
+            "icon": "🌙"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hot-house",
+      "type": "simulate",
+      "prompt": "Get your bedroom cool enough to sleep in.",
+      "intro": "It will be 36 degrees by day and 20 at night. There is no power.",
+      "controls": [
+        {
+          "id": "noon",
+          "label": "Windows at midday",
+          "options": [
+            {
+              "id": "open",
+              "label": "Open, for some air"
+            },
+            {
+              "id": "shut",
+              "label": "Shut"
+            }
+          ]
+        },
+        {
+          "id": "shade",
+          "label": "Blinds on the sunny side",
+          "options": [
+            {
+              "id": "down",
+              "label": "Down"
+            },
+            {
+              "id": "open",
+              "label": "Up"
+            }
+          ]
+        },
+        {
+          "id": "night",
+          "label": "Windows at night",
+          "options": [
+            {
+              "id": "shut",
+              "label": "Shut, to be safe"
+            },
+            {
+              "id": "open",
+              "label": "Open"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "noon": "open",
+            "shade": "down",
+            "night": "shut"
+          },
+          "output": "36 degrees walk in at midday.\nThe day's heat can't get out.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is open and an arrow of hot air comes in. A blind covers it. At night the other window stays shut.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "blind",
+                "shape": "box",
+                "at": [
+                  16,
+                  38
+                ],
+                "size": [
+                  2.5,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "hot1",
+                "shape": "arrow",
+                "from": [
+                  3,
+                  54
+                ],
+                "angle": 90,
+                "length": 28,
+                "look": "rotten"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "noon": "open",
+            "shade": "down",
+            "night": "open"
+          },
+          "output": "36 degrees walk in at midday.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is open and an arrow of hot air comes in. A blind covers it. At night cool air flows in through the other window.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "blind",
+                "shape": "box",
+                "at": [
+                  16,
+                  38
+                ],
+                "size": [
+                  2.5,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "hot1",
+                "shape": "arrow",
+                "from": [
+                  3,
+                  54
+                ],
+                "angle": 90,
+                "length": 28,
+                "look": "rotten"
+              },
+              {
+                "id": "cool",
+                "shape": "arrow",
+                "from": [
+                  97,
+                  48
+                ],
+                "angle": -90,
+                "length": 30,
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "noon": "open",
+            "shade": "open",
+            "night": "shut"
+          },
+          "output": "36 degrees walk in at midday.\nThe sun heats the room\nthrough the glass.\nThe day's heat can't get out.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is open and an arrow of hot air comes in. It has no blind and an arrow of sunlight comes in. At night the other window stays shut.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "hot1",
+                "shape": "arrow",
+                "from": [
+                  3,
+                  54
+                ],
+                "angle": 90,
+                "length": 28,
+                "look": "rotten"
+              },
+              {
+                "id": "hot2",
+                "shape": "arrow",
+                "from": [
+                  4,
+                  24
+                ],
+                "angle": 152,
+                "length": 38,
+                "look": "rotten"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "noon": "open",
+            "shade": "open",
+            "night": "open"
+          },
+          "output": "36 degrees walk in at midday.\nThe sun heats the room\nthrough the glass.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is open and an arrow of hot air comes in. It has no blind and an arrow of sunlight comes in. At night cool air flows in through the other window.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "hot1",
+                "shape": "arrow",
+                "from": [
+                  3,
+                  54
+                ],
+                "angle": 90,
+                "length": 28,
+                "look": "rotten"
+              },
+              {
+                "id": "hot2",
+                "shape": "arrow",
+                "from": [
+                  4,
+                  24
+                ],
+                "angle": 152,
+                "length": 38,
+                "look": "rotten"
+              },
+              {
+                "id": "cool",
+                "shape": "arrow",
+                "from": [
+                  97,
+                  48
+                ],
+                "angle": -90,
+                "length": 30,
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "noon": "shut",
+            "shade": "down",
+            "night": "shut"
+          },
+          "output": "The day's heat can't get out.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is shut. A blind covers it. At night the other window stays shut.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "blind",
+                "shape": "box",
+                "at": [
+                  16,
+                  38
+                ],
+                "size": [
+                  2.5,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "noon": "shut",
+            "shade": "down",
+            "night": "open"
+          },
+          "output": "Heat kept out by day,\nlet out at night. You sleep.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is shut. A blind covers it. At night cool air flows in through the other window.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "blind",
+                "shape": "box",
+                "at": [
+                  16,
+                  38
+                ],
+                "size": [
+                  2.5,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cool",
+                "shape": "arrow",
+                "from": [
+                  97,
+                  48
+                ],
+                "angle": -90,
+                "length": 30,
+                "look": "water"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "noon": "shut",
+            "shade": "open",
+            "night": "shut"
+          },
+          "output": "The sun heats the room\nthrough the glass.\nThe day's heat can't get out.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is shut. It has no blind and an arrow of sunlight comes in. At night the other window stays shut.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "hot2",
+                "shape": "arrow",
+                "from": [
+                  4,
+                  24
+                ],
+                "angle": 152,
+                "length": 38,
+                "look": "rotten"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "noon": "shut",
+            "shade": "open",
+            "night": "open"
+          },
+          "output": "The sun heats the room\nthrough the glass.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house cut open. The sun stands on the left, the night side is on the right. The sunny window is shut. It has no blind and an arrow of sunlight comes in. At night cool air flows in through the other window.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  70
+                ],
+                "size": [
+                  100,
+                  8
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  50,
+                  14
+                ],
+                "size": [
+                  44,
+                  16
+                ],
+                "foot": 2,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  84,
+                  40
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "mid",
+                "shape": "box",
+                "at": [
+                  50,
+                  30
+                ],
+                "size": [
+                  1.2,
+                  40
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "win1",
+                "shape": "box",
+                "at": [
+                  12,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "water"
+              },
+              {
+                "id": "win2",
+                "shape": "box",
+                "at": [
+                  88,
+                  40
+                ],
+                "size": [
+                  3,
+                  16
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "sun",
+                "shape": "mass",
+                "at": [
+                  10,
+                  11
+                ],
+                "size": [
+                  13,
+                  13
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "hot2",
+                "shape": "arrow",
+                "from": [
+                  4,
+                  24
+                ],
+                "angle": 152,
+                "length": 38,
+                "look": "rotten"
+              },
+              {
+                "id": "cool",
+                "shape": "arrow",
+                "from": [
+                  97,
+                  48
+                ],
+                "angle": -90,
+                "length": 30,
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Shut and dark by day, open at night. \"Open for some air\" at midday feels right, but that air has 36 degrees. And keeping everything shut day and night traps the heat that got in."
+    },
+    {
+      "id": "cool-the-body",
+      "type": "explore",
+      "title": "Cool the body, not the room",
+      "body": "Tap four things that surprise people.",
+      "hotspots": [
+        {
+          "id": "skin",
+          "label": "Wet skin",
+          "icon": "💦",
+          "detail": "A damp cloth, a wet shirt, a foot bath. When water dries on your skin, it takes heat with it. Even better: a few hours somewhere cool, such as a library."
+        },
+        {
+          "id": "fan",
+          "label": "The battery fan",
+          "icon": "🌀",
+          "detail": "Only with wet skin, and never above 40 degrees: then it blows hot air at you. Some countries already stop at 32. Don't rely on it alone."
+        },
+        {
+          "id": "pram",
+          "label": "A blanket over the pram",
+          "icon": "👶",
+          "detail": "Never a dry one. Heat builds up underneath. Find shade instead."
+        },
+        {
+          "id": "car",
+          "label": "The parked car",
+          "icon": "🚗",
+          "detail": "No child, no animal, not for a minute. It heats up very fast."
+        }
+      ]
+    },
+    {
+      "id": "at-thirty-six",
+      "type": "swipe",
+      "prompt": "It's 36 degrees and the power is out. Does this help, or does it make things worse?",
+      "leftLabel": "Makes it worse",
+      "rightLabel": "Helps",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A damp cloth on the neck",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Two hours in a cool library",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A dry blanket over the pram, for shade",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A wet shirt and a seat in the shade",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Waiting in the parked car, windows down a bit",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "All windows open at noon",
+          "side": "left"
+        }
+      ],
+      "explanation": "The pram blanket is meant kindly and makes a small oven. An open car window hardly slows the heating. A couple of hours somewhere cool gives the body a real break."
+    },
+    {
+      "id": "hot-day-plan",
+      "type": "spot",
+      "prompt": "Tomorrow will reach 42 degrees, and there is no power. You have made a plan. One line would make you hotter. Tap it.",
+      "language": "text",
+      "code": [
+        "06:00 Windows shut, blinds down",
+        "11:00 Damp cloth on the neck",
+        "14:00 Battery fan, full speed",
+        "16:00 Feet in cool water",
+        "23:00 Cooler outside: open up"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "At 42 degrees a fan blows air at you that is hotter than you are. On a milder day it can help, with wet skin. The number decides, not the fan."
+    },
+    {
+      "id": "hot-and-confused",
+      "type": "concept",
+      "title": "Hot and confused is an emergency",
+      "body": "Hot *and* confused, very drowsy or having a fit? That can be **heatstroke**. **Call your emergency number at once.** Then cool the person hard while you wait: cool place, water on the skin, fan if the air is below 40 degrees. A drink only if they are fully awake.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Hot and tired",
+            "icon": "😓",
+            "detail": "Shade, drinks, wet skin, rest. Not better in 30 minutes? Call"
+          },
+          {
+            "label": "Hot and confused",
+            "icon": "🚨",
+            "detail": "Call first, then cool with all the water you have"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gwen-talks-nonsense",
+      "type": "choice",
+      "prompt": "Third hot day. Gwen, 81, sits in her armchair with hot skin. She asks if the train has left. There is no train. What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Give her a big glass of water and let her rest",
+          "correct": false,
+          "feedback": "If she isn't fully awake, she can choke. And rest alone doesn't cool her enough."
+        },
+        {
+          "id": "o2",
+          "text": "Call the emergency number, then cool her with water",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Cool her, and call if she isn't better in an hour",
+          "correct": false,
+          "feedback": "The confusion is the alarm. That hour belongs to her brain."
+        },
+        {
+          "id": "o4",
+          "text": "Put her to bed with the curtains closed",
+          "correct": false,
+          "feedback": "She would be alone and still hot."
+        }
+      ],
+      "explanation": "Being hot is unpleasant. Being hot and confused is an emergency, for a young runner just as for Gwen. Call, then cool, and stay with her. The people on the phone will guide you."
+    }
+  ],
+  "takeaway": "On hot days: shut by day, open at night, and knock on the door of someone who lives alone."
+}

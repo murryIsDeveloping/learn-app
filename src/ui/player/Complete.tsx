@@ -7,6 +7,7 @@ import { RichText } from '../components/RichText.tsx'
 import { Sparks } from '../components/Sparks.tsx'
 import { cue } from '../lib/feel.ts'
 import { prefersReducedMotion } from '../lib/motion.ts'
+import { useIsQuiet } from '../lib/tone.tsx'
 import { useScene, useStage, useWorld } from '../lib/world.ts'
 
 interface Unlock {
@@ -44,6 +45,7 @@ export function Complete({
 }) {
   const { scene: { FinishNews, FinishPicture, words }, world: { ranks } } = useWorld()
   const stage = useStage()
+  const isQuiet = useIsQuiet()
   const heading = useRef<HTMLHeadingElement>(null)
   const missionSpot = useRef<HTMLDivElement>(null)
   const [isMissionSeen, setIsMissionSeen] = useState(true)
@@ -66,12 +68,12 @@ export function Complete({
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
-    cue('win')
+    if (!isQuiet) cue('win')
     announce([`Finished.`, stars && `${stars} of 3 stars.`, `${xp.total} XP.`, news].filter(Boolean).join(' '))
     if (!news) return
     const timer = setTimeout(() => cue('lamp', 7), UNLOCK_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [stars, xp.total, news])
+  }, [stars, xp.total, news, isQuiet])
 
   // The rare things. They get the stage.
   const unlocks: Unlock[] = rewards.badges.map((badge) => ({ id: badge.id, icon: badge.icon, kind: 'New badge', title: badge.title, text: badge.description }))
@@ -81,7 +83,7 @@ export function Complete({
     unlocks.unshift({ id: 'level', icon: rewards.levelAfter, kind: 'Level up', title: `Level ${rewards.levelAfter}`, text: isNewRank ? `You are now: ${rank}` : rank })
   }
   const sceneNews = unlocks.length > 0 && rewards.levelAfter > rewards.levelBefore && words.levelNews?.(rewards.levelBefore, rewards.levelAfter)
-  const finish = { kind, isFirst: isLesson(rewards) && rewards.isFirstCompletion, isSmall: unlocks.length > 0, data: stage }
+  const finish = { kind, isFirst: isLesson(rewards) && rewards.isFirstCompletion, isSmall: unlocks.length > 0, isQuiet, data: stage }
   const tag = finish.isFirst && stars !== null && words.finishTag?.(stars)
   const extras: ReactNode[] = []
   if (sceneNews) extras.push(<Extra key="scene" icon="🎁" title={sceneNews} text={`From level ${rewards.levelAfter}`} />)
@@ -139,7 +141,7 @@ export function Complete({
     <main className={`complete is-${kind} ${unlocks.length > 0 ? 'has-unlocks' : ''}`}>
       <SaveWarning />
       <div className="complete-scene">
-        <Sparks count={kind === 'boss' ? 40 : 26} />
+        {!isQuiet && <Sparks count={kind === 'boss' ? 40 : 26} />}
         <FinishPicture {...finish} />
         {tag && <span className="finish-tag">{tag}</span>}
       </div>

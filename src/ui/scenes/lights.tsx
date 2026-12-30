@@ -38,9 +38,9 @@ export const lights: Scene = {
       <Mascot size={100} />
     </div>
   ),
-  FinishPicture: ({ kind, isSmall }) => (
+  FinishPicture: ({ kind, isSmall, isQuiet }) => (
     <>
-      {kind === 'boss' ? (
+      {kind === 'boss' && !isQuiet ? (
         <>
           <span className="relit" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((n) => <span key={n} style={{ '--i': n } as CSSProperties}><Lamp lit size={34} /></span>)}
@@ -50,7 +50,7 @@ export const lights: Scene = {
       ) : (
         <Lamp lit size={78} />
       )}
-      <Mascot mood="cheer" size={isSmall ? 122 : 150} />
+      <Mascot mood={isQuiet ? 'idle' : 'cheer'} size={isSmall ? 122 : 150} />
     </>
   ),
   words: {

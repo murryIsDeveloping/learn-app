@@ -1,0 +1,902 @@
+{
+  "schemaVersion": 1,
+  "id": "ultimate-kit-boss",
+  "kind": "boss",
+  "title": "Boss: the ultimate survival kit",
+  "goal": "You'll be able to see through scary adverts and build a kit that really helps.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "the-advert",
+      "type": "spot",
+      "prompt": "The Kerfuffle sells: \"THE ULTIMATE KIT! Only today! Only 299!\" One line in the small print shows that you couldn't eat a thing in the first three days without power and water. Tap it.",
+      "language": "text",
+      "code": [
+        "1 bag, 15 kg, tested by experts",
+        "60 meals, just add boiling water",
+        "1 knife with 40 functions",
+        "1 whistle, 1 mirror, 1 poncho",
+        "Not suitable for children under 12",
+        "No refunds after the emergency"
+      ],
+      "targets": [
+        2
+      ],
+      "explanation": "Boiling water, sixty times: no power, no water, no dinner. The refund line is cheeky, but it doesn't make anyone hungry. Good kits begin with water, light and food you know."
+    },
+    {
+      "id": "keep-or-return",
+      "type": "swipe",
+      "prompt": "You've bought the kit by mistake. It has to fit on your back, with a hand free for a child. Keep it in the bag, or take it out?",
+      "leftLabel": "Take it out",
+      "rightLabel": "Keep it",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Head torch with a screwed cover",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Tent, axe and folding spade",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Radio with a crank",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Tins for two weeks",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Rain poncho",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Forty tealights",
+          "side": "left"
+        }
+      ],
+      "explanation": "The tealights are light and cheap, and still the wrong kind of light. The spade makes you feel like an explorer. Until you've carried it to the bus stop."
+    },
+    {
+      "id": "forty-coins",
+      "type": "simulate",
+      "prompt": "Build a useful first kit with 40 coins.",
+      "intro": "Three decisions. The prices are invented, the thinking isn't.",
+      "controls": [
+        {
+          "id": "first",
+          "label": "First",
+          "options": [
+            {
+              "id": "knife",
+              "label": "Knife with 40 functions, 25"
+            },
+            {
+              "id": "water",
+              "label": "Water containers with lids, 10"
+            }
+          ]
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "options": [
+            {
+              "id": "candles",
+              "label": "Fifty candles, 5"
+            },
+            {
+              "id": "torch",
+              "label": "Torch and crank radio, 20"
+            },
+            {
+              "id": "search",
+              "label": "Searchlight for ships, 35"
+            }
+          ]
+        },
+        {
+          "id": "food",
+          "label": "Food",
+          "options": [
+            {
+              "id": "bucket",
+              "label": "60 meals to boil, 30"
+            },
+            {
+              "id": "tins",
+              "label": "Six tins you like, 10"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "first": "knife",
+            "light": "candles",
+            "food": "bucket"
+          },
+          "output": "60 coins\nToo expensive.\n40 functions, 0 litres.\nWho is going to watch 50 flames?\nDinner needs boiling water.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 60,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "knife",
+            "light": "candles",
+            "food": "tins"
+          },
+          "output": "40 coins\n40 functions, 0 litres.\nWho is going to watch 50 flames?",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 40,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "knife",
+            "light": "torch",
+            "food": "bucket"
+          },
+          "output": "75 coins\nToo expensive.\n40 functions, 0 litres.\nDinner needs boiling water.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 75,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "knife",
+            "light": "torch",
+            "food": "tins"
+          },
+          "output": "55 coins\nToo expensive.\n40 functions, 0 litres.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 55,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "knife",
+            "light": "search",
+            "food": "bucket"
+          },
+          "output": "90 coins\nToo expensive.\n40 functions, 0 litres.\nThe ships are delighted.\nDinner needs boiling water.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 90,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "knife",
+            "light": "search",
+            "food": "tins"
+          },
+          "output": "70 coins\nToo expensive.\n40 functions, 0 litres.\nThe ships are delighted.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 70,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "water",
+            "light": "candles",
+            "food": "bucket"
+          },
+          "output": "45 coins\nToo expensive.\nWho is going to watch 50 flames?\nDinner needs boiling water.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 45,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "water",
+            "light": "candles",
+            "food": "tins"
+          },
+          "output": "25 coins\nWho is going to watch 50 flames?",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 25,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "water",
+            "light": "torch",
+            "food": "bucket"
+          },
+          "output": "60 coins\nToo expensive.\nDinner needs boiling water.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 60,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "water",
+            "light": "torch",
+            "food": "tins"
+          },
+          "output": "40 coins\nWater, light, news, dinner.\nDull. Perfect.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 40,
+                "tone": "good"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "first": "water",
+            "light": "search",
+            "food": "bucket"
+          },
+          "output": "75 coins\nToo expensive.\nThe ships are delighted.\nDinner needs boiling water.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 75,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "first": "water",
+            "light": "search",
+            "food": "tins"
+          },
+          "output": "55 coins\nToo expensive.\nThe ships are delighted.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "You spend",
+                "value": 55,
+                "tone": "warn"
+              },
+              {
+                "label": "You have",
+                "value": 40
+              }
+            ],
+            "unit": "coins"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The useful things are the boring ones. The cheapest basket has candles in it, the most impressive one has no water. First what you need every day, then maybe gadgets."
+    },
+    {
+      "id": "put-it-away",
+      "type": "multi",
+      "prompt": "The new kit stands in the hallway, and a toddler lives here. What can't stay where it is?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A hallway in a home with a toddler. On a high shelf stands a tin with a lid. On a low bench lie a small light with a clip, a lantern with a screwed cover, and a box of matches. On the floor stand a water canister with a cap and an open bucket of water.",
+        "height": 84,
+        "parts": [
+          {
+            "id": "back",
+            "shape": "box",
+            "at": [
+              50,
+              6
+            ],
+            "size": [
+              96,
+              66
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "floor",
+            "shape": "box",
+            "at": [
+              50,
+              72
+            ],
+            "size": [
+              100,
+              9
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "hi",
+            "shape": "box",
+            "at": [
+              26,
+              24
+            ],
+            "size": [
+              34,
+              2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "tin",
+            "shape": "box",
+            "at": [
+              26,
+              12
+            ],
+            "size": [
+              16,
+              12
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "tl",
+            "shape": "box",
+            "at": [
+              26,
+              9.5
+            ],
+            "size": [
+              18,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "bench",
+            "shape": "box",
+            "at": [
+              54,
+              50
+            ],
+            "size": [
+              60,
+              3
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b1",
+            "shape": "stem",
+            "from": [
+              28,
+              53
+            ],
+            "angle": 180,
+            "length": 19,
+            "width": [
+              2.4,
+              2.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b2",
+            "shape": "stem",
+            "from": [
+              80,
+              53
+            ],
+            "angle": 180,
+            "length": 19,
+            "width": [
+              2.4,
+              2.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "key",
+            "shape": "stem",
+            "from": [
+              32,
+              47
+            ],
+            "angle": 90,
+            "length": 10,
+            "width": [
+              4,
+              6
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "lan",
+            "shape": "box",
+            "at": [
+              57,
+              37
+            ],
+            "size": [
+              11,
+              13
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "lh",
+            "shape": "stem",
+            "from": [
+              57,
+              37
+            ],
+            "angle": 0,
+            "length": 6,
+            "width": [
+              1.4,
+              1.4
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "mat",
+            "shape": "box",
+            "at": [
+              75,
+              44
+            ],
+            "size": [
+              13,
+              6
+            ],
+            "look": "rotten"
+          },
+          {
+            "id": "ma2",
+            "shape": "box",
+            "at": [
+              75,
+              44
+            ],
+            "size": [
+              13,
+              2
+            ],
+            "look": "root"
+          },
+          {
+            "id": "can",
+            "shape": "box",
+            "at": [
+              42,
+              57
+            ],
+            "size": [
+              11,
+              15
+            ],
+            "look": "green"
+          },
+          {
+            "id": "cc",
+            "shape": "box",
+            "at": [
+              42,
+              54.5
+            ],
+            "size": [
+              5,
+              2.5
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "buc",
+            "shape": "box",
+            "at": [
+              64,
+              59
+            ],
+            "size": [
+              14,
+              13
+            ],
+            "foot": 0.8,
+            "look": "dead"
+          },
+          {
+            "id": "bw",
+            "shape": "mass",
+            "at": [
+              64,
+              59
+            ],
+            "size": [
+              13,
+              3.4
+            ],
+            "look": "water"
+          }
+        ],
+        "marks": [
+          {
+            "id": "tin",
+            "at": [
+              26,
+              16
+            ],
+            "side": "right"
+          },
+          {
+            "id": "clip",
+            "at": [
+              34,
+              47
+            ],
+            "side": "left"
+          },
+          {
+            "id": "lantern",
+            "at": [
+              57,
+              42
+            ],
+            "side": "up"
+          },
+          {
+            "id": "matches",
+            "at": [
+              75,
+              46
+            ],
+            "side": "right"
+          },
+          {
+            "id": "canister",
+            "at": [
+              42,
+              64
+            ],
+            "side": "left"
+          },
+          {
+            "id": "bucket",
+            "at": [
+              64,
+              64
+            ],
+            "side": "right"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "tin",
+          "text": "The tin on the shelf",
+          "correct": false
+        },
+        {
+          "id": "clip",
+          "text": "The small light with a clip",
+          "correct": true
+        },
+        {
+          "id": "lantern",
+          "text": "The lantern",
+          "correct": false
+        },
+        {
+          "id": "matches",
+          "text": "The matches",
+          "correct": true
+        },
+        {
+          "id": "canister",
+          "text": "The water canister",
+          "correct": false
+        },
+        {
+          "id": "bucket",
+          "text": "The bucket",
+          "correct": true
+        }
+      ],
+      "explanation": "Clip light: button battery. Matches: no explanation needed. Bucket: open water. The lantern is right beside the matches and is fine there. High, locked, lidded, and the useful things still within *your* reach."
+    },
+    {
+      "id": "best-gift",
+      "type": "choice",
+      "prompt": "Gwen, 81, lives alone on the sixth floor and wants \"something for emergencies\" for her birthday. She has about 50 to spend, from the family. What helps her most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A big generator, so that everything goes on running",
+          "correct": false,
+          "feedback": "On the sixth floor there is nowhere it could run safely."
+        },
+        {
+          "id": "o2",
+          "text": "A canister of 20 litres of water, filled",
+          "correct": false,
+          "feedback": "She can neither lift it nor pour from it."
+        },
+        {
+          "id": "o3",
+          "text": "Small bottles of water, a radio and a hook for the torch",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The brightest torch in the shop, two kilos of it",
+          "correct": false,
+          "feedback": "Bright, and too heavy to hold."
+        }
+      ],
+      "explanation": "Same idea, but in her size. Small bottles she can lift, light she can find, news she can hear. And carried up the stairs by someone who stays for coffee."
+    },
+    {
+      "id": "monday-plan",
+      "type": "order",
+      "prompt": "A good food store never goes off. One round starts with dinner. Put it in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Eat the oldest tin, from the front"
+        },
+        {
+          "id": "i2",
+          "text": "Write \"beans\" on the shopping list"
+        },
+        {
+          "id": "i3",
+          "text": "Buy the beans, along with everything else"
+        },
+        {
+          "id": "i4",
+          "text": "Put the new tin at the back"
+        }
+      ],
+      "explanation": "If the new tin goes to the front, the old one grows a beard at the back. It's the same trick that supermarkets use, and with it a store is never old."
+    },
+    {
+      "id": "hattie-and-the-panels",
+      "type": "choice",
+      "prompt": "\"Solar on the roof! Then you don't need any supplies!\" cries the Kerfuffle. Hattie has panels, no battery, a chest freezer and a dog. What is true?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The panels keep the freezer cold as long as the sun shines",
+          "correct": false,
+          "feedback": "Without the right equipment they switch off, sun or no sun."
+        },
+        {
+          "id": "o2",
+          "text": "In a power cut she lives like everyone else: clock, torch, tins",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "She should run a cable from the panels to the freezer herself",
+          "correct": false,
+          "feedback": "That can kill her. It's a job for an electrician."
+        },
+        {
+          "id": "o4",
+          "text": "Without a battery the freezer lasts for only four hours",
+          "correct": false,
+          "feedback": "That is the fridge. If it's full and shut, a freezer lasts about two days."
+        }
+      ],
+      "explanation": "Most systems without a battery are off when the street is dark. So the freezer lives by its clock, and Biscuit's food is in the cupboard."
+    },
+    {
+      "id": "the-salesman",
+      "type": "scenario",
+      "prompt": "The Kerfuffle comes to the door in person, with a very big suitcase. Get rid of it, and end up with a kit that is good.",
+      "start": "fear",
+      "nodes": [
+        {
+          "id": "fear",
+          "text": "\"FEAR! That's what you need! Everyone on your street has already bought one!\"",
+          "choices": [
+            {
+              "text": "\"Which street? And who exactly?\"",
+              "next": "weight",
+              "quality": "good",
+              "feedback": "**Word**. The cloud mumbles something and gets a little paler."
+            },
+            {
+              "text": "\"Everyone? Then I'd better have one too.\"",
+              "next": "broke",
+              "quality": "bad",
+              "feedback": "Nobody on your street has one. Now you do."
+            }
+          ]
+        },
+        {
+          "id": "weight",
+          "text": "It opens the suitcase. 22 kilos. \"With this you'll survive ANYTHING!\"",
+          "choices": [
+            {
+              "text": "Put it on your back and hold out a hand to it",
+              "next": "list",
+              "quality": "good",
+              "feedback": "You tip over sideways. That was the test."
+            },
+            {
+              "text": "Weigh it, and take out only the axe",
+              "next": "broke",
+              "quality": "ok",
+              "feedback": "20 kilos. You have a very well-equipped hallway."
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "text": "\"And what do YOU have, then?\" it asks, rather quietly.",
+          "choices": [
+            {
+              "text": "\"Water, light, radio, tins, papers, a plan\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Silence. \"Oh,\" says the cloud. \"That's actually quite good.\""
+            },
+            {
+              "text": "\"Nothing yet, but I'll order something big\"",
+              "next": "broke",
+              "quality": "bad",
+              "feedback": "The catalogue is already on its way."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "White, small and out of stock",
+          "text": "It leaves its suitcase behind. The bag isn't bad at all once it's empty.",
+          "success": true
+        },
+        {
+          "id": "broke",
+          "title": "299 coins poorer",
+          "text": "The knife really does have 40 functions. One is a comb.",
+          "success": false
+        }
+      ],
+      "explanation": "Adverts sell fear and heavy things. A good kit is dull, light, and full of stuff that you know how to use."
+    }
+  ],
+  "takeaway": "Before you buy anything for emergencies, ask: could I use it tired, in the dark, and carry it?"
+}

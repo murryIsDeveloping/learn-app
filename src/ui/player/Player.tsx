@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { catalog, isGraded } from '../../content/index.ts'
+import { isQuietLesson } from '../../content/tone.ts'
 import { isRetry, parseStepKey, sessionProgress, waitingBookmarks, type Session, type SessionKind } from '../../engine/index.ts'
 import { announce } from '../components/Announcer.tsx'
 import { BookmarkDialog } from '../components/BookmarkDialog.tsx'
@@ -7,6 +8,7 @@ import { Dialog } from '../components/Dialog.tsx'
 import { Flame, Icon } from '../components/Icon.tsx'
 import { setLeaveGuard } from '../lib/router.ts'
 import { useProgress } from '../lib/store.ts'
+import { bossWords, QuietContext, useQuietPage } from '../lib/tone.tsx'
 import { useScene } from '../lib/world.ts'
 import { AllPhrases, PhraseContext } from '../speech/context.ts'
 import { StepView } from '../steps/index.tsx'
@@ -18,10 +20,15 @@ import { revealAnswer } from './reveal.ts'
 import { isLost, usePlay, type PlayItem, type RunStart } from './usePlay.ts'
 
 /** For when the browser does not let us save. */
-const QUIT_TEXT: Record<SessionKind, string> = {
+const QUIT_TEXT: Record<Exclude<SessionKind, 'boss'>, string> = {
   lesson: 'This lesson starts again next time. Everything you finished before is safe.',
-  boss: 'The boss gets its breath back. Everything you finished before is safe.',
   review: 'These questions stay due. Everything you finished before is safe.',
+}
+
+function isQuietStep(key: string): boolean {
+  const place = parseStepKey(key)
+  const module = place && catalog.getModule(place.moduleId)
+  return module ? isQuietLesson(module, place.lessonId) : false
 }
 
 export function Player({
@@ -47,7 +54,6 @@ export function Player({
   onEnd: (session: Session) => boolean
   onQuit: () => void
 }) {
-  const { Guide } = useScene()
   const [bar, setBar] = useState<HTMLElement | null>(null)
   const [isQuitting, setIsQuitting] = useState(false)
   const [isAsking, setIsAsking] = useState(false)
@@ -59,6 +65,7 @@ export function Player({
     items,
     start,
     onLoss,
+    isQuiet: isQuietStep,
     onEnd: (ended) => {
       setLeaveGuard(null)
       if (onEnd(ended)) return
@@ -91,14 +98,18 @@ export function Player({
     onQuit()
   }
 
+  // From the step, because a review has questions from many lessons.
+  const place = item && parseStepKey(item.key)
+  const isQuiet = item !== null && isQuietStep(item.key)
+  useQuietPage(isQuiet)
+
   if (!item) return null
   const { step } = item
-  // From the step, because a review has questions from many lessons.
-  const place = parseStepKey(item.key)
   const findPhrase = (phraseId: string) => (place ? catalog.getPhrase(place.moduleId, phraseId) : undefined)
   const allPhrases = () => (place ? catalog.getPhrases(place.moduleId) : [])
   const isMarked = bookmarks.some((bookmark) => bookmark.module === place?.moduleId && bookmark.lesson === place.lessonId)
   return (
+    <QuietContext value={isQuiet}>
     <div className={`player is-${kind} ${session.shields !== null && session.shields <= 1 ? 'is-last-shield' : ''}`}>
       <header>
         <div className="player-top">
@@ -111,7 +122,7 @@ export function Player({
           <Icon name="close" />
         </button>
         <Bulbs session={session} />
-        <Combo combo={session.combo} />
+        {!isQuiet && <Combo combo={session.combo} />}
         {place && (
           <button type="button" className={`icon-button player-mark ${isMarked ? 'is-on' : ''}`} aria-label={isMarked ? 'Go deeper, already bookmarked' : 'Go deeper'} onClick={() => setIsAsking(true)}>
             <Icon name={isMarked ? 'bookmarked' : 'bookmark'} />
@@ -155,15 +166,21 @@ export function Player({
       {isQuitting && (
         <Dialog title="Leave now?" onClose={() => setIsQuitting(false)}>
           <div className="quit">
-            <Guide mood="sad" size={104} />
-            <p>{isSaved ? 'Your place is kept for a day, so you can carry on later.' : QUIT_TEXT[kind]}</p>
+            <SadGuide />
+            <p>{isSaved ? 'Your place is kept for a day, so you can carry on later.' : kind === 'boss' ? bossWords(isQuiet).quit : QUIT_TEXT[kind]}</p>
           </div>
           <button type="button" className="button is-primary" onClick={() => setIsQuitting(false)}>Keep playing</button>
           <button type="button" className="button is-quiet" onClick={quit}>Leave</button>
         </Dialog>
       )}
     </div>
+    </QuietContext>
   )
+}
+
+function SadGuide() {
+  const { Guide } = useScene()
+  return <Guide mood="sad" size={104} />
 }
 
 /** A string of bulbs, one for each step. They light up as steps are done. */

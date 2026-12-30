@@ -4,21 +4,23 @@
  * The input is [{ id, file, find, replace, rationale }]. Each change is made in a copy of the repo,
  * the tests that import the changed file are run, and the result is one of:
  *
- *   killed    a test failed, so the change was noticed
+ *   killed    a test failed, so the change was noticed. Also when a test file no longer loads, but only
+ *             if that happens again alone and the unchanged code does load
  *   timeout   the tests never finished, not even alone and with a long limit: probably an endless
  *             loop, which counts as noticed
  *   survived  all tests passed: add a test, or show that the change makes no difference
  *   invalid   "find" is missing or not unique, or the changed code does not compile
- *   error     the tests could not be run
+ *   unclear   no test failed, but the run did, twice: a crash, or a PC without memory. Says nothing
+ *             about the tests
  *
- * Tests that only ran out of time prove nothing on a busy PC. Those mutations are tried again at the
- * end, one at a time and with a longer limit, and only then judged.
+ * Tests that ran out of time or memory prove nothing on a busy PC. Those mutations are tried again at
+ * the end, one at a time, with one worker and a longer limit, and only then judged.
  *
  * Copies live in .mutants/ (ignored by git), where Node still finds the repo's node_modules. The
  * working tree is never written to, so an interrupted run cannot leave a mutation behind. Results
  * are saved after every mutation, and leftovers of dead runs are removed at the next start.
  *
- * Exits with 1 when anything survived, was invalid or could not run.
+ * Exits with 1 when anything survived, was invalid or stayed unclear.
  */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -28,11 +30,15 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import {
   applyMutation,
-  isTimeoutMessage,
   judge,
+  judgeCompile,
+  judgeLoadFailure,
   mutableFile,
   mutationFileSchema,
+  parseReport,
   summarise,
+  type CompileResult,
+  type Judgement,
   type Mutation,
   type MutationResult,
   type TestRun,
@@ -115,56 +121,35 @@ function run(
   })
 }
 
-const reportSchema = z.object({
-  numTotalTests: z.number(),
-  testResults: z.array(
-    z.object({
-      status: z.string(),
-      assertionResults: z.array(z.object({ status: z.string(), fullName: z.string(), failureMessages: z.array(z.string()).nullish() })),
-    }),
-  ),
-})
-
-function readReport(path: string): TestRun['report'] {
-  if (!existsSync(path)) return null
-  const parsed = reportSchema.safeParse(JSON.parse(readFileSync(path, 'utf8')))
-  if (!parsed.success) return null
-  const tests = parsed.data.testResults.flatMap((file) => file.assertionResults)
-  return {
-    total: parsed.data.numTotalTests,
-    failed: tests
-      .filter((test) => test.status === 'failed')
-      .map((test) => ({
-        name: test.fullName,
-        timedOut: (test.failureMessages ?? []).some(isTimeoutMessage),
-      })),
-    failedFiles: parsed.data.testResults.filter((file) => file.status === 'failed').length,
-  }
+interface Patience {
+  runMs: number
+  /** The limit for one test. Leave it out for Vitest's own. */
+  testMs?: number
+  /** One thing after the other, for a PC with little memory left. */
+  isAlone?: boolean
 }
 
-/** `testMs` is the limit for one test. Leave it out for Vitest's own. */
-async function runTests(copy: string, files: string[], timeoutMs: number, testMs?: number): Promise<TestRun> {
+async function runTests(copy: string, files: string[], { runMs, testMs, isAlone = false }: Patience): Promise<TestRun> {
   const reportPath = join(copy, 'mutation-report.json')
   rmSync(reportPath, { force: true })
-  const args = [VITEST, 'related', ...files, '--run', '--bail=1', '--maxWorkers=2', '--passWithNoTests', '--reporter=json', `--outputFile=${reportPath}`]
+  const args = [VITEST, 'related', ...files, '--run', '--bail=1', `--maxWorkers=${isAlone ? 1 : 2}`, '--passWithNoTests', '--reporter=json', `--outputFile=${reportPath}`]
   if (testMs !== undefined) args.push(`--testTimeout=${testMs}`)
-  const result = await run(args, copy, timeoutMs)
-  return { ...result, report: result.timedOut ? null : readReport(reportPath) }
+  const result = await run(args, copy, runMs)
+  return { ...result, report: result.timedOut || !existsSync(reportPath) ? null : parseReport(readFileSync(reportPath, 'utf8')) }
 }
 
-/** Null when the code compiles. Unused names are fine: removing a use is a fair mutation. */
-async function compileError(copy: string): Promise<string | null> {
+/** Unused names are fine: removing a use is a fair mutation. */
+async function compile(copy: string, isAlone = false): Promise<CompileResult> {
   const relaxed = ['--noUnusedLocals', 'false', '--noUnusedParameters', 'false', '--allowUnreachableCode', 'true']
-  const results = await Promise.all(
-    ['tsconfig.json', 'tsconfig.node.json', 'tsconfig.sw.json'].map((project) =>
-      run([TSC, '--noEmit', '-p', project, ...relaxed], copy, 120_000),
-    ),
-  )
-  const failed = results.find((result) => result.exitCode !== 0)
-  return failed ? (failed.output.trim().split('\n')[0] ?? 'tsc failed') : null
+  const check = async (project: string) => judgeCompile(await run([TSC, '--noEmit', '-p', project, ...relaxed], copy, 120_000))
+  const projects = ['tsconfig.json', 'tsconfig.node.json', 'tsconfig.sw.json']
+  const results: CompileResult[] = []
+  if (isAlone) for (const project of projects) results.push(await check(project))
+  else results.push(...(await Promise.all(projects.map(check))))
+  return results.find(({ status }) => status === 'broken') ?? results.find(({ status }) => status === 'unclear') ?? { status: 'ok' }
 }
 
-async function testMutation(copy: string, mutation: Mutation, timeoutMs: number, testMs?: number): Promise<MutationResult> {
+async function testMutation(copy: string, mutation: Mutation, patience: Patience): Promise<MutationResult> {
   const base = {
     id: mutation.id,
     file: mutation.file,
@@ -179,14 +164,24 @@ async function testMutation(copy: string, mutation: Mutation, timeoutMs: number,
   const original = readFileSync(path, 'utf8')
   const applied = applyMutation(original, mutation.find, mutation.replace)
   if (!applied.ok) return { ...base, status: 'invalid', detail: applied.reason }
+  const test = async () => judge(await runTests(copy, [file], patience))
+  let compiled: CompileResult
+  let verdict: Judgement
   try {
     writeFileSync(path, applied.code)
-    const [error, tests] = await Promise.all([compileError(copy), runTests(copy, [file], timeoutMs, testMs)])
-    if (error) return { ...base, status: 'invalid', detail: `does not compile: ${error}` }
-    return { ...base, ...judge(tests) }
+    if (patience.isAlone) {
+      compiled = await compile(copy, true)
+      verdict = await test()
+    } else {
+      ;[compiled, verdict] = await Promise.all([compile(copy), test()])
+    }
   } finally {
     writeFileSync(path, original)
   }
+  if (compiled.status === 'broken') return { ...base, status: 'invalid', detail: `does not compile: ${compiled.detail}` }
+  if (compiled.status === 'unclear') return { ...base, status: 'unclear', detail: compiled.detail }
+  if (patience.isAlone && verdict.isLoadFailure) verdict = judgeLoadFailure(verdict, await test())
+  return { ...base, status: verdict.status, detail: verdict.detail }
 }
 
 async function main(): Promise<number> {
@@ -225,9 +220,9 @@ async function main(): Promise<number> {
   let timeoutMs = MIN_TIMEOUT_MS
   if (files.length > 0) {
     const started = performance.now()
-    const [error, baseline] = await Promise.all([compileError(snapshot), runTests(snapshot, files, 300_000, PATIENT_TEST_MS)])
-    if (error) {
-      console.error(`The code does not compile before any mutation: ${error}`)
+    const [compiled, baseline] = await Promise.all([compile(snapshot), runTests(snapshot, files, { runMs: 300_000, testMs: PATIENT_TEST_MS })])
+    if (compiled.status !== 'ok') {
+      console.error(`The code does not compile before any mutation: ${compiled.detail}`)
       return 1
     }
     const verdict = judge(baseline)
@@ -253,26 +248,25 @@ async function main(): Promise<number> {
     console.log(`${result.status.toUpperCase().padEnd(8)} ${result.id}  ${result.file}\n         ${result.detail}`)
   }
   const queue = [...mutations]
-  const outOfTime: Mutation[] = []
+  const undecided: Mutation[] = []
   await Promise.all(
     Array.from({ length: workers }, async (_, index) => {
       const copy = join(RUN, `worker-${index}`)
       cpSync(snapshot, copy, { recursive: true })
       for (let mutation = queue.shift(); mutation; mutation = queue.shift()) {
-        const result = await testMutation(copy, mutation, timeoutMs)
-        if (result.status === 'timeout') outOfTime.push(mutation)
+        const result = await testMutation(copy, mutation, { runMs: timeoutMs })
+        if (result.status === 'timeout' || result.status === 'unclear') undecided.push(mutation)
         else report(result)
       }
     }),
   )
   const quietCopy = join(RUN, 'worker-0')
-  for (const mutation of outOfTime) {
-    const patience = Math.max(PATIENT_RUN_MS, timeoutMs)
-    const result = await testMutation(quietCopy, mutation, patience, PATIENT_TEST_MS)
+  for (const mutation of undecided) {
+    const result = await testMutation(quietCopy, mutation, { runMs: Math.max(PATIENT_RUN_MS, timeoutMs), testMs: PATIENT_TEST_MS, isAlone: true })
     report({ ...result, detail: `${result.detail} (second try, alone)` })
   }
   const counts = summarise(results)
-  console.log(`\n${counts.killed} killed, ${counts.timeout} timed out twice, ${counts.survived} survived, ${counts.invalid} invalid, ${counts.error} error(s). Details: ${outPath}`)
+  console.log(`\n${counts.killed} killed, ${counts.timeout} timed out twice, ${counts.survived} survived, ${counts.invalid} invalid, ${counts.unclear} unclear. Details: ${outPath}`)
   return counts.killed + counts.timeout === results.length ? 0 : 1
 }
 

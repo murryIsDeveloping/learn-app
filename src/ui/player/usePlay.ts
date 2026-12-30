@@ -60,6 +60,8 @@ export function usePlay(options: {
   /** The last shield broke. Gets the lost session while the explanation is still on screen. */
   onLoss: (session: Session) => void
   onEnd: (session: Session) => void
+  /** For these steps the sound does not rise with a combo. */
+  isQuiet?: (key: string) => boolean
 }) {
   const { kind, items, start } = options
   const store = useStore()
@@ -106,8 +108,9 @@ export function usePlay(options: {
     isSaved: state.isSaved,
     item: items.find((candidate) => candidate.key === key) ?? null,
     answer: (given: Answer) => {
+      const isCalm = key !== undefined && options.isQuiet?.(key)
       const next = make(given)
-      if (next?.result) cue(next.result.grade.correct ? 'correct' : 'wrong', Math.min(next.session.combo, 10))
+      if (next?.result) cue(next.result.grade.correct ? 'correct' : 'wrong', isCalm ? 0 : Math.min(next.session.combo, 10))
     },
     /** The phrase on screen was understood. Saying it again changes nothing. */
     noteSpoken: () => {

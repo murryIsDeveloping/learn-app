@@ -1,0 +1,32 @@
+/* Serious lessons, in any world. After the palettes, because it replaces their colours. */
+[data-tone='quiet'] {
+  --bg: light-dark(#e7eaeb, #14181a);
+  --surface: light-dark(#fbfcfc, #20272b);
+  --surface-2: light-dark(#eff2f3, #2b3438);
+  --line: light-dark(#c8d0d3, #3a464b);
+  --edge: light-dark(#667880, #8497a0);
+  --ink: light-dark(#1d282d, #eef2f3);
+  --ink-2: light-dark(#4a5a62, #b7c4ca);
+  --lamp: #3e5c69;
+  --lamp-deep: light-dark(#3e5c69, #8fb0be);
+  --on-lamp: #ffffff;
+  --lamp-text: light-dark(#34505c, #a9c8d5);
+  --glow: transparent;
+  --takeaway: light-dark(#d6e0e4, #c3d2d8);
+  --on-takeaway: #14242b;
+}
+[data-tone='quiet'], [data-tone='quiet'] [class*='mod-'] { --mod: var(--lamp-deep); --mod-ink: var(--lamp-text); }
+[data-tone='quiet'] .takeaway { background: var(--takeaway); color: var(--on-takeaway); }
+/* A plain line instead of a string of lamps. */
+[data-tone='quiet'] .bulbs { justify-content: stretch; gap: 3px; }
+[data-tone='quiet'] .bulbs::before { display: none; }
+[data-tone='quiet'] .bulbs i { flex: 1; width: auto; height: 6px; border: 0; border-radius: 3px; background: var(--edge); opacity: 0.45; box-shadow: none; animation: none; }
+[data-tone='quiet'] .bulbs i.is-lit { background: var(--lamp-deep); opacity: 1; box-shadow: none; }
+[data-tone='quiet'] .stage > .scene-view { filter: saturate(0.5); }
+[data-tone='quiet'] .guide-float { animation: none; }
+[data-tone='quiet'] .medal::before { display: none; }
+[data-tone='quiet'] .medal > span { background: #3e5c69; color: #fff; box-shadow: inset 0 0 0 4px #8fb0be; }
+[data-tone='quiet'] .boss-intro { background: var(--bg); color: var(--ink); --mod-ink: var(--lamp-text); }
+[data-tone='quiet'] .player.is-last-shield::before { display: none; }
+.check-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 16px 8px; font-weight: 700; }
+.check-banner .shields .is-up { color: var(--lamp-text); }

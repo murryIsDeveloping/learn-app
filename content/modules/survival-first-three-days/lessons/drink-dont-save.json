@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "drink-dont-save",
+  "kind": "lesson",
+  "title": "Drink, don't save",
+  "goal": "You'll be able to stretch water without anybody going thirsty.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "the-film-hero",
+      "type": "concept",
+      "title": "The film hero is doing it wrong",
+      "body": "One sip a day, and heroic eyes. Real advice is the opposite: **drink what you need today**, and look for more for tomorrow. Water helps inside you, not in the bottle. Only ration it if the authorities tell you to. (Has a doctor limited how much you drink? Ask *now* what goes for hot days.)",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Film hero",
+          "tone": "neutral",
+          "lines": [
+            "One sip in the morning",
+            "Dizzy by noon",
+            "Three full bottles left"
+          ]
+        },
+        "right": {
+          "title": "You",
+          "tone": "neutral",
+          "lines": [
+            "Drinks as needed",
+            "Thinks clearly",
+            "Finds more water"
+          ]
+        }
+      }
+    },
+    {
+      "id": "four-litres-two-people",
+      "type": "choice",
+      "prompt": "First hot day without water. Juno and her flatmate have 5 litres between them. A tanker, a truck full of drinking water, comes tomorrow. How should they use it?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Half a glass each, three times a day, so that it lasts",
+          "correct": false,
+          "feedback": "They'd have water left over and a headache each."
+        },
+        {
+          "id": "o2",
+          "text": "As much as each needs today, then look for the tanker",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Only when somebody's mouth is really dry",
+          "correct": false,
+          "feedback": "Then they are already behind."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing until evening, when the body sweats less",
+          "correct": false,
+          "feedback": "By then a hot day has taken its share."
+        }
+      ],
+      "explanation": "Being short of water makes you slow, dizzy and bad at decisions, and tomorrow needs people who can carry things. If you want to save, save sweat, not sips."
+    },
+    {
+      "id": "need-less",
+      "type": "explore",
+      "title": "Don't drink less. Need less.",
+      "body": "Your body spends water. Tap four ways to make it spend less.",
+      "hotspots": [
+        {
+          "id": "slow",
+          "label": "Slow down",
+          "icon": "🐢",
+          "detail": "Working makes you sweat. Whatever can wait, waits."
+        },
+        {
+          "id": "shade",
+          "label": "Stay cool",
+          "icon": "⛱️",
+          "detail": "In the shade and out of the sun, the body needs less for cooling."
+        },
+        {
+          "id": "salty",
+          "label": "Skip the salty snacks",
+          "icon": "🥨",
+          "detail": "They make you thirsty."
+        },
+        {
+          "id": "never",
+          "label": "Never \"stretch\" it",
+          "icon": "🌊",
+          "detail": "Sea water and urine take more water out of you than they give."
+        }
+      ]
+    },
+    {
+      "id": "stretch-the-water",
+      "type": "multi",
+      "prompt": "Water is short at Marta's until tomorrow. Which ideas help without anyone going thirsty?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Carry the boxes in the evening rather than at noon",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Leave the crisps in the cupboard",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Skip the twins' afternoon drink",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Sit in the shade in the hottest hours",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Mix a little sea water into the rest",
+          "correct": false
+        }
+      ],
+      "explanation": "Three of them make the body need less. Skipping drinks saves nothing, because the body has already spent it. And sea water costs the body more water than it gives."
+    },
+    {
+      "id": "look-at-the-colour",
+      "type": "concept",
+      "title": "The gauge is in the toilet",
+      "body": "Not sure if someone drinks enough? **Pale** wee is good. **Dark and little** means: drink more, now. For small children count wet nappies or toilet trips. Someone who is confused or can't be woken properly needs an ambulance.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Pale",
+            "icon": "🟡",
+            "detail": "Fine, carry on"
+          },
+          {
+            "label": "Dark and little",
+            "icon": "🟠",
+            "detail": "Drink more, now"
+          },
+          {
+            "label": "Confused or very drowsy",
+            "icon": "🚨",
+            "detail": "Call an ambulance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hot-afternoon",
+      "type": "scenario",
+      "prompt": "It's a hot afternoon without running water, and Lew is looking after Ravi, who is three. Keep them both well.",
+      "start": "quiet",
+      "nodes": [
+        {
+          "id": "quiet",
+          "text": "Ravi has been running around. Now he is grumpy, but wide awake. His wee at lunch was dark and very little.",
+          "choices": [
+            {
+              "text": "Offer small sips, and often",
+              "next": "saving",
+              "quality": "good",
+              "feedback": "Into the shade, small sips, often. If he turned drowsy or stopped weeing, Lew would get medical advice at once. Hard to wake: ambulance."
+            },
+            {
+              "text": "Wait until he asks for a drink",
+              "next": "tired",
+              "quality": "bad",
+              "feedback": "Small children often forget to ask. The colour has already told you."
+            }
+          ]
+        },
+        {
+          "id": "saving",
+          "text": "He drinks. \"And you, Grandpa?\" Lew hasn't had anything since breakfast. There are 4 litres.",
+          "choices": [
+            {
+              "text": "Drink too, and settle down in the shade together",
+              "next": "evening",
+              "quality": "good",
+              "feedback": "A helper with a dizzy head is half a helper."
+            },
+            {
+              "text": "\"I'm saving mine for you\"",
+              "next": "tired",
+              "quality": "bad",
+              "feedback": "Very kind. And at four o'clock Ravi is looking after him."
+            }
+          ]
+        },
+        {
+          "id": "evening",
+          "text": "Six o'clock, it's cooler, 2 litres left. The tanker stands two streets away.",
+          "choices": [
+            {
+              "text": "Go now, with containers and Ravi in the pushchair",
+              "next": "good-end",
+              "quality": "good",
+              "feedback": "Cool air, empty bottles, one job. Perfect timing."
+            },
+            {
+              "text": "Save the 2 litres and go when they are gone",
+              "next": "noon",
+              "quality": "ok",
+              "feedback": "You can do that. But tomorrow at noon the walk is much hotter."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "good-end",
+          "title": "Bottles full, both cheerful",
+          "text": "Ravi carried the smallest bottle. He is telling everybody.",
+          "success": true
+        },
+        {
+          "id": "tired",
+          "title": "A thirsty evening",
+          "text": "Nothing bad happened, but both have headaches. Drink first, then find more.",
+          "success": false
+        },
+        {
+          "id": "noon",
+          "title": "A hot walk tomorrow",
+          "text": "You both drank enough. But the tanker is a noon job now.",
+          "success": false
+        }
+      ],
+      "explanation": "Look at the signs, drink today's water today, and fetch more while it is cool. Saving water by being thirsty only moves the problem into your head."
+    },
+    {
+      "id": "myth-or-method",
+      "type": "swipe",
+      "prompt": "Water is short. Is this a good method, or a myth?",
+      "leftLabel": "Myth",
+      "rightLabel": "Good method",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "One sip an hour, to train the body",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Doing the hard work after sunset",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Dark wee means it's time to drink",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Grown-ups should go without, so that children have enough",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "A bit of sea water is fine if you mix it",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Drinking enough today and searching for more",
+          "side": "right"
+        }
+      ],
+      "explanation": "\"Going without\" sounds noble. But a child needs a grown-up who can think and carry. Nobody can train a body to need less water."
+    }
+  ],
+  "takeaway": "Drink what you need today, and use the cool hours to find more for tomorrow."
+}

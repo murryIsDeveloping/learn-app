@@ -130,6 +130,11 @@ describe('what else was heard', () => {
     expect(says(drink, '食べます')).toBe('other - tabemasu 0')
     expect(says(drink, 'からいか')).toBe('other - karai|ka (a question) 0')
   })
+  it('does not name a shorter word inside a longer one', () => {
+    const phrase: Judged = { ...drink, mixUps: [{ say: 'rai', accept: ['らい'] }, { say: 'karai', accept: ['からい'] }] }
+    expect(says(phrase, 'からい')).toBe('other - karai 0')
+    expect(says(phrase, 'からいらい')).toBe('other - karai|rai 0')
+  })
   it('names words of other phrases, but not when the phrase was understood', () => {
     expect(short(judge(station, ['コーヒーを飲みます'], [coffee]))).toBe('other --- kōhī|nomimasu 0')
     expect(short(judge(station, ['明日駅はどこですか'], [coffee]))).toBe('understood +++ 1')

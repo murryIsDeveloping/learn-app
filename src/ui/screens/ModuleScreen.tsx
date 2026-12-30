@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { catalog, type Module, type Unit } from '../../content/index.ts'
+import { isQuietLesson, isQuietUnit } from '../../content/tone.ts'
 import { buildPath, moduleProgress, nextNode, sideQuestsFrom, type PathNode, type PathUnit } from '../../engine/index.ts'
 import { Deeper } from '../components/Deeper.tsx'
 import { Dialog } from '../components/Dialog.tsx'
@@ -11,6 +12,7 @@ import { navigate, toHash } from '../lib/router.ts'
 import { BOBBIN_SIZE, placeBobbin, TRAIL_WIDTH as WIDTH } from '../lib/trail.ts'
 import { useTextScale } from '../lib/text-scale.ts'
 import { shortTitle, sourceOf } from '../lib/titles.ts'
+import { bossWords, QuietContext, useIsQuiet, useQuietPage } from '../lib/tone.tsx'
 import { useProgress } from '../lib/store.ts'
 import { hasChoice, useHere, useScene, useStage, useWorld } from '../lib/world.ts'
 import { NotFound } from './Status.tsx'
@@ -46,6 +48,7 @@ function ModulePath({ module }: { module: Module }) {
     return done.completed < done.total ? [needed] : []
   })
 
+  useQuietPage(module.tone === 'quiet')
   useEffect(() => markOpened(module.id), [module.id])
 
   // Returning learners land on the lamp they are up to.
@@ -84,8 +87,8 @@ function ModulePath({ module }: { module: Module }) {
         const state = path[index]
         return (
           state && (
+            <QuietContext key={unit.id} value={isQuietUnit(module, unit)}>
             <UnitPath
-              key={unit.id}
               module={module}
               unit={unit}
               number={index + 1}
@@ -94,6 +97,7 @@ function ModulePath({ module }: { module: Module }) {
               currentRef={current}
               onOpen={setOpenId}
             />
+            </QuietContext>
           )
         )
       })}
@@ -134,6 +138,9 @@ function UnitPath({
 }) {
   const { Guide, hasStarsInTitle, leans, LessonMark, PathLine, Rival, UnitSign, words } = useScene()
   const stage = useStage()
+  const isQuiet = useIsQuiet()
+  const boss = bossWords(isQuiet)
+  const previous = module.units[number - 2]
   const signOf = (entry: Unit | undefined) => entry && { ...entry, moduleId: module.id, unitId: entry.id }
   let y = TOP
   const points = state.nodes.map((node, index) => {
@@ -150,7 +157,7 @@ function UnitPath({
     <section className={`unit ${state.isUnlocked ? '' : 'is-locked'} ${state.isBeaten ? 'is-beaten' : ''}`} aria-labelledby={`unit-${unit.id}`}>
       <div className="unit-sign">
         {UnitSign ? (
-          <UnitSign unit={{ ...unit, moduleId: module.id, unitId: unit.id }} previous={signOf(module.units[number - 2])} next={signOf(module.units[number])} isLocked={!state.isUnlocked} />
+          <UnitSign unit={{ ...unit, moduleId: module.id, unitId: unit.id }} previous={signOf(previous)} next={signOf(module.units[number])} isLocked={!state.isUnlocked} />
         ) : (
           <span className="unit-icon" aria-hidden="true">{unit.icon}</span>
         )}
@@ -158,7 +165,7 @@ function UnitPath({
           <h2 id={`unit-${unit.id}`}>{unit.title}</h2>
           <p><RichText text={unit.description} /></p>
           {state.isBeaten && words.unitDone && <p className="unit-done"><Icon name="check" size={18} />{words.unitDone}</p>}
-          {!state.isUnlocked && <p className="unit-lock"><Icon name="lock" size={16} />Beat the boss above to open this</p>}
+          {!state.isUnlocked && <p className="unit-lock"><Icon name="lock" size={16} />{bossWords(previous !== undefined && isQuietUnit(module, previous)).first}</p>}
         </div>
       </div>
       <div className={`trail ${isList ? 'is-list' : ''}`} style={isList ? undefined : { height, width: WIDTH }}>
@@ -191,14 +198,14 @@ function UnitPath({
               >
                 <button
                   type="button"
-                  aria-label={`${node.kind === 'boss' ? 'Boss: ' : ''}${shortTitle(summary.title)}, ${status}`}
+                  aria-label={`${node.kind === 'boss' ? `${boss.name}: ` : ''}${shortTitle(summary.title)}, ${status}`}
                   aria-current={isCurrent ? 'step' : undefined}
                   onClick={() => onOpen(node.lessonId)}
                 >
-                  {node.kind === 'boss' ? (
+                  {node.kind === 'boss' && !isQuiet ? (
                     <Rival mood={node.status === 'completed' ? 'beaten' : 'smug'} size={104} />
                   ) : (
-                    <LessonMark status={node.status} stars={node.stars} size={58} data={stage} />
+                    <LessonMark status={node.status} stars={node.stars} size={node.kind === 'boss' ? 84 : 58} data={stage} />
                   )}
                   {node.status === 'locked' && <span className="node-lock"><Icon name="lock" size={14} /></span>}
                 </button>
@@ -215,7 +222,7 @@ function UnitPath({
                     ))}
                   </ul>
                 )}
-                {isCurrent && <span className="node-bobbin" style={isList ? undefined : placeBobbin(point.x, node.kind === 'boss')}><Guide size={BOBBIN_SIZE} mood={node.kind === 'boss' ? 'brave' : 'idle'} /></span>}
+                {isCurrent && <span className="node-bobbin" style={isList ? undefined : placeBobbin(point.x, node.kind === 'boss')}><Guide size={BOBBIN_SIZE} mood={node.kind === 'boss' && !isQuiet ? 'brave' : 'idle'} /></span>}
               </li>
             )
           })}
@@ -227,13 +234,14 @@ function UnitPath({
 
 function NodeSheet({ module, node, onClose }: { module: Module; node: PathNode; onClose: () => void }) {
   const { words } = useScene()
+  const boss = bossWords(isQuietLesson(module, node.lessonId))
   const summary = catalog.getSummary(module.id, node.lessonId)
   if (!summary) return null
   const isLocked = node.status === 'locked'
   return (
     <Dialog title={shortTitle(summary.title)} onClose={onClose}>
       <p className="node-sheet-meta">
-        {node.kind === 'boss' ? 'Boss' : 'Lesson'}, {summary.minutes} min
+        {node.kind === 'boss' ? boss.name : 'Lesson'}, {summary.minutes} min
         {node.status === 'completed' && <Stars count={node.stars} size={20} />}
       </p>
       <p><RichText text={summary.goal} /></p>
@@ -246,7 +254,7 @@ function NodeSheet({ module, node, onClose }: { module: Module; node: PathNode; 
           onClick={() => navigate({ screen: 'lesson', moduleId: module.id, lessonId: node.lessonId })}
         >
           <Icon name="play" size={20} />
-          {node.kind === 'boss' ? 'Face the boss' : node.status === 'completed' ? 'Play again' : 'Play'}
+          {node.kind === 'boss' ? boss.open : node.status === 'completed' ? 'Play again' : 'Play'}
         </button>
       )}
       <Deeper moduleId={module.id} lessonId={node.lessonId} />

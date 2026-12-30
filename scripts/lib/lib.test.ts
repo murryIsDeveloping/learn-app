@@ -6,7 +6,7 @@ import { formatFindings } from '../validate-content.ts'
 import { normaliseBase } from './base-path.ts'
 import { buildPolicy, inlineScriptHashes } from './csp-plugin.ts'
 import { buildIndex, renderIndex, renderLessons } from './content-plugin.ts'
-import { applyMutation, isTimeoutMessage, judge, mutableFile, mutationFileSchema, summarise, type TestRun } from './mutation.ts'
+import { applyMutation, isStarved, isTimeoutMessage, judge, judgeCompile, judgeLoadFailure, mutableFile, mutationFileSchema, parseReport, summarise, type TestRun } from './mutation.ts'
 import { readContent, readWorlds } from './read-content.ts'
 
 it('normalises the base path', () => {
@@ -138,30 +138,85 @@ describe('mutations', () => {
     expect(mutationFileSchema.safeParse([]).success).toBe(false)
   })
   describe('are judged from the test run', () => {
-    const report = (changes: Partial<NonNullable<TestRun['report']>>) => ({ total: 5, failed: [], failedFiles: 0, ...changes })
-    const run = (changes: Partial<TestRun>): TestRun => ({ exitCode: 0, timedOut: false, output: '', report: report({}), ...changes })
-    const wrong = { name: 'adds', timedOut: false }
-    const slow = { name: 'spawns', timedOut: true }
+    const report = (changes: Partial<NonNullable<TestRun['report']>>) => ({ total: 5, failed: [], notLoaded: [], ...changes })
+    const run = (changes: Partial<TestRun>): TestRun => ({ exitCode: 1, timedOut: false, output: '', report: report({}), ...changes })
+    const wrong = { name: 'adds', message: 'AssertionError: expected 1 to be 2' }
+    const thrown = { name: 'reads', message: 'TypeError: x is not a function' }
+    const slow = { name: 'spawns', message: 'Error: Test timed out in 5000ms.' }
+    const starved = { name: 'big', message: 'RangeError: Array buffer allocation failed' }
+    const noLoad = { message: 'Error: bad table\n    at a.ts:1' }
     it('survived when nothing failed', () => {
-      expect(judge(run({})).status).toBe('survived')
-      expect(judge(run({ report: report({ total: 0 }) }))).toEqual({ status: 'survived', detail: 'no test imports this file' })
+      expect(judge(run({ exitCode: 0 })).status).toBe('survived')
+      expect(judge(run({ exitCode: 0, report: report({ total: 0 }) }))).toEqual({ status: 'survived', detail: 'no test imports this file' })
     })
-    it('killed by a failure that is not about time', () => {
-      expect(judge(run({ exitCode: 1, report: report({ failed: [wrong], failedFiles: 1 }) }))).toEqual({ status: 'killed', detail: 'adds' })
-      expect(judge(run({ exitCode: 1, report: report({ failed: [slow, wrong], failedFiles: 2 }) }))).toEqual({ status: 'killed', detail: 'adds' })
-      expect(judge(run({ exitCode: 1, report: report({ total: 0, failedFiles: 1 }) })).status).toBe('killed')
-      expect(judge(run({ exitCode: 1 })).status).toBe('killed')
+    it('killed only by a test that failed', () => {
+      expect(judge(run({ report: report({ failed: [wrong] }) }))).toEqual({ status: 'killed', detail: 'adds' })
+      expect(judge(run({ report: report({ failed: [thrown] }) }))).toEqual({ status: 'killed', detail: 'reads' })
+      expect(judge(run({ report: report({ failed: [slow, starved, wrong], notLoaded: [noLoad] }) }))).toEqual({ status: 'killed', detail: 'adds' })
     })
     it('timeout, never killed, when only the clock ran out', () => {
-      expect(judge(run({ exitCode: 1, report: report({ failed: [slow], failedFiles: 1 }) }))).toEqual({ status: 'timeout', detail: 'only failed by running out of time: spawns' })
+      expect(judge(run({ report: report({ failed: [slow] }) }))).toEqual({ status: 'timeout', detail: 'only failed by running out of time: spawns' })
+      expect(judge(run({ report: report({ notLoaded: [{ message: 'Error: Hook timed out in 10000ms.' }] }) })).status).toBe('timeout')
       expect(judge(run({ exitCode: null, timedOut: true, report: null })).status).toBe('timeout')
     })
-    it('killed when another file failed to load beside a slow test', () => {
-      expect(judge(run({ exitCode: 1, report: report({ failed: [slow], failedFiles: 2 }) })).status).toBe('killed')
+    it('unclear when the run failed and no test did', () => {
+      expect(judge(run({ report: null, output: 'boom' }))).toEqual({ status: 'unclear', detail: 'the tests could not run: boom' })
+      expect(judge(run({ output: 'Worker exited' }))).toEqual({ status: 'unclear', detail: 'no test failed, but the test run did: Worker exited' })
+      // A worker that crashed before it found a test. It used to be "no test imports this file".
+      expect(judge(run({ report: report({ total: 0 }) })).status).toBe('unclear')
+      expect(judge(run({ report: report({ failed: [starved, slow] }) }))).toEqual({ status: 'unclear', detail: 'the PC could not run the tests: RangeError: Array buffer allocation failed' })
     })
-    it('error when the tests could not run', () => {
-      expect(judge(run({ exitCode: 1, report: null, output: 'boom' }))).toEqual({ status: 'error', detail: 'the tests could not run: boom' })
+    it('unclear when a test file did not load, and then the unchanged code decides', () => {
+      const mutated = judge(run({ report: report({ failed: [slow], notLoaded: [noLoad] }) }))
+      expect(mutated).toEqual({ status: 'unclear', detail: 'a test file failed to load: Error: bad table', isLoadFailure: true })
+      expect(judgeLoadFailure(mutated, judge(run({ exitCode: 0 })))).toEqual({ status: 'killed', detail: 'a test file failed to load: Error: bad table (it loads with the unchanged code)' })
+      for (const unchanged of [run({ report: report({ notLoaded: [noLoad] }) }), run({ report: null }), run({ timedOut: true })]) {
+        expect(judgeLoadFailure(mutated, judge(unchanged)).status).toBe('unclear')
+      }
     })
+    it('treats code that the configuration loads the same way', () => {
+      const mutated = judge(run({ report: null, output: 'failed to load config\n\u001b[31m⎯⎯⎯ Startup Error ⎯⎯⎯⎯\u001b[39m\nError: bad table\n    at vite.config.ts:1' }))
+      expect(mutated).toEqual({ status: 'unclear', detail: 'the tests did not start: Error: bad table', isLoadFailure: true })
+      expect(judgeLoadFailure(mutated, judge(run({ exitCode: 0 }))).status).toBe('killed')
+      expect(judge(run({ report: null, output: 'Startup Error\nError: spawn ENOMEM' })).isLoadFailure).toBeUndefined()
+    })
+    it('unclear for good when a file did not load for lack of memory, or its worker died', () => {
+      const verdict = judge(run({ report: report({ notLoaded: [{ message: 'Error: spawn ENOMEM' }, noLoad] }) }))
+      expect(verdict.status).toBe('unclear')
+      expect(verdict.isLoadFailure).toBeUndefined()
+      // This is what a worker that died looks like.
+      expect(judge(run({ report: report({ notLoaded: [{ message: '' }] }) }))).toEqual({ status: 'unclear', detail: 'a test file stopped without an error, as in a crash' })
+    })
+  })
+  it('read which tests failed and which files did not load', () => {
+    const failed = (fullName: string) => ({ status: 'failed', fullName, failureMessages: ['Error: x'] })
+    const passed = { status: 'passed', fullName: 'fine', failureMessages: [] }
+    const text = JSON.stringify({
+      numTotalTests: 4,
+      testResults: [
+        { status: 'failed', message: '', assertionResults: [failed('a'), failed('b'), passed] },
+        { status: 'failed', message: 'Error: bad table', assertionResults: [] },
+        { status: 'passed', message: '', assertionResults: [passed] },
+      ],
+    })
+    expect(parseReport(text)).toEqual({ total: 4, failed: [{ name: 'a', message: 'Error: x' }, { name: 'b', message: 'Error: x' }], notLoaded: [{ message: 'Error: bad table' }] })
+    // Cut off by a crash.
+    expect(parseReport(text.slice(0, 50))).toBeNull()
+    expect(parseReport('{}')).toBeNull()
+  })
+  it('are invalid only when the compiler says so', () => {
+    const run = { exitCode: 2, timedOut: false, output: '' }
+    expect(judgeCompile({ ...run, exitCode: 0 })).toEqual({ status: 'ok' })
+    expect(judgeCompile({ ...run, output: "\nsrc/a.ts(1,2): error TS2322: Type 'x'.\n" })).toEqual({ status: 'broken', detail: "src/a.ts(1,2): error TS2322: Type 'x'." })
+    expect(judgeCompile({ ...run, exitCode: 134, output: 'FATAL ERROR: JavaScript heap out of memory' }).status).toBe('unclear')
+    expect(judgeCompile({ ...run, exitCode: null, timedOut: true }).status).toBe('unclear')
+  })
+  it('recognise a PC that cannot run the tests, but not a test about one', () => {
+    for (const message of ['FATAL ERROR: JavaScript heap out of memory', 'Error: spawn ENOMEM', 'Error: Worker exited unexpectedly', 'Error: [vitest-pool]: Failed to start forks worker for test files C:/a.test.ts.', 'Worker terminated due to reaching memory limit: JS heap out of memory']) {
+      expect(isStarved(message)).toBe(true)
+    }
+    expect(isStarved("AssertionError: expected 'out of memory' to be 'ok'")).toBe(false)
+    expect(isStarved('Error: bad table')).toBe(false)
   })
   it('recognise a Vitest timeout by its message', () => {
     expect(isTimeoutMessage('Error: Test timed out in 5000ms.\nIf this is a long-running test...')).toBe(true)
@@ -170,6 +225,6 @@ describe('mutations', () => {
   })
   it('are counted', () => {
     const result = { id: 'a', file: 'f', detail: '' }
-    expect(summarise([{ ...result, status: 'killed' }, { ...result, status: 'killed' }, { ...result, status: 'survived' }])).toEqual({ killed: 2, timeout: 0, survived: 1, invalid: 0, error: 0 })
+    expect(summarise([{ ...result, status: 'killed' }, { ...result, status: 'killed' }, { ...result, status: 'survived' }])).toEqual({ killed: 2, timeout: 0, survived: 1, invalid: 0, unclear: 0 })
   })
 })

@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "id": "two-heads-one-plan",
+  "kind": "lesson",
+  "title": "Two heads, one plan",
+  "goal": "You'll be able to make a plan that works even when nobody is at home together.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "nobody-is-home",
+      "type": "concept",
+      "title": "It will be a Tuesday",
+      "body": "In films everyone is at home when it starts. In real life one is at work, one is at childcare and one is on the bus. A plan that only **one person** knows is no plan. It has to be in **every head, and on paper**."
+    },
+    {
+      "id": "one-page",
+      "type": "explore",
+      "title": "Everything on one page",
+      "body": "Tap the five lines that belong on it.",
+      "hotspots": [
+        {
+          "id": "near",
+          "label": "Meeting place nearby",
+          "icon": "🏠",
+          "detail": "For a fire at home: the big tree. Doors shut behind you, take nothing, **call from there, count**. Nobody goes back in."
+        },
+        {
+          "id": "far",
+          "label": "Meeting place further off",
+          "icon": "🗺️",
+          "detail": "If you can't get into your street. A library, or a friend's house."
+        },
+        {
+          "id": "contact",
+          "label": "One contact far away",
+          "icon": "☎️",
+          "detail": "Someone in another town. Everybody tells *them* where they are."
+        },
+        {
+          "id": "who",
+          "label": "Who fetches whom",
+          "icon": "🧒",
+          "detail": "Who collects the child, who takes the animal, and who does it if they can't."
+        },
+        {
+          "id": "numbers",
+          "label": "Numbers",
+          "icon": "🔢",
+          "detail": "Emergency number, poisons line, doctor, vet. On paper."
+        }
+      ],
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "OUR PLAN",
+          "Near:     the big tree",
+          "Far:      town library",
+          "Contact:  Uncle, other town",
+          "Child:    Dad, or neighbour",
+          "Trigger:  flood warning = go"
+        ],
+        "caption": "An example. Yours looks different"
+      }
+    },
+    {
+      "id": "what-solves-it",
+      "type": "match",
+      "prompt": "Four things go wrong on the same day. Which line of the plan helps?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Your own street is closed",
+          "right": "Meeting place further off"
+        },
+        {
+          "id": "p2",
+          "left": "The kitchen is on fire",
+          "right": "Meeting place nearby"
+        },
+        {
+          "id": "p3",
+          "left": "You two can't reach each other",
+          "right": "One contact far away"
+        },
+        {
+          "id": "p4",
+          "left": "The one who fetches the child is stuck",
+          "right": "Who does it instead"
+        }
+      ],
+      "explanation": "The contact far away sounds like a detour. But someone outside the trouble has power, time and a working phone, and can tell each of you where the other one is."
+    },
+    {
+      "id": "text-dont-call",
+      "type": "concept",
+      "title": "Text, don't call",
+      "body": "After a disaster phone lines are often jammed. **A short text often gets through** where a call fails, and it leaves the lines free. (Someone in danger? *Then* call the emergency number.) Three facts: where I am, how I am, what I'm doing next.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Where I am",
+            "icon": "📍"
+          },
+          {
+            "id": "n2",
+            "label": "How I am",
+            "icon": "🙂"
+          },
+          {
+            "id": "n3",
+            "label": "What is next",
+            "icon": "➡️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "best-message",
+      "type": "choice",
+      "prompt": "The power is out in the whole town, and calls don't get through. Faisal has collected his daughter Noor and is going to his brother's. Which text is the most useful one for her mother?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"Call me as soon as you can, it's urgent!!!\"",
+          "correct": false,
+          "feedback": "Now she's scared, she can't call, and she knows nothing."
+        },
+        {
+          "id": "o2",
+          "text": "\"All OK here. Don't worry about us! Love you\"",
+          "correct": false,
+          "feedback": "Lovely. But where is \"here\"?"
+        },
+        {
+          "id": "o3",
+          "text": "\"Noor with me, both fine. Walking to my brother's, there by 5\"",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "\"Where are you? Are you OK? What's going on?\"",
+          "correct": false,
+          "feedback": "Three questions and no answer to hers."
+        }
+      ],
+      "explanation": "Who, how, where to, when. She can stop looking for him, and knows where to go. If you like, put your love at the end: it's short."
+    },
+    {
+      "id": "the-pick-up-list",
+      "type": "concept",
+      "title": "The list at the childcare centre",
+      "body": "Childcare centres and schools have their own plan for emergencies, and they usually hand a child only to **people on the list**. Ask two things: \"Where do you go with the children?\" and \"Who is on our list?\""
+    },
+    {
+      "id": "who-is-on-the-list",
+      "type": "choice",
+      "prompt": "The road is closed, and neither parent can get to the childcare centre before seven. Their neighbour could be there in ten minutes. What should have been done last month?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Give the neighbour a spare key to the flat",
+          "correct": false,
+          "feedback": "Handy, but it doesn't open any childcare doors."
+        },
+        {
+          "id": "o2",
+          "text": "Give the neighbour the centre's address and opening hours",
+          "correct": false,
+          "feedback": "She'd arrive in time, and they still couldn't hand over the child."
+        },
+        {
+          "id": "o3",
+          "text": "Put the neighbour's name on the centre's pick-up list",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Tell the centre that they'd never be late",
+          "correct": false,
+          "feedback": "Roads don't know about that."
+        }
+      ],
+      "explanation": "The staff look after the children until somebody comes. But they can't just hand a child to a friendly stranger, and that's a good thing. One name on a list is a five-minute job."
+    },
+    {
+      "id": "kitchen-fire",
+      "type": "order",
+      "prompt": "Smoke in the kitchen while everyone is in the living room. Theo's flat-share has a plan. Put it in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Everyone out, doors shut behind you, take nothing along"
+        },
+        {
+          "id": "i2",
+          "text": "Meet at the tree and call the fire service"
+        },
+        {
+          "id": "i3",
+          "text": "Count: is anyone missing?"
+        },
+        {
+          "id": "i4",
+          "text": "Tell the fire service who is missing, and where"
+        }
+      ],
+      "explanation": "Without the tree there is no counting, and without counting somebody runs back in to look for a person who is standing round the corner. The call is made as soon as you are safe. Don't assume somebody else has done it."
+    }
+  ],
+  "takeaway": "Ask one person at home tonight: where do we meet if we can't get into our street?"
+}

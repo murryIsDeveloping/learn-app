@@ -69,6 +69,8 @@ export interface FinishProps {
   isFirst: boolean
   /** When other news needs the room. */
   isSmall: boolean
+  /** After a serious lesson: no cheering and no rival. */
+  isQuiet?: boolean
   data: StageData
 }
 
@@ -91,6 +93,8 @@ export interface Scene {
   /** The phone's status bar, the same as --bg. */
   bar: Record<'light' | 'dark', string>
   Guide: ComponentType<{ mood?: GuideMood; size?: number }>
+  /** For serious lessons. Without one it is the guide in a calm mood. */
+  QuietGuide?: ComponentType<{ mood?: GuideMood; size?: number }>
   Rival: ComponentType<{ mood?: RivalMood; size?: number }>
   /** One lesson on the path. */
   LessonMark: ComponentType<{ status: NodeStatus; stars: number; size: number; data: StageData }>

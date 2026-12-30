@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "id": "true-or-forwarded",
+  "kind": "lesson",
+  "title": "True, or just forwarded?",
+  "goal": "You'll be able to check an alarming message in a minute before you believe it or share it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-questions",
+      "type": "concept",
+      "title": "Three questions for every message",
+      "body": "**Who** says so, by name? **When** was that? **Where** does it say so officially? Your official warning app, the city, the power company, the radio. A message without a who, a when and a where stays with you.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Who?",
+            "icon": "🙋",
+            "detail": "A name or an office, not \"a friend of a friend\""
+          },
+          {
+            "label": "When?",
+            "icon": "🕐",
+            "detail": "A date and a time"
+          },
+          {
+            "label": "Where?",
+            "icon": "🏛️",
+            "detail": "Can I find it at the source?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street-chat",
+      "type": "spot",
+      "prompt": "Water has been brown since this morning. Which message in the street's group can you check, with a who, a when and a where?",
+      "language": "text",
+      "code": [
+        "A  My cousin says: poison!!!",
+        "B  Share NOW, before they delete it",
+        "C  Water company, 09:40, on its site",
+        "D  Everyone knows it's the factory",
+        "E  Expert, 09:55: don't wash!!!"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "\"Expert\" sounds like a who, but an expert without a name could be anyone. \"Before they delete it\" is the Kerfuffle's favourite trick: it wants you to skip the checking. Until you have checked, don't drink the brown water."
+    },
+    {
+      "id": "share-or-stop",
+      "type": "swipe",
+      "prompt": "A flood warning is out, and messages keep coming. Do you pass this on to your neighbours?",
+      "leftLabel": "Not like this",
+      "rightLabel": "Pass it on",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A link to the city's page, today at 14:10: \"River road closed\"",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "\"The dam has BROKEN!!!\", voice message, no name",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A photo of a flood, no place and no date",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "\"I'm standing at the bridge, 15:00. It's closed.\" From a neighbour you know",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "\"Hospital only takes payment in cash\", from a friend of a friend",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "The alert from your official warning app",
+          "side": "right"
+        }
+      ],
+      "explanation": "Your neighbour isn't an office. But she has a name, a time, and she's standing there: that's a good source for a bridge. Old flood photos turn up in every new flood."
+    },
+    {
+      "id": "no-time-to-check",
+      "type": "concept",
+      "title": "What if it is true?",
+      "body": "Good question. If a message says \"run\", you don't need to believe it *or* ignore it. **Look around and check the source**: a minute. See, hear or smell the danger yourself, or it's an official warning? Go at once, check later. A rumour can also make itself true: if all rush to buy, the shelves are empty.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Alarming message",
+            "icon": "📨"
+          },
+          {
+            "id": "n2",
+            "label": "Look and check",
+            "icon": "🔎"
+          },
+          {
+            "id": "n3",
+            "label": "Then act or share",
+            "icon": "✅"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dam-has-broken",
+      "type": "choice",
+      "prompt": "\"THE DAM HAS BROKEN! LEAVE EVERYTHING AND RUN!\" It's from a neighbour, who got it from someone else. Marta's official app says nothing, and outside it's dry. What is the best next step?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Forward it, because every second counts if it's true",
+          "correct": false,
+          "feedback": "Then the whole street runs, some of them on to the wrong road."
+        },
+        {
+          "id": "o2",
+          "text": "Ignore it, since the app would have said something",
+          "correct": false,
+          "feedback": "Apps can be late. A minute of checking costs little."
+        },
+        {
+          "id": "o3",
+          "text": "Look for the news at the city or on the radio, shoes on",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Reply that he should stop spreading panic",
+          "correct": false,
+          "feedback": "Now you two are arguing. And you still know nothing."
+        }
+      ],
+      "explanation": "Shoes on *and* check: that's getting ready without spreading it. If the source confirms it, you leave at once. If not, you write one sentence to the group: \"City says at 16:20: dam is fine.\""
+    },
+    {
+      "id": "petrol-queue",
+      "type": "choice",
+      "prompt": "\"NO PETROL FROM TOMORROW!\" is going round. Lew's car is half full, and he needs a quarter for the week. The petrol station says: deliveries as usual. What helps him and the street most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Fill up now, and two cans as well, to be safe",
+          "correct": false,
+          "feedback": "If all do that, the pumps are empty by tonight. And he has petrol in the house."
+        },
+        {
+          "id": "o2",
+          "text": "Drive as usual and fill up at his normal time",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Post a photo of the queue as a warning",
+          "correct": false,
+          "feedback": "The photo makes the queue longer."
+        },
+        {
+          "id": "o4",
+          "text": "Buy less than he needs, so others get more",
+          "correct": false,
+          "feedback": "Kind, but then he's stuck on Friday, and nobody has gained anything."
+        }
+      ],
+      "explanation": "A rumour can make itself true: everyone fills up because everyone fills up. Buying a little earlier and in small amounts, on calm days, is what gives you a half-full tank."
+    },
+    {
+      "id": "the-reply",
+      "type": "blank",
+      "prompt": "Juno checked a rumour and wants to write a calm answer that others can check too.",
+      "template": "\"{{1}} says, today at {{2}}: the water is safe to drink again.\"",
+      "answers": [
+        "The water company",
+        "11:15"
+      ],
+      "distractors": [
+        "Everyone",
+        "some point"
+      ],
+      "code": false,
+      "explanation": "Who, and when. With these two, anyone can look it up. \"Everyone\" is nobody, and \"some point\" is no time. One sentence like that calms a group more than ten thumbs."
+    }
+  ],
+  "takeaway": "Before you share something alarming, look for a who, a when and a where."
+}

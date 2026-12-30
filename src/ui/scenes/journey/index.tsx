@@ -45,7 +45,7 @@ export const journey: Scene = {
     return <JourneyStage use="home" level={data.level} isResting={isWaiting} mood={isWaiting ? undefined : HOME_MOODS[next]} />
   },
   CardPicture: ({ data }) => <JourneyStage use="card" level={data.level} isResting={isResting(data.daysAway)} />,
-  FinishPicture: ({ kind, isSmall, data }) => <JourneyStage use={isSmall ? 'home' : 'finish'} mood="cheer" level={data.level} isStation={kind === 'boss'} />,
+  FinishPicture: ({ kind, isSmall, isQuiet, data }) => <JourneyStage use={isSmall ? 'home' : 'finish'} mood={isQuiet ? 'idle' : 'cheer'} level={data.level} isStation={kind === 'boss' && !isQuiet} />,
   FinishNews: ({ kind, isFirst, data }) => {
     if (kind !== 'boss' || !isFirst) return null
     const stations = stationOrder(data.units)

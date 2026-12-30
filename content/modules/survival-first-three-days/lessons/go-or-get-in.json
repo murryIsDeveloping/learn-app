@@ -1,0 +1,1186 @@
+{
+  "schemaVersion": 1,
+  "id": "go-or-get-in",
+  "kind": "lesson",
+  "title": "Go, or get in?",
+  "goal": "You'll be able to decide whether to leave early or take shelter at home.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "two-answers",
+      "type": "concept",
+      "title": "Two right answers",
+      "body": "**Water and fire** come to your house: **go early**. **Storm winds, smoke and chemicals in the air** are worst outside: **get in**. But leave a caravan, a mobile home or a low coast *before* the storm. If officials say something else, do that.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Go early",
+          "tone": "neutral",
+          "lines": [
+            "Flood",
+            "Sea water",
+            "Wildfire",
+            "Storm, if you live in a caravan"
+          ]
+        },
+        "right": {
+          "title": "Get in",
+          "tone": "neutral",
+          "lines": [
+            "Storm: inner room, no windows",
+            "Smoke: windows shut",
+            "Chemicals: windows and vents shut"
+          ]
+        }
+      }
+    },
+    {
+      "id": "go-or-in",
+      "type": "swipe",
+      "prompt": "This is announced for your area. What is the better plan?",
+      "leftLabel": "Get in, stay in",
+      "rightLabel": "Go early",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "The river will rise above its banks",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Winds of 120 km/h, and your house is solid brick on a hill",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Winds of 120 km/h, and you live in a caravan",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "The sea may flood the streets by the beach",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Thick smoke from a fire far away",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A wildfire is moving towards your valley",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "A chemical cloud after an accident on the motorway",
+          "side": "left"
+        }
+      ],
+      "explanation": "Smoke from far away: windows shut. The *fire* itself coming: leave. And if it gets too hot behind shut windows, or the smoke troubles someone with asthma, go somewhere with cool, clean air. For most people, heat is the quicker danger."
+    },
+    {
+      "id": "choose-your-trigger",
+      "type": "concept",
+      "title": "Decide while it is boring",
+      "body": "When a warning comes, it's easy to lose the best hour looking for a second opinion. So choose your **trigger** on a calm day: \"**If** the river warning turns orange, **then** we go.\" No debate then, just shoes. Small children, animals, someone who walks badly? Choose an earlier one.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Calm day: choose",
+            "icon": "📝"
+          },
+          {
+            "id": "n2",
+            "label": "Trigger happens",
+            "icon": "🟠"
+          },
+          {
+            "id": "n3",
+            "label": "Go",
+            "icon": "👟"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "hatties-trigger",
+      "type": "choice",
+      "prompt": "Hattie's house has one floor and is close to the river. It takes her half an hour to get into the car with her wheelchair and her dog. Which trigger suits her?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "When the neighbours start packing",
+          "correct": false,
+          "feedback": "They may have an upstairs, or no plan at all."
+        },
+        {
+          "id": "o2",
+          "text": "At the first official flood warning for her river",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "When water comes over the road, so it's certain",
+          "correct": false,
+          "feedback": "Then the road is gone, and with it her way out."
+        },
+        {
+          "id": "o4",
+          "text": "When the emergency services ring at her door",
+          "correct": false,
+          "feedback": "They may be busy elsewhere, or be unable to get through."
+        }
+      ],
+      "explanation": "The trigger has to come early enough to leave time for *her* half hour, on a road that is still dry. If the river then behaves itself, she has had a trip to her sister's."
+    },
+    {
+      "id": "never-through-water",
+      "type": "concept",
+      "title": "The road is part of the flood",
+      "body": "Fifteen centimetres of fast water can knock you over, thirty can carry a car away. Is the road still there? **Never walk or drive through flood water.** Turn around. (Already floating? Don't phone first: belts off, windows open, big children out first, small ones held tight. Hold on to the car, or get on its roof.)"
+    },
+    {
+      "id": "river-evening",
+      "type": "simulate",
+      "prompt": "Get Marta, her father and the twins out of the house safely.",
+      "intro": "One-storey house, river nearby. The first flood warning came at 16:00, and heavy rain is due at 20:00.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "When do they leave?",
+          "options": [
+            {
+              "id": "trigger",
+              "label": "At the first warning, 16:00"
+            },
+            {
+              "id": "wait",
+              "label": "At 21:00, when it's certain"
+            },
+            {
+              "id": "late",
+              "label": "When water is at the door"
+            }
+          ]
+        },
+        {
+          "id": "road",
+          "label": "Which way?",
+          "options": [
+            {
+              "id": "low",
+              "label": "The short road along the river"
+            },
+            {
+              "id": "high",
+              "label": "The longer road over the hill"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "trigger",
+            "road": "low"
+          },
+          "output": "Dry so far. Then a barrier:\nthe river road is closed. They lose\nan hour turning back.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A one-storey house and a car beside it. An arrow points along the river. The river on the right is still in its bed and the road is dry.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  68
+                ],
+                "size": [
+                  100,
+                  11
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  22,
+                  30
+                ],
+                "size": [
+                  24,
+                  12
+                ],
+                "foot": 1.8,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  38,
+                  26
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "w1",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  1.2,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  93,
+                  64
+                ],
+                "size": [
+                  14,
+                  5
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  64,
+                  54
+                ],
+                "size": [
+                  20,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  64,
+                  48
+                ],
+                "size": [
+                  11,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "wh1",
+                "shape": "mass",
+                "at": [
+                  58,
+                  63
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "wh2",
+                "shape": "mass",
+                "at": [
+                  70,
+                  63
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  76,
+                  57
+                ],
+                "angle": 90,
+                "length": 24,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "trigger",
+            "road": "high"
+          },
+          "output": "Twenty minutes longer, dry all\nthe way. Pancakes at her aunt's.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A one-storey house and a car beside it. An arrow points up a green hill. The river on the right is still in its bed and the road is dry.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  68
+                ],
+                "size": [
+                  100,
+                  11
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  22,
+                  30
+                ],
+                "size": [
+                  24,
+                  12
+                ],
+                "foot": 1.8,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  38,
+                  26
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "w1",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  1.2,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  93,
+                  64
+                ],
+                "size": [
+                  14,
+                  5
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  64,
+                  54
+                ],
+                "size": [
+                  20,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  64,
+                  48
+                ],
+                "size": [
+                  11,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "wh1",
+                "shape": "mass",
+                "at": [
+                  58,
+                  63
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "wh2",
+                "shape": "mass",
+                "at": [
+                  70,
+                  63
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  72,
+                  70
+                ],
+                "angle": 62,
+                "length": 24,
+                "width": [
+                  10,
+                  14
+                ],
+                "look": "green"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  74,
+                  49
+                ],
+                "angle": 50,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "when": "wait",
+            "road": "low"
+          },
+          "output": "Dark, rain, and water across the\nroad. They have to turn round.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A one-storey house and a car beside it. An arrow points along the river. Water covers the road in front of the car.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  68
+                ],
+                "size": [
+                  100,
+                  11
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  22,
+                  30
+                ],
+                "size": [
+                  24,
+                  12
+                ],
+                "foot": 1.8,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  38,
+                  26
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "w1",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  1.2,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "flood",
+                "shape": "box",
+                "at": [
+                  72,
+                  63
+                ],
+                "size": [
+                  56,
+                  5
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  52,
+                  50
+                ],
+                "size": [
+                  20,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  52,
+                  44
+                ],
+                "size": [
+                  11,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "wh1",
+                "shape": "mass",
+                "at": [
+                  46,
+                  59
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "wh2",
+                "shape": "mass",
+                "at": [
+                  58,
+                  59
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  64,
+                  53
+                ],
+                "angle": 90,
+                "length": 24,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "wait",
+            "road": "high"
+          },
+          "output": "The hill road is dry. But to reach\nit they must cross a flooded dip.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A one-storey house and a car beside it. An arrow points up a green hill. Water covers the road in front of the car.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  68
+                ],
+                "size": [
+                  100,
+                  11
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  22,
+                  30
+                ],
+                "size": [
+                  24,
+                  12
+                ],
+                "foot": 1.8,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  38,
+                  26
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "w1",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  1.2,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "flood",
+                "shape": "box",
+                "at": [
+                  72,
+                  63
+                ],
+                "size": [
+                  56,
+                  5
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  52,
+                  50
+                ],
+                "size": [
+                  20,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  52,
+                  44
+                ],
+                "size": [
+                  11,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "wh1",
+                "shape": "mass",
+                "at": [
+                  46,
+                  59
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "wh2",
+                "shape": "mass",
+                "at": [
+                  58,
+                  59
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  72,
+                  70
+                ],
+                "angle": 62,
+                "length": 24,
+                "width": [
+                  10,
+                  14
+                ],
+                "look": "green"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  64,
+                  45
+                ],
+                "angle": 50,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "late",
+            "road": "low"
+          },
+          "output": "No road any more. They go as high as\nthey can and call for help.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A one-storey house and a car beside it. An arrow points along the river. Water stands knee-high against the house and around the car.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  68
+                ],
+                "size": [
+                  100,
+                  11
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  22,
+                  30
+                ],
+                "size": [
+                  24,
+                  12
+                ],
+                "foot": 1.8,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  38,
+                  26
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "w1",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  1.2,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "flood",
+                "shape": "box",
+                "at": [
+                  50,
+                  58
+                ],
+                "size": [
+                  100,
+                  10
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  52,
+                  47
+                ],
+                "size": [
+                  20,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  52,
+                  41
+                ],
+                "size": [
+                  11,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "wh1",
+                "shape": "mass",
+                "at": [
+                  46,
+                  56
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "wh2",
+                "shape": "mass",
+                "at": [
+                  58,
+                  56
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  64,
+                  50
+                ],
+                "angle": 90,
+                "length": 24,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "when": "late",
+            "road": "high"
+          },
+          "output": "The hill is dry, and there is no\nway to get to it. They call for help.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A one-storey house and a car beside it. An arrow points up a green hill. Water stands knee-high against the house and around the car.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "ground",
+                "shape": "box",
+                "at": [
+                  50,
+                  68
+                ],
+                "size": [
+                  100,
+                  11
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "roof",
+                "shape": "box",
+                "at": [
+                  22,
+                  30
+                ],
+                "size": [
+                  24,
+                  12
+                ],
+                "foot": 1.8,
+                "look": "clay"
+              },
+              {
+                "id": "wall",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  38,
+                  26
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "w1",
+                "shape": "box",
+                "at": [
+                  22,
+                  42
+                ],
+                "size": [
+                  1.2,
+                  26
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "flood",
+                "shape": "box",
+                "at": [
+                  50,
+                  58
+                ],
+                "size": [
+                  100,
+                  10
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  52,
+                  47
+                ],
+                "size": [
+                  20,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  52,
+                  41
+                ],
+                "size": [
+                  11,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "wh1",
+                "shape": "mass",
+                "at": [
+                  46,
+                  56
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "wh2",
+                "shape": "mass",
+                "at": [
+                  58,
+                  56
+                ],
+                "size": [
+                  5,
+                  5
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  72,
+                  70
+                ],
+                "angle": 62,
+                "length": 24,
+                "width": [
+                  10,
+                  14
+                ],
+                "look": "green"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  64,
+                  42
+                ],
+                "angle": 50,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Early *and* over the hill. The short way feels sensible, but it runs beside the very river you're running from. \"When it's certain\" means: when the road is certain too, certainly under water."
+    },
+    {
+      "id": "if-it-is-too-late",
+      "type": "concept",
+      "title": "And if it is too late?",
+      "body": "Water already around you? Then the way out is closed. **Go to the highest level of the building and call your emergency number at once.** If the water keeps rising: onto the roof. **Never into a closed roof space**, there is no way out. Someone can't climb? Say so in the call.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Way out is closed",
+            "icon": "🌊"
+          },
+          {
+            "id": "n2",
+            "label": "Highest level, call",
+            "icon": "📞"
+          },
+          {
+            "id": "n3",
+            "label": "Still rising: roof",
+            "icon": "🏠"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "too-late-to-go",
+      "type": "choice",
+      "prompt": "It went faster than expected. Fast, knee-deep water is all round Marta's one-storey house. A ladder leads to a closed roof space. The neighbours have two floors, but live beyond the water. What should she do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Wade over to the neighbours quickly, all holding hands",
+          "correct": false,
+          "feedback": "Knee-deep is far more than the fifteen centimetres that knock you over."
+        },
+        {
+          "id": "o2",
+          "text": "Get the car while the engine still starts",
+          "correct": false,
+          "feedback": "Thirty centimetres can be enough to carry it away."
+        },
+        {
+          "id": "o3",
+          "text": "Stay in, as high up as they can get, and call for help now",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Climb into the roof space and close the hatch",
+          "correct": false,
+          "feedback": "If the water goes on rising, there's no way out of there."
+        }
+      ],
+      "explanation": "Not through the water, and not into a space without a way out. She calls at once and says who is there: two children, and a father who can't climb. If the water keeps rising, the next step is the roof. Leave at the first warning, and you never meet this question."
+    }
+  ],
+  "takeaway": "Choose one trigger for your home today: \"If this happens, we go.\""
+}

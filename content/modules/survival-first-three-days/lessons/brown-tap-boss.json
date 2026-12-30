@@ -1,0 +1,737 @@
+{
+  "schemaVersion": 1,
+  "id": "brown-tap-boss",
+  "kind": "boss",
+  "title": "Boss: the brown tap",
+  "goal": "You'll be able to sort good water from bad when everybody says something else.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "the-notice",
+      "type": "spot",
+      "prompt": "The tap runs brown. The Kerfuffle shouts: \"JUST BOIL IT!\" Which line of the official notice shows that boiling can't help?",
+      "language": "text",
+      "code": [
+        "WATER NOTICE, Tuesday 09:00",
+        "Where:  Hill Street to the river",
+        "Since:  about 08:00 today",
+        "Cause:  diesel in the pipe",
+        "Next:   tanker, school yard, 15:00"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Diesel was never alive, so heat does nothing to it. The start time matters too, and you'll need it in a minute. The cause decides *whether*, the time decides *what*."
+    },
+    {
+      "id": "is-the-tank-fine",
+      "type": "choice",
+      "prompt": "Diesel has been in the pipe since 8:00. Marta had a hot shower at 8:30, and now thinks of the hot-water tank as a reserve. Is it good to drink?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Yes, the tank is closed, so nothing gets in",
+          "correct": false,
+          "feedback": "It is closed to the air, not to the pipe. For all she took out, new water came in."
+        },
+        {
+          "id": "o2",
+          "text": "Yes, the heat in the tank has done the boiling",
+          "correct": false,
+          "feedback": "Heat works on germs. This is diesel."
+        },
+        {
+          "id": "o3",
+          "text": "No, new water flowed into it when she showered",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "No, water from a hot tank is never for drinking",
+          "correct": false,
+          "feedback": "It is a good reserve, as long as what flowed in was good."
+        }
+      ],
+      "explanation": "Whoever uses hot water refills the tank from the pipe. The shower came after 8:00, so diesel may be in it. Even if nobody had touched a hot tap, she should ask the water company first: \"about 8:00\" is only a guess."
+    },
+    {
+      "id": "tuesday-sources",
+      "type": "swipe",
+      "prompt": "Tuesday, 10:00. Diesel got into the pipe at 8:00. Can Marta's family drink this?",
+      "leftLabel": "Not to drink",
+      "rightLabel": "To drink",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Bottles filled on Sunday",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Tap water from 9:00, boiled for ten minutes",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Ice cubes from last week, melted",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Tea made at 9:30 with tap water",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Juice from tinned peaches",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Water from the paddling pool, looks clear",
+          "side": "left"
+        }
+      ],
+      "explanation": "The clock sorts most of it: before eight or after. The tea is the trap, because nobody thinks of tea as tap water. It was boiled, and it's still diesel tea."
+    },
+    {
+      "id": "count-the-gap",
+      "type": "blank",
+      "prompt": "Marta's family is four people. The pipe will be fixed in two days, and they need 3 litres each per day. She has 15 litres of good water.",
+      "template": "They need {{1}} litres in all. So {{2}} litres are missing.",
+      "answers": [
+        "24",
+        "9"
+      ],
+      "distractors": [
+        "12",
+        "15",
+        "36"
+      ],
+      "code": false,
+      "explanation": "4 people times 3 litres times 2 days is 24. Take away the 15 she has. Nine litres is one trip to the tanker with a pushchair, not an emergency. Numbers are bad for the Kerfuffle."
+    },
+    {
+      "id": "before-the-visit",
+      "type": "multi",
+      "prompt": "The neighbour is bringing her toddler in ten minutes. Which water has to be dealt with first?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A bathroom and a garden door, cut open. From left to right: a full bathtub with nothing on it, a bucket with a lid, a bucket full of water without a lid, a tall canister with a cap, and outside a shallow paddling pool full of water.",
+        "height": 72,
+        "parts": [
+          {
+            "id": "back",
+            "shape": "box",
+            "at": [
+              38,
+              8
+            ],
+            "size": [
+              74,
+              54
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "floor",
+            "shape": "box",
+            "at": [
+              50,
+              62
+            ],
+            "size": [
+              100,
+              8
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "bath",
+            "shape": "box",
+            "at": [
+              15,
+              48
+            ],
+            "size": [
+              24,
+              14
+            ],
+            "foot": 0.8,
+            "look": "plain"
+          },
+          {
+            "id": "bw",
+            "shape": "box",
+            "at": [
+              15,
+              46
+            ],
+            "size": [
+              21,
+              4
+            ],
+            "look": "water"
+          },
+          {
+            "id": "b1",
+            "shape": "box",
+            "at": [
+              35,
+              49
+            ],
+            "size": [
+              11,
+              13
+            ],
+            "foot": 0.8,
+            "look": "metal"
+          },
+          {
+            "id": "lid",
+            "shape": "box",
+            "at": [
+              35,
+              46.5
+            ],
+            "size": [
+              13,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "b2",
+            "shape": "box",
+            "at": [
+              50,
+              49
+            ],
+            "size": [
+              11,
+              13
+            ],
+            "foot": 0.8,
+            "look": "metal"
+          },
+          {
+            "id": "b2w",
+            "shape": "mass",
+            "at": [
+              50,
+              49
+            ],
+            "size": [
+              10,
+              3
+            ],
+            "look": "water"
+          },
+          {
+            "id": "can",
+            "shape": "box",
+            "at": [
+              65,
+              43
+            ],
+            "size": [
+              9,
+              19
+            ],
+            "look": "green"
+          },
+          {
+            "id": "cap",
+            "shape": "box",
+            "at": [
+              65,
+              40
+            ],
+            "size": [
+              4,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "pool",
+            "shape": "box",
+            "at": [
+              88,
+              56
+            ],
+            "size": [
+              20,
+              6
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "pw",
+            "shape": "mass",
+            "at": [
+              88,
+              56
+            ],
+            "size": [
+              18,
+              3
+            ],
+            "look": "water"
+          }
+        ],
+        "marks": [
+          {
+            "id": "bath",
+            "at": [
+              15,
+              48
+            ],
+            "side": "up"
+          },
+          {
+            "id": "lidded",
+            "at": [
+              35,
+              48
+            ],
+            "side": "up"
+          },
+          {
+            "id": "open",
+            "at": [
+              50,
+              49
+            ],
+            "side": "up"
+          },
+          {
+            "id": "canister",
+            "at": [
+              65,
+              43
+            ],
+            "side": "up"
+          },
+          {
+            "id": "pool",
+            "at": [
+              88,
+              56
+            ],
+            "side": "up"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "bath",
+          "text": "The bathtub",
+          "correct": true
+        },
+        {
+          "id": "lidded",
+          "text": "The bucket on the left",
+          "correct": false
+        },
+        {
+          "id": "open",
+          "text": "The bucket on the right",
+          "correct": true
+        },
+        {
+          "id": "canister",
+          "text": "The canister",
+          "correct": false
+        },
+        {
+          "id": "pool",
+          "text": "The paddling pool outside",
+          "correct": true
+        }
+      ],
+      "explanation": "Open water is the danger, no matter how shallow it is. The paddling pool looks harmless because it is made for children, but it's made for children with somebody beside them. Empty it, cover it or lock it."
+    },
+    {
+      "id": "share-it-out",
+      "type": "simulate",
+      "prompt": "Get the family through the day with good drinks and a toilet that works.",
+      "intro": "There are 15 litres of good bottles, a pool that is washing water only, and a tap with diesel. The drains are fine.",
+      "controls": [
+        {
+          "id": "drink",
+          "label": "For drinking",
+          "options": [
+            {
+              "id": "bottles",
+              "label": "The good bottles, as needed"
+            },
+            {
+              "id": "sips",
+              "label": "The good bottles, one sip an hour"
+            },
+            {
+              "id": "boiled",
+              "label": "Tap water, boiled"
+            }
+          ]
+        },
+        {
+          "id": "flush",
+          "label": "For the toilet",
+          "options": [
+            {
+              "id": "bottles",
+              "label": "The good bottles"
+            },
+            {
+              "id": "pool",
+              "label": "A bucket from the pool"
+            },
+            {
+              "id": "none",
+              "label": "Nobody flushes at all today"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "drink": "bottles",
+            "flush": "bottles"
+          },
+          "output": "Drinks: everyone is fine.\nToilet: 9 litres down the drain.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "good",
+              "lines": [
+                "Good water, enough"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "bad",
+              "lines": [
+                "Good water"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "bottles",
+            "flush": "pool"
+          },
+          "output": "Drinks: everyone is fine.\nToilet: works.\nGood water inside, the rest below.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "good",
+              "lines": [
+                "Good water, enough"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "good",
+              "lines": [
+                "Pool water"
+              ]
+            }
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "drink": "bottles",
+            "flush": "none"
+          },
+          "output": "Drinks: everyone is fine.\nToilet: nobody enters any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "good",
+              "lines": [
+                "Good water, enough"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "bad",
+              "lines": [
+                "Nothing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "sips",
+            "flush": "bottles"
+          },
+          "output": "Drinks: headaches by three.\nToilet: 9 litres down the drain.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "bad",
+              "lines": [
+                "Good water, too little"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "bad",
+              "lines": [
+                "Good water"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "sips",
+            "flush": "pool"
+          },
+          "output": "Drinks: headaches by three.\nToilet: works.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "bad",
+              "lines": [
+                "Good water, too little"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "good",
+              "lines": [
+                "Pool water"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "sips",
+            "flush": "none"
+          },
+          "output": "Drinks: headaches by three.\nToilet: nobody enters any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "bad",
+              "lines": [
+                "Good water, too little"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "bad",
+              "lines": [
+                "Nothing"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "boiled",
+            "flush": "bottles"
+          },
+          "output": "Drinks: hot diesel water.\nToilet: 9 litres down the drain.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "bad",
+              "lines": [
+                "Diesel"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "bad",
+              "lines": [
+                "Good water"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "boiled",
+            "flush": "pool"
+          },
+          "output": "Drinks: hot diesel water.\nToilet: works.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "bad",
+              "lines": [
+                "Diesel"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "good",
+              "lines": [
+                "Pool water"
+              ]
+            }
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "drink": "boiled",
+            "flush": "none"
+          },
+          "output": "Drinks: hot diesel water.\nToilet: nobody enters any more.",
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Inside you",
+              "tone": "bad",
+              "lines": [
+                "Diesel"
+              ]
+            },
+            "right": {
+              "title": "Down the drain",
+              "tone": "bad",
+              "lines": [
+                "Nothing"
+              ]
+            }
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Good water goes into people, and water you can't drink goes into the toilet. Saving hard at both ends feels sensible and makes everyone miserable. Pour a bucket into the bowl in one go, and most ordinary toilets flush."
+    },
+    {
+      "id": "thursday-notice",
+      "type": "choice",
+      "prompt": "Thursday, a new notice: \"The diesel is gone and the pipe has been flushed. **Germs** may have got in during the repair.\" The tap runs clear. What applies now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Clear water means that it is fine as it is",
+          "correct": false,
+          "feedback": "Germs are too small to see."
+        },
+        {
+          "id": "o2",
+          "text": "Still nothing helps, so stay with the bottles",
+          "correct": false,
+          "feedback": "That was right for diesel. The cause has changed, so the answer does too."
+        },
+        {
+          "id": "o3",
+          "text": "Boil it at a rolling boil for one minute, then drink",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Pour it through a coffee filter and drink it",
+          "correct": false,
+          "feedback": "That holds back sand, not germs."
+        }
+      ],
+      "explanation": "Same tap, different problem. Ask each time: is it only germs? This is for the cold tap. Her hot tank must be flushed first, as the water company says."
+    },
+    {
+      "id": "school-yard",
+      "type": "scenario",
+      "prompt": "15:00 at the tanker. A hundred people, and a cloud with a very big mouth. Bring your water home and leave the yard calmer than you found it.",
+      "start": "push",
+      "nodes": [
+        {
+          "id": "push",
+          "text": "\"THERE ISN'T ENOUGH! PUSH!\" booms the Kerfuffle. The queue gets restless.",
+          "choices": [
+            {
+              "text": "Ask the driver out loud how much is left",
+              "next": "old-man",
+              "quality": "good",
+              "feedback": "\"Four thousand litres, and I'll be back at six.\" You can hear the shoulders drop."
+            },
+            {
+              "text": "Push too, you have a family to think of",
+              "next": "cloud",
+              "quality": "bad",
+              "feedback": "Everybody there has one. Two canisters tip over."
+            }
+          ]
+        },
+        {
+          "id": "old-man",
+          "text": "Otto, Marta's father, has been standing in the sun for an hour. He says he is saving his water for the children.",
+          "choices": [
+            {
+              "text": "Bring him into the shade and get him to drink now",
+              "next": "container",
+              "quality": "good",
+              "feedback": "He grumbles and empties the bottle. It was high time."
+            },
+            {
+              "text": "Praise him, and let him keep his place in the queue",
+              "next": "cloud",
+              "quality": "bad",
+              "feedback": "Kind words, no water. A few minutes later he has to sit down on the ground."
+            }
+          ]
+        },
+        {
+          "id": "container",
+          "text": "Your turn. You have two clean canisters, and someone offers you a big one that \"only had cleaner in it\".",
+          "choices": [
+            {
+              "text": "Thank him and fill your own two",
+              "next": "win",
+              "quality": "good",
+              "feedback": "It's less, and you can drink all of it."
+            },
+            {
+              "text": "Rinse it out quickly and fill it as well",
+              "next": "cloud",
+              "quality": "bad",
+              "feedback": "What once held chemicals never becomes a water container again."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "White and small",
+          "text": "The queue is moving, Otto is telling jokes, and the Kerfuffle fits into a cup.",
+          "success": true
+        },
+        {
+          "id": "cloud",
+          "title": "It grew a little",
+          "text": "You got home, but not everything went well. A question, a drink or a clean canister would have helped.",
+          "success": false
+        }
+      ],
+      "explanation": "Ask for a number, drink today, use clean containers. A calm sentence at the right time is worth more than a strong elbow."
+    }
+  ],
+  "takeaway": "When water is in doubt, ask two things: what is in it, and since when?"
+}

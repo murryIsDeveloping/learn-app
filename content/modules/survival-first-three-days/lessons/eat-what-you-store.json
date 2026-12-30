@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "id": "eat-what-you-store",
+  "kind": "lesson",
+  "title": "Eat what you store",
+  "goal": "You'll be able to build three days of food out of your normal shopping.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "one-or-two-extra",
+      "type": "concept",
+      "title": "The bunker is your cupboard",
+      "body": "You don't need survival food. Each time you shop, buy **one or two extra** of something you already eat. Use the oldest first and replace it. That way the store costs little and never goes off.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Buy one extra",
+            "icon": "🛒"
+          },
+          {
+            "id": "n2",
+            "label": "New ones at the back",
+            "icon": "🥫"
+          },
+          {
+            "id": "n3",
+            "label": "Eat from the front",
+            "icon": "🍽️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "good-power-cut-food",
+      "type": "explore",
+      "title": "What makes food good for a power cut?",
+      "body": "Four tests. Tap them.",
+      "hotspots": [
+        {
+          "id": "nocook",
+          "label": "No cooking",
+          "icon": "🔌",
+          "detail": "Tins, crackers, nut butter, dried fruit. It has to work cold."
+        },
+        {
+          "id": "nowater",
+          "label": "Little water",
+          "icon": "💧",
+          "detail": "Rice and dried lentils drink your water supply before you do."
+        },
+        {
+          "id": "opens",
+          "label": "Opens by hand",
+          "icon": "🥫",
+          "detail": "Ring pull, or a tin opener without a plug. Put one next to the tins, not in the drawer."
+        },
+        {
+          "id": "liked",
+          "label": "Somebody likes it",
+          "icon": "😋",
+          "detail": "Stress is a bad time for new dishes. Think of allergies too, and no whole nuts for children under five: they can choke."
+        }
+      ]
+    },
+    {
+      "id": "power-cut-food",
+      "type": "swipe",
+      "prompt": "The power is out, water is short, and there's no stove. Is this good food for the first three days?",
+      "leftLabel": "Not now",
+      "rightLabel": "Good",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Tinned beans with a ring pull",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A sack of dried lentils",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Crackers and peanut butter",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Instant noodles",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Tinned fish and tinned peaches",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A frozen pizza",
+          "side": "left"
+        }
+      ],
+      "explanation": "Instant noodles look like the perfect emergency food. They need hot water, though: twice scarce. Lentils are great to store if you can cook *outside* and have plenty of water."
+    },
+    {
+      "id": "ten-a-week",
+      "type": "choice",
+      "prompt": "You have 10 to spare a week and would like three days of food for your family. What works best?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Save up and order an emergency bucket with 60 portions",
+          "correct": false,
+          "feedback": "Nobody has tried it, much of it needs hot water, and until then you have nothing."
+        },
+        {
+          "id": "o2",
+          "text": "Buy one or two extra tins or packs in each weekly shop",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Wait for a warning and then do one really big shop",
+          "correct": false,
+          "feedback": "So does everyone else, on the same afternoon."
+        },
+        {
+          "id": "o4",
+          "text": "Buy forty tins of the cheapest thing on Saturday",
+          "correct": false,
+          "feedback": "Forty tins of something no one likes is a sculpture."
+        }
+      ],
+      "explanation": "After a month there are six or eight extra things at home, all of which you like. It also leaves something on the shelves for other people."
+    },
+    {
+      "id": "three-day-menu",
+      "type": "spot",
+      "prompt": "Faisal has a menu for three days without power or stove. One dish won't work. Tap it.",
+      "language": "text",
+      "code": [
+        "Day 1 noon   Yoghurt from the fridge",
+        "Day 1 night  Bread, cheese, tomato",
+        "Day 2 noon   Tinned fish, crackers",
+        "Day 2 night  Rice with tinned beans",
+        "Day 3 noon   Nut butter, dried fruit",
+        "Day 3 night  Tinned soup, cold"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Rice needs twenty minutes of boiling and plenty of water. Cold soup sounds sad, but it works. And yoghurt first is clever: the fridge clock is running."
+    },
+    {
+      "id": "babies-first",
+      "type": "concept",
+      "title": "The smallest eaters",
+      "body": "Formula? **Ready-made liquid** is best, in small bottles: throw away what is left an hour after the feed began. **Never thin formula to make it last.** Breastfeeding? Carry on, and give the *mother* extra food and drink. Buy what your baby knows.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Ready-made formula",
+          "tone": "neutral",
+          "lines": [
+            "Open and pour",
+            "No hot water"
+          ]
+        },
+        "right": {
+          "title": "Powder",
+          "tone": "neutral",
+          "lines": [
+            "Needs safe water",
+            "Exactly as the packet says"
+          ]
+        }
+      }
+    },
+    {
+      "id": "baby-box",
+      "type": "multi",
+      "prompt": "A friend has a five-month-old who drinks formula. She packs for three days without power or tap water. What belongs in the box?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Ready-made liquid formula",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Only powder, as it keeps longest",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Clean bottles or cups",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A new brand that was on offer",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Nappies and wipes for three days",
+          "correct": true
+        }
+      ],
+      "explanation": "Powder needs safe water, and that is exactly what is missing. A new brand may be fine, but a baby with tummy ache is nobody's idea of a good third night."
+    },
+    {
+      "id": "formula-runs-low",
+      "type": "choice",
+      "prompt": "Day two without shops. Your friend's five-month-old has only three small bottles of formula left. What is right?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Add some water to each, so that they last longer",
+          "correct": false,
+          "feedback": "The tummy is full and the baby still goes hungry. Too much water can make it ill."
+        },
+        {
+          "id": "o2",
+          "text": "Keep what is left of each bottle for the evening",
+          "correct": false,
+          "feedback": "An hour after the feed began, germs have had their share."
+        },
+        {
+          "id": "o3",
+          "text": "Feed as usual, and ask for more help today",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Give water between feeds, so it asks for less milk",
+          "correct": false,
+          "feedback": "At this age, milk *is* the food. Water takes its place without feeding."
+        }
+      ],
+      "explanation": "Grown-ups can stretch a tin of soup, a baby can't. No cow's milk and no home-made formula at this age. So feed now and ask early: neighbours, helpers, the health service, a hospital. That call isn't embarrassing. It's what they are there for."
+    }
+  ],
+  "takeaway": "Next time you shop, buy one extra of something you'd eat anyway."
+}

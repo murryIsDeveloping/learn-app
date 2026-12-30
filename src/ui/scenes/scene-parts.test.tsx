@@ -89,7 +89,8 @@ it('gives a new stamp for a boss that was beaten for the first time', () => {
   expect(all('.new-stamp strong')[0]?.textContent).toBe('Title late')
   expect(all('.new-stamp p')[0]?.textContent).toBe('2 of 3 in your stamp book. Next stop: Kyoto.')
 })
-it.each(['lights', 'tree', 'journey'] as const)('%s has a picture for every place and moment', (scene) => {
+it.each(['lights', 'tree', 'journey', 'burrow'] as const)('%s has a picture for every place and moment', (scene) => {
+  document.body.innerHTML = ''
   const { CardPicture, className, bar, ...parts } = sceneOf({ scene })
   for (const units of [[], [unit('a', [1, 2, 3], 3), kyoto]]) for (const next of ['lesson', 'boss', 'nothing'] as const) {
     render(<><CardPicture data={data({ units })} /><parts.HomePicture next={next} data={data({ units })} /></>)
@@ -97,7 +98,7 @@ it.each(['lights', 'tree', 'journey'] as const)('%s has a picture for every plac
   expect(className).toContain(`scene-${scene}`)
   expect(bar.light).not.toBe(bar.dark)
   render(<parts.Guide mood="speak" />)
-  expect(all('.is-speak').length).toBe(scene === 'journey' ? 1 : 0)
+  expect(all('.is-speak').length).toBe(scene === 'journey' || scene === 'burrow' ? 1 : 0)
 })
 it('lets the tree rest after days away, not because of reviews', () => {
   expect(treeFrom(data({ due: 30 })).isResting).toBe(false)

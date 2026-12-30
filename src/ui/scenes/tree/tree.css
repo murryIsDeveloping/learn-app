@@ -24,11 +24,11 @@
 .scene-tree { --radius: 10px 22px 10px 22px; --corner: 12px 34px 12px 34px; --card-corner: 12px 40px 12px 40px; }
 
 /* --- For every scene other than the lights -------------------------------- */
-:is(.scene-tree, .scene-journey) .star.is-lit path { fill: #ffc640; stroke: #e89a12; }
-:is(.scene-tree, .scene-journey) .bitten { -webkit-mask: none; mask: none; }
-:is(.scene-tree, .scene-journey) .module-head, :is(.scene-tree, .scene-journey) .hero { border-radius: var(--corner); }
-:is(.scene-tree, .scene-journey) .takeaway { border-radius: var(--corner); background: var(--takeaway); color: var(--on-takeaway); }
-:is(.scene-tree, .scene-journey) .takeaway h2 { padding-right: 0; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .star.is-lit path { fill: #ffc640; stroke: #e89a12; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .bitten { -webkit-mask: none; mask: none; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .module-head, :is(.scene-tree, .scene-journey, .scene-burrow) .hero { border-radius: var(--corner); }
+:is(.scene-tree, .scene-journey, .scene-burrow) .takeaway { border-radius: var(--corner); background: var(--takeaway); color: var(--on-takeaway); }
+:is(.scene-tree, .scene-journey, .scene-burrow) .takeaway h2 { padding-right: 0; }
 
 .guide, .rival { display: block; flex: none; overflow: visible; }
 .guide-eye, .guide-mouth { fill: #1b1838; }
@@ -60,13 +60,13 @@
 .stage.is-card > .guide { right: 18px; bottom: -4px; }
 
 /* The title and the stars share one block beside the node, so neither lies on the line. */
-:is(.scene-tree, .scene-journey) .node-title .stars { position: static; display: flex; width: fit-content; margin-top: 3px; filter: none; }
-:is(.scene-tree, .scene-journey) .node.is-right .node-title .stars { margin-left: auto; }
-:is(.scene-tree, .scene-journey) .node.is-boss .node-title .stars { margin-inline: auto; }
-:is(.scene-tree, .scene-journey) .trail.is-list .node .node-title .stars { margin-left: 0; }
-:is(.scene-tree, .scene-journey) .node.is-boss .node-title { top: 66px; }
-:is(.scene-tree, .scene-journey) .node button { background: none; }
-:is(.scene-tree, .scene-journey) .unit + .unit { margin-top: 56px; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .node-title .stars { position: static; display: flex; width: fit-content; margin-top: 3px; filter: none; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .node.is-right .node-title .stars { margin-left: auto; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .node.is-boss .node-title .stars { margin-inline: auto; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .trail.is-list .node .node-title .stars { margin-left: 0; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .node.is-boss .node-title { top: 66px; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .node button { background: none; }
+:is(.scene-tree, .scene-journey, .scene-burrow) .unit + .unit { margin-top: 56px; }
 .unit-sign .unit-done { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--good); font-weight: 700; font-size: 0.9375rem; }
 
 /* --- Koke ------------------------------------------------------------------ */

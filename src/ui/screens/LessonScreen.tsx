@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { catalog, type Lesson, type Module } from '../../content/index.ts'
+import { isQuietLesson } from '../../content/tone.ts'
 import {
   BOSS_SHIELDS,
   buildPath,
@@ -29,6 +30,7 @@ import { rememberModule } from '../lib/prefs.ts'
 import { keepWithEntry, navigate, readKept } from '../lib/router.ts'
 import { dropRun, readRun, type SavedRun } from '../lib/runs.ts'
 import { shortTitle } from '../lib/titles.ts'
+import { bossWords, QuietContext, useIsQuiet, useQuietPage } from '../lib/tone.tsx'
 import { useChangeWorld, useHere, useWorld } from '../lib/world.ts'
 import { BossLost, Complete } from '../player/Complete.tsx'
 import { Player } from '../player/Player.tsx'
@@ -47,6 +49,8 @@ export function LessonScreen({ moduleId, lessonId, resume = false }: { moduleId:
   const module = catalog.getModule(moduleId)
   const [loaded, setLoaded] = useState<Lesson | 'failed' | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const isQuiet = module ? isQuietLesson(module, lessonId) : false
+  useQuietPage(isQuiet)
 
   useEffect(() => {
     let isCurrent = true
@@ -61,13 +65,18 @@ export function LessonScreen({ moduleId, lessonId, resume = false }: { moduleId:
   }, [moduleId, lessonId, attempt])
 
   if (!module || !catalog.getSummary(moduleId, lessonId)) return <NotFound />
-  if (loaded === 'failed') return <LoadError onRetry={() => setAttempt(attempt + 1)} />
-  if (!loaded || loaded.id !== lessonId) return <Loading />
-  return <LessonRun key={`${moduleId}/${lessonId}`} module={module} lesson={loaded} resume={resume} />
+  return (
+    <QuietContext value={isQuiet}>
+      {loaded === 'failed' ? <LoadError onRetry={() => setAttempt(attempt + 1)} />
+        : !loaded || loaded.id !== lessonId ? <Loading />
+        : <LessonRun key={`${moduleId}/${lessonId}`} module={module} lesson={loaded} resume={resume} />}
+    </QuietContext>
+  )
 }
 
 function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson; resume: boolean }) {
   const { world, modules, progress, scene: { Guide, Rival, words } } = useWorld()
+  const boss = bossWords(useIsQuiet())
   const here = useHere()
   const change = useChangeWorld()
   const place = lessonKey(module.id, lesson.id)
@@ -163,13 +172,13 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
             <Guide mood="brave" size={120} />
           </div>
           <SaveWarning />
-          <p className="kicker">Boss</p>
+          <p className="kicker">{boss.name}</p>
           <h1>{shortTitle(lesson.title)}</h1>
           <p>
             {words.bossIntro(BOSS_SHIELDS)}
           </p>
           <div className="page-actions">
-            <button type="button" className="button is-primary" onClick={play}>Bring it on</button>
+            <button type="button" className="button is-primary" onClick={play}>{boss.start}</button>
           </div>
         </main>
       )
@@ -216,7 +225,7 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
                   onClick={() => navigate({ screen: 'lesson', moduleId: module.id, lessonId: next.lessonId }, { replace: true })}
                 >
                   <Icon name="play" size={20} />
-                  <span><small>{next.kind === 'boss' ? 'Next: boss' : `Next, ${summary.minutes} min`}</small>{shortTitle(summary.title)}</span>
+                  <span><small>{next.kind === 'boss' ? `Next: ${bossWords(isQuietLesson(module, next.lessonId)).inText}` : `Next, ${summary.minutes} min`}</small>{shortTitle(summary.title)}</span>
                 </button>
               )}
               <div className="page-actions-row">

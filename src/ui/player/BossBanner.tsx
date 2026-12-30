@@ -1,6 +1,7 @@
 import { BOSS_SHIELDS, sessionProgress, type Session } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
 import type { SnufferMood } from '../components/Mascot.tsx'
+import { useIsQuiet } from '../lib/tone.tsx'
 import { useScene } from '../lib/world.ts'
 import { taunt } from './quips.ts'
 
@@ -21,10 +22,12 @@ export function bossMood(session: Session, correct: boolean | null): BossMood {
 /** The fight at a glance. It only shows what the session already knows. */
 export function BossBanner({ name, session, correct, seed }: { name: string; session: Session; correct: boolean | null; seed: number }) {
   const { Rival, lines } = useScene()
+  const isQuiet = useIsQuiet()
   const shields = session.shields ?? 0
   const left = 1 - sessionProgress(session)
   const mood = bossMood(session, correct)
   const width = { width: `${left * 100}%` }
+  if (isQuiet) return <div className="check-banner"><strong>{name}</strong><Shields left={shields} /></div>
   return (
     <div className={`boss-banner is-${mood}`}>
       <div className="boss-figure">
@@ -41,20 +44,22 @@ export function BossBanner({ name, session, correct, seed }: { name: string; ses
         <p className="boss-taunt">{taunt(lines, mood === 'smug' ? 'start' : mood, seed)}</p>
       </div>
       <div className="boss-shields">
-        <div className="shields" role="img" aria-label={`${shields} of ${BOSS_SHIELDS} shields left`}>
-          {Array.from({ length: BOSS_SHIELDS }, (_, index) => {
-            const isUp = index < shields
-            const justBroke = correct === false && index === shields
-            return (
-              <span key={index} className={isUp ? 'is-up' : 'is-broken'}>
-                <Icon name="shield" size={22} />
-                {justBroke && <><i className="shield-half is-left" /><i className="shield-half is-right" /></>}
-              </span>
-            )
-          })}
-        </div>
+        <Shields left={shields} justBroke={correct === false} />
         {shields === 1 && <span className="boss-last">Last one!</span>}
       </div>
+    </div>
+  )
+}
+
+function Shields({ left, justBroke = false }: { left: number; justBroke?: boolean }) {
+  return (
+    <div className="shields" role="img" aria-label={`${left} of ${BOSS_SHIELDS} shields left`}>
+      {Array.from({ length: BOSS_SHIELDS }, (_, index) => (
+        <span key={index} className={index < left ? 'is-up' : 'is-broken'}>
+          <Icon name="shield" size={22} />
+          {justBroke && index === left && <><i className="shield-half is-left" /><i className="shield-half is-right" /></>}
+        </span>
+      ))}
     </div>
   )
 }

@@ -46,15 +46,15 @@ Save to `.mutants/mutations.json` (create the folder, git ignores it). Copy the 
 npm run mutate -- .mutants/mutations.json
 ```
 
-In PowerShell use `npm.cmd`. Tests must pass first. It works on copies, so your files are not changed. Run it in the background if there are many mutations. Details go to `.mutants/results.json`. It exits with 1 when anything survived, was invalid or could not run, which is a result and not a crash.
+In PowerShell use `npm.cmd`. Tests must pass first. It works on copies, so your files are not changed. Run it in the background if there are many mutations. Details go to `.mutants/results.json`. It exits with 1 when anything survived, was invalid or stayed unclear, which is a result and not a crash.
 
 | Status | Do this |
 |---|---|
-| `killed` | Nothing |
+| `killed` | Nothing. A test failed, or a test file no longer loads while it does with the unchanged code |
 | `timeout` | It ran out of time twice, the second time alone with a longer limit. It counts as noticed, but check the changed code: can it really loop forever? If not, a test is just slow and proves nothing. Fix or speed up that test and run the mutation again |
 | `survived` | Step 5 |
 | `invalid` | The text did not match once, or it does not compile. Correct `find` and run again, or count it as unusable |
-| `error` | The tests could not run. Fix that first, it says nothing about the tests |
+| `unclear` | No test failed, but the run did, twice, the second time alone. Mostly a PC without memory. It says nothing about the tests: never count it as killed. Close other programs and run it again with `--concurrency 1` |
 
 ## 5. Deal with each survivor
 
@@ -68,4 +68,4 @@ A new test must pass on the original and fail on the mutation. Run the survivors
 
 ## 6. Report
 
-Numbers as counts (killed, timed out, survived, invalid, equivalent), not only a percentage. Then each survivor with what you did about it, any bug found, and which functions were not covered.
+Numbers as counts (killed, timed out, survived, invalid, unclear, equivalent), not only a percentage. Then each survivor with what you did about it, any bug found, and which functions were not covered.

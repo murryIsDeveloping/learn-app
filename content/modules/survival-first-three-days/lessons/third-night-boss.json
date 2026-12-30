@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "id": "third-night-boss",
+  "kind": "boss",
+  "title": "Boss: the third night",
+  "goal": "You'll be able to make good decisions about heat, food and toilets when everybody is tired.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "read-the-log",
+      "type": "choice",
+      "prompt": "Hattie kept a log. It is Wednesday, 10:00. What is on the menu?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Mon 14:00 Power off",
+          "Mon 14:05 Fridge: chicken, yoghurt",
+          "Mon 14:05 Freezer: full, with stew",
+          "Tue 13:00 Fridge is warm inside",
+          "Wed 10:00 Freezer not opened yet"
+        ],
+        "caption": "Hattie's log"
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "The stew from the freezer, it's still icy",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The chicken from the fridge, well cooked",
+          "correct": false,
+          "feedback": "Since Tuesday 13:00 it has been warm for far too long. Cooking doesn't repair that."
+        },
+        {
+          "id": "o3",
+          "text": "The yoghurt, because yoghurt is sour anyway",
+          "correct": false,
+          "feedback": "It has been warm since Tuesday. Out it goes, with the chicken."
+        },
+        {
+          "id": "o4",
+          "text": "Only tins, as nothing from the freezer lasts this long",
+          "correct": false,
+          "feedback": "Full and shut, it manages about 48 hours. This is hour 44."
+        }
+      ],
+      "explanation": "Three clocks: the fridge was finished on Monday evening. The full freezer lasts until about Wednesday afternoon. The tins have for ever. So the stew first, today."
+    },
+    {
+      "id": "night-plan",
+      "type": "spot",
+      "prompt": "The Kerfuffle has written a plan for a freezing night. Five lines are only silly or fine. One can kill. Tap it.",
+      "language": "text",
+      "code": [
+        "1 Everyone into the blue room",
+        "2 Blankets over the window",
+        "3 Hats on, even in bed",
+        "4 Coals from the grill, in a pot",
+        "5 Biscuit sleeps on the feet",
+        "6 Ghost stories till midnight"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Coals that only glow still make carbon monoxide, and in a sealed warm room with everybody asleep it is as bad as it gets. The rest is fine for everyone except a baby, who sleeps in a cot without hat or loose blankets."
+    },
+    {
+      "id": "sign-and-answer",
+      "type": "match",
+      "prompt": "Four people in one street, four signs. What does each one need?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Hot, asks where the train is",
+          "right": "Call now, then cool with water"
+        },
+        {
+          "id": "p2",
+          "left": "Soaked and shivering, tells jokes",
+          "right": "Dry clothes, blankets, warm drink"
+        },
+        {
+          "id": "p3",
+          "left": "Three headaches since the stove was lit",
+          "right": "Everyone out, then call"
+        },
+        {
+          "id": "p4",
+          "left": "Dark wee, thirsty, clear head",
+          "right": "Shade, and drinks in small sips"
+        }
+      ],
+      "explanation": "Two are emergencies, and neither looks dramatic. Confusion in the heat needs a call. So do shared headaches, but there everyone goes *outside* first. Shivering with jokes is a good sign: dry, wrap, and keep watching."
+    },
+    {
+      "id": "hot-night",
+      "type": "simulate",
+      "prompt": "Cool the room down for Otto, 78, Marta's father, before bedtime.",
+      "intro": "It was 38 degrees today. At 22:00 it's 21 outside and 31 inside. There is no power.",
+      "controls": [
+        {
+          "id": "window",
+          "label": "Windows",
+          "options": [
+            {
+              "id": "shut",
+              "label": "Keep them shut"
+            },
+            {
+              "id": "one",
+              "label": "Open one a crack"
+            },
+            {
+              "id": "both",
+              "label": "Open them on both sides"
+            }
+          ]
+        },
+        {
+          "id": "body",
+          "label": "For Otto himself",
+          "options": [
+            {
+              "id": "none",
+              "label": "Only a thin sheet"
+            },
+            {
+              "id": "wet",
+              "label": "A damp cloth and a drink"
+            },
+            {
+              "id": "car",
+              "label": "A rest in the car, seat tilted back"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "window": "shut",
+            "body": "none"
+          },
+          "output": "The heat of the day stays in.\nOtto lies awake, hot and dry.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 31,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "shut",
+            "body": "wet"
+          },
+          "output": "The heat of the day stays in.\nThe damp cloth cools his skin.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 31,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "shut",
+            "body": "car"
+          },
+          "output": "The heat of the day stays in.\nThe car has been in the sun:\nit's hotter in there than here.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 31,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "one",
+            "body": "none"
+          },
+          "output": "A little cool air finds its way.\nOtto lies awake, hot and dry.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 28,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "one",
+            "body": "wet"
+          },
+          "output": "A little cool air finds its way.\nThe damp cloth cools his skin.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 28,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "one",
+            "body": "car"
+          },
+          "output": "A little cool air finds its way.\nThe car has been in the sun:\nit's hotter in there than here.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 28,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "both",
+            "body": "none"
+          },
+          "output": "Cool air flows right through.\nMuch better air. Otto is still\nthirsty, and his skin is hot.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 24,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "window": "both",
+            "body": "wet"
+          },
+          "output": "Cool air flows right through.\nThe damp cloth cools his skin.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 24,
+                "tone": "good"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "window": "both",
+            "body": "car"
+          },
+          "output": "Cool air flows right through.\nThe car has been in the sun:\nit's hotter in there than here.",
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Outside",
+                "value": 21
+              },
+              {
+                "label": "Inside",
+                "value": 24,
+                "tone": "warn"
+              }
+            ],
+            "unit": "degrees",
+            "caption": "An invented example, an hour later"
+          },
+          "success": false
+        }
+      ],
+      "explanation": "By day \"keep it shut\" was right. At 22:00 it's cooler outside, so the rule turns round. That's why it isn't called \"windows shut\", but \"shut while it's hotter outside\"."
+    },
+    {
+      "id": "the-two-clocks",
+      "type": "blank",
+      "prompt": "The power has just gone out. You write on your fridge and on your freezer, which is **full**.",
+      "template": "Fridge, door shut: about {{1}} hours. Freezer, full and shut: about {{2}} hours.",
+      "answers": [
+        "4",
+        "48"
+      ],
+      "distractors": [
+        "12",
+        "24"
+      ],
+      "code": false,
+      "explanation": "24 would be right for a freezer that is half full. Full ones last longer, because frozen things keep each other cold. Plastic bottles of water, not quite full, fill the gaps, and later you can drink them."
+    },
+    {
+      "id": "broken-pipe",
+      "type": "multi",
+      "prompt": "The plumber says: \"The pipe under the street has collapsed. Nothing may go down.\" Hattie has a full bath and two buckets. What is still fine?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The poo bucket with sawdust and a lid",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Flushing with a bucket of bath water",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Washing hands with soap, over a bowl",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Flushing only at night, when nobody uses the pipe",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A wee bucket with a little water in it",
+          "correct": true
+        }
+      ],
+      "explanation": "The bath is tempting: so much water! But the way out is blocked, day and night. Even the hand water shouldn't go down the plug, that's what the bowl is for."
+    },
+    {
+      "id": "late-dinner",
+      "type": "order",
+      "prompt": "First evening without power, after three hours. In which order should Marta's family use up this food?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Minced meat from the fridge, cooked on the outdoor grill until no pink is left"
+        },
+        {
+          "id": "i2",
+          "text": "Peas and fish fingers from the full freezer"
+        },
+        {
+          "id": "i3",
+          "text": "Rice pudding from a tin"
+        }
+      ],
+      "explanation": "The mince is still within its four hours, so tonight is its night. Peas and fish fingers get their turn tomorrow. If you began with the pudding, you have the right attitude and the wrong order."
+    },
+    {
+      "id": "everything-everything",
+      "type": "scenario",
+      "prompt": "It is 23:00 on the third day, everyone is tired, and the Kerfuffle hovers under the ceiling: \"OPEN EVERYTHING! EAT EVERYTHING! FLUSH EVERYTHING!\"",
+      "start": "eat",
+      "nodes": [
+        {
+          "id": "eat",
+          "text": "\"The prawns smell totally fine!\" They have been in the warm fridge since Monday. Hattie's flatmate is hungry.",
+          "choices": [
+            {
+              "text": "Prawns in the bin, open a tin of beans",
+              "next": "gwen",
+              "quality": "good",
+              "feedback": "Smells fine and is fine are two different things."
+            },
+            {
+              "text": "Only a small one, to test",
+              "next": "sick",
+              "quality": "bad",
+              "feedback": "At two in the morning he has his result. And the toilet is a bucket."
+            }
+          ]
+        },
+        {
+          "id": "gwen",
+          "text": "Nobody has heard from Gwen next door since noon. \"She'll be asleep,\" says the cloud.",
+          "choices": [
+            {
+              "text": "Knock, and look at her",
+              "next": "warm",
+              "quality": "good",
+              "feedback": "She was awake, thirsty and clear in her head. Now she's drinking tea with you."
+            },
+            {
+              "text": "Leave her in peace until morning",
+              "next": "worry",
+              "quality": "bad",
+              "feedback": "Perhaps it's fine. But three days like these are hardest on people like her."
+            }
+          ]
+        },
+        {
+          "id": "warm",
+          "text": "The night turns cold, and everyone is shivering a little. Hattie looks at the camping stove.",
+          "choices": [
+            {
+              "text": "Close the windows, fetch blankets, move together",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Warm enough, and no flame needed."
+            },
+            {
+              "text": "Stove on for ten minutes, window open a crack",
+              "next": "worry",
+              "quality": "bad",
+              "feedback": "Ten minutes become thirty, and tired people don't notice the invisible guest."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Snoring in five voices",
+          "text": "The Kerfuffle has nodded off too. Asleep it is small, white and quite sweet.",
+          "success": true
+        },
+        {
+          "id": "sick",
+          "title": "A long night with a bucket",
+          "text": "The beans would have been nice as well.",
+          "success": false
+        },
+        {
+          "id": "worry",
+          "title": "Lucky, perhaps",
+          "text": "It went well this time. But you were betting, and you didn't have to.",
+          "success": false
+        }
+      ],
+      "explanation": "Being tired makes shortcuts look clever. The rules are there so that you don't have to think at 23:00: in doubt out, knock on doors, camping stoves stay outside."
+    }
+  ],
+  "takeaway": "Tired? Then follow the rule you learned when you were awake."
+}

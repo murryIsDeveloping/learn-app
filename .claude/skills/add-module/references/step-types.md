@@ -463,6 +463,7 @@ Attach one to the step it explains. In a graded step it is visible before the an
 ## module.json
 
 - `world` is the id of a file in `content/worlds/`. "food" below is made up. Every module in `prerequisites` must be in the same world.
+- `tone` is optional, on the module or on one unit. The only value is `"quiet"`: calm colours, plain words, no rival and no jokes, for topics where people get hurt or are afraid. Leave it out everywhere else. The texts have to match: no jokes in those lessons either. Its boss is shown as a "unit check", so do not call it a boss in its title.
 - `place` of a unit is optional, and only for a world whose `scene` is `journey`: the station where the unit ends. `local` is its name in its own script, `motif` the drawing on its stamp. Without `place` the unit title is used. Leave it out in other worlds.
 
 ```json
@@ -487,6 +488,15 @@ Attach one to the step it explains. In a graded step it is visible before the an
       "place": { "name": "Naples", "local": "Napoli", "motif": "boat" },
       "lessons": ["why-food-browns", "carryover-cooking", "gentle-or-fierce"],
       "boss": "heat-boss"
+    },
+    {
+      "id": "kitchen-fires",
+      "title": "When a Pan Catches Fire",
+      "description": "What to do first, what never to do, and when to leave.",
+      "icon": "🧯",
+      "tone": "quiet",
+      "lessons": ["lid-and-heat-off", "when-to-leave"],
+      "boss": "kitchen-fires-check"
     }
   ],
   "glossary": [

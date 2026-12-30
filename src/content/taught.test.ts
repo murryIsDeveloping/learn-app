@@ -58,6 +58,10 @@ describe('a phrase made of others', () => {
     expect(problems(kore, okay, phrase('new', 'これです', { madeOf: ['this', 'okay'] }))).toEqual([])
     expect(problems(okay, phrase('new', 'だいじょうぶ', { madeOf: ['okay'] }))).toEqual([])
   })
+  it('may use the whole text of a phrase whose parts leave some of it out', () => {
+    const cat = phrase('cat', 'これ猫', { parts: [{ say: 'kore', accept: ['これ'] }] })
+    expect(problems(cat, okay, phrase('new', 'これ猫です', { madeOf: ['cat', 'okay'] }))).toEqual([])
+  })
   it('cannot hide a new word', () => {
     expect(problems(sorry, kore, phrase('both', 'すみません、これですか', { madeOf: ['sorry', 'this'] }))).toEqual([expect.stringMatching(/^phrases\[2\]\.madeOf does not cover "ですか"/)])
     expect(problems(kore, phrase('new', 'これ猫', { madeOf: ['this'] }))).toEqual([expect.stringContaining('"猫"')])
@@ -109,6 +113,7 @@ describe('modules', () => {
     expect(check(first(), use(['first']))).toEqual([])
     expect(check(first('ｈｉ。'), use(['first']))).toEqual([])
     expect(check(first(), second, use(['second']))).toEqual([])
+    expect(check(first('hi', 'ja-jp'), use(['first']))).toEqual([])
     expect(check(first(), use([]))).toHaveLength(1)
     expect(check(first('other'), use(['first']))).toHaveLength(1)
     expect(check(first('hi', 'es-ES'), use(['first']))).toHaveLength(1)
@@ -130,6 +135,9 @@ describe('modules', () => {
   it('a side quest may build on the module it grew from', () => {
     const first = entry('first', { one: [teach('hi')], boss: nothing })
     expect(check(first, entry('quest', { one: [say('hi')], boss: nothing }, { sideQuest: { from: { module: 'first', lesson: 'one' }, question: 'Q' } }))).toEqual([])
+    // And on what that module requires.
+    const parent = entry('parent', { one: nothing, boss: nothing }, { prerequisites: ['first'] })
+    expect(check(first, parent, entry('quest', { one: [say('hi')], boss: nothing }, { sideQuest: { from: { module: 'parent', lesson: 'one' }, question: 'Q' } }))).toEqual([])
   })
   it('wait until files with other errors are repaired', () => {
     const [id, broken] = entry('a', { one: [say('hi')], two: nothing, boss: nothing })

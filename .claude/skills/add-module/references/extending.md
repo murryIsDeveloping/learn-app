@@ -16,6 +16,7 @@ Progress is saved under `module-id/lesson-id/step-id`. Renaming any of these thr
 | Remove a mission | Safe. It leaves the list, and earned XP stays |
 | Move a lesson to another unit | Keep its id |
 | Remove or split a lesson | Avoid. Keep the old id for the part closest to the original, and create a new lesson for the rest. Ask the user before removing one they may have finished |
+| Make a unit or module quiet, or not | Safe. Only `tone` changes, progress stays |
 | Reorder modules | Change `order`, never `id` |
 | Move a module to another world | Not once it is published. XP is kept per world and stays behind |
 

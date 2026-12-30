@@ -20,10 +20,11 @@ import {
   type StepKey,
   type WorldView,
 } from '../../engine/index.ts'
-import { sceneOf, type Scene } from '../scenes/index.ts'
+import { quietSceneOf, sceneOf, type Scene } from '../scenes/index.ts'
 import { useClock } from './clock.ts'
 import type { Route, WorldRoute } from './router.ts'
 import { useProgress, useStore } from './store.ts'
+import { useIsQuiet } from './tone.tsx'
 
 /** Null outside a world, where the default world stands in. */
 export const WorldContext = createContext<WorldContent | null>(null)
@@ -90,10 +91,15 @@ const useContent = (): WorldContent => useContext(WorldContext) ?? catalog.world
 export function useWorld(): CurrentWorld {
   const content = useContent()
   const progress = useProgress()
-  return useMemo(() => describeWorld(content, progress), [content, progress])
+  const scene = useScene()
+  return useMemo(() => ({ ...describeWorld(content, progress), scene }), [content, progress, scene])
 }
 
-export const useScene = (): Scene => sceneOf(useContent().world)
+/** The quiet version of it around a serious lesson. */
+export function useScene(): Scene {
+  const scene = sceneOf(useContent().world)
+  return useIsQuiet() ? quietSceneOf(scene) : scene
+}
 
 /** Saves what the learner picked for the look of this world. */
 export function useChangeLook() {

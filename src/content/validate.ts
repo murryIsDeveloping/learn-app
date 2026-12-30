@@ -462,6 +462,13 @@ export function checkIdMatches(
   ]
 }
 
+/** A unit has the tone of its module, so saying it again hides which one counts. */
+export const checkTone = (module: Pick<Module, 'tone'> & { units: readonly Pick<Module['units'][number], 'tone'>[] }) =>
+  module.units.flatMap((unit, index) =>
+    module.tone && unit.tone
+      ? [{ severity: 'warning' as const, field: `units[${index}].tone`, problem: 'the whole module is quiet already', fix: 'remove it from the unit, or from the module if only some units are serious' }]
+      : [])
+
 interface ParsedModule {
   findings: Finding[]
   module: Module | null
@@ -501,6 +508,7 @@ export function validateModule(files: ModuleFiles): ParsedModule {
     })
     return { findings, module: null, lessons }
   }
+  const { path } = files.module
   const parsed = parseFile(files.module, files.folder, moduleSchema)
   findings.push(...parsed.findings)
   const module = parsed.value
@@ -510,6 +518,7 @@ export function validateModule(files: ModuleFiles): ParsedModule {
   findings.push(
     ...checkIdMatches(files.folder, files.module.path, module.id, files.folder, 'folder'),
     ...checkLessonFiles(files, module, kinds),
+    ...checkTone(module).map((finding) => ({ ...finding, module: files.folder, file: path })),
     ...checkSpeech(files, module, lessons),
   )
   for (const tell of checkLengthTells([...lessons.values()])) {

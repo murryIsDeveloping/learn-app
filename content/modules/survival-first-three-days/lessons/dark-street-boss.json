@@ -1,0 +1,988 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-street-boss",
+  "kind": "boss",
+  "title": "Boss: the shouting stairwell",
+  "goal": "You'll be able to stay calm and useful when a whole building is shouting.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "group-chat",
+      "type": "spot",
+      "prompt": "The Kerfuffle is a storm cloud made of everybody panicking at once. Now it is in a building's group chat. One message describes something that could kill people tonight. Tap it.",
+      "language": "text",
+      "code": [
+        "18:02 Lift stuck at 3. Nobody inside",
+        "18:03 Spare torch outside my door",
+        "18:05 Grilling in my kitchen, window open",
+        "18:06 Fridge off since noon!!",
+        "18:08 Is it the whole street?",
+        "18:09 No bell today, please knock"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "A grill in a kitchen fills a home with carbon monoxide, open window or not. The fridge message has three exclamation marks and no danger. Loud and dangerous are two different things."
+    },
+    {
+      "id": "everybody-down",
+      "type": "choice",
+      "prompt": "\"EVERYBODY DOWN TO THE STREET! NOW!\" somebody roars. The stairs are pitch-dark. There is no smoke, no alarm and no warning. What helps most?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A stairwell cut open, with four floors and no light. On the lowest landing a bicycle has fallen over. Boxes stand on the landing above it. Nobody is on the stairs.",
+        "height": 80,
+        "parts": [
+          {
+            "id": "house",
+            "shape": "box",
+            "at": [
+              50,
+              4
+            ],
+            "size": [
+              80,
+              70
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "f0",
+            "shape": "box",
+            "at": [
+              50,
+              21
+            ],
+            "size": [
+              80,
+              1.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "f1",
+            "shape": "box",
+            "at": [
+              50,
+              38
+            ],
+            "size": [
+              80,
+              1.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "f2",
+            "shape": "box",
+            "at": [
+              50,
+              55
+            ],
+            "size": [
+              80,
+              1.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "ground",
+            "shape": "box",
+            "at": [
+              50,
+              73
+            ],
+            "size": [
+              100,
+              6
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "st00",
+            "shape": "box",
+            "at": [
+              40,
+              57
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st01",
+            "shape": "box",
+            "at": [
+              43,
+              59.4
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st02",
+            "shape": "box",
+            "at": [
+              46,
+              61.8
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st03",
+            "shape": "box",
+            "at": [
+              49,
+              64.2
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st04",
+            "shape": "box",
+            "at": [
+              52,
+              66.6
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st05",
+            "shape": "box",
+            "at": [
+              55,
+              69
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st10",
+            "shape": "box",
+            "at": [
+              52,
+              40
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st11",
+            "shape": "box",
+            "at": [
+              49,
+              42.4
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st12",
+            "shape": "box",
+            "at": [
+              46,
+              44.8
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st13",
+            "shape": "box",
+            "at": [
+              43,
+              47.2
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st14",
+            "shape": "box",
+            "at": [
+              40,
+              49.6
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st15",
+            "shape": "box",
+            "at": [
+              37,
+              52
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st20",
+            "shape": "box",
+            "at": [
+              40,
+              23
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st21",
+            "shape": "box",
+            "at": [
+              43,
+              25.4
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st22",
+            "shape": "box",
+            "at": [
+              46,
+              27.8
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st23",
+            "shape": "box",
+            "at": [
+              49,
+              30.2
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st24",
+            "shape": "box",
+            "at": [
+              52,
+              32.6
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "st25",
+            "shape": "box",
+            "at": [
+              55,
+              35
+            ],
+            "size": [
+              3.4,
+              2.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "wheel1",
+            "shape": "mass",
+            "at": [
+              68,
+              65
+            ],
+            "size": [
+              8,
+              8
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "wheel2",
+            "shape": "mass",
+            "at": [
+              80,
+              68
+            ],
+            "size": [
+              8,
+              8
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "bar",
+            "shape": "stem",
+            "from": [
+              68,
+              65
+            ],
+            "angle": 104,
+            "length": 12,
+            "width": [
+              1.4,
+              1.4
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "bx1",
+            "shape": "box",
+            "at": [
+              70,
+              47
+            ],
+            "size": [
+              12,
+              8
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "bx2",
+            "shape": "box",
+            "at": [
+              82,
+              42
+            ],
+            "size": [
+              10,
+              13
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "bx3",
+            "shape": "box",
+            "at": [
+              70,
+              40
+            ],
+            "size": [
+              9,
+              7
+            ],
+            "look": "clay"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Go along quickly, since he may know something",
+          "correct": false,
+          "feedback": "He may. Thirty people on dark stairs are a danger even so."
+        },
+        {
+          "id": "o2",
+          "text": "Ask what he has seen, and get light on the stairs",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Shout back that everyone should stay in their flats",
+          "correct": false,
+          "feedback": "Then two people are shouting and nobody knows anything."
+        },
+        {
+          "id": "o4",
+          "text": "Lock the door and wait for it to get quiet",
+          "correct": false,
+          "feedback": "It might be nothing. You find out by asking, not by hiding."
+        }
+      ],
+      "explanation": "Two questions at once: **Word**, what do you know, and **Safe**, can these stairs hurt us? If he answers \"smoke\", look first. Stairs clear: follow the building's plan, with light. Smoke in the stairs: back inside, door shut, gap blocked, call."
+    },
+    {
+      "id": "five-floors",
+      "type": "match",
+      "prompt": "One building, five pieces of news. Which question of the hand does each belong to?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Smell of burning on the second floor",
+          "right": "**Safe**"
+        },
+        {
+          "id": "p2",
+          "left": "A boy hit his head and doesn't answer",
+          "right": "**Body**"
+        },
+        {
+          "id": "p3",
+          "left": "Nine degrees in a flat with a newborn",
+          "right": "**Shelter**"
+        },
+        {
+          "id": "p4",
+          "left": "\"Someone said it will last three weeks\"",
+          "right": "**Word**"
+        },
+        {
+          "id": "p5",
+          "left": "Gwen on the fourth floor can't manage the stairs",
+          "right": "**People**"
+        }
+      ],
+      "explanation": "The newborn tempts you to say **People**. But what is wrong is the temperature, so **Shelter** is the question that solves it. The hand doesn't mind if you get there by the other finger."
+    },
+    {
+      "id": "flu-on-two",
+      "type": "choice",
+      "prompt": "Read the evening of the family on the second floor. The grill has been out for an hour. What should they do?",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "18:05",
+            "detail": "Dinner from the grill, in the kitchen",
+            "icon": "🍖"
+          },
+          {
+            "label": "19:10",
+            "detail": "Father has a headache",
+            "icon": "🤕"
+          },
+          {
+            "label": "19:30",
+            "detail": "Both children feel sick",
+            "icon": "🤢"
+          },
+          {
+            "label": "19:40",
+            "detail": "The dog is weak and sleepy",
+            "icon": "🐕"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Carry the grill to the balcony and air the flat well",
+          "correct": false,
+          "feedback": "Good intentions, and four people stay in the air that made them ill."
+        },
+        {
+          "id": "o2",
+          "text": "Go to bed early with something for the headache",
+          "correct": false,
+          "feedback": "Sleep is the most dangerous place to be with this gas."
+        },
+        {
+          "id": "o3",
+          "text": "Borrow an alarm next door and measure first",
+          "correct": false,
+          "feedback": "A test costs minutes. The signs already tell them enough."
+        },
+        {
+          "id": "o4",
+          "text": "All go outside now and call for help from there",
+          "correct": true
+        }
+      ],
+      "explanation": "Several people, the same signs, soon after a fire indoors. Coals that look dead can carry on, and the gas stays after the flames have gone. Out, call, stay out."
+    },
+    {
+      "id": "useful-or-noise",
+      "type": "swipe",
+      "prompt": "In a dark stairwell, is this sentence useful, or is it the Kerfuffle talking?",
+      "leftLabel": "Kerfuffle",
+      "rightLabel": "Useful",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "\"No time to look, just run!\"",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "\"What exactly did you see?\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "\"Hold the rail, I've got a light\"",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "\"A bit of smoke? Hold your breath and run through!\"",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "\"I'll call, you stay with her\"",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "\"Everyone is saying it!\"",
+          "side": "left"
+        }
+      ],
+      "explanation": "Useful sentences are small: one question, one job, one hand on the rail. The Kerfuffle likes \"everyone\" and \"no time\". And nobody runs into a smoky stairwell while their own flat is safe."
+    },
+    {
+      "id": "stairs-rescue",
+      "type": "order",
+      "prompt": "By torchlight you see a woman lying at the bottom of the stairs, with a loose bike on the steps between you. She doesn't move. Put your moves in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Shine the light down the whole staircase"
+        },
+        {
+          "id": "i2",
+          "text": "Move the bike aside, so that you can get down"
+        },
+        {
+          "id": "i3",
+          "text": "Go to her: does she answer, is she breathing?"
+        },
+        {
+          "id": "i4",
+          "text": "Call the emergency number: she isn't answering"
+        }
+      ],
+      "explanation": "It feels heartless to deal with a bike first. It takes three seconds, and otherwise you may land next to her. After that, nothing comes before finding out how she is and calling."
+    },
+    {
+      "id": "gwens-room",
+      "type": "multi",
+      "prompt": "Gwen, 81, lives alone. She has made herself cosy for the evening without power. What should not stay as it is?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "Gwen's living room. On the left a stove with a pot stands on a small table. In the middle a candle burns on top of a television. A folded blanket lies on an armchair. A torch hangs from a hook on the right.",
+        "height": 80,
+        "parts": [
+          {
+            "id": "back",
+            "shape": "box",
+            "at": [
+              50,
+              8
+            ],
+            "size": [
+              96,
+              62
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "floor",
+            "shape": "box",
+            "at": [
+              50,
+              70
+            ],
+            "size": [
+              100,
+              8
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "table",
+            "shape": "box",
+            "at": [
+              15,
+              54
+            ],
+            "size": [
+              20,
+              3
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "t1",
+            "shape": "stem",
+            "from": [
+              8,
+              57
+            ],
+            "angle": 180,
+            "length": 13,
+            "width": [
+              1.5,
+              1.5
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "t2",
+            "shape": "stem",
+            "from": [
+              22,
+              57
+            ],
+            "angle": 180,
+            "length": 13,
+            "width": [
+              1.5,
+              1.5
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "stove",
+            "shape": "box",
+            "at": [
+              15,
+              50
+            ],
+            "size": [
+              14,
+              4
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "pot",
+            "shape": "box",
+            "at": [
+              15,
+              42
+            ],
+            "size": [
+              10,
+              8
+            ],
+            "foot": 0.85,
+            "look": "dead"
+          },
+          {
+            "id": "tv",
+            "shape": "box",
+            "at": [
+              41,
+              42
+            ],
+            "size": [
+              22,
+              16
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "tvt",
+            "shape": "box",
+            "at": [
+              41,
+              58
+            ],
+            "size": [
+              26,
+              12
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "candle",
+            "shape": "stem",
+            "from": [
+              41,
+              42
+            ],
+            "angle": 0,
+            "length": 9,
+            "width": [
+              3,
+              3
+            ],
+            "look": "root"
+          },
+          {
+            "id": "flame",
+            "shape": "leaf",
+            "from": [
+              41,
+              33
+            ],
+            "angle": 0,
+            "length": 7,
+            "width": 4,
+            "look": "rotten"
+          },
+          {
+            "id": "seat",
+            "shape": "box",
+            "at": [
+              68,
+              54
+            ],
+            "size": [
+              20,
+              16
+            ],
+            "look": "green"
+          },
+          {
+            "id": "rest",
+            "shape": "box",
+            "at": [
+              76,
+              42
+            ],
+            "size": [
+              5,
+              18
+            ],
+            "look": "green"
+          },
+          {
+            "id": "blanket",
+            "shape": "box",
+            "at": [
+              66,
+              49
+            ],
+            "size": [
+              13,
+              5
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "hook",
+            "shape": "stem",
+            "from": [
+              90,
+              24
+            ],
+            "angle": 180,
+            "length": 5,
+            "width": [
+              1,
+              1
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "torch",
+            "shape": "stem",
+            "from": [
+              90,
+              29
+            ],
+            "angle": 180,
+            "length": 14,
+            "width": [
+              3,
+              6
+            ],
+            "look": "metal"
+          }
+        ],
+        "marks": [
+          {
+            "id": "stove",
+            "at": [
+              15,
+              52
+            ],
+            "side": "up"
+          },
+          {
+            "id": "candle",
+            "at": [
+              41,
+              34
+            ],
+            "side": "right"
+          },
+          {
+            "id": "blanket",
+            "at": [
+              66,
+              52
+            ],
+            "side": "down"
+          },
+          {
+            "id": "torch",
+            "at": [
+              90,
+              43
+            ],
+            "side": "down"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "stove",
+          "text": "The stove with the pot, on the little table",
+          "correct": true
+        },
+        {
+          "id": "candle",
+          "text": "The candle on the television",
+          "correct": true
+        },
+        {
+          "id": "blanket",
+          "text": "The blanket on the armchair",
+          "correct": false
+        },
+        {
+          "id": "torch",
+          "text": "The torch on its hook",
+          "correct": false
+        }
+      ],
+      "explanation": "Fire indoors twice: one that can fall over, and one that also makes carbon monoxide. Say it kindly, and bring something: a lantern, or hot water you made outside. \"You can't do that\" alone leaves her cold and dark."
+    },
+    {
+      "id": "three-at-once",
+      "type": "scenario",
+      "prompt": "Everybody in the stairwell wants something from you at the same time. Get through three minutes without catching the Kerfuffle.",
+      "start": "alarm",
+      "nodes": [
+        {
+          "id": "alarm",
+          "text": "From the grill flat comes a loud alarm. At the same moment someone wants the number of the power company, and a child is crying.",
+          "choices": [
+            {
+              "text": "Knock at the grill flat: everyone out, now",
+              "next": "outside",
+              "quality": "good",
+              "feedback": "**Safe**, for them. The other two can wait. If nobody opens, don't go in: call and say so."
+            },
+            {
+              "text": "Comfort the child first, it's right next to you",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "A crying child is breathing well. Behind that door, perhaps nobody is."
+            },
+            {
+              "text": "Look up the number quickly, then you can think",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "The power will come back without you. That alarm needs you."
+            }
+          ]
+        },
+        {
+          "id": "outside",
+          "text": "The family is outside and someone has called. \"I only want to get my jacket and my phone,\" says the father.",
+          "choices": [
+            {
+              "text": "Give him your jacket and keep him outside",
+              "next": "dark",
+              "quality": "good",
+              "feedback": "It's the going back in that hurts people."
+            },
+            {
+              "text": "Let him go, if he holds his breath",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "That is not how it works. Nobody goes in until the crew says so."
+            }
+          ]
+        },
+        {
+          "id": "dark",
+          "text": "It is quieter. One more knock on the stairs: a man you don't know. The Kerfuffle whispers: \"A STRANGER!\"",
+          "choices": [
+            {
+              "text": "Ask from where you are what he needs",
+              "next": "win",
+              "quality": "good",
+              "feedback": "He lives on the first floor and needs a torch. He has biscuits."
+            },
+            {
+              "text": "Pretend that nobody is there",
+              "next": "alone",
+              "quality": "ok",
+              "feedback": "You may do that. He sits in the dark, and so do his biscuits."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "The cloud turns white",
+          "text": "The shouting has stopped. The Kerfuffle is small, white and a bit embarrassed. Somebody hands it a biscuit.",
+          "success": true
+        },
+        {
+          "id": "alone",
+          "title": "Quiet, but not together",
+          "text": "Everybody is safe. It could have been a nicer evening.",
+          "success": false
+        },
+        {
+          "id": "late",
+          "title": "The loud thing won",
+          "text": "You did something kind while something dangerous carried on. Try to find what cannot wait.",
+          "success": false
+        }
+      ],
+      "explanation": "Three wishes, one of them deadly. Panic makes everything the same size. The hand puts it back in order."
+    }
+  ],
+  "takeaway": "When everyone shouts at once, look for the quiet thing that can really hurt someone.",
+  "mission": {
+    "title": "Five minutes of dark",
+    "brief": "The first power cut is easier if you have had one on purpose. You'll find out where your torch really is.",
+    "minutes": 10,
+    "steps": [
+      "In the evening, switch off the lights in one room. Leave the light on in the hallway.",
+      "Find a torch without using your phone. Notice how long it takes.",
+      "Check its battery cover: is it held shut by a screw, or could a child open it?",
+      "Choose one fixed place for it and show everybody at home."
+    ],
+    "done": "The torch hangs or lies in its new place, and one other person can tell you where.",
+    "caution": "No candles, no stairs in the dark. Children only join in if they think it's fun."
+  }
+}

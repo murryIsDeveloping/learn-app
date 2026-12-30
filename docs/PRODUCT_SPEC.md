@@ -78,6 +78,7 @@ IDs are kebab-case and permanent, because progress is keyed to them. Unknown fie
   "color": "violet",               // violet | blue | teal | green | amber | orange | red | pink
   "category": "Web, API and mobile", // the shelf on the home screen, see section 8
   "order": 20,
+  "tone": "quiet",                 // optional: serious lessons, see section 13. Also on a single unit
   "world": "security",             // optional: the area of life, see section 13. Without it, the default world
   "prerequisites": ["security-foundations"], // module ids, may be empty
   "sideQuest": {                  // optional: makes this a branch of one lesson, see section 10
@@ -447,7 +448,7 @@ You, Settings, Try speaking: a mini lesson in Japanese that belongs to no module
 
 ## 13. Worlds
 
-A world is one area of life, with its own modules, XP, level, days, badges and look. The plan with all looks is in `docs/worlds/design.md`. All three looks are built. No world uses `journey` yet.
+A world is one area of life, with its own modules, XP, level, days, badges and look. The plan with all looks is in `docs/worlds/design.md`. All four looks are built. No world uses `journey` yet.
 
 ```jsonc
 // content/worlds/<id>.json
@@ -467,10 +468,12 @@ A world is one area of life, with its own modules, XP, level, days, badges and l
 - **Shared**: streak with its badges (`streak-*`), settings. Lessons, reviews, missions, bookmarks and counted runs are also in one list, because their world follows from the module. **Per world**: XP, days, totals, all other badges, and `look`: what the learner picked for the look, as names and values that only the scene understands (`{ "pot": "clay" }`), so a new scene needs no migration. A world that is no longer in the content keeps its progress.
 - The engine works on a `WorldView`: one world together with what is shared. `changeWorld` applies a change to one world only.
 - A scene (`src/ui/scenes/types.ts`) gets everything as props and only decorates. What it shows is also said in text. `StageData` in the engine is what its pictures can show.
-- Every scene says the same things in its own words (`Words`, `Lines`). A lesson is a lamp in `lights`, a sprig in `tree` and a stop in `journey`. Stars are a fuller sprig in `tree`, where a beaten boss makes the branch settle and a review waters the soil. In `journey` a beaten boss gives a stamp.
+- Every scene says the same things in its own words (`Words`, `Lines`). A lesson is a lamp in `lights`, a sprig in `tree`, a stop in `journey` and a thing in a room in `burrow`. Stars are a fuller sprig in `tree`, where a beaten boss makes the branch settle and a review waters the soil. In `journey` a beaten boss gives a stamp.
 - A scene can have a screen of its own (`showcase`): "Your tree" with the shelf, or the stamp book. The picture on the home of the world opens it. It can also add to the settings of its world: the tree follows the real season, and the learner can say which half of the world to use. The time zone is the first guess.
 - Nothing about a tree or a stamp is saved except what the learner chose. The tree follows from the order in which lessons were first finished. The shape and ink of a stamp follow from the module and unit ids, and its number from the order of the first boss wins. So new content never changes what is there already.
 - In `journey` a unit ends at a station: its `place`, or the unit title without one. `local` is decoration, nobody has to read it. Without a `motif` the icon of the unit is stamped.
+- In `burrow` a unit is a room and its boss finishes it. A room holds 8 things, and a longer unit goes on in a second room. Rooms are in the order in which they were started and things in the order in which they came. Contents, wallpaper and place all follow from the number of the room, so nothing is saved and nothing moves when content is added. After the release the lists in `things.ts` and `furnish.ts` must not change at all, not even by adding: every room is worked out from them, so old rooms would be refurnished. A test holds the first rooms. Nothing in it may contradict safe advice: no flames indoors, and medicine in a closed cupboard.
+- **Quiet lessons**: `"tone": "quiet"` on a module or on one unit, for serious topics in any world. Its lessons have calm colours, plain words, a calm guide, and no rival, combo, taunts, jokes, confetti or win sound. Its boss is called a unit check and works the same. In a review it follows each question, and the home screen keeps the look of its world. A scene can bring its own `QuietGuide`.
 - A new level can put something on the shelf. Until the learner picks something, the best of what is unlocked is out.
 
 **With one world** nothing on screen and no address speaks of worlds. A world without modules is not offered. **With more than one:**

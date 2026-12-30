@@ -54,12 +54,12 @@ export const tree: Scene = {
     return <TreeStage use="home" {...parts} mood={parts.isResting ? undefined : HOME_MOODS[next]} />
   },
   CardPicture: ({ data }) => <TreeStage use="card" {...calmTree(data)} />,
-  FinishPicture: ({ kind, isFirst, isSmall, data }) => {
+  FinishPicture: ({ kind, isFirst, isSmall, isQuiet, data }) => {
     const { newest, ...parts } = treeFrom(data)
     return (
       <TreeStage
         use={isSmall ? 'home' : 'finish'}
-        mood="cheer"
+        mood={isQuiet ? 'idle' : 'cheer'}
         {...parts}
         {...(kind === 'review' && { isWatered: true, thirst: 0 })}
         fresh={isFirst ? newest : null}

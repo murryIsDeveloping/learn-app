@@ -603,6 +603,9 @@ export const MODULE_COLORS = [
 /** Drawings for the stamp of a place, in src/ui/scenes/journey. */
 export const STAMP_MOTIFS = ['boat', 'castle', 'peak', 'gate'] as const
 
+/** `quiet` is for serious lessons, in any world: calm colours, no rival, no jokes. */
+export const contentToneSchema = z.literal('quiet', { error: 'must be "quiet", or left out' })
+
 const unitSchema = z.strictObject({
   id,
   title: plainText,
@@ -616,6 +619,7 @@ const unitSchema = z.strictObject({
     /** Without a drawing the icon of the unit is stamped. */
     motif: z.enum(STAMP_MOTIFS).optional(),
   }).optional(),
+  tone: contentToneSchema.optional(),
   lessons: z.array(id).min(1),
   boss: id,
 })
@@ -667,7 +671,7 @@ export const sideQuestSchema = z.strictObject({
 })
 
 /** How a world shows progress. Each is code in src/ui/scenes, so a new one starts there. */
-export const SCENES = ['lights', 'tree', 'journey'] as const
+export const SCENES = ['lights', 'tree', 'journey', 'burrow'] as const
 
 /** One area of life. It keeps its own XP, level, days and badges under its id, which never changes. */
 export const worldSchema = z.strictObject({
@@ -737,6 +741,8 @@ export const moduleSchema = z
     category: plainText,
     /** The default world when left out. Set it before the first release: progress does not move along. */
     world: id.optional(),
+    /** For all units. A single unit can have it too. */
+    tone: contentToneSchema.optional(),
     order: z.number(),
     prerequisites: z.array(id),
     sideQuest: sideQuestSchema.optional(),

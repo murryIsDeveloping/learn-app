@@ -97,6 +97,12 @@ it('starts with a choice, and tells where earlier progress is', async () => {
   expect(text()).not.toContain('safe in')
 })
 
+it('has no way into a world without modules', async () => {
+  await open('#/world/empty')
+  expect(text()).not.toContain('World empty')
+  expect(hrefs('a').filter((href) => href?.includes('empty'))).toEqual([])
+})
+
 it('shows and links only what is in the world', async () => {
   await open('#/world/garden')
   expect(all('h1')[0]?.textContent).toBe('World garden')

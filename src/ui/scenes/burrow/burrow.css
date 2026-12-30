@@ -1,0 +1,176 @@
+/* The burrow scene. See tree.css for what the scenes share. */
+.palette-clay {
+  --bg: light-dark(#f2e4cf, #20160f);
+  --surface: light-dark(#fffaf0, #35261b);
+  --surface-2: light-dark(#f8eddb, #463324);
+  --line: light-dark(#dac3a0, #5c4632);
+  --edge: light-dark(#8a6d49, #b3926b);
+  --ink: light-dark(#2b1a0d, #fbf0de);
+  --ink-2: light-dark(#664c32, #dcc3a1);
+  --lamp: #1b766d;
+  --lamp-deep: light-dark(#1b766d, #58bdb0);
+  --on-lamp: #ffffff;
+  --lamp-text: light-dark(#14625a, #84ddd0);
+  --glow: light-dark(rgb(27 118 109 / 0.24), rgb(88 189 176 / 0.28));
+  --mod: var(--lamp-deep);
+  --mod-ink: var(--lamp-text);
+  --takeaway: light-dark(#cfece4, #bfe6db);
+  --on-takeaway: #0f2b27;
+}
+.scene-burrow { --radius: 18px 18px 6px 6px; --corner: 40px 40px 12px 12px; --card-corner: 40px 40px 12px 12px; }
+.scene-burrow .module-head { padding-top: 24px; }
+.scene-burrow .takeaway { border-radius: 22px 22px 8px 8px; }
+.scene-burrow .hero-tag { left: auto; right: 14px; top: 14px; }
+.world-card.scene-burrow .world-tag { right: 24px; }
+/* Jars that fill. */
+.scene-burrow .bulbs i { height: 17px; border-radius: 3px 3px 5px 5px; box-shadow: inset 0 3px 0 var(--edge); }
+.scene-burrow .bulbs i.is-lit { background: #e4572e; border-color: #7c2c12; box-shadow: inset 0 3px 0 #fff3dd; }
+
+/* --- Tuck -------------------------------------------------------------------- */
+.tuck :is(path, rect, ellipse) { stroke-linejoin: round; stroke-linecap: round; }
+.tuck-skin { fill: #f3b49b; stroke: #1b1838; stroke-width: 3; }
+.tuck-snout { fill: #ffd6c2; stroke: #d98b74; stroke-width: 2.6; }
+.tuck-folds { fill: none; stroke: #d98b74; stroke-width: 3.4; }
+.tuck-claws { fill: none; stroke: light-dark(#1b1838, #d98b74); stroke-width: 2.6; }
+.tuck-pot { fill: #2a978b; stroke: #1b1838; stroke-width: 3; }
+.tuck-rim { fill: #fff7e8; stroke: #1b1838; stroke-width: 3; }
+.tuck-handle { fill: #8a6450; stroke: #1b1838; stroke-width: 3; }
+.tuck-shine { fill: none; stroke: #8ee0d3; stroke-width: 5; }
+.tuck-bag { fill: #5b7f4a; stroke: #1b1838; stroke-width: 3; }
+.tuck-roll { fill: #e8b04a; stroke: #1b1838; stroke-width: 3; }
+.tuck-ties { fill: none; stroke: #a86f1c; stroke-width: 3.4; }
+.tuck-straps { fill: none; stroke: #3f6a55; stroke-width: 6; }
+.tuck-beam { fill: #ffe58a; opacity: 0.55; }
+.tuck-voice { fill: none; stroke: var(--lamp-text); stroke-width: 5; }
+.tuck-blanket { fill: #7f97a6; stroke: #1b1838; stroke-width: 3; }
+.tuck-blanket-folds { fill: none; stroke: #a9bdc9; stroke-width: 4; }
+.tuck-glow { fill: #ffe9a8; opacity: 0.4; }
+.tuck-lantern { fill: #5b6d78; stroke: #1b1838; stroke-width: 3; }
+.tuck-lantern-light { fill: #ffedb0; stroke: #1b1838; stroke-width: 3; }
+.tuck-lantern-handle { fill: none; stroke: light-dark(#1b1838, #a9bdc9); stroke-width: 3.4; }
+.tuck .guide-cheek { fill: #f0846e; }
+.tuck.is-quiet { filter: saturate(0.62); }
+.tuck-pan { transform-origin: 100px 50px; transform: rotate(-3deg); transition: transform 0.4s var(--ease); }
+.tuck.is-cheer .tuck-pan { transform: translateY(-8px) rotate(-8deg); }
+.tuck.is-oops .tuck-pan { transform: rotate(9deg); }
+.tuck.is-sad .tuck-pan { transform: translateY(5px); }
+
+/* --- The Kerfuffle ------------------------------------------------------------ */
+.kerfuffle path { stroke-linejoin: round; stroke-linecap: round; }
+.kerfuffle-outline { fill: #1b1838; stroke: #1b1838; stroke-width: 7; }
+.kerfuffle-cloud { fill: #5f6b8f; }
+.kerfuffle.is-desperate .kerfuffle-cloud { fill: #8792b3; }
+.kerfuffle.is-beaten .kerfuffle-cloud { fill: #f7fbff; }
+.kerfuffle-swirls { fill: none; stroke: #8f9cc4; stroke-width: 5; }
+.kerfuffle.is-desperate .kerfuffle-swirls { stroke: #b4bedb; }
+.kerfuffle.is-beaten .kerfuffle-swirls { stroke: #cfe2f3; stroke-width: 6; }
+.kerfuffle-hands { fill: none; stroke: #1b1838; stroke-width: 4; }
+.kerfuffle-scribble { fill: none; stroke: light-dark(#1b1838, #b4a8d8); stroke-width: 4; }
+:is(.boss-intro, .boss-banner) .kerfuffle-scribble { stroke: #b4a8d8; }
+.kerfuffle-alarm { fill: #e4572e; stroke: #1b1838; stroke-width: 3; }
+.kerfuffle-pale { fill: #fff7e8; stroke: #1b1838; stroke-width: 3; }
+.kerfuffle-shout { fill: none; stroke: #ee6a42; stroke-width: 5.4; }
+.kerfuffle-shout.is-thin { stroke-width: 4; }
+
+/* --- The burrow ----------------------------------------------------------------- */
+.burrow :is(path, rect, circle) { stroke-linejoin: round; stroke-linecap: round; }
+.hill-sky { fill: light-dark(#bfe3e6, #1b2a3f); }
+.hill-sun { fill: light-dark(#fff2c4, #ffe6a3); }
+.hill-cloud { fill: light-dark(#fff, #33465f); }
+.hill { fill: light-dark(#7fa653, #3d5c36); stroke: #1b1838; stroke-width: 3; }
+.hill-trunk { fill: #8a5a45; stroke: #1b1838; stroke-width: 2.4; }
+.hill-tree { fill: #5fa04a; stroke: #1b1838; stroke-width: 2.4; }
+.hatch { fill: #2a978b; stroke: #1b1838; stroke-width: 3; }
+.hatch.is-low { fill: #1f7d74; }
+.hatch-handle, .windsock-pole { fill: none; stroke: #1b1838; stroke-width: 3; }
+.periscope { fill: none; stroke: #8a93a8; stroke-width: 4; }
+.periscope.is-outline { stroke: #1b1838; stroke-width: 9; }
+.periscope-eye { fill: #8fd3e6; stroke: #1b1838; stroke-width: 2.4; }
+.windsock { fill: #e4572e; stroke: #1b1838; stroke-width: 2.4; }
+.earth { fill: light-dark(#a87445, #3b281c); }
+.earth-stones { fill: light-dark(#8c5d36, #523a29); }
+.next-room { fill: none; stroke: light-dark(#6b4524, #8d6b4c); stroke-width: 2.6; stroke-dasharray: 7 7; }
+.shaft { fill: light-dark(#6b4524, #1f140d); stroke: #1b1838; stroke-width: 3; }
+.ladder { fill: none; stroke: #e0b070; stroke-width: 3; }
+.room-earth { fill: light-dark(#c39a6b, #6d4e36); }
+.room-edge { fill: none; stroke: #1b1838; stroke-width: 3; }
+.room-cracks { fill: none; stroke: light-dark(#8f6a42, #4a3423); stroke-width: 3; }
+.wallpaper { fill: none; stroke: #fff; stroke-opacity: 0.4; stroke-width: 3; }
+.wallpaper.is-stripes { stroke-opacity: 0.26; stroke-width: 7; }
+.wallpaper.is-dots { stroke-width: 6; }
+.wallpaper.is-planks { stroke: #5a3a22; stroke-width: 1.6; stroke-opacity: 0.26; }
+.room-floor { fill: none; stroke: #8a5a3b; stroke-width: 4.5; }
+.room-frame { fill: #fff7e8; stroke: #1b1838; stroke-width: 2; }
+.room-picture { fill: #5fa04a; }
+.room-shelf { fill: none; stroke: #bd7d4d; stroke-width: 3; }
+.room-shelf.is-outline { stroke: #1b1838; stroke-width: 7; }
+.room-cord { fill: none; stroke: #1b1838; stroke-width: 2.4; }
+.room-shade { fill: #ffe58a; stroke: #1b1838; stroke-width: 2; }
+.room-light { fill: #fff6c9; opacity: 0.32; }
+.is-resting .room-shade { fill: #8a7f6a; }
+.is-resting .room-light { display: none; }
+.room-dark { fill: #1a1024; opacity: 0.42; }
+.room-paper { fill: #fff3a6; stroke: #1b1838; stroke-width: 2; }
+.room-writing { fill: none; stroke: #8a6a1c; stroke-width: 2.2; }
+.room-tick circle { fill: #1f8a5a; stroke: #1b1838; stroke-width: 2.4; }
+.room-tick path { fill: none; stroke: #fff; stroke-width: 3; }
+.thing-glow { fill: #fff3a6; stroke: #e89a12; stroke-width: 2.6; }
+.thing-rays { fill: none; stroke: #ffc640; stroke-width: 3.6; }
+.burrow-news { margin-top: 6px; color: var(--ink-2); font-weight: 650; }
+
+/* --- Path and today --------------------------------------------------------------- */
+.jar-node { display: block; overflow: visible; }
+.jar-node path { stroke-linejoin: round; stroke-linecap: round; }
+.jar-glass { fill: light-dark(#eef8f5, #40584f); stroke: light-dark(#1b1838, #b3cfc6); stroke-width: 3; }
+.jar-filling { fill: #c9561b; }
+.jar-lid { fill: #e4572e; stroke: #1b1838; stroke-width: 3; }
+.jar-check { fill: none; stroke: #fff; stroke-width: 5; }
+.jar-shine { fill: none; stroke: light-dark(#8cc4b6, #8fc3b5); stroke-width: 4.5; }
+.jar-node.is-locked .jar-glass { fill: var(--bg); stroke: var(--edge); stroke-dasharray: 5 6; }
+.jar-node.is-completed .jar-glass { fill: #eef8f5; stroke: #1b1838; }
+.trail > svg path:is(.tunnel, .tunnel-edge) { stroke-dasharray: none; }
+.trail > svg path.tunnel-edge { stroke: light-dark(#1b1838, #0c0705); stroke-width: 24; }
+.trail > svg path.tunnel { stroke: light-dark(#a87445, #6d4e36); stroke-width: 18; }
+.trail > svg path.tunnel-rungs { stroke: light-dark(#8c5d36, #523a29); stroke-width: 5; stroke-dasharray: 1 19; }
+.trail > svg path.tunnel-ahead { stroke-width: 4; stroke-dasharray: 8 11; }
+.water-dial { flex: none; }
+.water-inside { fill: light-dark(#fff7e8, #120b07); }
+.water { fill: #5fb3d6; }
+.water-barrel { fill: none; stroke: light-dark(#1b1838, var(--edge)); stroke-width: 3.6; stroke-linejoin: round; }
+.water-hoops { fill: none; stroke: #e8b04a; stroke-width: 3.6; }
+.water-hoops.is-outline { stroke: #1b1838; stroke-width: 8; }
+
+/* --- Your burrow ------------------------------------------------------------------- */
+.burrow-facts { grid-template-columns: repeat(3, 1fr); }
+.burrow-down { width: 100%; margin: -8px 0 8px; }
+.burrow-whole { position: relative; overflow: hidden; border-radius: var(--corner); box-shadow: 0 0 0 3px #1b1838; }
+.burrow-whole > .burrow { display: block; width: 100%; height: auto; }
+.burrow-whole > .guide { position: absolute; right: 12px; bottom: 6px; }
+.room-list li { padding: 12px 2px; }
+.room-list li + li { border-top: 1px solid var(--line); }
+.room-list strong { font: 400 1.1875rem/1.2 var(--display); }
+.room-list small { display: block; color: var(--ink-2); }
+.room-list p { margin-top: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tuck-voice { animation: heartbeat 0.9s ease-in-out infinite; }
+  .tuck-torch { transform-origin: 165px 130px; animation: sway 1.4s ease-in-out 4; }
+  .tuck.is-quiet .guide-float { animation: none; }
+  .kerfuffle:is(.is-smug, .is-won, .is-gloat) .kerfuffle-racket { transform-origin: 100px 70px; animation: racket 0.24s steps(2) 14; }
+  /* A new thing drops into its place and lights up. */
+  .thing.is-fresh { animation: put-down 0.7s 0.35s cubic-bezier(0.4, 0, 0.5, 1.2) backwards; }
+  .thing-glow { animation: appear 0.35s 0.95s backwards; }
+  .thing-rays { animation: appear 0.35s 1.15s backwards; }
+  /* A finished room: the wallpaper rolls down, the lamp comes down, and the light goes on. */
+  .is-finishing .room-walls { transform-box: fill-box; transform-origin: 50% 0; animation: roll-down 1s 0.5s cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+  .is-finishing :is(.room-floor, .room-frame, .room-picture) { animation: appear 0.3s 1.4s backwards; }
+  .is-finishing .room-lamp { animation: lamp-down 0.5s 1.5s var(--ease) backwards; }
+  .is-finishing .room-light { animation: light-on 0.6s 2s backwards; }
+  .room-tick { animation: pop-in 0.4s 0.6s var(--ease) backwards; }
+}
+@keyframes racket { 50% { transform: rotate(1.6deg) translateY(-2px); } }
+@keyframes put-down { from { opacity: 0; transform: translateY(-34px); } 40% { opacity: 1; } }
+@keyframes roll-down { from { transform: scaleY(0); } }
+@keyframes lamp-down { from { transform: translateY(-16px); opacity: 0; } }
+@keyframes light-on { 0%, 30%, 55% { opacity: 0; } 15%, 45% { opacity: 0.6; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.3); } }
