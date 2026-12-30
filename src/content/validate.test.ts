@@ -223,6 +223,9 @@ describe('one lesson', () => {
     ['The last two options only limit.', 'The last two options'],
     ['Unlike card 3, this one is safe.', 'card 3'],
     ['Answer B would work as well.', 'Answer B'],
+    ['Card E and card F say the same.', 'Card E'],
+    ['As option F shows, it depends.', 'option F'],
+    ['Option 6 is the odd one out.', 'Option 6'],
   ])('finds the place in "%s"', (text, found) => {
     expect(findAnswerPlace(text, 'match')).toBe(found)
   })
@@ -254,6 +257,17 @@ describe('one lesson', () => {
     expect(find('The last five were false alarms, so this feels reasonable.')).toEqual(['choice', 'multi', 'match', 'swipe'])
     expect(find('The last answer was tempting.')).toEqual(['choice', 'multi', 'match', 'swipe', 'scenario', 'blank'])
   })
+  it('looks for options by letter or number in every text of a question', () => {
+    const l = lesson()
+    const multi = l.steps.find((step) => step.type === 'multi')!
+    multi.prompt = 'Is option A right?'
+    multi.hint = 'Not option B.'
+    multi.explanation = 'Because of option C.'
+    multi.options[1]!.text = 'All of the above'
+    expect(checkPositionReferences(l).map(({ step, field }) => [step, field])).toEqual(
+      ['prompt', 'explanation', 'hint', 'options[1].text'].map((field) => [expect.stringContaining(multi.id), field]),
+    )
+  })
   it('looks for places only in what is shown after the answer', () => {
     const l = lesson()
     const choice = l.steps.find((step) => step.type === 'choice')!
@@ -266,6 +280,15 @@ describe('one lesson', () => {
     const story = b.steps.find((step) => step.type === 'scenario')!
     story.nodes[0]!.choices[1]!.feedback = 'The first choice was better.'
     expect(checkPositionReferences(b).map((finding) => finding.field)).toEqual(['nodes[0].choices[1].feedback'])
+  })
+  it('accepts a simulator in which only one combination fails', () => {
+    const b = boss()
+    const lab = b.steps.find((step) => step.type === 'simulate')!
+    lab.outcomes = [
+      { when: { grind: 'fine', time: 'short' }, output: 'x', success: false },
+      { when: { grind: 'fine' }, output: 'x', success: true }, { when: { grind: 'coarse' }, output: 'x', success: true },
+    ]
+    expect(checkCanFail(b)).toEqual([])
   })
   it('warns when nothing can go wrong', () => {
     const b = boss()

@@ -1,0 +1,625 @@
+{
+  "schemaVersion": 1,
+  "id": "lost-property-boss",
+  "kind": "boss",
+  "title": "Boss: The Guardian of Umbrellas",
+  "goal": "You'll be able to follow one app through three years and catch the moment it turned.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "photo",
+      "type": "choice",
+      "prompt": "**Umbrella** is a railway's lost property app. Staff put every found item online with a photo. To claim one, you describe it, and staff compare your words with the item. What is wrong with this pair of features?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "i",
+            "label": "Lost suitcase",
+            "icon": "🧳"
+          },
+          {
+            "id": "g",
+            "label": "Public gallery",
+            "icon": "🖼️"
+          },
+          {
+            "id": "c",
+            "label": "Claim form",
+            "icon": "📝"
+          },
+          {
+            "id": "s",
+            "label": "Staff decide",
+            "icon": "🧑‍✈️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "i",
+            "to": "g",
+            "label": "photo",
+            "animated": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "description",
+            "animated": true
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o3",
+          "text": "The claim form lets people send in long texts",
+          "correct": false,
+          "feedback": "Staff will sigh. Nobody loses a suitcase over it."
+        },
+        {
+          "id": "o2",
+          "text": "The photo gives away when someone travelled",
+          "correct": false,
+          "feedback": "An unknown person took a train on Tuesday. That's all it says."
+        },
+        {
+          "id": "o1",
+          "text": "The photo gives away the answers to the claim",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The staff can't check who is making the claim",
+          "correct": false,
+          "feedback": "True, but a name doesn't prove that the suitcase is yours."
+        }
+      ],
+      "explanation": "Describing the item only proves something if nobody else can see it. The gallery publishes the password. Each feature is what users asked for, and together they give a suitcase to whoever can read. Look for features that quietly answer each other's questions."
+    },
+    {
+      "id": "listing",
+      "type": "spot",
+      "prompt": "Umbrella's listing for a found bag. The owner should recognise it, and a stranger should learn nothing about her. Tap the **two** lines that belong in a staff-only note.",
+      "language": "text",
+      "code": [
+        "ITEM      Black rucksack, medium size",
+        "FOUND     Tuesday, line 4, last stop",
+        "TAG       Return to R. Achterberg, 14 Mill Lane",
+        "BRAND     Common outdoor brand",
+        "INSIDE    House keys, a letter from the clinic",
+        "PICK UP   Main station, until 6 May"
+      ],
+      "targets": [
+        3,
+        5
+      ],
+      "explanation": "An address and house keys in one bag is a break-in kit. And the clinic's letter is nobody's business. The other lines help the owner and could describe a thousand rucksacks. Both removed lines have a second use: they are perfect questions for whoever claims it."
+    },
+    {
+      "id": "objects",
+      "type": "match",
+      "prompt": "Umbrella holds more than bags. Match each found item to what can go wrong with it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "A phone that is still switched on",
+          "right": "New messages appear on its screen"
+        },
+        {
+          "id": "p2",
+          "left": "A box of medicine with a label",
+          "right": "It says who is ill, and with what"
+        },
+        {
+          "id": "p3",
+          "left": "A passport",
+          "right": "It opens accounts in another name"
+        },
+        {
+          "id": "p4",
+          "left": "A laptop that is never collected",
+          "right": "It is sold with its files inside"
+        }
+      ],
+      "explanation": "The phone and the laptop are easy to swap. The phone leaks *today*, while it lies on the shelf and people text its owner. The laptop leaks *at the end*, when the item leaves. Physical things carry data too, and the database never knew."
+    },
+    {
+      "id": "proof",
+      "type": "simulate",
+      "prompt": "The owner must be able to find her suitcase in the list. A stranger who has read the whole list must not be able to claim it.",
+      "intro": "Staff can see the real item. Decide what the public sees and what a claimant must provide.",
+      "controls": [
+        {
+          "id": "list",
+          "label": "The public list shows",
+          "options": [
+            {
+              "id": "photo",
+              "label": "Photos, inside and outside"
+            },
+            {
+              "id": "none",
+              "label": "Nothing, please phone us"
+            },
+            {
+              "id": "type",
+              "label": "Type, colour, station and date"
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "label": "To claim it, you give",
+          "options": [
+            {
+              "id": "describe",
+              "label": "A description"
+            },
+            {
+              "id": "hidden",
+              "label": "Answers to two questions that staff choose"
+            },
+            {
+              "id": "id",
+              "label": "A copy of your passport"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "list": "photo",
+            "claim": "describe"
+          },
+          "output": "She recognises it on the train home.\nThe stranger describes the photo very well.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "photo",
+            "claim": "hidden"
+          },
+          "output": "She recognises it on the train home.\nStaff ask about the ribbon and the side pocket.\nThe stranger zoomed in on both.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "photo",
+            "claim": "id"
+          },
+          "output": "She recognises it on the train home.\nThe stranger proves who he is.\nHe is indeed Mr Brown, and it isn't his.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "none",
+            "claim": "describe"
+          },
+          "output": "She never learns that it was found.\nThe phone line is busy.\nThe stranger guesses: \"It's black, with wheels.\"\nHe is often right.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "none",
+            "claim": "hidden"
+          },
+          "output": "She never learns that it was found.\nThe phone line is busy.\n\"What is in the side pocket?\"\nThe stranger remembers an urgent appointment.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "No",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "none",
+            "claim": "id"
+          },
+          "output": "She never learns that it was found.\nThe phone line is busy.\nThe stranger proves who he is.\nHe is indeed Mr Brown, and it isn't his.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "type",
+            "claim": "describe"
+          },
+          "output": "She recognises it on the train home.\nThe stranger repeats the list: \"Blue. Medium. Tuesday.\"\nTired staff say yes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "list": "type",
+            "claim": "hidden"
+          },
+          "output": "She recognises it on the train home.\n\"What is in the side pocket?\"\nThe stranger remembers an urgent appointment.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "No",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "list": "type",
+            "claim": "id"
+          },
+          "output": "She recognises it on the train home.\nThe stranger proves who he is.\nHe is indeed Mr Brown, and it isn't his.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "The owner finds it",
+                "icon": "🔎",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "A stranger can claim it",
+                "icon": "🕵️",
+                "detail": "Yes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "A passport answers *who are you?* The question was *is it yours?* Many designs ask for more identity when they need proof of something else, and end up storing passports. A question only works while its answer is nowhere online. The price: staff must look inside, and think of two good questions."
+    },
+    {
+      "id": "chat",
+      "type": "choice",
+      "prompt": "In year two, Umbrella's AI helps with claims. A man writes: \"I lost a blue suitcase on Tuesday.\" The AI is friendly: \"Is it the one with the broken left wheel and the red ribbon?\" What is the problem?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "It decides about claims without any human",
+          "correct": false,
+          "feedback": "Staff still decide in year two. He'll give them excellent answers."
+        },
+        {
+          "id": "o2",
+          "text": "It relies on a photo that may be out of date",
+          "correct": false,
+          "feedback": "The photo is from Tuesday. Wheels don't heal."
+        },
+        {
+          "id": "o1",
+          "text": "It tells him what he should have told us",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "It gives out personal data about the owner",
+          "correct": false,
+          "feedback": "A ribbon isn't a person. Close, but look at what he does with it."
+        }
+      ],
+      "explanation": "A system that reveals the right answer bit by bit is an **oracle**. A helpful tone makes it worse, as helpers fill in gaps. Rule for assistants near a check: they may *ask* for proof and never *offer* it. Easiest if the AI never receives the hidden details."
+    },
+    {
+      "id": "when",
+      "type": "choice",
+      "prompt": "Umbrella's safety rested on one sentence: \"A member of staff looks at every claim.\" In which year did that stop being true?",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Year one",
+            "detail": "Photos online, staff check claims",
+            "icon": "🖼️"
+          },
+          {
+            "label": "Year two",
+            "detail": "AI suggests matches to staff",
+            "icon": "🤖"
+          },
+          {
+            "label": "Year three",
+            "detail": "A match opens a locker, day or night",
+            "icon": "🔐"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "Year one, when all found items went online",
+          "correct": false,
+          "feedback": "That spoiled the questions. A person still looked at each claim."
+        },
+        {
+          "id": "o4",
+          "text": "It was never true, as staff are often too busy",
+          "correct": false,
+          "feedback": "They looked, sometimes badly. After year three nobody looks at all."
+        },
+        {
+          "id": "o1",
+          "text": "Year three, when lockers open for matched claims",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Year two, when the AI began to suggest matches",
+          "correct": false,
+          "feedback": "It suggests, and staff decide. A warning sign, but the sentence holds."
+        }
+      ],
+      "explanation": "Each year was a small, sensible step. The AI's suggestion became the decision on the day a locker trusted it, and nobody had tested it as a decision. Watch for advice that turns into permission. That moment is rarely in a release note."
+    },
+    {
+      "id": "auction",
+      "type": "multi",
+      "prompt": "After 90 days Umbrella sells unclaimed items through an auction house. Phones and tablets are destroyed. Bags are sold unopened, as \"mystery luggage\". Other items get a quick look and a price. What can leave with a sale?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A bag with its owner's address and diary",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A work laptop inside a suitcase",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A tablet that was left on a train seat",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "A tablet inside an unopened suitcase",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A camera that still holds holiday photos",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The list of people who claimed an item",
+          "correct": false
+        }
+      ],
+      "explanation": "The tablet from the seat is destroyed, and the claims list is in the database, not in a box. But the same tablet inside a suitcase is sold, because \"unopened\" is a promise not to look. A category rule (\"tablets\") misses anything *inside* something else. And a quick look doesn't open a camera's memory."
+    },
+    {
+      "id": "fix-first",
+      "type": "choice",
+      "prompt": "It is year three. Umbrella may fix one thing before the holidays, its busiest weeks. This is where things stand. Which one?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The AI mentions details of items in its replies to people",
+          "correct": false,
+          "feedback": "Close. It teaches people what to say. But a quieter AI still leaves a locker that opens on a lucky guess."
+        },
+        {
+          "id": "o3",
+          "text": "Photos from the first year can still be found online",
+          "correct": false,
+          "feedback": "Those items went home long ago. Remove them, but not first."
+        },
+        {
+          "id": "o2",
+          "text": "Unopened bags are sold with whatever is inside them",
+          "correct": false,
+          "feedback": "Bad, and the next auction is in February. You have time."
+        },
+        {
+          "id": "o1",
+          "text": "Lockers open on an AI match, without any staff check",
+          "correct": true
+        }
+      ],
+      "explanation": "It is close: the chatty AI and the open locker feed each other. Staff can still ask about something the AI never knew, so a person repairs both for now. And a collected suitcase can't be called back. The price: longer queues in the busiest weeks, and no more pick-ups at midnight.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Lockers",
+            "icon": "🔐",
+            "detail": "Open on an AI match, day and night"
+          },
+          {
+            "label": "AI replies",
+            "icon": "🤖",
+            "detail": "Mention what it knows. It never sees inside a bag"
+          },
+          {
+            "label": "Staff",
+            "icon": "🧑‍✈️",
+            "detail": "Can look inside and ask about it"
+          },
+          {
+            "label": "Auction",
+            "icon": "🔨",
+            "detail": "The next one is in February"
+          },
+          {
+            "label": "Photos from year one",
+            "icon": "🖼️",
+            "detail": "Items that are long gone"
+          }
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "type": "choice",
+      "prompt": "The railway wants to give the police a search in Umbrella: all items and all claims, any time. The team asks what you would settle first. Which question matters most?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Which searches need a reason, and who sees that they happened?",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Will the police use our login page or their own login system?",
+          "correct": false,
+          "feedback": "Either can work. Both would open the same unlimited search."
+        },
+        {
+          "id": "o3",
+          "text": "How fast must the search be when an investigation is urgent?",
+          "correct": false,
+          "feedback": "A fair requirement. It doesn't say who may look for whom."
+        },
+        {
+          "id": "o4",
+          "text": "Do the police need the photos, or is the text of items enough?",
+          "correct": false,
+          "feedback": "Good instinct: share less. But the claims list says who travelled where."
+        }
+      ],
+      "explanation": "People who claimed an umbrella didn't sign up for a travel register. This isn't about distrusting the police. Any powerful reader needs a reason, a record and someone who reads the record. Agree on it before the first search, as nobody gives back access later."
+    }
+  ],
+  "takeaway": "Follow one promise through the roadmap, such as \"a person checks this\". Find the release in which it quietly stops being true.",
+  "mission": {
+    "title": "What does it have to keep true?",
+    "brief": "Apps change their risks in the news section, not in the code. Practise spotting it from public announcements.",
+    "minutes": 25,
+    "steps": [
+      "Pick a well-known app and find three of its public feature announcements from different years.",
+      "Write one sentence that had to be true for the first version to be safe.",
+      "Mark the announcement that weakened that sentence, and say how.",
+      "Write the question you would have asked the team in that week."
+    ],
+    "done": "Three dated features, one sentence, the moment it stopped being true and one question.",
+    "caution": "Use public information only. You are practising judgement, not looking for holes in a real service."
+  }
+}

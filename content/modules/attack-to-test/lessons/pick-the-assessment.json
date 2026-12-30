@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "id": "pick-the-assessment",
+  "kind": "lesson",
+  "title": "Buying the Right Break-In",
+  "goal": "You'll be able to choose the kind of test and the access that answer your question.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "boxes",
+      "type": "concept",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Five days, black box",
+          "tone": "neutral",
+          "lines": [
+            "Days 1-3: finding things you could have told them",
+            "Days 4-5: testing"
+          ]
+        },
+        "right": {
+          "title": "Five days, white box",
+          "tone": "neutral",
+          "lines": [
+            "Morning 1: reading the routes",
+            "The rest: testing"
+          ]
+        }
+      },
+      "title": "How much do you tell them?",
+      "body": "**Black box**: testers get a web address. **Grey box**: logins too, perhaps some docs. **White box**: source code and design as well. Black box feels more real, but a real attacker has months. Your testers have five days, and you pay for each one."
+    },
+    {
+      "id": "moorings",
+      "type": "simulate",
+      "intro": "Pick a test and what the testers are given.",
+      "controls": [
+        {
+          "id": "kind",
+          "label": "Test",
+          "options": [
+            {
+              "id": "scan",
+              "label": "Vulnerability scan"
+            },
+            {
+              "id": "pentest",
+              "label": "Pentest"
+            },
+            {
+              "id": "red",
+              "label": "Red team"
+            }
+          ]
+        },
+        {
+          "id": "access",
+          "label": "They get",
+          "options": [
+            {
+              "id": "url",
+              "label": "The web address"
+            },
+            {
+              "id": "two",
+              "label": "Logins at two marinas, plus source"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "kind": "scan",
+            "access": "url"
+          },
+          "output": "14 low findings: old headers, a slow cipher.\nNothing logged in, so nobody's data was in reach.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Finding the way around",
+                "value": 0
+              },
+              {
+                "label": "Known-flaw checks",
+                "value": 1
+              },
+              {
+                "label": "Your question",
+                "value": 0,
+                "tone": "bad"
+              }
+            ],
+            "unit": "days",
+            "caption": "Where the time went"
+          }
+        },
+        {
+          "when": {
+            "kind": "scan",
+            "access": "two"
+          },
+          "output": "Now it scans behind the login. 22 findings.\nIt opened Pier House's berth list as another marina, got 200 OK, and carried on.\nIt doesn't know whose list that is.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Finding the way around",
+                "value": 0
+              },
+              {
+                "label": "Known-flaw checks",
+                "value": 1
+              },
+              {
+                "label": "Your question",
+                "value": 0,
+                "tone": "bad"
+              }
+            ],
+            "unit": "days",
+            "caption": "Where the time went"
+          }
+        },
+        {
+          "when": {
+            "kind": "pentest",
+            "access": "url"
+          },
+          "output": "Three days of finding routes and asking for a login.\nOne evening on your question, as a visitor with no marina at all.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Finding the way around",
+                "value": 4,
+                "tone": "warn"
+              },
+              {
+                "label": "Known-flaw checks",
+                "value": 0.5
+              },
+              {
+                "label": "Your question",
+                "value": 0.5,
+                "tone": "warn"
+              }
+            ],
+            "unit": "days",
+            "caption": "Where the time went"
+          }
+        },
+        {
+          "when": {
+            "kind": "pentest",
+            "access": "two"
+          },
+          "output": "Every route read in the source, every one tried as the other marina.\nFinding: the fuel report ignores the marina.\nNow you have an answer, and one bug fewer.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Finding the way around",
+                "value": 0.5
+              },
+              {
+                "label": "Known-flaw checks",
+                "value": 0.5
+              },
+              {
+                "label": "Your question",
+                "value": 4,
+                "tone": "good"
+              }
+            ],
+            "unit": "days",
+            "caption": "Where the time went"
+          }
+        },
+        {
+          "when": {
+            "kind": "red",
+            "access": "url"
+          },
+          "output": "They got in through a harbour office's shared password.\nA great story, and a fair point about passwords.\nMarina against marina: never tried.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Finding the way around",
+                "value": 4.5,
+                "tone": "warn"
+              },
+              {
+                "label": "Known-flaw checks",
+                "value": 0
+              },
+              {
+                "label": "Your question",
+                "value": 0,
+                "tone": "bad"
+              }
+            ],
+            "unit": "days",
+            "caption": "Where the time went"
+          }
+        },
+        {
+          "when": {
+            "kind": "red",
+            "access": "two"
+          },
+          "output": "Handed two logins, they used one to reach the billing server, because that was the goal.\nMarina against marina: tried once, on one page.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Finding the way around",
+                "value": 0.5
+              },
+              {
+                "label": "Chasing the goal",
+                "value": 4.2,
+                "tone": "warn"
+              },
+              {
+                "label": "Your question",
+                "value": 0.3,
+                "tone": "warn"
+              }
+            ],
+            "unit": "days",
+            "caption": "Where the time went"
+          }
+        }
+      ],
+      "explanation": "The question decides. \"Can A read B's data?\" needs people who know the rules, a login on **both** sides, and time spent on nothing else. The red team wasn't bad. It was answering somebody else's question.",
+      "prompt": "Moorings runs software for 90 rival marinas. Its question: **can one marina read another's data?** Five days of budget."
+    },
+    {
+      "id": "question-test",
+      "type": "match",
+      "explanation": "The tempting swap is scan and pentest. A scanner compares you with a list of **known** problems. Whether marina A may read marina B's data is your own rule, and it isn't on anyone's list.",
+      "prompt": "Each team has one question. Match it to the test that answers it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Do we run a library with a known flaw?",
+          "right": "Vulnerability scan"
+        },
+        {
+          "id": "b",
+          "left": "Can customers cross into each other's data?",
+          "right": "White-box pentest"
+        },
+        {
+          "id": "c",
+          "left": "Would we notice a patient intruder?",
+          "right": "Red team exercise"
+        },
+        {
+          "id": "d",
+          "left": "Is there a weak idea in a design we haven't built?",
+          "right": "Threat model"
+        }
+      ]
+    },
+    {
+      "id": "assumed-breach",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Getting in",
+            "icon": "📧"
+          },
+          {
+            "id": "n1",
+            "label": "One staff login",
+            "icon": "💻"
+          },
+          {
+            "id": "n2",
+            "label": "Crown jewels",
+            "icon": "🗄️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "skipped",
+            "tone": "neutral"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "tested",
+            "tone": "info",
+            "animated": true
+          }
+        ]
+      },
+      "title": "Start with the door already open",
+      "body": "Someone will click the link one day. An **assumed breach** test skips that part: testers begin with an ordinary staff laptop or a low-level login. The question changes from \"can they get in?\" to \"**how far** do they get?\""
+    },
+    {
+      "id": "two-am",
+      "type": "choice",
+      "explanation": "Real intruders don't check your calendar. Someone who knows about the exercise compares the alert with the red team's log. That check is called **deconfliction**, and it has to work at 02:10 too.",
+      "prompt": "It's red team week at a power company, and only the white team knows. At 02:10 the on-call engineer sees a login from an unknown machine. What should happen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "She asks in the security chat if anyone is testing, and waits for a yes",
+          "correct": false,
+          "feedback": "Nobody reads it at 02:10. Later answers would also tell every defender that a test is on."
+        },
+        {
+          "id": "b",
+          "text": "She leaves it open and watches for an hour, to learn what it's after",
+          "correct": false,
+          "feedback": "Tempting, and real teams do it with a plan. Alone at 02:10, she's giving a real intruder an hour."
+        },
+        {
+          "id": "c",
+          "text": "She treats it as real, and the white team checks who it was",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "She blocks the machine and leaves a note for the day team",
+          "correct": false,
+          "feedback": "Blocking is a good reflex. But nobody checks tonight what else that login touched."
+        }
+      ]
+    },
+    {
+      "id": "sow",
+      "type": "spot",
+      "language": "text",
+      "code": [
+        "Goal: can one marina read another's data?",
+        "Where: staging copy, invented bookings",
+        "Dates: 4-8 May, any hour",
+        "Accounts: two staff logins at Pier House",
+        "Source code: read access for the week",
+        "Left out: payment and email providers",
+        "Stop if: any real customer record appears",
+        "Contact: on-call lead, by phone"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Two logins at the **same** marina can never cross between marinas. They look thorough on paper, which is why this slips through. Leaving out suppliers is normal: they aren't yours to attack.",
+      "prompt": "Moorings wants to know whether one marina can read another's data. Tap the line in the plan that makes the answer worthless."
+    },
+    {
+      "id": "judge-report",
+      "type": "multi",
+      "explanation": "\"Nothing found\" is only as good as the looking. Ask what was covered, as whom, and what was left. A request count or a tool list sounds solid, but a million requests from one login still test one login.",
+      "prompt": "A five-day pentest of an app with 300 endpoints reports \"no critical findings\". What do you ask before you relax?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Which parts did you run out of time for?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "How many requests did your tools send?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Which scanners did you run, and which versions?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Which roles and customers did you log in as?",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Which access rules did you try to break?",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "takeaway": "Next time someone says \"let's get a pentest\", ask which question it should answer and which accounts the testers will get."
+}

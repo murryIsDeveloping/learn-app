@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "id": "attack-to-test",
+  "title": "Break It, Then Prove It",
+  "tagline": "Turn every attack into a test that fails",
+  "description": "See how attackers would take an app apart, name the promise they broke, then write the test that catches it. From proxies and scanners to property tests, races, AI agents and alarms.",
+  "icon": "🎯",
+  "color": "orange",
+  "category": "Cybersecurity",
+  "order": 110,
+  "prerequisites": [
+    "web-security",
+    "pentest-code-review"
+  ],
+  "units": [
+    {
+      "id": "hats-and-rules",
+      "title": "Hats, Teams and One Loop",
+      "description": "Who attacks, what their result proves, and how an attack becomes a rule.",
+      "icon": "🎩",
+      "lessons": [
+        "whose-hat",
+        "pick-the-assessment",
+        "attack-to-rule",
+        "cheapest-level"
+      ],
+      "boss": "hats-boss"
+    },
+    {
+      "id": "attackers-bench",
+      "title": "The Attacker's Bench",
+      "description": "Proxies, discovery, scanners and code tools: how to read them and what they miss.",
+      "icon": "🧰",
+      "lessons": [
+        "script-the-middle",
+        "doors-and-echoes",
+        "scanner-verdicts",
+        "code-keys-parts"
+      ],
+      "boss": "bench-boss"
+    },
+    {
+      "id": "attacks-become-tests",
+      "title": "Attacks Become Tests",
+      "description": "Tests that fail for the right reason, for access, SQL, tenants and copies.",
+      "icon": "🔴",
+      "lessons": [
+        "fail-first",
+        "every-door-has-a-row",
+        "every-query-everywhere",
+        "no-quote-needed",
+        "ask-the-real-database",
+        "follow-the-copy"
+      ],
+      "boss": "tests-boss"
+    },
+    {
+      "id": "strange-tests",
+      "title": "Tests With Strange Names",
+      "description": "Properties, fuzzers, models, races and broken parts.",
+      "icon": "🧬",
+      "lessons": [
+        "let-it-find-the-input",
+        "sequences-not-steps",
+        "no-right-answer",
+        "bad-timing-broken-parts"
+      ],
+      "boss": "strange-boss"
+    },
+    {
+      "id": "ai-and-builders",
+      "title": "Agents and Builders",
+      "description": "Test apps that decide for themselves, and platforms that run strangers’ apps.",
+      "icon": "🤖",
+      "lessons": [
+        "twenty-clean-runs",
+        "assume-the-model-lost",
+        "nobody-phones-home",
+        "build-bad-apps"
+      ],
+      "boss": "builders-boss"
+    },
+    {
+      "id": "keep-it-true",
+      "title": "Keep It True",
+      "description": "What runs when, rules for infrastructure, alarms that ring, and what green means.",
+      "icon": "🔁",
+      "lessons": [
+        "right-check-right-time",
+        "rules-for-infrastructure",
+        "test-the-alarm",
+        "what-green-means"
+      ],
+      "boss": "prove-it-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "White hat",
+      "definition": "Someone who tests systems with permission from the people entitled to give it."
+    },
+    {
+      "term": "Grey hat",
+      "definition": "Someone who looks for flaws without permission but means no harm. Good intentions don't make it legal."
+    },
+    {
+      "term": "Red team",
+      "definition": "A group that plays a realistic attacker with a goal, to show how well an organisation detects and responds."
+    },
+    {
+      "term": "Blue team",
+      "definition": "The defenders, who watch for attacks and respond to them."
+    },
+    {
+      "term": "Purple team",
+      "definition": "Red and blue working openly together, replaying attacks one at a time until each is detected."
+    },
+    {
+      "term": "White team",
+      "definition": "The referees of an exercise. They set the rules and are often the only ones who know it is running."
+    },
+    {
+      "term": "Black box, grey box, white box",
+      "definition": "How much testers are told: only the address, some logins and documents, or everything including source code."
+    },
+    {
+      "term": "Assumed breach",
+      "definition": "A test that starts with an ordinary login or machine already compromised, and asks how far an intruder could get."
+    },
+    {
+      "term": "Deconfliction",
+      "definition": "Checking whether suspicious activity comes from an agreed test or from a real intruder."
+    },
+    {
+      "term": "Invariant",
+      "definition": "A rule that must hold whatever anyone sends, such as \"a refund only goes to the wallet that paid\"."
+    },
+    {
+      "term": "Unit, integration and end-to-end test",
+      "definition": "One decision on its own; the real wiring and database together; the whole app through a real browser."
+    },
+    {
+      "term": "Positive control",
+      "definition": "A step in a test that must succeed, which proves the test is able to notice something."
+    },
+    {
+      "term": "Side effect",
+      "definition": "A change left behind by a request, such as a deleted row or a sent email. Check it even when the request was refused."
+    },
+    {
+      "term": "Access matrix",
+      "definition": "A table of who may do what, tested cell by cell, ideally against the app's own list of routes."
+    },
+    {
+      "term": "Replaying proxy",
+      "definition": "A proxy that resends one user's requests with another user's login, to find missing access checks. Autorize for Burp Suite does this."
+    },
+    {
+      "term": "Calibration",
+      "definition": "Asking a server for things that can't exist, to learn what its \"not found\" looks like before searching."
+    },
+    {
+      "term": "Taint analysis",
+      "definition": "Following data in source code from where it enters (source) to where it could do harm (sink)."
+    },
+    {
+      "term": "Second-order injection",
+      "definition": "Input that is stored safely and does its damage later, when other code builds a query from the stored value."
+    },
+    {
+      "term": "Blind injection",
+      "definition": "An injection whose answer shows neither data nor an error. The attacker learns from small differences or waiting time."
+    },
+    {
+      "term": "Operator injection",
+      "definition": "Sending an object where a value is expected, so that a query builder changes the comparison. Works without any raw SQL."
+    },
+    {
+      "term": "Raw query",
+      "definition": "A call that sends SQL text as it is, bypassing an ORM's protection, such as `$queryRawUnsafe` (Prisma 7) or `sql.raw`."
+    },
+    {
+      "term": "Row-level security (RLS)",
+      "definition": "Database rules that limit which rows a role can see or change. In Postgres, superusers and usually table owners skip them."
+    },
+    {
+      "term": "pgTAP",
+      "definition": "A set of functions for writing unit tests inside Postgres, useful for testing roles and row policies."
+    },
+    {
+      "term": "Sentinel",
+      "definition": "A unique made-up value planted in protected data, so you can search for it wherever it shouldn't be."
+    },
+    {
+      "term": "Oracle",
+      "definition": "Whatever a test uses to decide between right and wrong. \"It didn't crash\" is a weak one."
+    },
+    {
+      "term": "Property-based test",
+      "definition": "A test that checks one rule against many generated inputs, then shrinks a failure to the smallest example."
+    },
+    {
+      "term": "Shrinking",
+      "definition": "Making a failing input as small as possible while it still fails."
+    },
+    {
+      "term": "Coverage-guided fuzzing",
+      "definition": "Fuzzing that keeps the inputs that reach new code and builds on them. It needs good starting examples."
+    },
+    {
+      "term": "Stateful (model-based) testing",
+      "definition": "Running random sequences of actions on the real system and a tiny model, and comparing them after each step."
+    },
+    {
+      "term": "Metamorphic testing",
+      "definition": "Checking how two answers must relate when the question changes in a known way, without knowing the right answer."
+    },
+    {
+      "term": "API schema fuzzing",
+      "definition": "Generating requests from an API's own description and checking that the answers keep its promises. Schemathesis is one tool."
+    },
+    {
+      "term": "Concurrency test",
+      "definition": "A test that starts several requests together to find gaps between a check and a change."
+    },
+    {
+      "term": "Replay",
+      "definition": "A genuine message or request delivered again. Without a record of message IDs, it takes effect twice."
+    },
+    {
+      "term": "Fault injection",
+      "definition": "Making a dependency slow, broken or unreachable on purpose, to see what the app decides."
+    },
+    {
+      "term": "Fail closed, fail open",
+      "definition": "Refusing when a check can't be completed, or allowing it."
+    },
+    {
+      "term": "Attack success rate",
+      "definition": "The share of attack attempts that worked. For AI systems it only means something with the number of tries and the version."
+    },
+    {
+      "term": "Rule of three",
+      "definition": "After n tries without a failure, the true failure rate could still be up to about 3 divided by n, with 95% confidence."
+    },
+    {
+      "term": "Stub model",
+      "definition": "A fake AI model that always returns a chosen answer or tool call, used to test the code around it."
+    },
+    {
+      "term": "Egress test",
+      "definition": "A test that tries to send data out of a sandbox or network and checks from the outside whether it arrived."
+    },
+    {
+      "term": "Canary listener",
+      "definition": "A server of your own that records every attempt to reach it, used to prove whether something got out."
+    },
+    {
+      "term": "Canary data",
+      "definition": "Believable, useless records that are watched. If one is opened or turns up somewhere, something is wrong."
+    },
+    {
+      "term": "Hostile sample app",
+      "definition": "A small app written to break one promise of a platform, run before each release."
+    },
+    {
+      "term": "Ratchet (baseline)",
+      "definition": "Recording old findings and blocking only new ones, so that the total can only go down."
+    },
+    {
+      "term": "Policy as code",
+      "definition": "Rules for infrastructure and configuration written as programs that run automatically, for example with OPA and Conftest."
+    },
+    {
+      "term": "Vacuous pass",
+      "definition": "A check that passes because it never applied to the thing it was given."
+    },
+    {
+      "term": "Drift",
+      "definition": "The difference between what your infrastructure files say and what is really running."
+    },
+    {
+      "term": "Detection test",
+      "definition": "Doing a suspicious thing on purpose to see whether an alert reaches a person in time."
+    },
+    {
+      "term": "Synthetic check",
+      "definition": "A small, harmless test with made-up accounts that keeps running in production."
+    },
+    {
+      "term": "Mutation testing",
+      "definition": "Breaking code on purpose to see whether the tests notice. Survivors in access rules are the ones to look at first."
+    },
+    {
+      "term": "Vulnerability disclosure policy",
+      "definition": "A public statement of how outsiders can report flaws, what they may do, and that honest finders are safe."
+    },
+    {
+      "term": "Bug bounty",
+      "definition": "A programme that pays outsiders for valid reports within published rules."
+    }
+  ],
+  "sources": [
+    {
+      "title": "NIST Glossary: Red Team, Blue Team, White Team",
+      "url": "https://csrc.nist.gov/glossary/term/red_team"
+    },
+    {
+      "title": "TIBER-EU framework, including purple teaming (European Central Bank)",
+      "url": "https://www.ecb.europa.eu/paym/cyber-resilience/tiber-eu/html/index.en.html"
+    },
+    {
+      "title": "NCSC: Vulnerability Disclosure Toolkit",
+      "url": "https://www.ncsc.gov.uk/information/vulnerability-disclosure-toolkit"
+    },
+    {
+      "title": "OWASP API Security: Broken Object Level Authorization",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+    },
+    {
+      "title": "OWASP GenAI: LLM01 Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    },
+    {
+      "title": "PortSwigger Web Security Academy",
+      "url": "https://portswigger.net/web-security"
+    },
+    {
+      "title": "Autorize extension for Burp Suite",
+      "url": "https://portswigger.net/bappstore/f9bbac8c4acf4aefa4d7dc92a991af2f"
+    },
+    {
+      "title": "mitmproxy documentation: Addons",
+      "url": "https://docs.mitmproxy.org/stable/addons/overview/"
+    },
+    {
+      "title": "ffuf documentation",
+      "url": "https://github.com/ffuf/ffuf"
+    },
+    {
+      "title": "Nmap: Port scanning basics",
+      "url": "https://nmap.org/book/man-port-scanning-basics.html"
+    },
+    {
+      "title": "ZAP: Baseline scan",
+      "url": "https://www.zaproxy.org/docs/docker/baseline-scan/"
+    },
+    {
+      "title": "Nuclei: Running Nuclei",
+      "url": "https://docs.projectdiscovery.io/opensource/nuclei/running"
+    },
+    {
+      "title": "sqlmap: Usage",
+      "url": "https://github.com/sqlmapproject/sqlmap/wiki/Usage"
+    },
+    {
+      "title": "Semgrep: Taint analysis",
+      "url": "https://semgrep.dev/docs/writing-rules/data-flow/taint-mode/overview"
+    },
+    {
+      "title": "Gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks"
+    },
+    {
+      "title": "TruffleHog",
+      "url": "https://github.com/trufflesecurity/trufflehog"
+    },
+    {
+      "title": "OSV-Scanner: Source scanning and call analysis",
+      "url": "https://google.github.io/osv-scanner/usage/scan-source"
+    },
+    {
+      "title": "Aqua Security advisory on the Trivy supply chain attack, March 2026",
+      "url": "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23"
+    },
+    {
+      "title": "GitHub: Secure use reference for Actions",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+    },
+    {
+      "title": "PostgreSQL: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "title": "PostgreSQL: Pattern Matching",
+      "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+    },
+    {
+      "title": "PostgreSQL: Executing Dynamic Commands in PL/pgSQL",
+      "url": "https://www.postgresql.org/docs/current/plpgsql-statements.html"
+    },
+    {
+      "title": "Prisma: Raw queries",
+      "url": "https://www.prisma.io/docs/orm/prisma-client/using-raw-sql/raw-queries"
+    },
+    {
+      "title": "Drizzle: Magic sql operator",
+      "url": "https://orm.drizzle.team/docs/sql"
+    },
+    {
+      "title": "Knex: Raw",
+      "url": "https://knexjs.org/guide/raw.html"
+    },
+    {
+      "title": "Testcontainers for Node.js: PostgreSQL",
+      "url": "https://node.testcontainers.org/modules/postgresql/"
+    },
+    {
+      "title": "pgTAP",
+      "url": "https://pgtap.org/"
+    },
+    {
+      "title": "fast-check documentation",
+      "url": "https://fast-check.dev/"
+    },
+    {
+      "title": "Jazzer.js",
+      "url": "https://github.com/CodeIntelligenceTesting/jazzer.js"
+    },
+    {
+      "title": "Schemathesis: Checks reference",
+      "url": "https://schemathesis.readthedocs.io/en/stable/reference/checks/"
+    },
+    {
+      "title": "Toxiproxy",
+      "url": "https://github.com/Shopify/toxiproxy"
+    },
+    {
+      "title": "Stryker Mutator",
+      "url": "https://stryker-mutator.io/docs/"
+    },
+    {
+      "title": "promptfoo: Red team configuration",
+      "url": "https://www.promptfoo.dev/docs/red-team/configuration/"
+    },
+    {
+      "title": "RFC 2606: Reserved Top Level DNS Names",
+      "url": "https://www.rfc-editor.org/rfc/rfc2606"
+    },
+    {
+      "title": "Kubernetes: Network Policies",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+    },
+    {
+      "title": "AWS: Instance metadata",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html"
+    },
+    {
+      "title": "Conftest",
+      "url": "https://www.conftest.dev/"
+    },
+    {
+      "title": "Open Policy Agent: Policy testing",
+      "url": "https://www.openpolicyagent.org/docs/policy-testing"
+    },
+    {
+      "title": "Sigma rules",
+      "url": "https://sigmahq.io/docs/basics/rules.html"
+    },
+    {
+      "title": "Atomic Red Team",
+      "url": "https://github.com/redcanaryco/atomic-red-team"
+    },
+    {
+      "title": "Canarytokens guide",
+      "url": "https://docs.canarytokens.org/guide/"
+    },
+    {
+      "title": "PortSwigger: blind SQL injection",
+      "url": "https://portswigger.net/web-security/sql-injection/blind"
+    },
+    {
+      "title": "PortSwigger lab: LLM APIs with excessive agency",
+      "url": "https://portswigger.net/web-security/llm-attacks/lab-exploiting-llm-apis-with-excessive-agency"
+    },
+    {
+      "title": "Aikido: operator injection in Prisma",
+      "url": "https://www.aikido.dev/blog/prisma-and-postgresql-vulnerable-to-nosql-injection"
+    },
+    {
+      "title": "Playwright: writing tests",
+      "url": "https://playwright.dev/docs/writing-tests"
+    },
+    {
+      "title": "GitHub: Actions workflow lockfiles",
+      "url": "https://github.blog/changelog/2026-10-28-github-actions-workflow-lockfiles-are-generally-available/"
+    }
+  ]
+}

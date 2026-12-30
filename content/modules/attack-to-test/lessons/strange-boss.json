@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "id": "strange-boss",
+  "kind": "boss",
+  "title": "Boss: The Shape-Shifter",
+  "goal": "You'll be able to match an unusual kind of test to the flaw it's good at finding.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "petrel-risks",
+      "type": "multi",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Buying: check that a share is left,",
+          "  charge the card, mark it as sold.",
+          "Papers: approved buyers get a link.",
+          "  It's made once, then reused.",
+          "Scans: read by Petrel's own parser.",
+          "Fees: worked out on the server from",
+          "  the stored price.",
+          "Tide data: one fixed address, daily.",
+          "Finance report: totals by harbour."
+        ],
+        "caption": "Petrel, as built"
+      },
+      "explanation": "Check, charge, mark: the charge is a long gap. A link made once doesn't ask again. And a home-made parser meets files nobody planned for. The fee never comes from the request, and there's no tide link to craft: the address is fixed.",
+      "prompt": "Petrel sells shares in fishing boats. Here's how it's built. Which risks come with it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two buyers pay for the same last share",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A buyer lowers the fee by changing the request",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A damaged scan crashes the program that reads it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A buyer who gets blocked can still open the papers",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "A crafted tide link makes the server call inside addresses",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "which-kind",
+      "type": "match",
+      "explanation": "Concurrency and stateful tests get swapped. Both involve two actions, but one is about the **same moment** and the other about an **order over days**. A race test won't find the second, and random sequences run one by one won't find the first.",
+      "prompt": "Match each worry about Petrel, the boat-share shop, to the kind of test that suits it best.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Two people buy the last share together",
+          "right": "Concurrency test"
+        },
+        {
+          "id": "b",
+          "left": "A share sold, returned, then sold again",
+          "right": "Stateful, model-based test"
+        },
+        {
+          "id": "c",
+          "left": "An odd scan crashes the file reader",
+          "right": "Coverage-guided fuzzing"
+        },
+        {
+          "id": "d",
+          "left": "A report shows boats it shouldn't, and nobody knows the total",
+          "right": "Metamorphic test"
+        }
+      ]
+    },
+    {
+      "id": "weak-oracle",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "fc.property(order, async o => {",
+          "  const fee = await calcFee(o);",
+          "  expect(typeof fee).toBe(\"number\");",
+          "  expect(fee).not.toBeNaN();",
+          "})"
+        ]
+      },
+      "explanation": "50,000 inputs and a weak **oracle** still make a weak test. Add what you know: never negative, never more than the price, and splitting an order doesn't change the total fee by more than rounding.",
+      "prompt": "A property test has sent Petrel's fee calculator 50,000 random orders without a failure. Here's its check. How much do you know?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fees are never negative, or one of these would fail",
+          "correct": false,
+          "feedback": "Read it again: a negative fee is a number, and it isn't `NaN`."
+        },
+        {
+          "id": "b",
+          "text": "Nothing, because random orders aren't realistic",
+          "correct": false,
+          "feedback": "Odd orders are the point. It's the check that's too easy to please."
+        },
+        {
+          "id": "c",
+          "text": "Fees are correct for all but very unusual orders",
+          "correct": false,
+          "feedback": "Nothing here says what \"correct\" is. Minus 400 would pass."
+        },
+        {
+          "id": "d",
+          "text": "It returns a number. It could be any number",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "petrel-remove",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "class Papers {",
+        "  allow(u) { this.allowed.add(u); }",
+        "  block(u) { this.allowed.delete(u); }",
+        "",
+        "  link(u, id) {",
+        "    const key = `${u}:${id}`;",
+        "    const old = this.links.get(key);",
+        "    if (old) return old;",
+        "    if (!this.allowed.has(u)) throw denied();",
+        "    const link = signedLink(id);",
+        "    this.links.set(key, link);",
+        "    return link;",
+        "  }",
+        "}"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "The saved link is returned **before** anyone asks whether he's still allowed. A single test for `block` passes, because it never visits first. Moving the permission check above it helps. Then ask how long the old link itself keeps working.",
+      "prompt": "Random sequences broke Petrel: approve a buyer, buyer views the papers, block the buyer, buyer views the papers **again**. Tap the line that answers before anyone checks his permission."
+    },
+    {
+      "id": "petrel-last-share",
+      "type": "simulate",
+      "intro": "The code checks that a share is left, charges the card, then marks the share as sold.",
+      "controls": [
+        {
+          "id": "load",
+          "label": "Buyers",
+          "options": [
+            {
+              "id": "ten",
+              "label": "Ten, spread over one second"
+            },
+            {
+              "id": "one",
+              "label": "One"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "label": "Payment service",
+          "options": [
+            {
+              "id": "fast",
+              "label": "Answers in 5 ms"
+            },
+            {
+              "id": "slow",
+              "label": "Slowed to 2 s by a proxy"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "load": "one",
+            "pay": "fast"
+          },
+          "output": "PASS  1 sold. As in every demo so far.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "The only share",
+                "value": 1
+              },
+              {
+                "label": "Sold",
+                "value": 1
+              }
+            ],
+            "unit": "sold"
+          }
+        },
+        {
+          "when": {
+            "load": "one",
+            "pay": "slow"
+          },
+          "output": "PASS  1 sold, slowly.\nSlow alone doesn't sell anything twice.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "The only share",
+                "value": 1
+              },
+              {
+                "label": "Sold",
+                "value": 1
+              }
+            ],
+            "unit": "sold"
+          }
+        },
+        {
+          "when": {
+            "load": "ten",
+            "pay": "fast"
+          },
+          "output": "PASS  1 sold. The buyers were about 100 ms apart.\nThe gap is only 5 ms wide, so nobody fell in.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "The only share",
+                "value": 1
+              },
+              {
+                "label": "Sold",
+                "value": 1
+              }
+            ],
+            "unit": "sold"
+          }
+        },
+        {
+          "when": {
+            "load": "ten",
+            "pay": "slow"
+          },
+          "output": "FAIL  expected 1 sold, got 10\nFor two whole seconds, all ten believed it was free.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "The only share",
+                "value": 1
+              },
+              {
+                "label": "Sold",
+                "value": 10,
+                "tone": "bad"
+              }
+            ],
+            "unit": "sold"
+          }
+        }
+      ],
+      "explanation": "The slow service didn't cause the bug. It held the gap **open**, so that everybody fell in. Mixing two kinds of test like this turns \"fails now and then\" into \"fails every time\", and that's a bug you can fix.",
+      "prompt": "Petrel's last share must be sold at most once, even while the payment service has a bad day. Find the test setup that shows the bug."
+    },
+    {
+      "id": "petrel-relation",
+      "type": "choice",
+      "explanation": "If one boat is counted under two harbours, the parts add up to **more** than the whole. No right answer needed. That's a relation, and the other three would all be happy with a wrong report.",
+      "prompt": "Petrel's finance report adds up 11,000 sales, and nobody can say what the right total is. The worry: boats from other harbours are being mixed in. Which check could show it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every harbour's total, added up, equals the total for all",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The total is close to last month's, within a tenth",
+          "correct": false,
+          "feedback": "A steady mistake looks nice and steady."
+        },
+        {
+          "id": "c",
+          "text": "The report gives the same total when it's run twice",
+          "correct": false,
+          "feedback": "A mixed-in boat is mixed in both times."
+        },
+        {
+          "id": "d",
+          "text": "The total goes up when a new sale is recorded",
+          "correct": false,
+          "feedback": "It would, with or without the wrong boats."
+        }
+      ]
+    },
+    {
+      "id": "petrel-green-fuzz",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "What does she check before saying anything?",
+          "choices": [
+            {
+              "text": "How much of the reader's code did the runs reach?",
+              "next": "cov",
+              "quality": "good",
+              "feedback": "Coverage tells you whether it was inside the reader or stuck at the door."
+            },
+            {
+              "text": "Whether 40 million is a respectable number for a weekend.",
+              "next": "announce",
+              "quality": "bad",
+              "feedback": "A big number feels like evidence. It depends on where the runs went."
+            },
+            {
+              "text": "Whether it started with some real scans.",
+              "next": "seeds",
+              "quality": "ok",
+              "feedback": "Good instinct. That's the usual reason for low coverage, though not the proof of it."
+            }
+          ]
+        },
+        {
+          "id": "seeds",
+          "text": "It started from nothing. No examples at all.",
+          "choices": [
+            {
+              "text": "Then let's see how deep it got.",
+              "next": "cov",
+              "quality": "good",
+              "feedback": "If it had no examples, probably not far."
+            },
+            {
+              "text": "It had a whole weekend. It will have worked out the format.",
+              "next": "announce",
+              "quality": "bad",
+              "feedback": "Sometimes they do. A checksum or a strict header can stop them forever."
+            }
+          ]
+        },
+        {
+          "id": "cov",
+          "text": "Coverage never moved after the first second. Every input failed on the file header.",
+          "choices": [
+            {
+              "text": "Add ten real files from the test set and run it for an hour.",
+              "next": "rerun",
+              "quality": "good",
+              "feedback": "Now it starts inside the building."
+            },
+            {
+              "text": "So the header check works. That's a result worth sharing.",
+              "next": "announce",
+              "quality": "bad",
+              "feedback": "It is one small result. It isn't what the headline would say."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "rerun",
+          "title": "Twenty minutes in",
+          "text": "A crash on a page with zero height. An embarrassing find, on the right side of the release.",
+          "success": true
+        },
+        {
+          "id": "announce",
+          "title": "\"40 million tests passed\"",
+          "text": "They did. All 40 million tested the same first line.",
+          "success": false
+        }
+      ],
+      "explanation": "Count what was **reached**, not what was run. A fuzzer that can't get past the header is only testing the header, very thoroughly.",
+      "prompt": "Iris fuzzed Petrel's scan reader for a weekend. 40 million runs, no crash. Her lead wants to announce it."
+    },
+    {
+      "id": "petrel-trust",
+      "type": "swipe",
+      "leftLabel": "Tells you a lot",
+      "rightLabel": "Tells you little",
+      "explanation": "Three have shown that they **can** fail, or check a rule that matters. The other three are green because nothing was tested: one lucky round, a closed front door, and somebody who was welcome anyway.",
+      "prompt": "Petrel's test results are in. Does this one tell you much?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "500 searches with fewer rights found only rows that full rights found too",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "The race test was green the one time it ran",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "The property test fails when you put the old bug back",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The model test fails when `block` is taken out",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "The API fuzzer was clean, but every request got a 401",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "The outage test passed with a user who is allowed in anyway",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "petrel-ship",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "A  A share is sold once",
+          "   race test, 1 round, green",
+          "B  A blocked buyer loses access",
+          "   model test, 10,000 sequences",
+          "C  Scans never crash the reader",
+          "   fuzzed, 91% covered, 2 crashes fixed",
+          "D  Fees are never negative",
+          "   property, 50,000 orders"
+        ],
+        "caption": "The rule / today's evidence"
+      },
+      "explanation": "A looks finished and isn't: one round of a timing test is close to no evidence. Spend the time where the **evidence** is thinnest, not where the rule sounds most important or the tool feels most fun.",
+      "prompt": "Petrel ships on Thursday. You have time for one more test before then. Which one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D: add more orders, since the rule is about money",
+          "correct": false,
+          "feedback": "50,000 with a real rule is plenty. A is about money too."
+        },
+        {
+          "id": "b",
+          "text": "C: another weekend, since it did find two crashes",
+          "correct": false,
+          "feedback": "Tempting, because it's been productive. The known gap is somewhere else."
+        },
+        {
+          "id": "c",
+          "text": "A: repeat it, warm, with a slowed payment service",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "B: raise it to 100,000 sequences, as access matters most",
+          "correct": false,
+          "feedback": "It matters, and it already has good evidence. More of the same adds little."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Ask what you know: a rule, a history, a relation, or a moment. That tells you which kind of test to reach for.",
+  "mission": {
+    "title": "Spend it twice",
+    "brief": "A race condition stops being abstract when you win one. This free lab lets you do it to a shop that was built for it.",
+    "minutes": 30,
+    "steps": [
+      "Install Burp Suite Community Edition from PortSwigger's own site.",
+      "Open the Web Security Academy lab \"Limit overrun race conditions\" and follow the lab's own notes.",
+      "Use the lab's coupon normally once, and find the request that applies it.",
+      "Send that request many times in parallel, as the lab describes, and watch the price.",
+      "Write the rule that broke, and sketch the test: how many at once, how many rounds, what you count."
+    ],
+    "done": "The lab says \"Solved\" and your sketch names a number of parallel requests and what must be true afterwards.",
+    "caution": "Only inside the lab. Sending bursts of requests to a real shop can take money or take the shop down."
+  }
+}

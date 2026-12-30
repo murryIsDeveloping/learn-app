@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "id": "whose-hat",
+  "kind": "lesson",
+  "title": "Nobody Rang the Alarm",
+  "goal": "You'll be able to tell a pentest from a red team, and say what each result really proves.",
+  "minutes": 3,
+  "steps": [
+    {
+      "id": "headline",
+      "type": "choice",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Day 1",
+            "detail": "Staff laptop reached with an agreed fake email",
+            "icon": "🎣"
+          },
+          {
+            "label": "Day 3",
+            "detail": "Payroll opened with a saved password",
+            "icon": "🔑"
+          },
+          {
+            "label": "Day 9",
+            "detail": "A marked test file copied out",
+            "icon": "📤"
+          },
+          {
+            "label": "Day 21",
+            "detail": "Exercise ends. No tickets, no calls",
+            "icon": "☕"
+          }
+        ]
+      },
+      "explanation": "They were hired to test **noticing**. Any single hole can be patched on Monday. Eighteen quiet days means the next hole will be quiet too.",
+      "prompt": "Larkspur Mills hired a team to find out whether anyone would notice an intruder. This is the team's diary. What goes at the top of the report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Staff can still be fooled by a fake email",
+          "correct": false,
+          "feedback": "Almost always true somewhere. It isn't what they were hired to find out."
+        },
+        {
+          "id": "b",
+          "text": "A test file could be copied out of the network",
+          "correct": false,
+          "feedback": "That's how they proved access. The silence is the bigger news."
+        },
+        {
+          "id": "c",
+          "text": "Eighteen days in payroll and nobody noticed",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A saved password on one laptop opened payroll",
+          "correct": false,
+          "feedback": "True, and worth fixing. But the question was whether anyone would notice."
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Red: attack",
+            "icon": "🔴"
+          },
+          {
+            "id": "n1",
+            "label": "Purple: compare",
+            "icon": "🟣"
+          },
+          {
+            "id": "n2",
+            "label": "Blue: detect",
+            "icon": "🔵"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "what I did"
+          },
+          {
+            "from": "n2",
+            "to": "n1",
+            "label": "what I saw"
+          }
+        ]
+      },
+      "title": "Hats are about permission. Teams are about jobs.",
+      "body": "A **white hat** has permission, a **black hat** doesn't care, a **grey hat** means well but never asked. Teams are different: **red** plays the attacker, **blue** defends, **white** referees. **Purple** is red and blue at one table, comparing notes after every move."
+    },
+    {
+      "id": "team-jobs",
+      "type": "match",
+      "explanation": "The usual mix-up is white **team** and white **hat**. A white hat is anyone testing with permission. A white team is the referee: the few people who know an exercise is running.",
+      "prompt": "Match each team to what it does in an exercise.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Red team",
+          "right": "Chases one goal the way a real intruder would"
+        },
+        {
+          "id": "b",
+          "left": "Blue team",
+          "right": "Spots the intruder and shuts them out"
+        },
+        {
+          "id": "c",
+          "left": "White team",
+          "right": "Sets the rules and settles disputes"
+        },
+        {
+          "id": "d",
+          "left": "Purple team",
+          "right": "Replays each attack until an alert fires"
+        }
+      ]
+    },
+    {
+      "id": "hats",
+      "type": "swipe",
+      "leftLabel": "White hat",
+      "rightLabel": "Not white hat",
+      "explanation": "The kind stranger is the classic **grey hat**. Good manners don't create permission. And permission has edges: the bounty hunter and the tester both had some, then walked past the end of it.",
+      "prompt": "White hat or not? Judge the permission, not the manners.",
+      "cards": [
+        {
+          "id": "a",
+          "text": "An engineer attacks her own build on her own laptop",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A bounty hunter downloads the full database as extra proof",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A paid tester stays inside the agreed list of hosts",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A bounty hunter follows the programme's published rules",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A tester follows a link onto an unlisted supplier's server",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "A stranger tests a museum's site, then reports it kindly",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "pick-exercise",
+      "type": "scenario",
+      "start": "board",
+      "nodes": [
+        {
+          "id": "board",
+          "text": "The gyms collect login logs, but there are no alerts yet and nobody is on call for security. What do you suggest?",
+          "choices": [
+            {
+              "text": "Book the red team. The findings will win us budget for alerts.",
+              "next": "dark",
+              "quality": "bad",
+              "feedback": "It might win budget. You'd also pay for weeks of sneaking past guards you know don't exist."
+            },
+            {
+              "text": "Run a few attacks together with the ops team and build alerts as we go.",
+              "next": "purple",
+              "quality": "good",
+              "feedback": "Every attack that goes unseen becomes an alert the same day."
+            },
+            {
+              "text": "Get a pentest first, then decide.",
+              "next": "pentest",
+              "quality": "ok",
+              "feedback": "Useful for finding holes. It still won't tell him whether anyone would notice."
+            }
+          ]
+        },
+        {
+          "id": "pentest",
+          "text": "The pentest finds six holes and they're fixed. The board still asks: \"Would we notice a break-in?\"",
+          "choices": [
+            {
+              "text": "Replay a few of those attacks with ops watching, and build the missing alerts.",
+              "next": "purple",
+              "quality": "good",
+              "feedback": "You already have the attacks. Now they teach the defenders something."
+            },
+            {
+              "text": "Point to the six fixes. Fewer holes means less to notice, and next year's pentest will confirm it.",
+              "next": "dark",
+              "quality": "bad",
+              "feedback": "Fewer holes is good. It says nothing about spotting the seventh."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "purple",
+          "title": "Alerts by Friday",
+          "text": "Five attacks tried, four missed, four new alerts. A red team next year will have something to beat.",
+          "success": true
+        },
+        {
+          "id": "dark",
+          "title": "An expensive silence",
+          "text": "Nobody noticed, which everyone could have told you for free.",
+          "success": false
+        }
+      ],
+      "explanation": "A red team measures defences you believe in. With no alerts, the result is known in advance. **Purple teaming** builds the alerts first, one attack at a time.",
+      "prompt": "Tomas runs security for a chain of climbing gyms. His board wants \"a red team, like the banks have\". Help him spend the money well."
+    },
+    {
+      "id": "breadth-goal",
+      "type": "blank",
+      "template": "A pentest aims for {{1}} of what is in scope. A red team picks one {{2}} and sees whether anyone notices.",
+      "answers": [
+        "coverage",
+        "objective"
+      ],
+      "distractors": [
+        "permission",
+        "alert"
+      ],
+      "explanation": "A pentest that skipped half the scope failed. A red team that skipped half the network just took the short route. Both need permission, so that isn't the difference.",
+      "prompt": "How do the two big kinds of test differ?",
+      "code": false
+    },
+    {
+      "id": "silent-api",
+      "type": "choice",
+      "explanation": "A red team follows **a** path. Silence about everything else is just silence. If you need to know about the invoicing API, buy a test that is about the invoicing API.",
+      "prompt": "A red team reached the customer database through a forgotten test server. Its report never mentions the invoicing API. What do you now know about that API?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It resisted, or they would have taken that route",
+          "correct": false,
+          "feedback": "They take the easiest route, not every route. Untouched isn't the same as tested."
+        },
+        {
+          "id": "b",
+          "text": "It is safe enough, because it didn't stand out",
+          "correct": false,
+          "feedback": "To whom? Nobody has said they looked."
+        },
+        {
+          "id": "c",
+          "text": "Nothing much, since their route never went through it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "It is out of scope, or the report would mention it",
+          "correct": false,
+          "feedback": "It may well be in scope. Red teams simply don't list everything they skipped."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Before you ask for a test, finish this sentence: \"Afterwards, we will know whether ...\" The answer picks the team."
+}

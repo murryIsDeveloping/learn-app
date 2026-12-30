@@ -24,8 +24,9 @@ import { Mascot, Snuffer } from '../components/Mascot.tsx'
 import { MissionCard } from '../components/MissionCard.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
 import { readClock } from '../lib/clock.ts'
+import { packFinished, unpackFinished } from '../lib/finished.ts'
 import { setPrefs } from '../lib/prefs.ts'
-import { navigate } from '../lib/router.ts'
+import { keepWithEntry, navigate, readKept } from '../lib/router.ts'
 import { dropRun, readRun, type SavedRun } from '../lib/runs.ts'
 import { shortTitle } from '../lib/titles.ts'
 import { useProgress, useStore } from '../lib/store.ts'
@@ -71,6 +72,8 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
   const place = lessonKey(module.id, lesson.id)
   const items = lesson.steps.map((step) => ({ key: stepKey(module.id, lesson.id, step.id), step }))
   const [stage, setStage] = useState<Stage>(() => {
+    const finished = unpackFinished(readKept(), progress.countedRuns, catalog.modules)
+    if (finished) return { name: 'won', rewards: finished }
     const saved = readRun(place, Date.now(), progress.countedRuns)
     const run = restoreRun(lesson.kind, items, saved)
     if (saved && run) {
@@ -126,6 +129,7 @@ function LessonRun({ module, lesson, resume }: { module: Module; lesson: Lesson;
       ),
     )
     if (!counted) return false
+    keepWithEntry(packFinished(runId, counted.rewards))
     setStage({ name: 'won', rewards: counted.rewards })
     void requestPersistentStorage()
     return true

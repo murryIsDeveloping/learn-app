@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "same-code-new-customer",
+  "kind": "lesson",
+  "title": "From barbers to clinics",
+  "goal": "You'll be able to notice when the same app becomes risky because someone new uses it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "screen",
+      "type": "swipe",
+      "prompt": "**NextUp** runs waiting lists. It was built for barbers. A TV on the wall says: \"Priya, you're next!\" New customers are signing up. Does the same screen now tell the room something private about Priya?",
+      "leftLabel": "Not really",
+      "rightLabel": "Yes, it does",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Fertility clinic",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Addiction clinic",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Debt advice centre",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Food bank",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Passport office",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Phone repair shop",
+          "side": "left"
+        }
+      ],
+      "explanation": "Not one line of code changed. At the barber's, Priya needs a haircut, and everyone can see that. At the clinic, her first name plus the *place* is a medical fact. The app doesn't store a diagnosis. Its customers' front doors do that."
+    },
+    {
+      "id": "features",
+      "type": "match",
+      "prompt": "NextUp has four features that barbers love. Match each to the trouble it brings to a new kind of customer.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Free slots, no name needed",
+          "right": "Passport appointments bought up and resold"
+        },
+        {
+          "id": "p2",
+          "left": "Text: \"It's your turn at ...\"",
+          "right": "A partner learns about the debt adviser"
+        },
+        {
+          "id": "p3",
+          "left": "One year of visit history",
+          "right": "A food bank knows who was hungry, and when"
+        },
+        {
+          "id": "p4",
+          "left": "A link with your place, like /q/1842",
+          "right": "Anyone counts how busy a private clinic is"
+        }
+      ],
+      "explanation": "Slots have no value at a barber's and a lot of value at a passport office, so scarcity brings the resellers. The text and the history harm people through someone close or something kept. Counting numbers mostly expose the *customer's* business."
+    },
+    {
+      "id": "integrity",
+      "type": "concept",
+      "title": "Right place, wrong place",
+      "body": "Philosopher Helen Nissenbaum calls this **contextual integrity**: information is fine or harmful depending on the setting it moves in. Your doctor knowing is normal. The waiting room knowing isn't. So \"is this data sensitive?\" has no answer until you say *where*.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "At the barber's",
+          "tone": "neutral",
+          "lines": [
+            "Name on TV",
+            "Everyone knows why he's here"
+          ]
+        },
+        "right": {
+          "title": "At the clinic",
+          "tone": "neutral",
+          "lines": [
+            "Name on TV",
+            "Everyone knows why she's here"
+          ]
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "type": "spot",
+      "prompt": "NextUp copies a barber's settings when a new customer signs up. This is the file for a fertility clinic. Tap the **three** lines you'd change before opening day.",
+      "language": "yaml",
+      "code": [
+        "customer: Bramley Fertility",
+        "language: en",
+        "opening_hours: 08:00-17:00",
+        "screen_shows: first_name",
+        "position_link: random",
+        "text: \"Bramley Fertility: your turn\"",
+        "keep_history_days: 365",
+        "remind_minutes_before: 10"
+      ],
+      "targets": [
+        4,
+        6,
+        7
+      ],
+      "explanation": "The screen could show a ticket number, the text could say \"It's your turn\", and the history could go the same evening. The random link is already right. Every line was a good default once, for haircuts. Copied defaults carry old decisions to new places."
+    },
+    {
+      "id": "resale",
+      "type": "choice",
+      "prompt": "A passport office books its appointments with NextUp. Look at a normal morning. A booking needs a name, which can be changed until the day before. Which change takes away the reason to resell?",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "08:00",
+            "detail": "200 free appointments go online",
+            "icon": "🗓️"
+          },
+          {
+            "label": "08:01",
+            "detail": "All of them are booked",
+            "icon": "⚡"
+          },
+          {
+            "label": "08:20",
+            "detail": "\"Passport slot, €80\" in a chat group",
+            "icon": "💬"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o4",
+          "text": "Everyone must solve a picture puzzle before they can book",
+          "correct": false,
+          "feedback": "Some bots solve them, and so do cheap helpers. Your grandmother may not."
+        },
+        {
+          "id": "o2",
+          "text": "Each phone number may only have one open booking at a time",
+          "correct": false,
+          "feedback": "Phone numbers are cheap when a slot sells for €80."
+        },
+        {
+          "id": "o1",
+          "text": "The slot belongs to one applicant and can't change names",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "New slots are released at random times during the day",
+          "correct": false,
+          "feedback": "People need sleep. Bots don't."
+        }
+      ],
+      "explanation": "The others make grabbing harder. This one makes the *loot* worthless. It has a price: someone who falls ill must cancel and start again. Britain chose this direction for driving tests: since May 2026 only the learner may book and manage their own car test."
+    },
+    {
+      "id": "process",
+      "type": "choice",
+      "prompt": "The waiting list app NextUp went from barbers to clinics, with no code change and new risks. Its team reviews pull requests, scans libraries nightly and is tested by outsiders yearly. Which habit would have caught this?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Ask two people, and not one, to approve each pull request",
+          "correct": false,
+          "feedback": "There was no pull request. Nobody would have been asked."
+        },
+        {
+          "id": "o3",
+          "text": "Test the app every three months, and not only once a year",
+          "correct": false,
+          "feedback": "Testers check whether names leak. Here the TV shows them on purpose."
+        },
+        {
+          "id": "o4",
+          "text": "Scan the code for places where personal data is displayed",
+          "correct": false,
+          "feedback": "It finds the TV, and calls it a feature. As it was."
+        },
+        {
+          "id": "o1",
+          "text": "Look at the design again when a new kind of customer signs up",
+          "correct": true
+        }
+      ],
+      "explanation": "Most triggers in a team are tied to **code**. But risk also changes when there are new users, new places, new laws or simply more to win. Sales knew about the clinic for weeks. Put a question in the sales process, not one more tool in the build."
+    }
+  ],
+  "takeaway": "Add one trigger to your reviews that has nothing to do with code: a new kind of customer, a new country, or a new reason to cheat."
+}

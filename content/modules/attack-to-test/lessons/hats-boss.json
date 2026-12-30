@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "id": "hats-boss",
+  "kind": "boss",
+  "title": "Boss: The Ferry Master",
+  "goal": "You'll be able to plan what to test on a new app, and turn an attack into a rule.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "which-apply",
+      "type": "multi",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Guests book with an email address.",
+          "They reopen a trip by reference",
+          "  and surname. References count up:",
+          "  F-10442, F-10443, F-10444.",
+          "Travel agents use an API key.",
+          "Staff sign in through company SSO.",
+          "Cards are typed on the payment",
+          "  provider's own page.",
+          "Boarding passes: PDF, fixed template,",
+          "  no images or links from users."
+        ],
+        "caption": "Ferrywell, as built"
+      },
+      "explanation": "With SSO, Ferrywell stores no staff passwords. Card numbers never reach it, and the PDF loads nothing from users. The console tab is real: SSO alone stops a leaver's **next** login, not an open session (some setups can end those too). And references that run in order can be counted through.",
+      "prompt": "Ferrywell sells ferry tickets. Here's the brief. Which risks apply to it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A leaver keeps working in a console tab left open",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A break-in at Ferrywell exposes stored card numbers",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A guest counts through references with a common surname",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "One travel agent opens another agent's group booking",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "A leaked staff table lets thieves crack staff passwords",
+          "correct": false
+        },
+        {
+          "id": "f",
+          "text": "A booking name makes the PDF maker fetch internal pages",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "first-day",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "A  Agent API, group bookings",
+          "   300 agents    passport details",
+          "B  Trip lookup by reference",
+          "   anyone        one name, one sailing",
+          "C  Refund button in staff console",
+          "   9 staff       money, logged and capped",
+          "D  Agent sign-up form",
+          "   anyone        a pending request"
+        ],
+        "caption": "Feature / who can reach it / worst case"
+      },
+      "explanation": "The signals disagree here. Reach says lookup, money says refunds. But 300 outside companies share an API that holds passport details, and one missing check opens all of it. Weigh reach **and** damage.",
+      "prompt": "Ferrywell has one day of testing. Which row do you start with?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The refund button, because it moves real money",
+          "correct": false,
+          "feedback": "Nine named people, with a cap and a log. Someone thought about this one."
+        },
+        {
+          "id": "b",
+          "text": "The trip lookup, because the whole world can reach it",
+          "correct": false,
+          "feedback": "Strong candidate, and second on the list. Each hit gives one name and one sailing."
+        },
+        {
+          "id": "c",
+          "text": "The sign-up form, because it needs no account",
+          "correct": false,
+          "feedback": "The worst case is a request that a person still has to approve."
+        },
+        {
+          "id": "d",
+          "text": "The agent API, for what one bad check would expose",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "which-test",
+      "type": "choice",
+      "explanation": "Her question is about noticing, so do the thing and watch. That's one small red team move. Tell a white team first, and use invented passengers, so nobody phones the police.",
+      "prompt": "Ferrywell's ops lead asks: \"If an agent's key were stolen and used at night to copy every passenger list, would we know?\" They already have alerts. What answers her?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy test lists with a test key and see who calls",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A review of the alert rules by the API's developers",
+          "correct": false,
+          "feedback": "Useful, but it tells you what the rules say and not whether anyone wakes up."
+        },
+        {
+          "id": "c",
+          "text": "A white-box pentest of the agent API and its keys",
+          "correct": false,
+          "feedback": "That finds ways in. She's asking what happens after someone is in."
+        },
+        {
+          "id": "d",
+          "text": "A vulnerability scan of the API, run every night",
+          "correct": false,
+          "feedback": "It would look for known flaws. A valid key isn't a flaw."
+        }
+      ]
+    },
+    {
+      "id": "agent-code",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "app.addHook(\"onRequest\", requireAgentKey);",
+        "",
+        "app.get(\"/groups/:id\", async (req) => {",
+        "  const g = await groups.find(req.params.id);",
+        "  if (g?.agentId !== req.agent.id)",
+        "    throw notFound();",
+        "  return g;",
+        "});",
+        "",
+        "app.get(\"/groups/:id/people\", async (req) => {",
+        "  return people.inGroup(req.params.id);",
+        "});"
+      ],
+      "targets": [
+        11
+      ],
+      "explanation": "The group itself is guarded. The list **inside** it is fetched by group ID alone, so any valid key works. `requireAgentKey` looks reassuring, but it only says who is calling, not what is theirs.",
+      "prompt": "This is Ferrywell's agent API. Tap the line that lets one agent read another's passenger list."
+    },
+    {
+      "id": "rule-words",
+      "type": "blank",
+      "template": "For every route under /agent, a request with agent A's key returns {{1}} that belongs to {{2}}.",
+      "answers": [
+        "no record",
+        "another agent"
+      ],
+      "distractors": [
+        "a valid record",
+        "the same agent",
+        "an error"
+      ],
+      "explanation": "It names no route, no field and no status code. So it still holds when someone adds `/agent/groups/:id/luggage` next month, and that's when you'll need it.",
+      "prompt": "Write the rule for Ferrywell's agent API as something a test can check.",
+      "code": false
+    },
+    {
+      "id": "level-again",
+      "type": "swipe",
+      "leftLabel": "Unit test",
+      "rightLabel": "Integration test",
+      "explanation": "Wrong maths and wrong comparisons sit inside one function. Missing checks, missing filters and wrong order only show up when a request travels through the real thing.",
+      "prompt": "Ferrywell's flaws. Which level is the cheapest that catches each?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The rate limit is set up after the lookup route",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A group of zero passengers gets a negative price",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The surname compare function looks at the first letter only",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The passenger route never compares the agent",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The refund cap allows 200.00 when the limit is 199.99",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A cancelled trip still opens, because the query skips a filter",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "fix-friday",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "Your team's rule is \"a failing test first\". What do you tell her?",
+          "choices": [
+            {
+              "text": "Test first, as always. Ten minutes, then we ship something we can trust.",
+              "next": "slow",
+              "quality": "bad",
+              "feedback": "A good rule in the wrong minute. He's on page 40 of the passport lists."
+            },
+            {
+              "text": "Ship the check now. We'll make the test fail against the old code afterwards.",
+              "next": "shipped",
+              "quality": "good",
+              "feedback": "The leak ends in minutes, and the old code will still be there in an hour."
+            },
+            {
+              "text": "Switch the whole agent API off until we understand it.",
+              "next": "off",
+              "quality": "ok",
+              "feedback": "The leak stops. So do ticket sales for 300 agents, on a Friday."
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "text": "Ops is calling: nobody can sell a ticket. Maja's one line is still ready.",
+          "choices": [
+            {
+              "text": "Ship it and switch the API back on.",
+              "next": "shipped",
+              "quality": "good",
+              "feedback": "The smaller tool, a little later."
+            },
+            {
+              "text": "Keep it off until every route has been reviewed on Monday.",
+              "next": "slow",
+              "quality": "bad",
+              "feedback": "A weekend without ferry tickets, for one missing line."
+            }
+          ]
+        },
+        {
+          "id": "shipped",
+          "text": "The check is out, and the strange requests now get a 404. The new test is green. What's left?",
+          "choices": [
+            {
+              "text": "Nothing. The test asserts a 404 and gets one, so it guards the fix.",
+              "next": "narrow",
+              "quality": "bad",
+              "feedback": "A mistyped address gives a 404 too."
+            },
+            {
+              "text": "Run the test on yesterday's code, and see it go red.",
+              "next": "done",
+              "quality": "good",
+              "feedback": "That's the failing run you owed, paid within the hour."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "done",
+          "title": "Fast, then thorough",
+          "text": "The leak lasted six minutes after you saw it. The test has been red once and green since, and the log says whom to inform.",
+          "success": true
+        },
+        {
+          "id": "slow",
+          "title": "The careful way",
+          "text": "Everything was done in the right order. He got all 300 lists.",
+          "success": false
+        },
+        {
+          "id": "narrow",
+          "title": "Green since Friday",
+          "text": "The test had a typo in its address. The check was lost in a rewrite in May, and nothing went red.",
+          "success": false
+        }
+      ],
+      "explanation": "Normally the failing test comes first. When harm is **happening now**, stop it first with the smallest change that works. The order can wait. The red run can't be skipped, only moved.",
+      "prompt": "Friday, 16:00. Ferrywell's passenger list bug is **live**. The log shows one agent paging through other agents' lists right now. Maja has a one-line check ready."
+    },
+    {
+      "id": "what-proves",
+      "type": "choice",
+      "explanation": "The test asks for things **by ID**. Lists and searches don't take an ID, so B's rows could be sitting inside a perfectly normal 200. The rule said \"returns no record that belongs to another agent\", so check the contents of lists too.",
+      "prompt": "Ferrywell's new test asks for agent B's passenger list with agent A's key, on every route, and expects a 404. All green. Which bug could still be hiding in those same routes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A list that shows A's groups mixed with a few of B's",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A route that returns B's list when A asks for its ID",
+          "correct": false,
+          "feedback": "That's the one thing this test does check."
+        },
+        {
+          "id": "c",
+          "text": "A new agent route that forgets the ownership check",
+          "correct": false,
+          "feedback": "If the test walks every route, the new one is included."
+        },
+        {
+          "id": "d",
+          "text": "A route that answers A's request for B with a 200",
+          "correct": false,
+          "feedback": "It expects a 404, so a 200 turns it red."
+        }
+      ]
+    }
+  ],
+  "takeaway": "New app, same three questions: what must never happen, who would try it, and what is the cheapest test that would notice?",
+  "mission": {
+    "title": "Break a product that doesn't exist",
+    "brief": "Turning an attack into a rule is a pen-and-paper skill. An imaginary app lets you practise without a single request being sent.",
+    "minutes": 20,
+    "steps": [
+      "Invent an app in one sentence, such as \"neighbours lend each other tools and pay a deposit\".",
+      "Write three attacks as \"someone who ... could ...\". Make at least one about money and one about other people's data.",
+      "Under each, write the assumption it breaks, starting with \"we assumed that ...\".",
+      "Turn each into a rule you could see being false. Cross out words like \"secure\" and \"properly\".",
+      "Next to each rule, write the cheapest test level that would catch it."
+    ],
+    "done": "One page with three rows: attack, assumption, rule, test level."
+  }
+}

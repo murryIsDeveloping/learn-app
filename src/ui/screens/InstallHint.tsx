@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { setPrefs, usePrefs } from '../lib/prefs.ts'
+import { useUpdates, type UpdateState } from '../lib/updates.ts'
 
 /** Chrome's event for its own install dialog. Not in TypeScript's DOM types. */
 interface InstallPromptEvent extends Event {
@@ -30,8 +31,17 @@ const isAppleTouch = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1)
 
+const INSTALL_TEXT: Record<UpdateState['offlineCopy'], string> = {
+  ready: 'Install it and it works with no signal.',
+  saving: 'Your phone is still saving the lessons. Once that is done, it works with no signal.',
+  none: 'Install it and start with one tap.',
+}
+/** An iPhone gives the installed app its own storage, so everything is fetched again there. */
+const APPLE_TEXT = 'Tap Share, then Add to Home Screen. Open it there with signal first, and it saves the lessons for when you have none.'
+
 export function InstallHint({ hasFinishedLesson }: { hasFinishedLesson: boolean }) {
   const { installHintDismissed } = usePrefs()
+  const { offlineCopy } = useUpdates()
   const event = useSyncExternalStore(
     (listener) => {
       listeners.add(listener)
@@ -44,7 +54,7 @@ export function InstallHint({ hasFinishedLesson }: { hasFinishedLesson: boolean 
     <aside className="install" aria-label="Install the app">
       <div>
         <strong>Keep it in your pocket</strong>
-        <p>{event ? 'Install it and it works with no signal.' : 'Tap Share, then Add to Home Screen. It works with no signal.'}</p>
+        <p>{event ? INSTALL_TEXT[offlineCopy] : APPLE_TEXT}</p>
         {event && (
           <button
             type="button"

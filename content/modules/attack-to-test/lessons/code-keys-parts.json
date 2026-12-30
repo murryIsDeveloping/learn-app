@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "id": "code-keys-parts",
+  "kind": "lesson",
+  "title": "Code, Keys and Other People's Parts",
+  "goal": "You'll be able to read results from code, secret and dependency tools, and spot their blind side.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "verified",
+      "type": "concept",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "trufflehog git file://. --results=verified"
+          },
+          {
+            "kind": "output",
+            "text": "Found verified result"
+          },
+          {
+            "kind": "output",
+            "text": "Detector Type: AWS"
+          },
+          {
+            "kind": "output",
+            "text": "File: deploy.js"
+          }
+        ]
+      },
+      "title": "Is the key still alive?",
+      "body": "Pattern matching finds things that **look like** keys. TruffleHog can also check: it logs in with the key to see if it works. `--results=verified` shows only live ones, and hides those it **couldn't** check. That is a real login to a real provider, so agree it first, and expect it in their logs."
+    },
+    {
+      "id": "unverified",
+      "type": "choice",
+      "explanation": "**Verified** means \"I logged in\". **Unverified** means \"I didn't\", for whatever reason. Start with the live one, but don't let the label close the other six.",
+      "prompt": "TruffleHog reports 1 verified key and 6 unverified ones in Mossgate's repo. What do you do with the six?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ignore them, because a verified check has already failed",
+          "correct": false,
+          "feedback": "The tool may have no check for that kind of key. If the provider was down, newer versions call it `unknown`."
+        },
+        {
+          "id": "b",
+          "text": "Cancel all six now, without looking, to be safe",
+          "correct": false,
+          "feedback": "Bold. Two are sample values, and one runs the pumps."
+        },
+        {
+          "id": "c",
+          "text": "Wait, since a key that doesn't work can't do any harm",
+          "correct": false,
+          "feedback": "You don't know that it doesn't work. You know that one check didn't confirm it."
+        },
+        {
+          "id": "d",
+          "text": "Check each one: unverified can mean it couldn't tell",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "reads-what",
+      "type": "match",
+      "explanation": "OSV-Scanner and Trivy overlap: both list packages with published flaws, and Trivy also reads images and configuration files. None of the four knows who may see whose garden.",
+      "prompt": "Match each tool to what it reads.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Semgrep, CodeQL",
+          "right": "Your source code, and how data flows in it"
+        },
+        {
+          "id": "b",
+          "left": "Gitleaks, TruffleHog",
+          "right": "Files and history, for keys"
+        },
+        {
+          "id": "c",
+          "left": "OSV-Scanner",
+          "right": "Your lockfile, against known flaws"
+        },
+        {
+          "id": "d",
+          "left": "Trivy",
+          "right": "Container images and their packages"
+        }
+      ]
+    },
+    {
+      "id": "taint-gap",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "yaml",
+        "lines": [
+          "mode: taint",
+          "pattern-sources:",
+          "  - pattern: req.query",
+          "  - pattern: req.body",
+          "pattern-sinks:",
+          "  - pattern: $DB.query($SQL, ...)"
+        ],
+        "caption": "A taint rule: from source to sink"
+      },
+      "explanation": "A **taint rule** follows data from sources to sinks. The name entered through `req.body` last month, but the trail ends at the `INSERT`. When it comes back out, the tool sees \"our own data\". The attacker sees a delayed fuse.",
+      "prompt": "Mossgate uses this Semgrep rule to find SQL injection. The Monday report reads a saved filter name **from the database** and glues it into a query. The rule says nothing. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data read from the database isn't a listed source",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The report's query isn't one of the listed sinks",
+          "correct": false,
+          "feedback": "The report calls `db.query` like everything else. The sink matches."
+        },
+        {
+          "id": "c",
+          "text": "The saved name was cleaned when it was first stored",
+          "correct": false,
+          "feedback": "No cleaning step is listed. And stored safely isn't the same as used safely."
+        },
+        {
+          "id": "d",
+          "text": "Semgrep can't read code that runs on a schedule",
+          "correct": false,
+          "feedback": "It reads files. It has no idea when they run."
+        }
+      ]
+    },
+    {
+      "id": "noisy-rule",
+      "type": "choice",
+      "explanation": "This is the price of a strict rule: an afternoon of reading, then a minute for each new exception. A `nosemgrep: rule-id` comment, with the reason **after** it, keeps the rule sharp and shows the next reader that someone looked. No reason, no exception. (The counts are invented.)",
+      "prompt": "Mossgate adds a stricter Semgrep rule: every `query` call whose SQL isn't fixed text. It flags 37 calls. You read them all: 34 are safe. What do you do with the rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rewrite all 34 so that the rule has nothing left to flag",
+          "correct": false,
+          "feedback": "Fine where it's easy. Some need a changing table name, and you'd be bending good code to please a tool."
+        },
+        {
+          "id": "b",
+          "text": "Narrow it until the 34 safe ones no longer show up",
+          "correct": false,
+          "feedback": "The next bad one may look just like them. That's why they were flagged."
+        },
+        {
+          "id": "c",
+          "text": "Keep it, and note a reason next to each safe call",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Make it a warning, because 34 of 37 is mostly noise",
+          "correct": false,
+          "feedback": "Three real holes in one afternoon is a good haul. Warnings get read for about a week."
+        }
+      ]
+    },
+    {
+      "id": "which-dependency",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "A  9.1  used only to build the docs",
+          "        needs: attacker edits our docs",
+          "B  7.5  reads uploaded valve maps",
+          "        needs: a crafted upload",
+          "C  8.8  admin console, 4 staff, VPN",
+          "        needs: an admin session",
+          "D  9.8  in the lockfile, never imported",
+          "        needs: calls to its parser"
+        ],
+        "caption": "score / where / what it needs"
+      },
+      "explanation": "The score describes the flaw in general. You know where it sits. Ask who can **reach** the code. Some tools help: OSV-Scanner's call analysis checks whether Go code really calls the vulnerable function.",
+      "prompt": "Four packages at Mossgate have published flaws. One afternoon. Which goes first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "C, because the admin console controls everything",
+          "correct": false,
+          "feedback": "A fair second. It needs a session that already gives full control."
+        },
+        {
+          "id": "b",
+          "text": "D, because it has the highest score of the four",
+          "correct": false,
+          "feedback": "Nothing calls it. Remove it when you can. It isn't today's fire."
+        },
+        {
+          "id": "c",
+          "text": "A, because it is over 9 and the build is trusted",
+          "correct": false,
+          "feedback": "To use it, the attacker must already be able to edit your docs."
+        },
+        {
+          "id": "d",
+          "text": "B, because strangers reach it with an upload",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "scanner-as-target",
+      "type": "concept",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Before",
+            "detail": "Attackers get hold of project credentials",
+            "icon": "🔓"
+          },
+          {
+            "label": "19 March",
+            "detail": "76 of 77 tags now point to stolen code",
+            "icon": "🏷️"
+          },
+          {
+            "label": "Next build",
+            "detail": "Your pipeline fetches the tag and runs it",
+            "icon": "🏃",
+            "tone": "bad"
+          }
+        ]
+      },
+      "title": "Who scans the scanner?",
+      "body": "In March 2026, attackers repointed 76 of 77 version tags of Trivy's GitHub Action to code that stole credentials. Teams that asked for \"version 0.34.2\" in those hours got the thief instead. A security tool in CI sits next to your secrets, so it's a target too."
+    },
+    {
+      "id": "pin-it",
+      "type": "blank",
+      "template": "A tag can be {{1}} by whoever controls the project. A full commit {{2}} always means the same code.",
+      "answers": [
+        "moved",
+        "hash"
+      ],
+      "distractors": [
+        "encrypted",
+        "version"
+      ],
+      "explanation": "Pin actions to a full commit hash, or use GitHub's workflow lockfiles (since October 2026), which record the hashes for you. Then give the scan job read-only access and no deploy secrets, in case the code you reviewed was bad too.",
+      "prompt": "A workflow says `uses: acme/scan@v3`. Make sure that tomorrow's build runs the code you reviewed.",
+      "code": false
+    }
+  ],
+  "takeaway": "Ask of any code tool: what does it read, and what counts as \"from outside\" to it? Whatever isn't on that list is invisible."
+}

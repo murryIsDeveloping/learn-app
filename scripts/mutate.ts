@@ -41,7 +41,7 @@ import { REPO_ROOT } from './lib/read-content.ts'
 
 const MUTANTS = join(REPO_ROOT, '.mutants')
 const RUN = join(MUTANTS, `run-${process.pid}`)
-const COPIED = ['src', 'scripts', 'tests', 'content', '.claude/skills', 'package.json', 'vite.config.ts', 'tsconfig.base.json', 'tsconfig.json', 'tsconfig.node.json']
+const COPIED = ['src', 'scripts', 'tests', 'content', '.claude/skills', 'package.json', 'vite.config.ts', 'tsconfig.base.json', 'tsconfig.json', 'tsconfig.node.json', 'tsconfig.sw.json']
 const VITEST = join(REPO_ROOT, 'node_modules', 'vitest', 'vitest.mjs')
 const TSC = join(REPO_ROOT, 'node_modules', 'typescript', 'bin', 'tsc')
 const MIN_TIMEOUT_MS = 20_000
@@ -156,7 +156,7 @@ async function runTests(copy: string, files: string[], timeoutMs: number, testMs
 async function compileError(copy: string): Promise<string | null> {
   const relaxed = ['--noUnusedLocals', 'false', '--noUnusedParameters', 'false', '--allowUnreachableCode', 'true']
   const results = await Promise.all(
-    ['tsconfig.json', 'tsconfig.node.json'].map((project) =>
+    ['tsconfig.json', 'tsconfig.node.json', 'tsconfig.sw.json'].map((project) =>
       run([TSC, '--noEmit', '-p', project, ...relaxed], copy, 120_000),
     ),
   )

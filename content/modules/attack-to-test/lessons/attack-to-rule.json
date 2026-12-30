@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "id": "attack-to-rule",
+  "kind": "lesson",
+  "title": "One Attack, One Broken Promise",
+  "goal": "You'll be able to turn an attack into a rule that a test can check.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "studio-wallet",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/refund/:id\", login, async (req) => {",
+        "  const b = await bookings.find(req.params.id);",
+        "  if (b?.memberId !== req.user.id)",
+        "    throw notFound();",
+        "  const to = req.body.walletId ?? b.walletId;",
+        "  await wallets.credit(to, b.paid);",
+        "  await bookings.cancel(b.id);",
+        "  return { ok: true };",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "The ownership check is there and it works. But the **destination** comes from the request. The code protects who may ask for a refund, and trusts them about where it goes.",
+      "prompt": "Kilnshare rents out pottery kilns. Studios pay from a shared studio wallet. One member cancelled a booking and moved the studio's money into his **own** wallet. Tap the line that let him."
+    },
+    {
+      "id": "the-loop",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Attack",
+            "icon": "🗡️"
+          },
+          {
+            "id": "n1",
+            "label": "Assumption",
+            "icon": "💭"
+          },
+          {
+            "id": "n2",
+            "label": "Rule",
+            "icon": "📏"
+          },
+          {
+            "id": "n3",
+            "label": "Failing test",
+            "icon": "🔴"
+          },
+          {
+            "id": "n4",
+            "label": "Fix",
+            "icon": "🟢"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1"
+          },
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      },
+      "title": "The loop this whole module runs on",
+      "body": "Every attack works because the code **assumed** something. Name the assumption, flip it into a rule, and test the rule. A rule that must hold whatever anyone sends is called an **invariant**."
+    },
+    {
+      "id": "name-assumption",
+      "type": "choice",
+      "explanation": "Be precise here, because the assumption decides the fix. \"We trusted the user\" is true of every bug and helps with none of them.",
+      "prompt": "A Kilnshare member refunds his own booking, but adds his own `walletId` to the request, and the studio's money lands with him. Which assumption broke?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The wallet in the request belongs to whoever paid",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The person asking for the refund made the booking",
+          "correct": false,
+          "feedback": "That one held. He did make the booking."
+        },
+        {
+          "id": "c",
+          "text": "The wallet in the request is one that exists",
+          "correct": false,
+          "feedback": "It does exist. It's his. That's rather the problem."
+        },
+        {
+          "id": "d",
+          "text": "The booking has not already been refunded",
+          "correct": false,
+          "feedback": "Worth its own test, but it isn't what went wrong here."
+        }
+      ]
+    },
+    {
+      "id": "testable",
+      "type": "swipe",
+      "leftLabel": "Testable rule",
+      "rightLabel": "Wish",
+      "explanation": "Ask: \"what would I see if this were **false**?\" Money in the wrong wallet, two refunds, a total that moved. If you can't describe the failure, you can't write the test.",
+      "prompt": "Is it a rule you could test, or just a wish?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Moving money never changes the total across all wallets",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Wallet IDs are properly validated",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A refund only goes to the wallet that paid",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A booking is refunded at most once",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Refunds are handled securely",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "The refund endpoint cannot be abused",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "best-invariant",
+      "type": "choice",
+      "explanation": "Test the **outcome**, not the shape of today's code. The balances tell the truth whatever the field is called and whichever route moved the money.",
+      "prompt": "Kilnshare can keep only one of these as its refund test. Which one still catches the problem if the next developer writes the endpoint from scratch?",
+      "options": [
+        {
+          "id": "a",
+          "text": "After any refund, only the paying wallet has gained money",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A refund request that contains `walletId` gets a 400",
+          "correct": false,
+          "feedback": "The rewrite calls it `payTo`, and this test keeps passing."
+        },
+        {
+          "id": "c",
+          "text": "The refund code reads the wallet from the booking row",
+          "correct": false,
+          "feedback": "That checks how the code is written. It says nothing about where the money went."
+        },
+        {
+          "id": "d",
+          "text": "A member who didn't make the booking gets a 404",
+          "correct": false,
+          "feedback": "Good rule, already true, and the thief made the booking himself."
+        }
+      ]
+    },
+    {
+      "id": "run-the-loop",
+      "type": "order",
+      "explanation": "The swap people make is fixing before testing. Then the test has only ever seen fixed code, and you can't know whether it would have noticed. The failing run is the evidence.",
+      "prompt": "You've heard that Kilnshare refunds can go to the wrong wallet. Put the work in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Repeat the attack on a local copy"
+        },
+        {
+          "id": "b",
+          "text": "Name the assumption that broke"
+        },
+        {
+          "id": "c",
+          "text": "Write the rule that should always hold"
+        },
+        {
+          "id": "d",
+          "text": "Turn the rule into a test and watch it fail"
+        },
+        {
+          "id": "e",
+          "text": "Change the code until the test passes"
+        },
+        {
+          "id": "f",
+          "text": "Try the same idea on transfers and gift cards"
+        }
+      ]
+    },
+    {
+      "id": "not-proven",
+      "type": "multi",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "await refund(booking, { walletId: MINE });",
+          "",
+          "expect(await gained(STUDIO)).toBe(40);",
+          "expect(await gained(MINE)).toBe(0);"
+        ],
+        "caption": "The green test"
+      },
+      "explanation": "A test proves what it did, once, on one route. The honest note next to it says what is still open: timing, other routes, and the bug's cousins.",
+      "prompt": "The Kilnshare fix is in. The test sends a refund with the member's own `walletId`, and only the studio's wallet gains. What does the green test **not** tell you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether the paying wallet got its money back",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Whether the CSV import can move money elsewhere",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Whether two refunds at the same moment pay twice",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Whether transfers trust a wallet from the request too",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Whether this request can still redirect a refund",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "Take the last bug your team fixed and write the rule it broke, in one sentence that could be false. Then look for a test that checks it."
+}

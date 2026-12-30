@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "id": "robot-in-the-lift",
+  "kind": "lesson",
+  "title": "Going up?",
+  "goal": "You'll be able to find risks that appear only when two harmless features meet.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "ride",
+      "type": "choice",
+      "prompt": "**Bellhop** is a robot that brings towels in a hotel. It calls the lift itself and may go to every floor. Guests need a key card for the lounge on floor 9. A guest without one is curious. How does he get up there?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "g",
+            "label": "Floor 9 guest",
+            "icon": "🛎️"
+          },
+          {
+            "id": "r",
+            "label": "Bellhop",
+            "icon": "🤖"
+          },
+          {
+            "id": "l",
+            "label": "Lift",
+            "icon": "🛗"
+          },
+          {
+            "id": "f",
+            "label": "Floor 9",
+            "icon": "🔒"
+          }
+        ],
+        "edges": [
+          {
+            "from": "g",
+            "to": "r",
+            "label": "orders towels",
+            "animated": true
+          },
+          {
+            "from": "r",
+            "to": "l",
+            "label": "calls",
+            "animated": true
+          },
+          {
+            "from": "l",
+            "to": "f",
+            "label": "opens",
+            "animated": true
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Wait until floor 9 orders, and share the lift with the robot",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Hold the robot in the lobby until staff have to come down",
+          "correct": false,
+          "feedback": "You get an annoyed night porter, and you stay on the ground floor."
+        },
+        {
+          "id": "o3",
+          "text": "Scan the code of a floor 9 room and use it at the lift",
+          "correct": false,
+          "feedback": "The code orders towels. The lift has never heard of it."
+        },
+        {
+          "id": "o2",
+          "text": "Order towels to floor 9 and ask the robot to bring a card",
+          "correct": false,
+          "feedback": "It carries towels. The cards stay at reception."
+        }
+      ],
+      "explanation": "The lift checks *who calls it*, and the robot is allowed everywhere. Whoever stands beside it rides on the robot's permission. In buildings this is called **tailgating**. No feature is broken. The lift API and the towel button just had never been introduced."
+    },
+    {
+      "id": "pairs",
+      "type": "multi",
+      "prompt": "Bellhop is a hotel robot that takes the lift and brings towels. Look at how it works. Which pairs create a risk that neither half has alone?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Ordering",
+            "icon": "📷",
+            "detail": "Scan the code in your room. It never changes. Towels come to that room"
+          },
+          {
+            "label": "Camera",
+            "icon": "🎥",
+            "detail": "The maker's staff may watch live when it is stuck"
+          },
+          {
+            "label": "Lid",
+            "icon": "🔐",
+            "detail": "Opens with a code sent to the guest"
+          },
+          {
+            "label": "Lift",
+            "icon": "🛗",
+            "detail": "The robot may go to every floor"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o3",
+          "text": "Lift with full access + strangers waiting beside it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Camera in the corridor + maker watching when stuck",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Lid code + towels meant for one guest",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Room code that never changes + guests who check out",
+          "correct": true
+        }
+      ],
+      "explanation": "Last week's guest can still order to a room that is now yours. A stranger can watch who leaves which room at 2 am. And whoever waits by the lift gets a ride. The lid code is a pair that *protects*. That also belongs in a review: say what works, so that nobody removes it."
+    },
+    {
+      "id": "grid",
+      "type": "concept",
+      "title": "Two at a time",
+      "body": "Reviews usually go feature by feature. Problems like this live *between* features. So write the features on both sides of a grid and ask of each pair: **what does one hand to the other?** Power, data, or a promise about time. Five features make only ten pairs."
+    },
+    {
+      "id": "lift-account",
+      "type": "spot",
+      "prompt": "This is the account that the lift company gave Bellhop, a hotel's towel robot. You can negotiate one line. Which one would shrink the damage most if the robot, or its account, is misused?",
+      "language": "text",
+      "code": [
+        "ACCOUNT      towel-robot",
+        "KEY          changed every month",
+        "CONNECTION   encrypted",
+        "FLOORS       all, on every call",
+        "HOURS        day and night",
+        "LOG          each call, kept for a year"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Guests want towels at night too, so the hours are needed. The key, the encryption and the log all guard or record the power. Only the floors line *makes it smaller*: ask for one floor per order. It won't stop someone who shares a ride. It does stop a stolen account from roaming the building."
+    },
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "Bellhop's robot can call the lift, but no room door. Its order codes never change. Its lid needs the guest's code. Images are deleted after 24 hours, and the maker may watch live when it is stuck. Does this risk apply?",
+      "leftLabel": "Ruled out",
+      "rightLabel": "Applies",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "The maker's staff see a guest leave another's room",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "A guest who left orders to a room that is now yours",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A trip by the robot opens the way to a closed floor",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A year of corridor footage leaks",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Someone blocks the robot so that a person will look",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A guest helps himself to someone else's delivery",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "The robot lets someone into a guest's room",
+          "side": "left"
+        }
+      ],
+      "explanation": "Short storage solves the archive, not the live view. That is easy to mix up: deleting tomorrow doesn't help against somebody watching today. And \"only when it's stuck\" is a rule that anyone with a suitcase can trigger."
+    },
+    {
+      "id": "fix",
+      "type": "choice",
+      "prompt": "Bellhop must keep serving every floor, and most guests should get towels within 15 minutes. Which design for the lift would you pick?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "It serves the floors that don't need a key card",
+          "correct": false,
+          "feedback": "The people who pay most now have no towels. The brief said every floor."
+        },
+        {
+          "id": "o3",
+          "text": "It rides with guests, and we log who ordered each trip",
+          "correct": false,
+          "feedback": "You'd know the name of the person in the lounge. He'd still be in the lounge."
+        },
+        {
+          "id": "o1",
+          "text": "It rides alone, and cancels the trip if anyone joins",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "It takes the lift only when a member of staff is with it",
+          "correct": false,
+          "feedback": "Safe. It also makes the robot a very expensive trolley."
+        }
+      ],
+      "explanation": "Cancelling is the important word. If the robot only got out, the lift would go on to floor 9 with the guest inside. The price is real: at breakfast it may let three lifts pass. You can measure that, and agree on it. A log only tells you afterwards."
+    },
+    {
+      "id": "finding",
+      "type": "blank",
+      "prompt": "Write the finding about Bellhop, the towel robot that takes the lift, in one sentence.",
+      "template": "The lift trusts the {{1}}, the robot obeys any {{2}}, and so everyone beside it borrows its {{3}}.",
+      "answers": [
+        "robot",
+        "guest",
+        "access"
+      ],
+      "distractors": [
+        "camera",
+        "towels"
+      ],
+      "code": false,
+      "explanation": "A precise finding names who trusts whom, and what gets borrowed. \"The lift is insecure\" would send people to the wrong supplier. \"Guests misuse the robot\" would produce a sign on the wall."
+    }
+  ],
+  "takeaway": "Put your features in a grid and look at the pairs. In each cell ask what one feature lends the other: power, data or a wrong idea about time."
+}

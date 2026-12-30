@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "id": "scanner-verdicts",
+  "kind": "lesson",
+  "title": "The Scanner's Verdict",
+  "goal": "You'll be able to say what a clean scan proves, and where an injection scanner fits.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "three-kinds",
+      "type": "concept",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Baseline",
+            "icon": "👀",
+            "detail": "looks, sends no attacks"
+          },
+          {
+            "label": "Templates",
+            "icon": "📋",
+            "detail": "asks about known problems"
+          },
+          {
+            "label": "Specialist",
+            "icon": "🔬",
+            "detail": "digs into one input"
+          }
+        ]
+      },
+      "title": "Three machines called \"scanner\"",
+      "body": "ZAP's **baseline** scan crawls for a minute and only reads the answers. A **template** scanner such as Nuclei asks thousands of known questions. A **specialist** such as sqlmap attacks one input for one kind of flaw. They fail in different ways."
+    },
+    {
+      "id": "three-urls",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "zap-baseline.py -t https://staging.example"
+          },
+          {
+            "kind": "output",
+            "text": "Total of 3 URLs"
+          },
+          {
+            "kind": "output",
+            "text": "PASS: Cookie No HttpOnly Flag [10010]"
+          },
+          {
+            "kind": "output",
+            "text": "PASS: Content-Type Header Missing [10019]"
+          },
+          {
+            "kind": "output",
+            "text": "..."
+          },
+          {
+            "kind": "output",
+            "text": "FAIL-NEW: 0  WARN-NEW: 2  PASS: 61"
+          }
+        ]
+      },
+      "explanation": "Sixty-one checks passed on a login page. The app itself was never seen. Give the scanner a session, then watch that number: if it suddenly drops, the scan is broken, not the app perfect.",
+      "prompt": "Pinwheel is a toy library where families log in to borrow. Its nightly ZAP baseline has had no failures for a year. What should you ask first about this output? (Shortened.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Which rules are missing from the 61",
+          "correct": false,
+          "feedback": "More rules, applied to the same three pages."
+        },
+        {
+          "id": "b",
+          "text": "Why it only ever saw three pages",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Why two warnings were left open",
+          "correct": false,
+          "feedback": "Worth a look. But they're two warnings about a login page."
+        },
+        {
+          "id": "d",
+          "text": "Whether it should run longer than a minute",
+          "correct": false,
+          "feedback": "It can't crawl what it can't log in to. Give it an hour and it finds the same three."
+        }
+      ]
+    },
+    {
+      "id": "loose-template",
+      "type": "spot",
+      "language": "yaml",
+      "code": [
+        "id: exposed-config",
+        "info:",
+        "  name: Exposed config file",
+        "  author: jo",
+        "  severity: high",
+        "http:",
+        "  - method: GET",
+        "    path:",
+        "      - \"{{BaseURL}}/config.json\"",
+        "    matchers:",
+        "      - { type: status, status: [200] }"
+      ],
+      "targets": [
+        11
+      ],
+      "explanation": "Pinwheel's sites answer every address with the app shell and a 200. A good matcher also asks for something only the real file has, such as a key name in the body **and** a JSON content type.",
+      "prompt": "A colleague wrote this Nuclei template to find exposed config files. It \"found\" one on all 40 Pinwheel sites. Tap the line to blame."
+    },
+    {
+      "id": "sqlmap-fit",
+      "type": "concept",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "sqlmap --batch \\"
+          },
+          {
+            "kind": "output",
+            "text": "    -u \"http://localhost:3000/toys?q=bear\""
+          },
+          {
+            "kind": "output",
+            "text": "testing if GET parameter 'q' is dynamic"
+          },
+          {
+            "kind": "output",
+            "text": "all tested parameters do not appear"
+          },
+          {
+            "kind": "output",
+            "text": "to be injectable"
+          }
+        ]
+      },
+      "title": "Where an injection scanner fits",
+      "body": "**sqlmap** tries many SQL injection tricks on an input you point it at. Useful on a **local** copy with throwaway data. By default it tries `GET` and `POST` parameters. Cookies join at `--level 2`, the `User-Agent` header at 3. What you don't point at isn't tested."
+    },
+    {
+      "id": "clean-sqlmap",
+      "type": "multi",
+      "explanation": "It tested one parameter on one address. The cookie needed a higher level. The age filter wasn't in the address you gave it. And the saved name does its damage on **Monday**, in another program, with nobody watching the response.",
+      "prompt": "On Pinwheel's local copy you ran `sqlmap -u \"http://localhost:3000/toys?q=bear\" --batch`. It found nothing. Which of these could still be injectable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The name of a saved search, used in the Monday report",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The sort order, which the app keeps in a cookie",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The age filter, sent only by the advanced search page",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The `q` value, with the ordinary quote tricks it tried",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "sqlmap-safety",
+      "type": "simulate",
+      "intro": "The form runs an UPDATE on one loan. `--risk 3` adds the OR tests.",
+      "controls": [
+        {
+          "id": "where",
+          "label": "Run it on",
+          "options": [
+            {
+              "id": "local",
+              "label": "A local copy"
+            },
+            {
+              "id": "live",
+              "label": "The live site"
+            }
+          ]
+        },
+        {
+          "id": "risk",
+          "label": "Risk",
+          "options": [
+            {
+              "id": "one",
+              "label": "1 (default)"
+            },
+            {
+              "id": "three",
+              "label": "3"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "where": "live",
+            "risk": "one"
+          },
+          "output": "Mostly harmless tests, on a real system, that nobody agreed to.\nThe host's abuse team would like a word.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Meant to change",
+                "value": 1
+              },
+              {
+                "label": "Really changed",
+                "value": 1,
+                "tone": "warn"
+              }
+            ],
+            "unit": "loans"
+          }
+        },
+        {
+          "when": {
+            "where": "live",
+            "risk": "three"
+          },
+          "output": "UPDATE loans SET returned = true WHERE id = 7 OR ...\nThe OR matched every row. All 4,100 toys are now \"returned\".",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Meant to change",
+                "value": 1
+              },
+              {
+                "label": "Really changed",
+                "value": 4100,
+                "tone": "bad"
+              }
+            ],
+            "unit": "loans"
+          }
+        },
+        {
+          "when": {
+            "where": "local",
+            "risk": "one"
+          },
+          "output": "Nothing found. The default tests often do find a form like this.\nThis one hid from them, and the OR tests were left out.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Meant to change",
+                "value": 1
+              },
+              {
+                "label": "Really changed",
+                "value": 1
+              }
+            ],
+            "unit": "loans"
+          }
+        },
+        {
+          "when": {
+            "where": "local",
+            "risk": "three"
+          },
+          "output": "Injectable. All 200 invented loans got \"returned\" along the way.\nReset the database, and go and fix the query.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Meant to change",
+                "value": 1
+              },
+              {
+                "label": "Really changed",
+                "value": 200,
+                "tone": "good"
+              }
+            ],
+            "unit": "loans"
+          }
+        }
+      ],
+      "explanation": "sqlmap's manual gives this very warning: an `OR` inside an `UPDATE` can change every row. The test that finds more also breaks more, so the place to run it is a copy you can throw away.",
+      "prompt": "Pinwheel's \"mark as returned\" form **is** injectable, but only tests built around OR show it. Find the flaw, and still have a toy library afterwards."
+    },
+    {
+      "id": "clean-means",
+      "type": "match",
+      "explanation": "Each sentence has a limit built in: pages **reached**, problems **known**, parameters **given**, packages **listed**. Drop that half and \"clean\" turns into \"secure\", which nobody tested.",
+      "prompt": "Every tool came back clean. Match each one to what you now know.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "ZAP baseline",
+          "right": "The pages it reached had no obvious slips"
+        },
+        {
+          "id": "b",
+          "left": "Nuclei with public templates",
+          "right": "None of the known problems it asked about"
+        },
+        {
+          "id": "c",
+          "left": "sqlmap on one address",
+          "right": "Its tricks failed on those parameters"
+        },
+        {
+          "id": "d",
+          "left": "A dependency scan",
+          "right": "No published flaw in the listed packages"
+        }
+      ]
+    },
+    {
+      "id": "scanner-or-test",
+      "type": "choice",
+      "explanation": "A test states **your** rule and runs forever. A scanner brings ideas you didn't have. When it finds something, that find becomes a test too.",
+      "prompt": "Your team can spend one day on SQL injection in Pinwheel. A scanner run, or tests against a real local database?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tests for what we know, the scanner for surprises",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The scanner, since it knows more tricks than we do",
+          "correct": false,
+          "feedback": "It does. It doesn't know about the Monday report or the cookie."
+        },
+        {
+          "id": "c",
+          "text": "Tests only, since a scanner's clean result means nothing",
+          "correct": false,
+          "feedback": "It means something small. Another pair of eyes on a throwaway copy is cheap."
+        },
+        {
+          "id": "d",
+          "text": "The scanner on every commit, so that nobody has to write tests",
+          "correct": false,
+          "feedback": "Slow, noisy, and only as good as the addresses in its list."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Read a scan report from the bottom: how many pages did it reach, and as whom? Only then look at the findings."
+}

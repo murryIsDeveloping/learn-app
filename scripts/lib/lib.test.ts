@@ -5,7 +5,7 @@ import { runScript, SPAWN_TIMEOUT_MS } from '../../tests/helpers/run-script.ts'
 import { formatFindings } from '../validate-content.ts'
 import { normaliseBase } from './base-path.ts'
 import { buildPolicy, inlineScriptHashes } from './csp-plugin.ts'
-import { buildIndex, renderIndex } from './content-plugin.ts'
+import { buildIndex, renderIndex, renderLessons } from './content-plugin.ts'
 import { applyMutation, isTimeoutMessage, judge, mutableFile, mutationFileSchema, summarise, type TestRun } from './mutation.ts'
 import { readContent } from './read-content.ts'
 
@@ -54,15 +54,25 @@ it('npm run validate checks all, some or several modules and fails on unknown id
 })
 
 describe('the content index', () => {
-  it('has a lazy import per lesson', () => {
+  it('has a lazy import per module', () => {
     const index = buildIndex(fixtureFiles())
     expect(index.skipped).toEqual([])
     expect(index.entries.map((entry) => entry.module.id)).toEqual(['coffee', 'espresso', 'tea'])
     expect(index.files.size).toBe(9)
     expect(index.files.get('coffee/taste')).toBe('tests/fixtures/content/coffee/lessons/taste.json')
-    const code = renderIndex(index, '/repo')
-    expect(code).toMatch(/"coffee\/taste": \(\) => import\(".*\/repo\/tests\/fixtures\/content\/coffee\/lessons\/taste\.json"\)/)
+    const code = renderIndex(index)
+    expect(code).toContain('"coffee/taste": () => import("virtual:lessons/coffee").then((lessons) => ({ default: lessons.default["taste"] })),')
     expect(code).not.toContain('extracts flavour')
+    const lessons = renderLessons(index.files, 'tea', '/repo')
+    expect(lessons.split('\n').map((line) => line.replace(/"[^"]*\/repo/, '"/repo'))).toEqual([
+      'import lesson0 from "/repo/tests/fixtures/content/tea/lessons/leaves-boss.json"',
+      'import lesson1 from "/repo/tests/fixtures/content/tea/lessons/steeping.json"',
+      'export default {', '  "leaves-boss": lesson0,', '  "steeping": lesson1,', '}',
+    ])
+    // A name that begins like another one.
+    const alike = new Map([['tea/one', 'a.json'], ['tea-time/two', 'b.json']])
+    expect(renderLessons(alike, 'tea-time', '/repo')).toMatch(/^import lesson0 from ".*b\.json"\nexport default \{\n {2}"two": lesson0,\n\}$/)
+    expect(renderLessons(alike, 'tea', '/repo')).not.toContain('two')
   })
   it('leaves out a broken module and keeps the others', () => {
     const files = fixtureFiles()

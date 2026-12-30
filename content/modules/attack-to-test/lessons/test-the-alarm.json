@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "id": "test-the-alarm",
+  "kind": "lesson",
+  "title": "Does the Alarm Actually Ring?",
+  "goal": "You'll be able to test a detection from the attack to the person who gets called.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "silent-rule",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "{\"event\":\"export\",\"rows\":9000,",
+          " \"user\":\"m.lind\"}",
+          "",
+          "when event == \"export\"",
+          " and row_count > 500",
+          " then alert \"Large export\""
+        ],
+        "caption": "The log line, then the rule"
+      },
+      "explanation": "The log says `rows`, the rule says `row_count`. Someone tidied up the logging. No error, no warning, just silence. And a silent alarm looks exactly like a **peaceful** museum.",
+      "prompt": "Vaulted looks after a museum's archive. An alert should go off when someone exports more than 500 records. It has been quiet for a year. Last month somebody exported 9,000. Look at the log and the rule. What happened?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The rule's limit is too high for this kind of export",
+          "correct": false,
+          "feedback": "9,000 is a good deal more than 500."
+        },
+        {
+          "id": "b",
+          "text": "The export was allowed, so there was nothing to report",
+          "correct": false,
+          "feedback": "The rule doesn't ask whether it was allowed. It counts."
+        },
+        {
+          "id": "c",
+          "text": "The alert went out, but no one was there to read it",
+          "correct": false,
+          "feedback": "Look at the field names again. It never went out."
+        },
+        {
+          "id": "d",
+          "text": "A field was renamed, and the rule has been blind since",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "detection-test",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Do the deed",
+            "icon": "🎬"
+          },
+          {
+            "id": "n1",
+            "label": "Log",
+            "icon": "📜"
+          },
+          {
+            "id": "n2",
+            "label": "Rule",
+            "icon": "📐"
+          },
+          {
+            "id": "n3",
+            "label": "Phone",
+            "icon": "📱"
+          },
+          {
+            "id": "n4",
+            "label": "\"Got it\"",
+            "icon": "🙋"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1"
+          },
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "how long?",
+            "animated": true
+          }
+        ]
+      },
+      "title": "Break in, and wait for the phone",
+      "body": "A **detection test** does the suspicious thing on purpose and expects an alert within a set time. **Atomic Red Team** is a free library of small ready-made ones, linked to **MITRE ATT&CK**, a public catalogue of attackers' moves. Run them only where you're allowed to."
+    },
+    {
+      "id": "alarm-chain",
+      "type": "order",
+      "explanation": "Any broken link gives the same result: silence. That's why \"the rule is correct\" isn't enough. And the last link fails surprisingly often: the phone rings, and nobody knows who's allowed to lock an account.",
+      "prompt": "A stranger copies Vaulted's donor list. What has to happen for a person to stop them? Put the links in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "The app writes a log line about the export"
+        },
+        {
+          "id": "b",
+          "text": "The log line arrives at the central log store"
+        },
+        {
+          "id": "c",
+          "text": "A rule recognises it and raises an alert"
+        },
+        {
+          "id": "d",
+          "text": "The alert reaches the person on call"
+        },
+        {
+          "id": "e",
+          "text": "That person knows what to do and locks the account"
+        }
+      ]
+    },
+    {
+      "id": "alarm-test",
+      "type": "simulate",
+      "intro": "One more thing is broken: the on-call list still names someone who left in May.",
+      "controls": [
+        {
+          "id": "how",
+          "label": "Set it off by",
+          "options": [
+            {
+              "id": "real",
+              "label": "A real export, by a test account"
+            },
+            {
+              "id": "sample",
+              "label": "Feeding the rule a saved log line"
+            }
+          ]
+        },
+        {
+          "id": "until",
+          "label": "You're done when",
+          "options": [
+            {
+              "id": "rule",
+              "label": "The rule fires"
+            },
+            {
+              "id": "human",
+              "label": "Someone on call answers"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "how": "sample",
+            "until": "rule"
+          },
+          "output": "PASS  the rule fires on the sample line.\nThe sample was saved before the rename. It still says row_count.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Saved line",
+                "icon": "📄"
+              },
+              {
+                "id": "n1",
+                "label": "Rule",
+                "icon": "📐"
+              },
+              {
+                "id": "n2",
+                "label": "Phone",
+                "icon": "📱"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "fires",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "how": "sample",
+            "until": "human"
+          },
+          "output": "No answer in 30 minutes.\nYou've found the phone problem. The log itself is still untested.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Saved line",
+                "icon": "📄"
+              },
+              {
+                "id": "n1",
+                "label": "Rule",
+                "icon": "📐"
+              },
+              {
+                "id": "n2",
+                "label": "Phone",
+                "icon": "📱"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "fires",
+                "tone": "good"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "rings for nobody",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "how": "real",
+            "until": "rule"
+          },
+          "output": "PASS  the real export fires the rule in 40 seconds.\nAnd the message went to someone who left in May.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Real export",
+                "icon": "📤"
+              },
+              {
+                "id": "n1",
+                "label": "Log",
+                "icon": "📜"
+              },
+              {
+                "id": "n2",
+                "label": "Rule",
+                "icon": "📐"
+              },
+              {
+                "id": "n3",
+                "label": "Phone",
+                "icon": "📱"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "fires",
+                "tone": "good"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "not checked",
+                "tone": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "how": "real",
+            "until": "human"
+          },
+          "output": "FAIL  no answer in 30 minutes. The on-call list is out of date.\nFixed. Second try: \"Got it\", after 4 minutes.",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Real export",
+                "icon": "📤"
+              },
+              {
+                "id": "n1",
+                "label": "Log",
+                "icon": "📜"
+              },
+              {
+                "id": "n2",
+                "label": "Rule",
+                "icon": "📐"
+              },
+              {
+                "id": "n3",
+                "label": "Phone",
+                "icon": "📱"
+              },
+              {
+                "id": "n4",
+                "label": "Got it",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2"
+              },
+              {
+                "from": "n2",
+                "to": "n3"
+              },
+              {
+                "from": "n3",
+                "to": "n4",
+                "label": "4 minutes",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "Test samples have a second use: they're quick enough for every commit. But they grow old along with your assumptions. Now and then, only the **whole** chain will do, from a real action to a real voice.",
+      "prompt": "Vaulted has fixed the rule. Find the test that shows a person would really be called."
+    },
+    {
+      "id": "sigma-line",
+      "type": "spot",
+      "language": "yaml",
+      "code": [
+        "title: Donor list exported",
+        "status: test",
+        "logsource:",
+        "  product: vaulted",
+        "  service: audit",
+        "detection:",
+        "  selection:",
+        "    action: donor.export",
+        "    outcome: success",
+        "  condition: selection",
+        "level: high"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "The log says `ok`, the rule waits for `success`. Both conditions must be true, so it never fires. A saved real log line next to the rule, plus one test, finds this in a second. Take a new sample whenever the logging changes.",
+      "prompt": "Alert rules can live in Git as well. This one is in **Sigma**, a common format. Vaulted's log says `{\"action\":\"donor.export\",\"actor\":\"m.lind\",\"outcome\":\"ok\"}`. Tap the line that will never match."
+    },
+    {
+      "id": "prod-or-staging",
+      "type": "swipe",
+      "leftLabel": "Fine in production",
+      "rightLabel": "Keep it on staging",
+      "explanation": "The safe ones are small, use accounts and records you **made up**, and change nothing. They're called synthetic checks, and they notice what staging can't: production's own settings. Tell the people on call, or you'll be your own incident.",
+      "prompt": "Some checks can go on running in production, gently. Which of these?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Asking for the admin page without a login, once an hour",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Deleting a table, to see whether the backup alarm goes off",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Opening the planted donor record, then waiting for the call",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Sending the import form every odd file you have",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "One test account asks for another test account's file",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "10,000 failed logins, to see if the limit works",
+          "side": "right"
+        }
+      ]
+    }
+  ],
+  "takeaway": "Set off one of your own alarms on purpose every month. Measure how long it takes until a person says \"I've got it\".",
+  "mission": {
+    "title": "Leave a trap for yourself",
+    "brief": "A canary token is an alarm you can set up in five minutes. Tripping it yourself shows you the full path, from the touch to the person.",
+    "minutes": 15,
+    "steps": [
+      "Go to canarytokens.org and choose \"Microsoft Word\" or \"Web bug\", with an email address you read.",
+      "In the reminder, write where you'll put it, so that a message in six months still makes sense.",
+      "Put it in a folder of your own with a tempting name.",
+      "Open it as an intruder would. Note the time, then see when the message arrives. A Word file must be opened in Word on a computer: a preview may not trip it.",
+      "Leave it there, or delete the token."
+    ],
+    "done": "You know how many minutes it took, and whether the message would have made sense at 3 a.m.",
+    "caution": "Only use it in your own files. At work, ask first: an unannounced alarm wastes somebody's evening."
+  }
+}

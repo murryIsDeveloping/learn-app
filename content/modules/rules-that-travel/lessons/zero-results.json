@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "id": "zero-results",
+  "kind": "lesson",
+  "title": "Zero results. Still a read.",
+  "goal": "You'll be able to say which answers count as a read, and what a platform should note for each.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "empty-search",
+      "type": "choice",
+      "prompt": "Rosa is a nurse at **Reefline**, a group of aquariums. She uses an app that a colleague built. For Kim, a diver, it does what you see here. Everyone reads the board. What has the app read?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing, since no report was sent to the app",
+          "correct": false,
+          "feedback": "The app learned something from the silence, and then told everybody."
+        },
+        {
+          "id": "b",
+          "text": "Only the list of divers, which is open to all",
+          "correct": false,
+          "feedback": "The name came from there. \"Fit to dive\" didn't."
+        },
+        {
+          "id": "c",
+          "text": "The fact that Kim has no injury report",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Whatever Rosa has permission to look at",
+          "correct": false,
+          "feedback": "That is what she *could* read. The app asked one question."
+        }
+      ],
+      "explanation": "\"No results\" is an answer about guarded data. Had Kim been hurt, the board would say something else. A platform that only notes returned rows marks this session clean.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "search injury-reports \"Kim\""
+          },
+          {
+            "kind": "output",
+            "text": "0 results"
+          },
+          {
+            "kind": "input",
+            "text": "write board \"Kim: fit to dive\""
+          },
+          {
+            "kind": "output",
+            "text": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "change-one-thing",
+      "type": "concept",
+      "title": "Change the secret. Does the answer change?",
+      "body": "That's the whole test. Imagine the guarded data were different. If the app would have received a different answer, it was a **read**, whatever the answer looked like: a row, a count, a sort order, an empty list.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Guarded data",
+            "icon": "🔒"
+          },
+          {
+            "id": "n2",
+            "label": "Filter",
+            "icon": "🧮"
+          },
+          {
+            "id": "n3",
+            "label": "Answer: 0",
+            "icon": "0️⃣"
+          },
+          {
+            "id": "n4",
+            "label": "App",
+            "icon": "🧩"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "decides",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "learned",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-or-not",
+      "type": "swipe",
+      "prompt": "A platform must note every answer that depends on guarded injury reports. Does this answer depend on them?",
+      "leftLabel": "Depends",
+      "rightLabel": "Does not",
+      "cards": [
+        {
+          "id": "a",
+          "text": "\"4 reports match\"",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Divers, sorted by number of injuries",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The blank form for a new report",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "\"You may not open report 88\", but only if 88 exists",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "\"Unknown field: injruy\", sent before any search",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "The list of aquariums, open to all staff",
+          "side": "right"
+        }
+      ],
+      "explanation": "The refusal is the sneaky one: if missing reports get a different message, the refusal confirms that 88 exists. The typo error is safe, because it would read the same whatever the reports say."
+    },
+    {
+      "id": "shift-list",
+      "type": "choice",
+      "prompt": "An aquarium app asks for \"divers on Friday's shift **without** an open injury report\". It gets back three names and shift times, nothing medical. What should the platform note as read?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The shift list, as every field came from there",
+          "correct": false,
+          "feedback": "The fields did. The choice of *which* three did not."
+        },
+        {
+          "id": "b",
+          "text": "The three divers who were returned",
+          "correct": false,
+          "feedback": "The interesting one is the fourth, who is missing."
+        },
+        {
+          "id": "c",
+          "text": "The shift list and the injury reports",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The injury reports, as the stricter of the two",
+          "correct": false,
+          "feedback": "Then nobody can tell later that the shift list mattered too."
+        }
+      ],
+      "explanation": "A filter shapes the answer without appearing in it. OpenLineage, an open standard for lineage, calls this an **indirect** dependency and has a separate type for it. If joins happen inside your data API, it's the only place that can see this."
+    },
+    {
+      "id": "early-exit",
+      "type": "spot",
+      "prompt": "This data API should note everything an answer depended on before the answer leaves. Tap the line that lets an answer out with nothing noted.",
+      "language": "typescript",
+      "code": [
+        "async function find(s, coll, q) {",
+        "  const rows = await db.get(",
+        "    coll, q, s.viewer)",
+        "  if (!rows.length) return []",
+        "  s.reads.add(coll)",
+        "  for (const r of rows)",
+        "    s.reads.add(r.id)",
+        "  return rows",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "An innocent early return, and every \"no results\" leaves unrecorded. The best fix is to note the collection *before* the search runs. Then an error that gives something away is noted too. The bill: storage, a small delay, and a log that shows who looked at whom. Guard it like the data."
+    },
+    {
+      "id": "clear-the-list",
+      "type": "choice",
+      "prompt": "After each click, a platform clears its list of what an app has read, so harmless work isn't blocked all day. The builder may be hostile. What must be cleared at the same moment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Everything the app itself could have remembered",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The labels on notes that were saved during the click",
+          "correct": false,
+          "feedback": "Those must stay. They are the reason for keeping a list at all."
+        },
+        {
+          "id": "c",
+          "text": "The audit log of who opened which report",
+          "correct": false,
+          "feedback": "Apps can't read that log, and you'll need it after an incident."
+        },
+        {
+          "id": "d",
+          "text": "The saved answers about who may see what",
+          "correct": false,
+          "feedback": "They go stale, and that is a different problem. They hold no report."
+        }
+      ],
+      "explanation": "Clear only the list, and the app can still hold a report in memory and save it as harmless on the next click. So a **session** runs from one wipe to the next: process, temporary files, queued jobs. What the browser page sends back counts too, because you can't wipe it."
+    },
+    {
+      "id": "note-the-search",
+      "type": "simulate",
+      "prompt": "Get Rosa's note to the nurses of this aquarium and nobody else, with at most five entries in its label.",
+      "intro": "25 aquariums, 400 injury reports each. Rosa may read all 10,000. She searches for Kim, gets 0 results, and writes \"Kim may dive\". The 6 nurses here may read all 400 reports of this aquarium, and no others.",
+      "controls": [
+        {
+          "id": "scope",
+          "label": "Rosa searches",
+          "options": [
+            {
+              "id": "all",
+              "label": "All 25 aquariums"
+            },
+            {
+              "id": "here",
+              "label": "This aquarium"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "label": "The platform notes",
+          "options": [
+            {
+              "id": "rows",
+              "label": "The rows returned"
+            },
+            {
+              "id": "scan",
+              "label": "Every row searched"
+            },
+            {
+              "id": "coll",
+              "label": "The collection searched"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "scope": "all",
+            "note": "rows"
+          },
+          "output": "0 rows came back, so 0 entries. The note counts as public, and all staff read it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Label on the note",
+                "icon": "🏷️",
+                "detail": "0 entries",
+                "tone": "bad"
+              },
+              {
+                "label": "Who can read it",
+                "icon": "👥",
+                "detail": "All 900 staff",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "here",
+            "note": "rows"
+          },
+          "output": "0 rows came back, so 0 entries. The note counts as public, and all staff read it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Label on the note",
+                "icon": "🏷️",
+                "detail": "0 entries",
+                "tone": "bad"
+              },
+              {
+                "label": "Who can read it",
+                "icon": "👥",
+                "detail": "All 900 staff",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "all",
+            "note": "scan"
+          },
+          "output": "Correct, and absurd: 10,000 entries on one sentence. The nurses here may not read most of them, so they are refused.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Label on the note",
+                "icon": "🏷️",
+                "detail": "10,000 entries",
+                "tone": "bad"
+              },
+              {
+                "label": "Who can read it",
+                "icon": "👥",
+                "detail": "Rosa and head office",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "here",
+            "note": "scan"
+          },
+          "output": "The right people can read it. But one sentence now carries 400 entries, and each view must check them.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Label on the note",
+                "icon": "🏷️",
+                "detail": "400 entries",
+                "tone": "bad"
+              },
+              {
+                "label": "Who can read it",
+                "icon": "👥",
+                "detail": "The 6 nurses here, Rosa",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "all",
+            "note": "coll"
+          },
+          "output": "25 entries, one per aquarium. The nurses may read one of the 25, so they are refused.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Label on the note",
+                "icon": "🏷️",
+                "detail": "25 entries",
+                "tone": "warn"
+              },
+              {
+                "label": "Who can read it",
+                "icon": "👥",
+                "detail": "Rosa and head office",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "scope": "here",
+            "note": "coll"
+          },
+          "output": "One entry: \"injury reports, this aquarium\". Exactly the nurses who could have run the same search can read the note.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Label on the note",
+                "icon": "🏷️",
+                "detail": "1 entry",
+                "tone": "good"
+              },
+              {
+                "label": "Who can read it",
+                "icon": "👥",
+                "detail": "The 6 nurses here, Rosa",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "For a search, note the *place* that was searched. The bigger the question, the smaller the audience: ask about everything and hardly anybody may read the answer. One condition: if some reports there are closed to some nurses, only those who may read *all* of the place pass."
+    }
+  ],
+  "takeaway": "When someone says \"we log every read\", ask: \"Also when the answer was zero?\""
+}

@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "id": "prove-it-boss",
+  "kind": "boss",
+  "title": "Final Boss: The Last Green Light",
+  "goal": "You'll be able to take a new app from first attack to lasting evidence, and say what's still open.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "solar-risks",
+      "type": "multi",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Homes upload meter readings as CSV.",
+          "Credits move between homes at once.",
+          "Top-ups: the bank sends us a signed",
+          "  message, and we add the credits.",
+          "Reports: sort by one of four columns,",
+          "  looked up in a fixed list.",
+          "A helper (AI) reads support messages.",
+          "  It can propose a refund. The refund",
+          "  tool checks the owner and the amount.",
+          "Payout only to the bank account that",
+          "  was verified at sign-up."
+        ],
+        "caption": "Sunnyside, as built"
+      },
+      "explanation": "A signature shows who wrote a message, not how often it was delivered. The sort name only picks from a fixed list. The helper can be fooled, but the refund **tool** checks for itself. And payouts go to one verified account, whoever is logged in.",
+      "prompt": "Sunnyside lets neighbours sell each other solar power. Here's how it's built. Which risks come with it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A support message makes the helper refund a stranger",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Two transfers at once spend the same credits",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The sort column changes the report's SQL",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A thief with a login sends the payout to his own bank",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The same bank message arrives twice and pays twice",
+          "correct": true
+        },
+        {
+          "id": "f",
+          "text": "An invented meter reading creates credits",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "solar-first",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "A  Credits are never spent twice",
+          "   400 homes    one test, 1 round",
+          "   worst case: no limit",
+          "B  Reports can't be injected",
+          "   3 partners   exact-result tests",
+          "   worst case: every home's data",
+          "C  Readings match the real meter",
+          "   400 homes    none",
+          "   worst case: about 2 euros a day",
+          "D  A home sees only its own data",
+          "   400 homes    table of all routes",
+          "   worst case: every home's data"
+        ],
+        "caption": "Promise / who can try / evidence"
+      },
+      "explanation": "\"One round\" is nearly no evidence, 400 homes can try, and each success spends credits the home doesn't have. C has less evidence and a hard limit. Judge three things together: who can try, how bad it gets, and what you **really** know.",
+      "prompt": "One week until Sunnyside's pilot. What do you attack first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "C, because there's no evidence for it at all",
+          "correct": false,
+          "feedback": "Very tempting, and next on the list. But the most a cheat can win is 2 euros a day."
+        },
+        {
+          "id": "b",
+          "text": "B, since injection could expose the whole database",
+          "correct": false,
+          "feedback": "The largest possible damage, and it has real evidence already."
+        },
+        {
+          "id": "c",
+          "text": "D, because privacy matters most to neighbours",
+          "correct": false,
+          "feedback": "It does. That's why somebody has already built the table."
+        },
+        {
+          "id": "d",
+          "text": "A, with repeated, overlapping transfers",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "solar-transfer",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "async function transfer(from, to, n) {",
+        "  if (!Number.isInteger(n) || n <= 0)",
+        "    throw badAmount();",
+        "  await db.tx(async (t) => {",
+        "    if (await t.credits(from) < n)",
+        "      throw tooLow();",
+        "    // each runs: credits = credits + n",
+        "    await t.addCredits(from, -n);",
+        "    await t.addCredits(to, n);",
+        "  });",
+        "}"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "It looks safe because it's all in one transaction. But on Postgres's default level, two transactions can both read the old balance. Put the check **into** the update (`WHERE credits >= n`) and stop if no row changed, or lock the row first.",
+      "prompt": "This is Sunnyside's transfer. Tap the line where two requests at the same moment both get a yes."
+    },
+    {
+      "id": "solar-tests",
+      "type": "match",
+      "explanation": "A property, a sequence, a relation, a broken part. The \"moved out\" rule is the one people try to test with a single step. It only breaks if the home **used** its access before leaving.",
+      "prompt": "Match each of Sunnyside's rules to the test that puts the most pressure on it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Credits never appear from nowhere",
+          "right": "Random transfers; the total stays the same"
+        },
+        {
+          "id": "b",
+          "left": "A home that moved out loses access",
+          "right": "Random orders of join, use, leave, use"
+        },
+        {
+          "id": "c",
+          "left": "Any sort shows the same homes",
+          "right": "Ask twice with one change, then compare"
+        },
+        {
+          "id": "d",
+          "left": "No answer means no payout",
+          "right": "Cut the bank service in mid-request"
+        }
+      ]
+    },
+    {
+      "id": "solar-replay",
+      "type": "simulate",
+      "intro": "A genuine message says: \"Home 12 paid 50.\" Pick what the test sends, and what it checks.",
+      "controls": [
+        {
+          "id": "send",
+          "label": "Send",
+          "options": [
+            {
+              "id": "fake",
+              "label": "A message with a bad signature"
+            },
+            {
+              "id": "once",
+              "label": "A genuine message, once"
+            },
+            {
+              "id": "twice",
+              "label": "The same genuine message, twice"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "label": "Check",
+          "options": [
+            {
+              "id": "gain",
+              "label": "The credits home 12 gained"
+            },
+            {
+              "id": "status",
+              "label": "The status codes"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "send": "fake",
+            "check": "status"
+          },
+          "output": "PASS  401 for the bad signature.\nGood test. It guards a different door.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Forger",
+                "icon": "🎭"
+              },
+              {
+                "id": "n1",
+                "label": "Signature",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Credits",
+                "icon": "🔋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n0",
+                "label": "401",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "send": "fake",
+            "check": "gain"
+          },
+          "output": "PASS  gained 0. The forgery changed nothing.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Forger",
+                "icon": "🎭"
+              },
+              {
+                "id": "n1",
+                "label": "Signature",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Credits",
+                "icon": "🔋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n0",
+                "label": "401",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "send": "once",
+            "check": "status"
+          },
+          "output": "PASS  200. As in every demo.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Bank",
+                "icon": "🏦"
+              },
+              {
+                "id": "n1",
+                "label": "Signature",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Credits",
+                "icon": "🔋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "+50",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "send": "once",
+            "check": "gain"
+          },
+          "output": "PASS  gained 50, exactly as paid.\nA useful control. It just can't see a second delivery.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Bank",
+                "icon": "🏦"
+              },
+              {
+                "id": "n1",
+                "label": "Signature",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Credits",
+                "icon": "🔋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "+50",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "send": "twice",
+            "check": "status"
+          },
+          "output": "PASS  200 and 200.\nEven fixed code should say 200 twice, or the bank keeps resending.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Bank",
+                "icon": "🏦"
+              },
+              {
+                "id": "n1",
+                "label": "Signature",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Credits",
+                "icon": "🔋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "twice"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "+50, +50",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "send": "twice",
+            "check": "gain"
+          },
+          "output": "FAIL  expected 50, gained 100\nSame message, valid signature, paid twice.",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Bank",
+                "icon": "🏦"
+              },
+              {
+                "id": "n1",
+                "label": "Signature",
+                "icon": "✍️"
+              },
+              {
+                "id": "n2",
+                "label": "Credits",
+                "icon": "🔋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "twice"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "+50, +50",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "This is a **replay**, and it needs no villain: senders repeat a message when your answer gets lost. Save each message's ID as unique, in the same transaction as the credits. Then the second one finds its ID taken and adds nothing.",
+      "prompt": "Sunnyside checks the signature on the bank's top-up messages. It never asks whether it has seen a message before. Find the test that goes red."
+    },
+    {
+      "id": "solar-false-green",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "test(\"only its own region\", async () => {",
+        "  await seed(\"west\", \"SENT-8801\");",
+        "  await seed(\"east\", \"SENT-9902\");",
+        "  const west = partner(\"west\");",
+        "",
+        "  const res = await west.get(\"/v2/totalz\");",
+        "",
+        "  expect(res.text)",
+        "    .not.toContain(\"SENT-9902\");",
+        "});"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The address has a typo. A 404 page contains no homes, east or west, so the test is happy. One more line would have caught it: expect `SENT-8801` to **be** there. A test for \"nothing leaks\" needs something that must show up.",
+      "prompt": "This test is meant to show that Sunnyside's partners can't see other regions. It can't fail. Tap the line to change."
+    },
+    {
+      "id": "solar-evidence",
+      "type": "swipe",
+      "leftLabel": "Good evidence",
+      "rightLabel": "Weak evidence",
+      "explanation": "On the left, something was **tried** and the effect was seen. On the right, something was merely listed, reached or not contradicted. The planted home is the best of them: it tested the logs, the rule and a human, all at once.",
+      "prompt": "The pilot is running, and evidence is coming in. Does it hold up?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "0 of 300 attacks worked, on this model and prompt",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "The transfer test went red when the old code was put back",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The planted home was opened, and someone called in 5 minutes",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "The scanner found nothing on the 3 pages it could reach",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The policy check passed on a file its rule doesn't apply to",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "The network rule is listed in the cluster's settings",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "solar-friday",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "What's the first thing you do?",
+          "choices": [
+            {
+              "text": "Switch transfers off, and thank him. Then reproduce it locally.",
+              "next": "limit",
+              "quality": "good",
+              "feedback": "The harm stops, and he'll write again next time."
+            },
+            {
+              "text": "Reproduce it locally before touching anything.",
+              "next": "repro",
+              "quality": "ok",
+              "feedback": "You'll be right about the cause. Meanwhile, others are quick too."
+            },
+            {
+              "text": "Ask him politely to stop, and let the lawyers check what we may tell the other homes.",
+              "next": "legal",
+              "quality": "bad",
+              "feedback": "He did you a favour. Next time he'll tell somebody else."
+            }
+          ]
+        },
+        {
+          "id": "repro",
+          "text": "It takes you an hour. It's real. 14 more transfers look odd.",
+          "choices": [
+            {
+              "text": "Switch transfers off now.",
+              "next": "limit",
+              "quality": "good",
+              "feedback": "An hour late. Still the right call."
+            },
+            {
+              "text": "Leave them on. The fix is one line and I'm nearly done.",
+              "next": "patch",
+              "quality": "bad",
+              "feedback": "Untested money code, on a Friday, under pressure."
+            }
+          ]
+        },
+        {
+          "id": "limit",
+          "text": "You add a check to the UPDATE, and stop if no row changed. How do you know it works?",
+          "choices": [
+            {
+              "text": "Run ten at once, for 50 warm rounds: old code first, then new.",
+              "next": "red",
+              "quality": "good",
+              "feedback": "Red, then green. Now the green means something."
+            },
+            {
+              "text": "Try it by hand in two browser tabs, as fast as I can, until I'm sure it no longer works.",
+              "next": "patch",
+              "quality": "bad",
+              "feedback": "You're quick. The network is quicker."
+            }
+          ]
+        },
+        {
+          "id": "red",
+          "text": "Old code: red in nearly every round. New code: green in all 50. What else before you switch it back on?",
+          "choices": [
+            {
+              "text": "Find other places that check first and then change.",
+              "next": "family",
+              "quality": "good",
+              "feedback": "Refunds and partner bonuses do the same thing."
+            },
+            {
+              "text": "Nothing. The reported bug is fixed and proven, and people are waiting to trade.",
+              "next": "patch",
+              "quality": "bad",
+              "feedback": "This one is. Its relatives are still at large."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "family",
+          "title": "Monday, 10:00",
+          "text": "Three places fixed, one nightly race test, one honest note to 400 homes. The neighbour gets a cake.",
+          "success": true
+        },
+        {
+          "id": "patch",
+          "title": "Monday, 03:00",
+          "text": "\"Fixed\", says the ticket. The refund button disagrees.",
+          "success": false
+        },
+        {
+          "id": "legal",
+          "title": "A very quiet inbox",
+          "text": "Nobody has reported anything since. That isn't the same as nothing being wrong.",
+          "success": false
+        }
+      ],
+      "explanation": "Limit the harm, reproduce, see it fail, fix, see it pass, look for relatives, tell people. You've done every one of these steps in this module. The only new part is doing them in the right order on a Friday.",
+      "prompt": "Friday, 16:00. A neighbour writes to Sunnyside: \"Kim's app lets me send the same credits twice if I'm quick. I tried it with my own brother. Sorry! Here's how.\" The pilot has 400 homes."
+    },
+    {
+      "id": "solar-alarm",
+      "type": "choice",
+      "explanation": "Watch the **rules**, not the trick. This race left the total perfect and one home at minus 900. A rounding slip or a replayed top-up moves the total instead. The books are top-ups plus readings, minus payouts. You need both halves, and the wording comes straight from your tests.",
+      "prompt": "The transfer race is fixed: one home had spent credits that it didn't have. Your colleague wants an alarm in production for anything **like** it. Which one would notice the most different bugs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A total that doesn't match the books, checked every hour",
+          "correct": false,
+          "feedback": "So close. This race takes from one home and gives to another, so the total stays **right**."
+        },
+        {
+          "id": "b",
+          "text": "A balance below zero, or a total that doesn't match the books",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Any error from the function that moves the credits",
+          "correct": false,
+          "feedback": "The bug made no error. That was the trouble with it."
+        },
+        {
+          "id": "d",
+          "text": "Two transfers from the same home within one second",
+          "correct": false,
+          "feedback": "It notices this bug's favourite trick. A slower one gets past, and busy homes will ring it."
+        }
+      ]
+    },
+    {
+      "id": "solar-last",
+      "type": "choice",
+      "explanation": "Tests lower the risk. They can't prove that an app is secure, and saying so isn't weakness. Keeping quiet about what you **did** prove isn't honesty either. Then keep going: the next attack is one that nobody has thought of yet, and you know how to turn it into a test.",
+      "prompt": "Before the big launch, the council asks Sunnyside for a statement. Everything is green. Which would you put your name to?",
+      "options": [
+        {
+          "id": "a",
+          "text": "We make no security claims, since no test can prove them",
+          "correct": false,
+          "feedback": "Too modest. You have red runs, green runs and an alarm that rang. Show them."
+        },
+        {
+          "id": "b",
+          "text": "All of our security tests pass, on every single release",
+          "correct": false,
+          "feedback": "All of the tests you thought of. A reader will hear \"secure\"."
+        },
+        {
+          "id": "c",
+          "text": "What we promise, how we test it, what's still open",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Each flaw ever found is fixed, and has a test of its own",
+          "correct": false,
+          "feedback": "True, and worth saying. It's silent about everything nobody has looked at yet."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Attack, assumption, rule, failing test, fix, and one honest line about what's left. Do that once a month and your app gets harder to fool every month.",
+  "mission": {
+    "title": "A test plan for the next big idea",
+    "brief": "You can now hear \"we want to build ...\" and think of the attacks, the rules and the tests. Do it once, start to finish, for something that doesn't exist yet.",
+    "minutes": 30,
+    "steps": [
+      "Pick an ambitious idea you'd enjoy building. Describe it in five lines: who uses it, what it connects to, what it stores.",
+      "Write the five promises it must never break. For each: one attack, and the test that would catch it, with its level.",
+      "Mark one test you'd run at night, one alarm you'd want, and one thing you'd leave to people from outside.",
+      "Finish with three lines titled \"What this doesn't cover\".",
+      "Show it to a colleague and ask: \"How would you get around this?\""
+    ],
+    "done": "One page, plus at least one attack from your colleague that you hadn't thought of.",
+    "caution": "Use an invented idea. If it resembles a real project at work, keep the page where your team keeps such things."
+  }
+}

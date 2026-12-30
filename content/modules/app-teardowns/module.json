@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "id": "app-teardowns",
+  "title": "What Could Go Wrong?",
+  "tagline": "Eighteen odd apps. You run the review.",
+  "description": "One complete app per lesson: a quiz, a robot, a knitting counter, a dating app for tapirs. Find what matters, cross out what doesn't, catch what only happens when features meet, and end with a decision.",
+  "icon": "🔍",
+  "color": "violet",
+  "category": "Cybersecurity",
+  "order": 120,
+  "prerequisites": [
+    "everyday-features",
+    "ambitious-apps"
+  ],
+  "units": [
+    {
+      "id": "read-the-brief",
+      "title": "Read the Brief",
+      "description": "What an app promises, what it leaves out, and which facts settle a worry before you raise it.",
+      "icon": "📋",
+      "lessons": [
+        "nothing-to-steal",
+        "told-not-shown",
+        "the-donor-coach"
+      ],
+      "boss": "bottle-boss"
+    },
+    {
+      "id": "features-that-meet",
+      "title": "When Features Meet",
+      "description": "Every feature is fine by itself. Then two of them are introduced to each other.",
+      "icon": "🧩",
+      "lessons": [
+        "robot-in-the-lift",
+        "works-as-designed",
+        "everyone-was-allowed",
+        "the-agent-that-haggles"
+      ],
+      "boss": "film-house-boss"
+    },
+    {
+      "id": "the-brief-changes",
+      "title": "The Brief Changes",
+      "description": "New customers, new readers, new uses of old data. And one app that is best left alone.",
+      "icon": "🗓️",
+      "lessons": [
+        "same-code-new-customer",
+        "the-roadmap-bites",
+        "grandmas-voice",
+        "leave-it-alone"
+      ],
+      "boss": "lost-property-boss"
+    },
+    {
+      "id": "you-run-the-review",
+      "title": "You Run the Review",
+      "description": "Where to start, what to trade away, what to accept, and how to end with a decision.",
+      "icon": "🧑‍⚖️",
+      "lessons": [
+        "nine-users",
+        "secret-but-provable",
+        "who-may-press-it"
+      ],
+      "boss": "tapir-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Integrity",
+      "definition": "Whether data is correct and complete. An app without any secrets can still do harm if its data is wrong."
+    },
+    {
+      "term": "Trust boundary",
+      "definition": "A place where data or power passes to something with a different owner or different rules. One side has to believe the other there."
+    },
+    {
+      "term": "Client-side enforcement",
+      "definition": "Relying on the app in the user's hands to apply a rule that protects the server or other users. Whoever owns the device can change it. CWE-602."
+    },
+    {
+      "term": "Data minimisation",
+      "definition": "Collecting, copying and sending only what the job needs. The safest field is one that was never there."
+    },
+    {
+      "term": "Deferral",
+      "definition": "Here: a decision that someone may not give blood for now. More generally, a \"not yet\" that must reach every copy."
+    },
+    {
+      "term": "Stale data",
+      "definition": "A copy that was right once. Dangerous when it looks exactly like a fresh one."
+    },
+    {
+      "term": "Reconciliation",
+      "definition": "Comparing your records with a second, independent source and explaining each difference. It finds problems whose cause you never thought of."
+    },
+    {
+      "term": "Observed and inferred",
+      "definition": "What you saw, and what you concluded from it. A good finding says which is which."
+    },
+    {
+      "term": "Emergent risk",
+      "definition": "A risk that no single feature has, and that appears when two or more features meet."
+    },
+    {
+      "term": "Tailgating",
+      "definition": "Getting through a barrier by following someone, or something, that is allowed through."
+    },
+    {
+      "term": "Aggregation",
+      "definition": "Joining harmless pieces of information into something harmful."
+    },
+    {
+      "term": "Excessive data exposure",
+      "definition": "Sending more data to a browser or app than the screen shows, and trusting the screen to hide it."
+    },
+    {
+      "term": "Harm without a breach",
+      "definition": "Damage done by an app that works exactly as designed, with nobody breaking in."
+    },
+    {
+      "term": "Health data (special category)",
+      "definition": "Personal data that reveals something about someone's health. UK and EU law give it extra protection, which can also cover what is only inferred."
+    },
+    {
+      "term": "Safe default",
+      "definition": "The setting people get when nobody chooses. It should suit the person with the most to lose."
+    },
+    {
+      "term": "Derived data",
+      "definition": "Data made from other data, such as a summary or a status. It can be as sensitive as its source, and it doesn't inherit the source's permissions."
+    },
+    {
+      "term": "Rule of Two",
+      "definition": "Meta's guideline for AI agents: without a person checking, combine at most two of reading untrusted input, reaching private data or sensitive systems, and acting or sending."
+    },
+    {
+      "term": "Splitting (structuring)",
+      "definition": "Cutting one large action into small ones so that each stays under a limit."
+    },
+    {
+      "term": "Contextual integrity",
+      "definition": "Helen Nissenbaum's idea that a flow of information is acceptable or not depending on the setting's own norms, and not on the data alone."
+    },
+    {
+      "term": "Load-bearing assumption",
+      "definition": "A sentence that must stay true for a design to be safe, and that is often never written down."
+    },
+    {
+      "term": "Purpose creep",
+      "definition": "Using data for more and more goals beyond the one people agreed to, one reasonable step at a time. Also called function creep."
+    },
+    {
+      "term": "Scope of consent",
+      "definition": "What exactly someone said yes to: which data, which use, for how long."
+    },
+    {
+      "term": "Voice cloning",
+      "definition": "Building a model that can say any text in a real person's voice, sometimes from a short clip."
+    },
+    {
+      "term": "Security theatre",
+      "definition": "Measures that look protective and stop nothing that is likely to happen."
+    },
+    {
+      "term": "Proportionality",
+      "definition": "Choosing controls that fit the likely harm, counting their own cost in money, time and patience."
+    },
+    {
+      "term": "Oracle",
+      "definition": "A system whose answers let someone work out a secret bit by bit, even if each answer seems harmless."
+    },
+    {
+      "term": "Scalping",
+      "definition": "Buying scarce goods or slots, often with bots, to resell them at a higher price."
+    },
+    {
+      "term": "Blast radius",
+      "definition": "How much can go wrong if one login, key or part is misused."
+    },
+    {
+      "term": "Audit trail",
+      "definition": "A record of who changed what, when, from which value to which, kept where the people in it can't edit it."
+    },
+    {
+      "term": "Separation of duties",
+      "definition": "Splitting a sensitive task so that no one person can complete it alone."
+    },
+    {
+      "term": "Dual authorisation",
+      "definition": "Two people must approve before an action happens. Weigh the risk of delay where safety needs an immediate response."
+    },
+    {
+      "term": "Ballot secrecy",
+      "definition": "Nobody can link a voter to a vote, neither from the results nor from the records."
+    },
+    {
+      "term": "Receipt-freeness",
+      "definition": "A voter gets nothing that would prove to someone else how she voted."
+    },
+    {
+      "term": "Coercion resistance",
+      "definition": "Even someone who puts pressure on a voter can't make sure of her vote. Stronger than receipt-freeness."
+    },
+    {
+      "term": "Verifiability",
+      "definition": "People can check for themselves that votes were recorded and counted correctly."
+    },
+    {
+      "term": "Silent failure",
+      "definition": "A fault that looks like normal operation, such as a sensor that keeps repeating its last value."
+    },
+    {
+      "term": "Alarm fatigue",
+      "definition": "People stop reacting because there have been too many alarms."
+    },
+    {
+      "term": "Residual risk",
+      "definition": "What is left after the controls you chose. It should be known and accepted by someone."
+    },
+    {
+      "term": "Risk acceptance",
+      "definition": "A recorded decision to live with a risk: what it is, who owns it, how you'd notice, and when it ends."
+    },
+    {
+      "term": "Automation bias",
+      "definition": "Trusting a machine's suggestion more than your own judgement, until approval becomes a habit."
+    },
+    {
+      "term": "Laundering (of records)",
+      "definition": "Giving something false or illegal a clean history by passing it through a system people trust."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP: Threat Modeling Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+    },
+    {
+      "title": "UK Food Standards Agency: Allergen information for non-prepacked foods, best practice",
+      "url": "https://www.gov.uk/government/publications/allergen-information-for-non-prepacked-foods-best-practice/allergen-information-for-non-prepacked-foods-best-practice"
+    },
+    {
+      "title": "CWE-602: Client-Side Enforcement of Server-Side Security",
+      "url": "https://cwe.mitre.org/data/definitions/602.html"
+    },
+    {
+      "title": "CWE-359: Exposure of Private Personal Information",
+      "url": "https://cwe.mitre.org/data/definitions/359.html"
+    },
+    {
+      "title": "ICO: What is special category data?",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/what-is-special-category-data/"
+    },
+    {
+      "title": "Meta: Agents Rule of Two",
+      "url": "https://ai.meta.com/blog/practical-ai-agent-security/"
+    },
+    {
+      "title": "Microsoft: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    },
+    {
+      "title": "Helen Nissenbaum: Privacy as Contextual Integrity (2004)",
+      "url": "https://digitalcommons.law.uw.edu/wlr/vol79/iss1/10"
+    },
+    {
+      "title": "DVSA: End of the road for unofficial driving test booking services",
+      "url": "https://www.gov.uk/government/news/end-of-the-road-for-unofficial-driving-test-booking-services"
+    },
+    {
+      "title": "FTC: Scammers use AI to enhance family emergency schemes",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes"
+    },
+    {
+      "title": "Küsters and Truderung: An Epistemic Approach to Coercion-Resistance for Electronic Voting Protocols",
+      "url": "https://arxiv.org/abs/0903.0802"
+    },
+    {
+      "title": "National Academies: Securing the Vote (2018)",
+      "url": "https://www.nationalacademies.org/news/2018/09/securing-the-vote-new-report"
+    },
+    {
+      "title": "FCC: Report on the January 13, 2018 false alert in Hawaii",
+      "url": "https://transition.fcc.gov/Daily_Releases/Daily_Business/2018/db0410/DOC-350119A1.pdf"
+    },
+    {
+      "title": "NIST SP 800-53 Rev. 5: AC-3(2) Dual authorization",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf"
+    },
+    {
+      "title": "CBS News: Poachers break into French zoo",
+      "url": "https://www.cbsnews.com/news/poachers-break-into-french-zoo-kill-rhinoceros-for-ivory-horn"
+    },
+    {
+      "title": "TRAFFIC: Captive-bred or wild-taken?",
+      "url": "https://www.traffic.org/site/assets/files/7446/captive-bred-or-wild-taken.pdf"
+    },
+    {
+      "title": "EAZA: Population management",
+      "url": "https://www.eaza.net/population-management/"
+    }
+  ]
+}

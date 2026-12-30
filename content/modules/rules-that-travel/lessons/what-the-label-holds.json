@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "id": "what-the-label-holds",
+  "kind": "lesson",
+  "title": "What's written on the label?",
+  "goal": "You'll be able to choose what a label stores, and keep it right when its source is renamed, merged or deleted.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "march-readers",
+      "type": "choice",
+      "prompt": "**Hopscotch** runs summer camps. In March an app copied a line from a child's health file and stored with it: \"readers: Ana, Ben, Cy\". In June the camp doctor removed Ben from the file. Who can read the copy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ana and Cy, since Ben lost access",
+          "correct": false,
+          "feedback": "At the source, yes. Nobody told the copy."
+        },
+        {
+          "id": "b",
+          "text": "Ana, Ben and Cy, just as in March",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "No one, until the label is renewed",
+          "correct": false,
+          "feedback": "Nothing here expires. That would at least be safe."
+        },
+        {
+          "id": "d",
+          "text": "Whoever may open the camp app",
+          "correct": false,
+          "feedback": "The copy has a label. It is an old one, not a missing one."
+        }
+      ],
+      "explanation": "The rule did travel with the data. It just stopped listening. A label can store the *answer* (these three people) or the *question* (whoever may read file 61). Only the question stays current."
+    },
+    {
+      "id": "four-contents",
+      "type": "explore",
+      "title": "Four things a label can hold",
+      "body": "All four are used in practice. Tap each one.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Source references",
+          "icon": "🔗",
+          "detail": "\"Made from file 61 and file 70.\" Asks each source who may read it **today**. Needs a source that can answer, and that is up: its bad day becomes yours."
+        },
+        {
+          "id": "b",
+          "label": "A group",
+          "icon": "👥",
+          "detail": "\"Camp health team.\" Quick to check, and joiners and leavers are handled. But if file 61 gets its own stricter rule, the group doesn't know."
+        },
+        {
+          "id": "c",
+          "label": "A class",
+          "icon": "🚦",
+          "detail": "\"Red.\" Tiny, and works for billions of rows. But red for *whom*? Every reader of red things gets all red things."
+        },
+        {
+          "id": "d",
+          "label": "A list of people",
+          "icon": "📋",
+          "detail": "\"Ana, Ben, Cy.\" Simple, and wrong from the first change onwards. Useful as evidence of who could read it that day."
+        }
+      ]
+    },
+    {
+      "id": "pick-content",
+      "type": "match",
+      "prompt": "Each app stores data that it read elsewhere. Match the situation to what its label should hold.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Case notes; the readers are decided child by child",
+          "right": "References to the source records"
+        },
+        {
+          "id": "b",
+          "left": "Two billion temperature readings; three kinds, rules rarely change",
+          "right": "A class, such as green or red"
+        },
+        {
+          "id": "c",
+          "left": "Kitchen minutes; all cooks read all of them, and cooks come and go",
+          "right": "The group itself"
+        },
+        {
+          "id": "d",
+          "left": "An audit; who could open a file last spring?",
+          "right": "A snapshot of names"
+        }
+      ],
+      "explanation": "Case notes and kitchen minutes get mixed up. A group is enough only while *everything* it covers has the same readers. As soon as one child's file differs from the next, the label has to point at the file."
+    },
+    {
+      "id": "restless-sources",
+      "type": "simulate",
+      "prompt": "Keep today's rightful readers in, and everyone else out, on all three days.",
+      "intro": "Each stored note points to one health file. **Monday:** a file is renamed. **Wednesday:** a duplicate file is merged into the main one. **Friday:** a file is erased at a parent's request.",
+      "controls": [
+        {
+          "id": "point",
+          "label": "The label points to the file by",
+          "options": [
+            {
+              "id": "id",
+              "label": "Its permanent ID"
+            },
+            {
+              "id": "name",
+              "label": "Its name"
+            }
+          ]
+        },
+        {
+          "id": "gone",
+          "label": "If the file is gone",
+          "options": [
+            {
+              "id": "no",
+              "label": "Refuse"
+            },
+            {
+              "id": "old",
+              "label": "Use the last known readers"
+            },
+            {
+              "id": "follow",
+              "label": "Follow the replacement, else refuse"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "point": "name",
+            "gone": "old"
+          },
+          "output": "Monday: the name matches nothing, so the old readers are used. Nobody notices.\nFrom now on this label never hears any news.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Monday",
+                "detail": "The file is renamed",
+                "icon": "✏️",
+                "tone": "warn"
+              },
+              {
+                "label": "Wednesday",
+                "detail": "Two files for one child are merged",
+                "icon": "🔗",
+                "tone": "bad"
+              },
+              {
+                "label": "Friday",
+                "detail": "Another child's file is erased",
+                "icon": "🗑️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "point": "name",
+            "gone": "no"
+          },
+          "output": "Monday, 9:00: \"Why can't I open anything?\"\nA new name looks exactly like a missing file.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Monday",
+                "detail": "The file is renamed",
+                "icon": "✏️",
+                "tone": "bad"
+              },
+              {
+                "label": "Wednesday",
+                "detail": "Two files for one child are merged",
+                "icon": "🔗",
+                "tone": "bad"
+              },
+              {
+                "label": "Friday",
+                "detail": "Another child's file is erased",
+                "icon": "🗑️",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "point": "name",
+            "gone": "follow"
+          },
+          "output": "Monday: a renamed file leaves no replacement behind. Refused. The nurses are locked out over a spelling correction.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Monday",
+                "detail": "The file is renamed",
+                "icon": "✏️",
+                "tone": "bad"
+              },
+              {
+                "label": "Wednesday",
+                "detail": "Two files for one child are merged",
+                "icon": "🔗",
+                "tone": "good"
+              },
+              {
+                "label": "Friday",
+                "detail": "Another child's file is erased",
+                "icon": "🗑️",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "point": "id",
+            "gone": "old"
+          },
+          "output": "Monday is fine. Wednesday: someone removed from the main file still gets in.\nFriday: the erased child's note is still being read.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Monday",
+                "detail": "The file is renamed",
+                "icon": "✏️",
+                "tone": "good"
+              },
+              {
+                "label": "Wednesday",
+                "detail": "Two files for one child are merged",
+                "icon": "🔗",
+                "tone": "bad"
+              },
+              {
+                "label": "Friday",
+                "detail": "Another child's file is erased",
+                "icon": "🗑️",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "point": "id",
+            "gone": "no"
+          },
+          "output": "Monday is fine, and Friday is right.\nWednesday: every note about the merged child is locked, though the child is still here.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Monday",
+                "detail": "The file is renamed",
+                "icon": "✏️",
+                "tone": "good"
+              },
+              {
+                "label": "Wednesday",
+                "detail": "Two files for one child are merged",
+                "icon": "🔗",
+                "tone": "bad"
+              },
+              {
+                "label": "Friday",
+                "detail": "Another child's file is erased",
+                "icon": "🗑️",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "point": "id",
+            "gone": "follow"
+          },
+          "output": "Monday: same ID, no drama. Wednesday: the label follows the link to the main file and its rules.\nFriday: no file, no replacement, no access. The copy still exists, and someone is told to erase it.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Monday",
+                "detail": "The file is renamed",
+                "icon": "✏️",
+                "tone": "good"
+              },
+              {
+                "label": "Wednesday",
+                "detail": "Two files for one child are merged",
+                "icon": "🔗",
+                "tone": "good"
+              },
+              {
+                "label": "Friday",
+                "detail": "Another child's file is erased",
+                "icon": "🗑️",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two habits: point to an ID that never changes, and have the source leave a marker (a **tombstone**): \"replaced by file 12\" or \"erased\". FHIR, a health data standard, has a *replaced-by* link for patients. Refusing readers isn't erasing: a duty to erase often covers the copy too, so tell whoever handles it."
+    },
+    {
+      "id": "moved-or-linked",
+      "type": "concept",
+      "title": "Linked keeps up. Moved falls behind.",
+      "body": "Real products draw this line. In Snowflake (December 2026), a tag can be set to flow from a table to a **view** of it, and is kept up to date. When data is **moved** into another table, the tag can be set at that moment, but later changes at the source don't reach it. Your app's own database is the second kind.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Source table",
+            "icon": "🏷️"
+          },
+          {
+            "id": "n2",
+            "label": "View",
+            "icon": "🪟"
+          },
+          {
+            "id": "n3",
+            "label": "Copied table",
+            "icon": "📦"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "keeps updating",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "set once",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-old-copies",
+      "type": "choice",
+      "prompt": "A platform labels a copied table once, when data is moved into it. In June a source with camp allergies was raised from \"internal\" to \"restricted\". How do you find the copies that are now labelled wrongly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "List every table that is labelled \"restricted\"",
+          "correct": false,
+          "feedback": "The stale copies aren't on that list. That's what is wrong with them."
+        },
+        {
+          "id": "b",
+          "text": "Follow the log from that source to everything saved from it",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "List every table that is labelled \"internal\"",
+          "correct": false,
+          "feedback": "They are in there, among hundreds that are perfectly right."
+        },
+        {
+          "id": "d",
+          "text": "Check the views that were built on the source",
+          "correct": false,
+          "feedback": "A view asks the source again. The copies are the ones left behind."
+        }
+      ],
+      "explanation": "A stale label looks just like a correct one, so only the trail from source to copy finds it. Ask a vendor two things: \"Is the label copied?\" and \"What happens when the source's label changes *later*?\" With a reference to the source, there is no second copy of the rule to update."
+    }
+  ],
+  "takeaway": "For any label, ask whether it stores an answer or a question. Answers go stale. A question can be asked again today."
+}

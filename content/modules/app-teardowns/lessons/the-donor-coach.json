@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "id": "the-donor-coach",
+  "kind": "lesson",
+  "title": "The coach with no signal",
+  "goal": "You'll be able to judge an app that has to make decisions while it is cut off.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "explore",
+      "title": "Meet Redcoach",
+      "body": "Blood donation, on a coach that visits villages. Most of them have no signal. Tap each part.",
+      "hotspots": [
+        {
+          "id": "h1",
+          "label": "Morning copy",
+          "icon": "🌅",
+          "detail": "At 07:00 each tablet downloads the 60 donors booked for that day."
+        },
+        {
+          "id": "h2",
+          "label": "Tablet",
+          "icon": "📱",
+          "detail": "Encrypted. It unlocks with a PIN and stays unlocked on the check-in table for most of the day."
+        },
+        {
+          "id": "h3",
+          "label": "Deferral",
+          "icon": "⛔",
+          "detail": "Some people may not donate for now. Reasons include illness, medicines and private life."
+        },
+        {
+          "id": "h4",
+          "label": "Bag label",
+          "icon": "🏷️",
+          "detail": "Printed on the coach. It ties the bag to one donor."
+        },
+        {
+          "id": "h5",
+          "label": "Night sync",
+          "icon": "🌙",
+          "detail": "The coach drives home and uploads the day. Hospitals can order by blood group and never see donors."
+        }
+      ]
+    },
+    {
+      "id": "stale",
+      "type": "simulate",
+      "prompt": "The blood donation coach left at 07:30 and has no signal. Keep Mei's blood from patients, take none from people the coach can't look up, and still bring some home.",
+      "intro": "At 09:00 the lab told the base that Mei must not donate. She is booked for 11:00, and the tablet still says she's fine.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "While offline, accept",
+          "options": [
+            {
+              "id": "any",
+              "label": "Anyone who walks in"
+            },
+            {
+              "id": "booked",
+              "label": "Booked donors only"
+            },
+            {
+              "id": "nobody",
+              "label": "Nobody"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "label": "A bag may be used once",
+          "options": [
+            {
+              "id": "label",
+              "label": "Its label is printed"
+            },
+            {
+              "id": "sync",
+              "label": "The coach has synced and rechecked"
+            },
+            {
+              "id": "day",
+              "label": "24 hours have passed"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "any",
+            "use": "label"
+          },
+          "output": "Mei's bag is released with its label.\nThree walk-ins gave blood. Nobody could check them first.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Walk-ins too",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "bad"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "warn"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "some unknown",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "Mei's too",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "any",
+            "use": "day"
+          },
+          "output": "The coach broke down and didn't sync.\nAfter 24 hours Mei's bag was released.\nThree walk-ins gave blood. Nobody could check them first.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Walk-ins too",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "bad"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "warn"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "some unknown",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "Mei's too",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "any",
+            "use": "sync"
+          },
+          "output": "Mei's bag is stopped when the coach gets home.\nThree walk-ins gave blood. Nobody could check them first.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Walk-ins too",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "bad"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "good"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "some unknown",
+                "tone": "bad",
+                "animated": true
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "all but Mei's",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "booked",
+            "use": "label"
+          },
+          "output": "Mei's bag is released with its label.\nEveryone who gave blood was on the list.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Booked only",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "good"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "warn"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "on the list",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "Mei's too",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "booked",
+            "use": "day"
+          },
+          "output": "The coach broke down and didn't sync.\nAfter 24 hours Mei's bag was released.\nEveryone who gave blood was on the list.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Booked only",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "good"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "warn"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "on the list",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "Mei's too",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "booked",
+            "use": "sync"
+          },
+          "output": "Mei's bag is stopped when the coach gets home.\nEveryone who gave blood was on the list.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Booked only",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "good"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "good"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "good"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "on the list",
+                "tone": "good",
+                "animated": true
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "all but Mei's",
+                "tone": "good",
+                "animated": true
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "nobody",
+            "use": "label"
+          },
+          "output": "60 donors go home. The coach drives back empty.\nPerfectly safe. Perfectly pointless.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Donors",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "warn"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "bad"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "turned away",
+                "tone": "bad",
+                "animated": false
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "none today",
+                "tone": "bad",
+                "animated": false
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "nobody",
+            "use": "day"
+          },
+          "output": "60 donors go home. The coach drives back empty.\nPerfectly safe. Perfectly pointless.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Donors",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "warn"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "bad"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "turned away",
+                "tone": "bad",
+                "animated": false
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "none today",
+                "tone": "bad",
+                "animated": false
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "nobody",
+            "use": "sync"
+          },
+          "output": "60 donors go home. The coach drives back empty.\nPerfectly safe. Perfectly pointless.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "d",
+                "label": "Donors",
+                "icon": "🧑‍🤝‍🧑",
+                "tone": "warn"
+              },
+              {
+                "id": "b",
+                "label": "Bags",
+                "icon": "🩸",
+                "tone": "bad"
+              },
+              {
+                "id": "p",
+                "label": "Patients",
+                "icon": "🏥",
+                "tone": "bad"
+              }
+            ],
+            "edges": [
+              {
+                "from": "d",
+                "to": "b",
+                "label": "turned away",
+                "tone": "bad",
+                "animated": false
+              },
+              {
+                "from": "b",
+                "to": "p",
+                "label": "none today",
+                "tone": "bad",
+                "animated": false
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "You can't make an offline device know the news. You *can* move the irreversible step to a place that does. A bag can be thrown away, a transfusion can't be undone. Waiting 24 hours looks careful, but time passing is not the same as a check."
+    },
+    {
+      "id": "stolen",
+      "type": "choice",
+      "prompt": "Redcoach's tablet is grabbed from the check-in table, unlocked. It holds 60 donors. Which field does the most harm in the wrong hands?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Where each of the donors lives",
+          "correct": false,
+          "feedback": "Bad, and often known in a village anyway. One field here is known to nobody."
+        },
+        {
+          "id": "o2",
+          "text": "Which blood group each of the donors has",
+          "correct": false,
+          "feedback": "Useful to a hospital. Hard to use against anyone."
+        },
+        {
+          "id": "o3",
+          "text": "When each donor last gave blood",
+          "correct": false,
+          "feedback": "It says they are generous. Embarrassing at worst."
+        },
+        {
+          "id": "o1",
+          "text": "Why someone was turned away last time",
+          "correct": true
+        }
+      ],
+      "explanation": "A reason can reveal an infection, a pregnancy or someone's sex life, to a thief who lives in the same village. Encryption doesn't help, because the tablet was open. The best protection is a field that was never on it."
+    },
+    {
+      "id": "carry",
+      "type": "choice",
+      "prompt": "The nurse on the coach must know that a donor may not give blood today. What should the tablet carry?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The reason, on a screen that only nurses can open",
+          "correct": false,
+          "feedback": "Same file, same table, same thief. The role is checked by the app that he is holding."
+        },
+        {
+          "id": "o1",
+          "text": "The words \"not today, ask the base later\", and nothing else",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A code for the reason, explained in the handbook",
+          "correct": false,
+          "feedback": "The handbook has 200 readers. \"Code 7\" won't stay a secret for long."
+        },
+        {
+          "id": "o4",
+          "text": "No flag, as each donor is asked again at the door",
+          "correct": false,
+          "feedback": "People forget, or don't know yet: the lab phoned the base, not them."
+        }
+      ],
+      "explanation": "The coach needs the **decision**, not the reason. That is data minimisation with a real price: where there is no signal, the nurse has to say no and sort it out later. Somebody should agree to that price before launch."
+    },
+    {
+      "id": "left",
+      "type": "multi",
+      "prompt": "Redcoach collects blood in villages with no signal. This is how it works. Which problems are still possible?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Tablets",
+            "icon": "📱",
+            "detail": "Two, joined by a cable, with one shared list. 60 donors each morning"
+          },
+          {
+            "label": "Night sync",
+            "icon": "🌙",
+            "detail": "Uploads the day, then empties the tablets"
+          },
+          {
+            "label": "Hospitals",
+            "icon": "🏥",
+            "detail": "Order by blood group, never see names"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "Both tablets check in the same donor",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A stolen tablet opens the whole donor register",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "A hospital looks up who gave a certain bag",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "A coach that breaks down keeps donors' data overnight",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A change made at noon isn't known on the coach",
+          "correct": true
+        }
+      ],
+      "explanation": "Three are ruled out: hospitals see no names, the tablet never held the register, and the two tablets share one list. The others come from one habit of offline systems. **Things that should happen at night sometimes don't.** Always ask about the missed sync."
+    },
+    {
+      "id": "sync-report",
+      "type": "spot",
+      "prompt": "Redcoach has one safety rule: no bag leaves the store before its coach has synced. A sync also empties the tablet. This is the base's report on Thursday morning. Tap the coach whose line breaks the rule.",
+      "language": "text",
+      "code": [
+        "COACH    LAST SYNC   DONORS ON TABLET   WEDNESDAY BAGS",
+        "North    Wednesday                  0   released",
+        "Hills    Monday                   120   on hold",
+        "Coast    Wednesday                  0   on hold",
+        "Valley   Tuesday                   60   released"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Valley's Wednesday bags went out, and its Wednesday never reached the base. Hills looks worse, with two days of donors on a tablet, and that is a real privacy problem. But its bags wait, as they should. Coast is just slow. A rule nobody checks is a hope: turn this line into an alarm."
+    }
+  ],
+  "takeaway": "For anything that works offline, ask what it decides alone. Then move the step that can't be undone to a place that has the latest facts."
+}

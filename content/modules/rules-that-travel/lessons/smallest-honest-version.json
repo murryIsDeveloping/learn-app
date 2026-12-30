@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 1,
+  "id": "smallest-honest-version",
+  "kind": "lesson",
+  "title": "Three people, eight weeks",
+  "goal": "You'll be able to plan a first version a small team can ship, and see through a claim that labels travel.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "first-default",
+      "type": "choice",
+      "prompt": "**Plinth** runs museums. Three developers get eight weeks to stop apps from leaking curators' private files to other staff. Builders are careless, not hostile. Which first step protects the most for the least work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whatever an app saves is private to its user by default",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Follow each value through the code of every app",
+          "correct": false,
+          "feedback": "A research field. They have eight weeks."
+        },
+        {
+          "id": "c",
+          "text": "Have a developer review every app before its release",
+          "correct": false,
+          "feedback": "Reviews what the app was in week three. And three people become a queue."
+        },
+        {
+          "id": "d",
+          "text": "A label with all sources on every record from day one",
+          "correct": false,
+          "feedback": "The right direction, and it needs the read log, the check and a way to lift labels first."
+        }
+      ],
+      "explanation": "Per-user storage needs no labels at all, and an app that forgets about privacy is private anyway. What it breaks is sharing. So the next question is how to share on purpose, not how to track everything."
+    },
+    {
+      "id": "stages",
+      "type": "order",
+      "prompt": "A small team builds label-based sharing for apps. Each stage needs the one before. Put them in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Route every app read and write through one platform API"
+        },
+        {
+          "id": "b",
+          "text": "Record what each session has read"
+        },
+        {
+          "id": "c",
+          "text": "Save that record as the label of what the session writes"
+        },
+        {
+          "id": "d",
+          "text": "Refuse readers who may not see all sources on the label"
+        },
+        {
+          "id": "e",
+          "text": "Let source owners lift a label"
+        }
+      ],
+      "explanation": "You can't record what you don't see, can't stamp what you didn't record, and can't check what isn't stamped. Notes stored before the second stage have no record, so treat them as unknown. Lifting comes last here, but plan it: the first locked report arrives within days."
+    },
+    {
+      "id": "eight-weeks",
+      "type": "simulate",
+      "prompt": "Stop careless leaks, let curators share a note with a colleague, and finish in eight weeks.",
+      "intro": "Three developers. All apps already use one platform API. With each saved note, it stores what the note was made from: files, searches, and the files behind other notes. It wipes an app's memory whenever it clears its list of reads. Builders are careless, not hostile.",
+      "controls": [
+        {
+          "id": "store",
+          "label": "Apps save to",
+          "options": [
+            {
+              "id": "shared",
+              "label": "A shared table"
+            },
+            {
+              "id": "own",
+              "label": "Storage private to each user"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "label": "Sharing works by",
+          "options": [
+            {
+              "id": "any",
+              "label": "A share button, any colleague"
+            },
+            {
+              "id": "none",
+              "label": "No sharing yet"
+            },
+            {
+              "id": "check",
+              "label": "A check against the stored sources, on sharing and on each later edit"
+            },
+            {
+              "id": "full",
+              "label": "Full labels, checked on every view"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "store": "shared",
+            "share": "any"
+          },
+          "output": "Nobody needs the button. Everybody has everything.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Wide open",
+                "tone": "bad"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 1",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "share": "none"
+          },
+          "output": "\"No sharing\", in a table that all users share.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Wide open",
+                "tone": "bad"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Works by accident",
+                "tone": "warn"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 1",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "share": "check"
+          },
+          "output": "A careful check on a glass box. The note was readable before anyone shared it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Wide open",
+                "tone": "bad"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 6",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "shared",
+            "share": "full"
+          },
+          "output": "The right end state. In week eight, labels are stamped, but the check isn't on every page yet.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Open until it is finished",
+                "tone": "bad"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 20 or so",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "share": "any"
+          },
+          "output": "\"Share with Tom?\" Click. Nobody mentioned that the note quotes a file Tom may not see.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "One click away",
+                "tone": "bad"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 3",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "share": "none"
+          },
+          "output": "No leaks. Curators email the notes to each other, which is a leak with extra steps.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Stopped in the app",
+                "tone": "good"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "By email",
+                "tone": "bad"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 2",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "store": "own",
+            "share": "check"
+          },
+          "output": "\"Tom may not see 'Loan talks'. Start from a version without it, or ask its owner?\"\nIt checks on sharing, and again when a shared note is edited. Someone who loses access later keeps the note, and the plan says so.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Stopped",
+                "tone": "good"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 6",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "store": "own",
+            "share": "full"
+          },
+          "output": "The right end state, and it isn't ready in week eight. Three people, every page, every search.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Careless leak",
+                "icon": "💧",
+                "detail": "Stopped",
+                "tone": "good"
+              },
+              {
+                "label": "Working together",
+                "icon": "🤝",
+                "detail": "Not yet",
+                "tone": "bad"
+              },
+              {
+                "label": "Ready in time",
+                "icon": "📆",
+                "detail": "Week 20 or so",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The timings are invented, the shape isn't: a private default, plus a check on sharing and on each edit of a shared note, covers most careless leaks. The stored sources are already half of a full label. The biggest known gap is later removal. Write it down, and make version two the same check on every view."
+    },
+    {
+      "id": "real-products",
+      "type": "explore",
+      "title": "What exists today",
+      "body": "As documented in December 2026. Details change, so check again before you rely on them.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Palantir Foundry",
+          "icon": "🏛️",
+          "detail": "*Markings* pass to everything derived from a dataset, and readers need **all** of them. Lifting one takes a special right."
+        },
+        {
+          "id": "b",
+          "label": "Snowflake",
+          "icon": "❄️",
+          "detail": "Tags can be set to spread to views and copied tables. A masking rule can hang on a tag. If two values clash, the default result is the word CONFLICT."
+        },
+        {
+          "id": "c",
+          "label": "Power BI",
+          "icon": "📊",
+          "detail": "Sensitivity labels can pass from data to reports. Inside the service they do **not** restrict access. They protect supported exports."
+        },
+        {
+          "id": "d",
+          "label": "Microsoft Copilot",
+          "icon": "✨",
+          "detail": "New content made from labelled files gets the highest-priority label, where inheritance is supported."
+        },
+        {
+          "id": "e",
+          "label": "Hails",
+          "icon": "🎓",
+          "detail": "Research from 2012. Tracks what each request of an untrusted app has read, and checks that before anything goes to the browser."
+        }
+      ],
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "A badge",
+          "tone": "info",
+          "lines": [
+            "Shows how secret it is",
+            "Access is set elsewhere"
+          ]
+        },
+        "right": {
+          "title": "A lock",
+          "tone": "info",
+          "lines": [
+            "Decides who can open it",
+            "Needs someone to lift it"
+          ]
+        }
+      }
+    },
+    {
+      "id": "product-question",
+      "type": "match",
+      "prompt": "A team wants to rely on a product's labels. Match what the documentation says to what the team must still do.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Labels are shown, but don't restrict access inside",
+          "right": "Set access permissions separately"
+        },
+        {
+          "id": "b",
+          "left": "Tags on copied tables are set when data moves",
+          "right": "Handle later changes at the source"
+        },
+        {
+          "id": "c",
+          "left": "Everything derived needs all markings to open",
+          "right": "Plan who may lift one, and how fast"
+        },
+        {
+          "id": "d",
+          "left": "The highest of several labels is applied",
+          "right": "Check if the lower label's rule gets lost in a mix"
+        }
+      ],
+      "explanation": "\"Highest wins\" is the subtle one. It works for a ladder such as internal, secret. It loses information when labels mean *different groups*: rank legal above medical, and a mix of the two drops the medical rule. Such a mix needs both groups."
+    },
+    {
+      "id": "vendor-claim",
+      "type": "choice",
+      "prompt": "A vendor says: \"Our sensitivity labels automatically follow your data into every report.\" Your worry is that staff read things there that the source would refuse. What do you ask first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"How many different labels can we define?\"",
+          "correct": false,
+          "feedback": "You'll want few. It says nothing about readers."
+        },
+        {
+          "id": "b",
+          "text": "\"Does the label stop a reader, or only inform one?\"",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "\"Do the labels follow the data into exports too?\"",
+          "correct": false,
+          "feedback": "Good second question. The reports themselves are your worry."
+        },
+        {
+          "id": "d",
+          "text": "\"Can users change a label that was inherited?\"",
+          "correct": false,
+          "feedback": "Matters soon. First find out if the label does anything."
+        }
+      ],
+      "explanation": "A label that travels and a rule that travels are different products. Some labels are a coloured badge with excellent manners. Ask to see it: a person without source access opens a derived report. Either it opens or it doesn't."
+    },
+    {
+      "id": "gap-line",
+      "type": "blank",
+      "prompt": "A museum's team ships version one. Finish the honest sentence in its plan.",
+      "template": "Notes are {{1}} by default. When someone shares a note, or edits a shared one, we check each reader against {{2}}. We do not yet notice when {{3}}.",
+      "answers": [
+        "private to their author",
+        "every source behind the note",
+        "a reader loses access later"
+      ],
+      "distractors": [
+        "the job title on their profile",
+        "open to the department"
+      ],
+      "code": false,
+      "explanation": "The third sentence is the valuable one: it tells the data owners what they still carry, and the team what version two is for. Add every other door you leave open: notes whose sources nobody knows, database logins, crash reports. A plan with no gap in it hasn't been read closely."
+    }
+  ],
+  "takeaway": "Start with private by default, and a check when a note is shared or a shared note is edited. Then write down what that misses, with a date for version two.",
+  "mission": {
+    "title": "See if the label bites",
+    "brief": "\"Our labels travel\" can mean a badge or a lock. Reading one page of documentation closely teaches you to tell.",
+    "minutes": 20,
+    "steps": [
+      "Pick one product with labels or tags on data. Any you have heard of will do.",
+      "Open its public documentation and find the page on inheritance or propagation.",
+      "Find the sentence that says whether a label restricts reading, or only marks.",
+      "Find what happens when two labels meet, and when the source changes later.",
+      "Write one question that the page leaves open."
+    ],
+    "done": "Three answers with the sentence you found each in, and one open question.",
+    "caution": "Public documentation is enough. No need to try anything on a live system."
+  }
+}

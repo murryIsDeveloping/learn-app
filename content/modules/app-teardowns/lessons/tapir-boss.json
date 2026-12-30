@@ -1,0 +1,822 @@
+{
+  "schemaVersion": 1,
+  "id": "tapir-boss",
+  "kind": "boss",
+  "title": "Final Boss: Tinder for Tapirs",
+  "goal": "You'll be able to run a full review of an app you'd never have expected, and end it with a decision.",
+  "minutes": 8,
+  "steps": [
+    {
+      "id": "wanted",
+      "type": "multi",
+      "prompt": "**Arkmate** finds mates for zoo animals. Stop laughing, this is the whole plan, and nobody has listed any risks. Which **three** would you raise first?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Records",
+            "icon": "🦏",
+            "detail": "900 zoos enter their own animals: birth, parents, health. All can read all"
+          },
+          {
+            "label": "People",
+            "icon": "👩‍🌾",
+            "detail": "Staff log in through their zoo. Each animal's page has its keeper's home address"
+          },
+          {
+            "label": "Matches",
+            "icon": "🤖",
+            "detail": "AI suggests a pair, a coordinator decides"
+          },
+          {
+            "label": "Moves",
+            "icon": "📦",
+            "detail": "Prints export papers. All zoos see each crate live"
+          },
+          {
+            "label": "Fans",
+            "icon": "💚",
+            "detail": "Adopt an animal, pay on a payment company's page"
+          },
+          {
+            "label": "Researchers",
+            "icon": "🔬",
+            "detail": "Get a file without keepers"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o5",
+          "text": "Researchers learn which keeper looks after which animal",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Fans who adopt an animal have their card numbers stolen",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A login at any zoo shows where the rhinos' keeper lives",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The AI pairs two animals, and the wrong one is sent abroad",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Someone learns where a rhino will be on the road tonight",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "An animal caught in the wild gets papers saying \"born here\"",
+          "correct": true
+        }
+      ],
+      "explanation": "The file has no keepers, and cards stay with the payment company. A wrong pair can still happen, but a coordinator stands in its way, so it can wait. What is left is a route, an alibi and a front door. A rhino was killed for its horn in a French zoo in 2017. Who *wants* something here?"
+    },
+    {
+      "id": "journey",
+      "type": "choice",
+      "prompt": "Arkmate's fan page for the rhino Nyasa has a webcam. The marketing team adds: \"She moves to Rotterdam on Thursday! Follow her journey.\" Every part is approved. Which combination would you stop?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "w",
+            "label": "Webcam",
+            "icon": "📹"
+          },
+          {
+            "id": "p",
+            "label": "Fan page",
+            "icon": "🦏"
+          },
+          {
+            "id": "t",
+            "label": "Crate tracker",
+            "icon": "📦"
+          },
+          {
+            "id": "x",
+            "label": "Anyone",
+            "icon": "👤"
+          }
+        ],
+        "edges": [
+          {
+            "from": "w",
+            "to": "p",
+            "label": "live",
+            "animated": true
+          },
+          {
+            "from": "t",
+            "to": "p",
+            "label": "route",
+            "animated": true
+          },
+          {
+            "from": "p",
+            "to": "x",
+            "label": "public",
+            "animated": true
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "The webcam together with the name of the zoo",
+          "correct": false,
+          "feedback": "Visitors can see her through a fence every day. This adds nothing."
+        },
+        {
+          "id": "o1",
+          "text": "The date and route together with the name of the animal",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The new zoo together with the AI's suggestion of a partner",
+          "correct": false,
+          "feedback": "Interesting to zoo people. It says nothing about when, or on which road."
+        },
+        {
+          "id": "o3",
+          "text": "The adoption together with the fan's email address",
+          "correct": false,
+          "feedback": "Ordinary customer data. It needs care, and puts no rhino on a motorway."
+        }
+      ],
+      "explanation": "In the zoo she has walls, keepers and cameras. On the road she has a driver. The webcam even confirms the moment when the stable is empty. Aggregation again: the pieces are cheerful, and the sum is an appointment."
+    },
+    {
+      "id": "record",
+      "type": "spot",
+      "prompt": "Arkmate can print the papers for exporting an animal that was born in a zoo. Which tortoise would you hold back until someone has asked a question?",
+      "language": "text",
+      "code": [
+        "ID     BORN  PARENTS         DNA TEST   MOVES",
+        "T-101  2009  T-14 and T-22   agrees     1",
+        "T-131  2021  T-101 and T-40  agrees     0",
+        "T-140  2024  T-101 and T-103 planned    4",
+        "T-141  2024  not recorded    declined   1",
+        "T-150  2026  T-101 and T-77  planned    0"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "A zoo that breeds tortoises usually records the parents. This one has none, and its zoo declined the test. None of that proves anything. It earns a phone call. T-140 has moved more, but its parents are named and its test is planned, so its story can be checked."
+    },
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": "A dishonest zoo enters a wild-caught tortoise as \"born here\". Its login is real, the form is correct, and Arkmate prints valid papers. Which sentence describes the risk best?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The export papers can be copied and used a second time",
+          "correct": false,
+          "feedback": "A different flaw, with a different fix. These papers are genuine."
+        },
+        {
+          "id": "o1",
+          "text": "The app turns an unproven claim into an official document",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A record is changed without leaving a trace in the logs",
+          "correct": false,
+          "feedback": "The log is perfect: who, what and when. All of it is about a lie."
+        },
+        {
+          "id": "o2",
+          "text": "An attacker gets into the app with a stolen zoo account",
+          "correct": false,
+          "feedback": "The account belongs to them. There was no break-in."
+        }
+      ],
+      "explanation": "This is **laundering**, of records and not of money. Conservation group TRAFFIC has described it with real animals passing through breeding farms. Every technical control works, and that makes the lie look good. The fix is a second source: DNA, a vet from elsewhere, a visit."
+    },
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "Zoos share animal records in Arkmate. It works as shown. Does this risk apply?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Login",
+            "icon": "🪪",
+            "detail": "Through your own zoo. Your zoo reports leavers"
+          },
+          {
+            "label": "Records",
+            "icon": "📚",
+            "detail": "All zoos read all animals"
+          },
+          {
+            "label": "Health notes",
+            "icon": "🩺",
+            "detail": "Free text, no author shown"
+          },
+          {
+            "label": "Matches",
+            "icon": "🤖",
+            "detail": "AI suggests, a coordinator decides"
+          },
+          {
+            "label": "Trackers",
+            "icon": "📦",
+            "detail": "One key for each crate"
+          }
+        ]
+      },
+      "leftLabel": "Ruled out",
+      "rightLabel": "Applies",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "A small zoo's weak login opens records of all 900",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Stolen password lists from Arkmate appear online",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "A coordinator trusts a health note from a rival zoo",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "One opened tracker can speak for all the crates",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A keeper leaves her zoo, and her zoo never says so",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Coordinators click \"agree\" on every suggestion",
+          "side": "right"
+        }
+      ],
+      "explanation": "Arkmate holds no passwords, and each tracker speaks for itself. But look what \"a coordinator decides\" really promises: that a person *can* disagree. If the AI is right for months, people stop looking. That is **automation bias**, and it turns a safeguard into a signature."
+    },
+    {
+      "id": "notes",
+      "type": "choice",
+      "prompt": "Arkmate's AI suggests which zoo animals should breed. It reads health notes that any zoo can write. It can't act: a coordinator approves each pair. A colleague says: \"Then nothing can go wrong.\" What do you answer?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A zoo could write notes that make the AI move an animal by itself",
+          "correct": false,
+          "feedback": "It has no hands. That is the good part of this design."
+        },
+        {
+          "id": "o3",
+          "text": "A zoo could write notes that show it the passwords of other zoos",
+          "correct": false,
+          "feedback": "Zoos log in at home. There are no passwords here to show."
+        },
+        {
+          "id": "o1",
+          "text": "A zoo could write notes that make its animal look like the best match",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A zoo could write notes that are too long for the AI to read",
+          "correct": false,
+          "feedback": "Then one suggestion is poor. Nobody gains from that."
+        }
+      ],
+      "explanation": "Two of the three ingredients are here: outsiders' words and private data. Without the power to act, the worst result is *bad advice*. But breeding rights are worth money and prestige, so somebody has a reason. Show coordinators the facts beside the suggestion, and mark who wrote them."
+    },
+    {
+      "id": "transfer",
+      "type": "simulate",
+      "prompt": "If a crate stops moving, someone must be able to help. No one else may learn the route. And fans, who pay for all this, should get their story.",
+      "intro": "A white rhino travels for 14 hours. The drive is the only time when she isn't behind a wall.",
+      "controls": [
+        {
+          "id": "see",
+          "label": "The live position is seen by",
+          "options": [
+            {
+              "id": "few",
+              "label": "Both vets and the driver's control room"
+            },
+            {
+              "id": "all",
+              "label": "All 900 zoos"
+            },
+            {
+              "id": "none",
+              "label": "Nobody, it is stored for later"
+            }
+          ]
+        },
+        {
+          "id": "fans",
+          "label": "Fans are told",
+          "options": [
+            {
+              "id": "before",
+              "label": "A week before she leaves"
+            },
+            {
+              "id": "never",
+              "label": "Never"
+            },
+            {
+              "id": "after",
+              "label": "When she is safely in her new home"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "see": "all",
+            "fans": "before"
+          },
+          "output": "Some 5,000 logins can watch the lorry.\nOne of them is on a shared computer.\nA fan site has already published the date.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Someone is watching",
+                "tone": "good"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Thrilled, and too early",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "fans": "never"
+          },
+          "output": "Some 5,000 logins can watch the lorry.\nOne of them is on a shared computer.\n\"What happened to Nyasa?\" asks a boy.\nHis grandmother cancels the adoption.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Someone is watching",
+                "tone": "good"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Leaving",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "all",
+            "fans": "after"
+          },
+          "output": "Some 5,000 logins can watch the lorry.\nOne of them is on a shared computer.\n\"She's here!\" with a video. It gets a million views.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Someone is watching",
+                "tone": "good"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Happy, a day later",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "few",
+            "fans": "before"
+          },
+          "output": "The lorry stops. A vet rings after four minutes.\nA fan site has already published the date.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Someone is watching",
+                "tone": "good"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Thrilled, and too early",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "few",
+            "fans": "never"
+          },
+          "output": "The lorry stops. A vet rings after four minutes.\n\"What happened to Nyasa?\" asks a boy.\nHis grandmother cancels the adoption.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Someone is watching",
+                "tone": "good"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Leaving",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "few",
+            "fans": "after"
+          },
+          "output": "The lorry stops. A vet rings after four minutes.\n\"She's here!\" with a video. It gets a million views.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Someone is watching",
+                "tone": "good"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Happy, a day later",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "see": "none",
+            "fans": "before"
+          },
+          "output": "The lorry has been standing for three hours.\nThe data will be very interesting tomorrow.\nA fan site has already published the date.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Nobody knows",
+                "tone": "bad"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Thrilled, and too early",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "none",
+            "fans": "never"
+          },
+          "output": "The lorry has been standing for three hours.\nThe data will be very interesting tomorrow.\n\"What happened to Nyasa?\" asks a boy.\nHis grandmother cancels the adoption.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Nobody knows",
+                "tone": "bad"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Leaving",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "see": "none",
+            "fans": "after"
+          },
+          "output": "The lorry has been standing for three hours.\nThe data will be very interesting tomorrow.\n\"She's here!\" with a video. It gets a million views.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Help on the road",
+                "icon": "🚑",
+                "detail": "Nobody knows",
+                "tone": "bad"
+              },
+              {
+                "label": "Route stays private",
+                "icon": "🤫",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Fans",
+                "icon": "💚",
+                "detail": "Happy, a day later",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The story isn't the danger. The *time* is. Tell it a day later and it keeps nearly all of its value and loses its use to a poacher. When two teams fight about publishing something, ask whether both could live with \"later\"."
+    },
+    {
+      "id": "rank",
+      "type": "choice",
+      "prompt": "Arkmate opens in three weeks, and all four findings are real. A coordinator and a customs vet examine each animal before export. Which one comes first?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "The AI trusts whatever is written in health notes",
+          "correct": false,
+          "feedback": "It gives advice only. A coordinator can disagree."
+        },
+        {
+          "id": "o2",
+          "text": "Zoos can enter a birth without evidence for it",
+          "correct": false,
+          "feedback": "The bigger problem in the long run. Two people still examine each animal."
+        },
+        {
+          "id": "o4",
+          "text": "Leavers keep access until their zoo removes them",
+          "correct": false,
+          "feedback": "It affects all the rest. But closing the map takes the worst of it away."
+        },
+        {
+          "id": "o1",
+          "text": "All zoo logins can see every crate's live position",
+          "correct": true
+        }
+      ],
+      "explanation": "Laundering may be the deepest flaw, and it has two people in its way. The live map has *nobody* in its way, the harm can't be undone, and three weeks is enough to fix it. Order by what stands between today and the damage, not by how clever the finding is."
+    },
+    {
+      "id": "decide",
+      "type": "swipe",
+      "prompt": "It is decision time for Arkmate, the animal matching app. Which points may the team accept for now, with an owner and a date, and which must change before opening?",
+      "leftLabel": "Accept, with a date",
+      "rightLabel": "Change before opening",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "Keepers' home addresses on every animal's page",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Export papers for animals without known parents",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Researchers' file is made by hand each month",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Every zoo sees every crate's live position",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "No way to cut off one zoo quickly",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Fans wait a day for news about a move",
+          "side": "left"
+        }
+      ],
+      "explanation": "What can wait is slow, visible and can be corrected. What can't wait gives away something you never get back: a genuine paper, a rhino's route, a front door, or weeks in which a hostile zoo stays connected. Accepting isn't ignoring. It has a name, a date and a reason."
+    },
+    {
+      "id": "board",
+      "type": "scenario",
+      "prompt": "The final meeting on Arkmate, three weeks before it opens. You want four changes first: close the live map, hold papers without proof, hide home addresses, and be able to cut off a zoo. The rest can wait until June.",
+      "start": "b1",
+      "nodes": [
+        {
+          "id": "b1",
+          "text": "The director: \"It's a dating app for tapirs. Give me the short version. Is it secure?\"",
+          "choices": [
+            {
+              "text": "\"We found eleven issues: four are high, five are medium, two are low.\"",
+              "next": "list",
+              "quality": "ok",
+              "feedback": "All correct. She asked something else."
+            },
+            {
+              "text": "\"Open it, with four changes. Without them we help the wrong people.\"",
+              "next": "b2",
+              "quality": "good",
+              "feedback": "A decision, a condition and a reason. She can work with that."
+            },
+            {
+              "text": "\"Nothing is ever secure. It depends on how much risk you want.\"",
+              "next": "list",
+              "quality": "bad",
+              "feedback": "True on a poster. She still doesn't know what to do on Monday."
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "text": "\"Which people? And what if I say no to holding the papers? Two zoos are waiting for theirs.\"",
+          "choices": [
+            {
+              "text": "\"Then we open anyway, and check those two zoos' papers later in spring.\"",
+              "next": "later",
+              "quality": "ok",
+              "feedback": "By spring the tortoises are in someone's living room."
+            },
+            {
+              "text": "\"Animal traffickers. If it's a no, I need that in writing.\"",
+              "next": "b3",
+              "quality": "good",
+              "feedback": "Clear, polite, and the choice is hers."
+            },
+            {
+              "text": "\"Then I can't support the opening. I'll have to report it to the board.\"",
+              "next": "list",
+              "quality": "bad",
+              "feedback": "Maybe one day. You skipped the part where she might agree."
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "text": "She reads the four lines again. \"Fine. Hold them. What do you still not know?\"",
+          "choices": [
+            {
+              "text": "\"What happens to records when a zoo closes. I'll know by Friday.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "An honest gap, with a date."
+            },
+            {
+              "text": "\"Nothing important. We've been through the whole design by now.\"",
+              "next": "later",
+              "quality": "ok",
+              "feedback": "You have seen the design. Nobody has seen the first bad week."
+            },
+            {
+              "text": "\"Lots. We'd need another month to be sure about everything.\"",
+              "next": "list",
+              "quality": "bad",
+              "feedback": "After a month you'd need another one."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Opened in three weeks",
+          "text": "Nyasa arrives safely. A day later a million people see her meet Themba. She ignores him.",
+          "success": true
+        },
+        {
+          "id": "later",
+          "title": "Opened on time",
+          "text": "In May a customs vet rings: \"Do you have a minute? It's about a tortoise.\"",
+          "success": false
+        },
+        {
+          "id": "list",
+          "title": "Noted",
+          "text": "The report is praised for its detail. The app opens exactly as it was.",
+          "success": false
+        }
+      ],
+      "explanation": "A review ends with four things: what to do first, what you accept and until when, who decides, and what you still don't know. Not a list of findings. It is the same for tapirs and for banks, and now you can do it for an app you've never seen."
+    }
+  ],
+  "takeaway": "End every review with four lines: fix first, accept until when, decided by whom, and what we still don't know.",
+  "mission": {
+    "title": "Run the whole review",
+    "brief": "Put it all together on an app that you have never used. It is what you'd do in a first meeting, with less pressure and better coffee.",
+    "minutes": 45,
+    "steps": [
+      "Choose an app from an industry you don't know. Use only its public description.",
+      "Draw who sends what to whom. Mark where one side must believe the other.",
+      "Write five worries. Cross out those that a stated fact rules out.",
+      "Find one risk that needs two features, and one that needs a change next year.",
+      "Finish with four lines: fix first, accept until, who decides, what we don't know."
+    ],
+    "done": "One page that a colleague can read in two minutes and disagree with.",
+    "caution": "Public information only. If you believe you found a real hole, look for the company's security contact. Don't test it."
+  }
+}

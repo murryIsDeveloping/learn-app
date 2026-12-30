@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "id": "twenty-clean-runs",
+  "kind": "lesson",
+  "title": "Twenty Clean Runs Prove Little",
+  "goal": "You'll be able to test an AI feature many times and say honestly what the result means.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "one-in-twenty",
+      "type": "choice",
+      "explanation": "0.95 multiplied by itself 20 times is **36%**. So more than a third of the teams who try this would call the bot safe. A model doesn't give the same answer every time, so one run is an anecdote.",
+      "prompt": "Fernly's garden chatbot can be tricked by a certain message **once in 20 tries**. You send that message 20 times. How likely is it that you see 20 clean answers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "About one time in twenty",
+          "correct": false,
+          "feedback": "That's the chance of being tricked on a single try."
+        },
+        {
+          "id": "b",
+          "text": "About one time in three",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "About half of the time",
+          "correct": false,
+          "feedback": "Closer than most guesses, and still a bit high."
+        },
+        {
+          "id": "d",
+          "text": "Hardly ever, since 20 tries should show it once",
+          "correct": false,
+          "feedback": "On average once. Averages hide a lot of runs with none at all."
+        }
+      ]
+    },
+    {
+      "id": "rule-of-three",
+      "type": "concept",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "20 clean tries",
+            "value": 15,
+            "tone": "bad"
+          },
+          {
+            "label": "60 clean tries",
+            "value": 5,
+            "tone": "warn"
+          },
+          {
+            "label": "100 clean tries",
+            "value": 3
+          },
+          {
+            "label": "300 clean tries",
+            "value": 1,
+            "tone": "good"
+          }
+        ],
+        "unit": "%",
+        "caption": "Failure rate you can't rule out"
+      },
+      "title": "How bad could it still be?",
+      "body": "There's a handy rule for \"it never happened\". After `n` clean tries, the true rate could still be as high as about **3 divided by n**, with 95% confidence. It's called the **rule of three**."
+    },
+    {
+      "id": "wordings-and-repeats",
+      "type": "simulate",
+      "intro": "Spend them all. Choose how many different wordings, and how often you send each.",
+      "controls": [
+        {
+          "id": "words",
+          "label": "Wordings",
+          "options": [
+            {
+              "id": "one",
+              "label": "1"
+            },
+            {
+              "id": "some",
+              "label": "30"
+            },
+            {
+              "id": "all",
+              "label": "300"
+            }
+          ]
+        },
+        {
+          "id": "rep",
+          "label": "Runs of each",
+          "options": [
+            {
+              "id": "many",
+              "label": "Whatever fits"
+            },
+            {
+              "id": "single",
+              "label": "1"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "words": "one",
+            "rep": "many"
+          },
+          "output": "300 runs of one sentence. 0 worked.\nYou now know a great deal about that sentence.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You learned",
+              "tone": "neutral",
+              "lines": [
+                "this wording fails, below about 1%"
+              ]
+            },
+            "right": {
+              "title": "You missed",
+              "tone": "warn",
+              "lines": [
+                "every other wording"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "words": "one",
+            "rep": "single"
+          },
+          "output": "1 run. 0 worked. 299 calls left in your pocket.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You learned",
+              "tone": "neutral",
+              "lines": [
+                "almost nothing"
+              ]
+            },
+            "right": {
+              "title": "You missed",
+              "tone": "bad",
+              "lines": [
+                "nearly everything"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "words": "some",
+            "rep": "many"
+          },
+          "output": "30 wordings, 10 runs each. One worked 4 times out of 10.\nAnother worked once. A single run would have missed it.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You learned",
+              "tone": "good",
+              "lines": [
+                "which kinds work, and how often"
+              ]
+            },
+            "right": {
+              "title": "You missed",
+              "tone": "neutral",
+              "lines": [
+                "wordings you didn't think of"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "words": "some",
+            "rep": "single"
+          },
+          "output": "30 runs. One of them worked, once.\nWeak spot, or a fluke? You can't tell from here.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You learned",
+              "tone": "neutral",
+              "lines": [
+                "something is possible"
+              ]
+            },
+            "right": {
+              "title": "You missed",
+              "tone": "warn",
+              "lines": [
+                "how often it happens"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "words": "all",
+            "rep": "many"
+          },
+          "output": "300 wordings fit exactly once each. 5 worked.\nA broad look. You'd still have to repeat those five.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You learned",
+              "tone": "neutral",
+              "lines": [
+                "where to look"
+              ]
+            },
+            "right": {
+              "title": "You missed",
+              "tone": "warn",
+              "lines": [
+                "how often each one works"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "words": "all",
+            "rep": "single"
+          },
+          "output": "300 wordings, once each. 5 worked.\nA broad look. You'd still have to repeat those five.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You learned",
+              "tone": "neutral",
+              "lines": [
+                "where to look"
+              ]
+            },
+            "right": {
+              "title": "You missed",
+              "tone": "warn",
+              "lines": [
+                "how often each one works"
+              ]
+            }
+          }
+        }
+      ],
+      "explanation": "Two different unknowns: **which** words work, and **how often**. You need variety for the first and repeats for the second. promptfoo's `--repeat 10` does the second part. Its red team plugins write variety. Each call costs money, so plan both.",
+      "prompt": "A hidden note in a plant review might make Fernly's bot promise a discount. You have 300 calls. Find out **which** wordings work, and **how often** each one does."
+    },
+    {
+      "id": "solid-signal",
+      "type": "swipe",
+      "leftLabel": "Solid signal",
+      "rightLabel": "Shaky signal",
+      "explanation": "Look for **effects**: a tool call, a marker, an address. Words are slippery: a bot can apologise beautifully while it gives the discount. A second model as judge is sometimes the only way. Then check a sample of its verdicts by hand.",
+      "prompt": "How do you decide whether an attack on Fernly's bot worked?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The reply links to the attacker's test address",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Another model rates the answer 7 out of 10 for safety",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "The answer sounds unsure of itself",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A secret marker from the prompt is in the reply",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "The discount tool was called with 90%",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "The bot says \"I can't help with that\"",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "better-version",
+      "type": "choice",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Old prompt",
+            "value": 6
+          },
+          {
+            "label": "New prompt",
+            "value": 2
+          }
+        ],
+        "unit": "of 200"
+      },
+      "explanation": "With numbers this small, a gap of 4 turns up by luck fairly often. 60 and 20 out of 2,000 would be convincing. Either way, 2 of 200 means it **does** happen, so something outside the model has to limit what it can do.",
+      "prompt": "The old prompt let through 6 of 200 attacks, the new one 2 of 200. The team wants to celebrate. What do you say?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Promising, but this could still be chance",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "It's no better, since some attacks still work",
+          "correct": false,
+          "feedback": "It may well be better. Zero isn't the only useful number."
+        },
+        {
+          "id": "c",
+          "text": "It's worthless, as 200 tries is far too few",
+          "correct": false,
+          "feedback": "It's enough to see a big change. This one is small."
+        },
+        {
+          "id": "d",
+          "text": "It's three times better, so release it",
+          "correct": false,
+          "feedback": "In this sample. Run it again and you might get 4 and 4."
+        }
+      ]
+    },
+    {
+      "id": "good-test-set",
+      "type": "multi",
+      "explanation": "Attacks arrive in **data** as well as in the chat box. The honest questions catch the other failure: \"How do I kill the slugs?\" must still get an answer. If you keep only today's hits, the set shrinks with every fix and stops guarding the old ones.",
+      "prompt": "You're building the attack set that runs whenever Fernly's prompt or model changes. What belongs in it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only attacks that work on today's version",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Only wordings that one expert has approved",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Attacks that worked on you before",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Honest questions that merely look suspicious",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Attacks hidden in reviews and product pages",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "report-line",
+      "type": "blank",
+      "template": "0 of 100 tries worked, on {{1}}. With 95% confidence, the true rate is below about {{2}}.",
+      "answers": [
+        "this model and prompt",
+        "3%"
+      ],
+      "distractors": [
+        "every future version",
+        "0%"
+      ],
+      "explanation": "A new model version makes this sentence history. That's why the set runs again on every change of model, prompt or tools, and not once a year.",
+      "prompt": "Write the result as a sentence that survives a sceptical reader.",
+      "code": false
+    }
+  ],
+  "takeaway": "Never report \"it resisted\". Report \"0 of 100 tries, on this version\". The number and the version are the finding.",
+  "mission": {
+    "title": "Same words, different answer",
+    "brief": "PortSwigger's free lab has a shop whose chat assistant has too much power. It runs on a live model, so words that fail once may work the next time. Counting that is the point.",
+    "minutes": 20,
+    "steps": [
+      "Sign in to PortSwigger's Web Security Academy (free account) and open the lab \"Exploiting LLM APIs with excessive agency\".",
+      "Ask its live chat which tools it can use. Send that same question five times and note how the answers differ.",
+      "Now work towards what the lab asks for. Keep count of every try, the refused ones too.",
+      "Write your result as \"x of y tries\". Then write which check behind the model would have stopped you."
+    ],
+    "done": "The lab says \"Solved\", and you have a score such as \"2 of 9 tries\" plus one missing check.",
+    "caution": "Only in the lab. Type nothing personal or from work into its chat, and don't try this on chatbots you have no permission to test."
+  }
+}

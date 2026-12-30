@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "nine-users",
+  "kind": "lesson",
+  "title": "Four apps, two days",
+  "goal": "You'll be able to decide where a review should start when you can't look at everything.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "where",
+      "type": "choice",
+      "prompt": "A pension company gives you two days and four apps. Where do you start?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Website",
+            "icon": "🌐",
+            "detail": "Brochures. Attacked every day"
+          },
+          {
+            "label": "My Pension",
+            "icon": "👵",
+            "detail": "2 million users, one pension each. Test last year: 3 flaws, all fixed"
+          },
+          {
+            "label": "Ask Penny",
+            "icon": "💬",
+            "detail": "New AI, answers from public pages"
+          },
+          {
+            "label": "Tweak",
+            "icon": "🔧",
+            "detail": "Staff correct records. Office network only"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Tweak, where staff correct any customer record",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "My Pension, where 2 million customers log in",
+          "correct": false,
+          "feedback": "The biggest crowd, and each of them sees one pension. Three flaws found and fixed is a sign of care, too."
+        },
+        {
+          "id": "o3",
+          "text": "Ask Penny, an AI that answers from public pages",
+          "correct": false,
+          "feedback": "It may say something silly. It has nothing to steal and nothing to change."
+        },
+        {
+          "id": "o4",
+          "text": "The website, which is attacked every single day",
+          "correct": false,
+          "feedback": "And has been for years. Behind it are brochures."
+        }
+      ],
+      "explanation": "Count what **one** misused login can do, not how many logins there are. In My Pension it is one person's account. In Tweak it is everybody's, bank details included. The flaws were found because someone looked. Nobody has looked at Tweak: it has nine users and no logo, so it was on no list."
+    },
+    {
+      "id": "log",
+      "type": "spot",
+      "prompt": "Tweak lets nine staff correct any customer record. In six months someone asks: \"Who changed this bank account, and what was it before?\" Tap the line that makes this impossible to answer.",
+      "language": "typescript",
+      "code": [
+        "app.post(\"/fix\", staffOnly, async (req, res) => {",
+        "  const { table, id, field, value } = req.body;",
+        "  assertAllowed(table, field);",
+        "  const before = await db.read(table, id, field);",
+        "  await db.update(table, id, field, value);",
+        "  log.info(\"fixed\", { table, id, field });",
+        "  res.redirect(\"/done\");",
+        "});"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The old value is read, and then dropped. The log knows *where* something changed, but not who, from what or to what. An **audit trail** needs all of those, kept where the nine can't edit it. The update is alarming too, yet it is the tool's job."
+    },
+    {
+      "id": "reach",
+      "type": "concept",
+      "title": "Boring is a disguise",
+      "body": "Three questions find the tool that nobody lists. **How far does one mistake reach?** That is its blast radius. **How strong is what it can change?** A typo, or a bank account. **Who would notice?** Internal tools often score badly on all three, because everyone who uses them is nice.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "My Pension",
+          "tone": "neutral",
+          "lines": [
+            "2,000,000 logins",
+            "Reach: one person",
+            "Changes are emailed to you"
+          ]
+        },
+        "right": {
+          "title": "Tweak",
+          "tone": "neutral",
+          "lines": [
+            "9 logins",
+            "Reach: everyone",
+            "Nobody is told"
+          ]
+        }
+      }
+    },
+    {
+      "id": "meet",
+      "type": "choice",
+      "prompt": "A pension company has an app for customers, My Pension, and a tool for staff, Tweak. Which two facts together mean that a customer finds out only when the money is missing?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Tweak",
+            "icon": "🔧",
+            "detail": "Staff can change anyone's bank details"
+          },
+          {
+            "label": "My Pension",
+            "icon": "📱",
+            "detail": "Emails you after a change you make in it"
+          },
+          {
+            "label": "Payments",
+            "icon": "📅",
+            "detail": "Go out on the 28th"
+          },
+          {
+            "label": "Staff login",
+            "icon": "🪪",
+            "detail": "Tweak opens with the company login"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o3",
+          "text": "My Pension sends the warning, and payments leave on the 28th",
+          "correct": false,
+          "feedback": "For changes in My Pension this works well: there is time to object."
+        },
+        {
+          "id": "o1",
+          "text": "Tweak changes bank details, and only My Pension sends a warning",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Tweak changes bank details, and staff open it with the company login",
+          "correct": false,
+          "feedback": "That tells you who can do it. The customer still hears nothing."
+        },
+        {
+          "id": "o4",
+          "text": "Staff use the company login, and payments leave on the 28th",
+          "correct": false,
+          "feedback": "Neither one touches the message that is missing."
+        }
+      ],
+      "explanation": "The warning was built into the *app* and not into the *change*. A second door to the same data has no bell. Search for this pattern: a protection that lives in one screen, and another route to the same record. The fix is to send the message whenever the record changes."
+    },
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "With Tweak, pension company staff correct any customer record. It works as shown. Does this risk apply?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Where",
+            "icon": "🏢",
+            "detail": "Office network only, behind the company login"
+          },
+          {
+            "label": "Fields",
+            "icon": "📋",
+            "detail": "Only those on a fixed list"
+          },
+          {
+            "label": "Access",
+            "icon": "🪪",
+            "detail": "Nine people in six years. Never taken back"
+          },
+          {
+            "label": "A change",
+            "icon": "✏️",
+            "detail": "Made by one person, alone"
+          }
+        ]
+      },
+      "leftLabel": "Ruled out",
+      "rightLabel": "Applies",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "A mistyped ID overwrites the wrong person",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Strangers on the internet guess a Tweak password",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "An employee pays a pension to himself",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A crafted field name reaches the database",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A colleague's misused laptop changes a payee",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Someone who changed jobs in spring still has access",
+          "side": "right"
+        }
+      ],
+      "explanation": "Strangers can't reach it, and odd field names stop at the fixed list. What is left are *insiders*: forgotten ones, tempted ones, tired ones, and one whose laptop is in the wrong hands. The tired one is probably the most likely. A second look and a good log help with all of them."
+    },
+    {
+      "id": "control",
+      "type": "choice",
+      "prompt": "The nine Tweak users make about 60 corrections a day. Three a week concern bank details. You want to stop a wrong payment and keep the team fast. What do you propose?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "A second person approves every change in the tool",
+          "correct": false,
+          "feedback": "300 approvals a week. By Wednesday people approve without reading."
+        },
+        {
+          "id": "o1",
+          "text": "A second person approves changes to bank details",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The manager gets a report with all changes monthly",
+          "correct": false,
+          "feedback": "Payments go out on the 28th. The report comes later."
+        },
+        {
+          "id": "o3",
+          "text": "Changes go through the database team by ticket",
+          "correct": false,
+          "feedback": "Slower, and now they do it in raw SQL. That's Tweak without a fixed list."
+        }
+      ],
+      "explanation": "Three approvals a week cost five minutes and guard the only field that moves money. This is **separation of duties** where it counts. The other 297 corrections need a good log and an undo. Strong everywhere is how controls become wallpaper."
+    },
+    {
+      "id": "owner",
+      "type": "scenario",
+      "prompt": "You talk to Dilys, who built Tweak six years ago and runs the team. You need her to accept a second approval for bank details.",
+      "start": "d1",
+      "nodes": [
+        {
+          "id": "d1",
+          "text": "Dilys folds her arms. \"Nine people. In six years nobody has done anything wrong. Do you think we're thieves?\"",
+          "choices": [
+            {
+              "text": "\"No. If someone's laptop is misused, it would look like one of you did it.\"",
+              "next": "d2",
+              "quality": "good",
+              "feedback": "True, and it puts you on her side of the table."
+            },
+            {
+              "text": "\"It isn't personal. This is standard practice for all tools that move money.\"",
+              "next": "rule",
+              "quality": "ok",
+              "feedback": "Correct. She'll comply, and look for ways around it."
+            },
+            {
+              "text": "\"Statistically, insiders are a serious source of fraud in this industry.\"",
+              "next": "rule",
+              "quality": "bad",
+              "feedback": "You answered \"do you think we're thieves?\" with \"statistically, yes\"."
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "text": "\"Hm. I hadn't looked at it like that. But if I'm on holiday and Gareth is ill, someone's pension doesn't get paid.\"",
+          "choices": [
+            {
+              "text": "\"Then we skip the approval in weeks when too few people are in the office.\"",
+              "next": "gap",
+              "quality": "ok",
+              "feedback": "Those are the very weeks someone would choose."
+            },
+            {
+              "text": "\"Then we name four people who may approve, and report every emergency.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "She named the real cost, and the design now has an answer."
+            },
+            {
+              "text": "\"In that case the payment has to wait. Safety comes first, I'm afraid.\"",
+              "next": "rule",
+              "quality": "bad",
+              "feedback": "For a pensioner, a missed payment *is* the damage."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Dilys's idea, by now",
+          "text": "She presents it to the board herself. \"We protect the team,\" she says.",
+          "success": true
+        },
+        {
+          "id": "rule",
+          "title": "Compliant",
+          "text": "The approval exists. So does the sheet with everybody's passwords.",
+          "success": false
+        },
+        {
+          "id": "gap",
+          "title": "Except in August",
+          "text": "The rule holds for eleven months of the year.",
+          "success": false
+        }
+      ],
+      "explanation": "People who built a tool hear a review as a verdict. Start with what the control does *for* them: with a real log and two names, an honest person can prove it. Then take their practical objection seriously, because it is usually the requirement you missed."
+    }
+  ],
+  "takeaway": "Before you review the famous app, ask who can change records for everybody. The answer is often a tool that nobody mentions.",
+  "mission": {
+    "title": "The tool nobody mentions",
+    "brief": "Colleagues in support, finance or operations know which internal tool is powerful. Nobody asks them. One friendly question is enough.",
+    "minutes": 15,
+    "steps": [
+      "Pick a colleague who doesn't write software: support, finance or operations.",
+      "Ask: \"Which of our tools would you least like a stranger to use for five minutes?\"",
+      "Then ask: \"If someone made a mistake in it, who would notice, and when?\"",
+      "Listen. Don't test anything, and don't open the tool yourself."
+    ],
+    "done": "You can name one tool, the worst five minutes with it, and who would notice.",
+    "caution": "Internal weaknesses belong in your team's usual tracker, not in private notes or in chat."
+  }
+}

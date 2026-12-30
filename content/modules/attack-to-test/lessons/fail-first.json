@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "id": "fail-first",
+  "kind": "lesson",
+  "title": "Green for the Wrong Reason",
+  "goal": "You'll be able to write a security test that fails when the flaw is there.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "status-only",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "test(\"search resists injection\", async () => {",
+        "  const evil = \"' OR 1=1 --\";",
+        "  const q = encodeURIComponent(evil);",
+        "  const res = await alto.get(\"/sheets?q=\" + q);",
+        "  expect(res.status).toBe(200);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "A 200 is what a **successful** injection looks like too. The attack worked, every choir's music came back, and the test clapped. The input is fine. The question it asks at the end isn't.",
+      "prompt": "Chorister lends sheet music to choirs. Its search glues `q` straight into the SQL. This test passes anyway. Tap the line that lets the flaw through."
+    },
+    {
+      "id": "red-first",
+      "type": "concept",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Proves little",
+          "tone": "bad",
+          "lines": [
+            "status is 200",
+            "status isn't 500",
+            "no error was thrown"
+          ]
+        },
+        "right": {
+          "title": "Proves something",
+          "tone": "good",
+          "lines": [
+            "rows are exactly these",
+            "the other choir's row is untouched",
+            "the owner still gets in"
+          ]
+        }
+      },
+      "title": "Three things a good refusal test checks",
+      "body": "**The result**: exactly these rows, no others. **The side effects**: nothing changed, nothing was sent. **A positive control**: the same request works for someone who is allowed. And before any of that, see it **fail** on the broken code."
+    },
+    {
+      "id": "wrong-payload",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "sql",
+        "lines": [
+          "SELECT title FROM sheets",
+          "WHERE choir = 'alto'",
+          "  AND title ILIKE '%' OR '1'='1%'"
+        ],
+        "caption": "What the database received"
+      },
+      "explanation": "`'1'='1%'` is false, so the `OR` adds nothing. The attack was real, but it didn't fit **this** query. A test that depends on one lucky input is a lottery ticket. Check the exact result instead.",
+      "prompt": "Chorister's test now checks for leaks: the alto choir searches, and the bass choir's \"Secret Set\" must not appear. With the famous `' OR '1'='1` it passes. The search is **still** injectable. Why did it pass?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The database spotted a known attack and ignored it",
+          "correct": false,
+          "feedback": "Databases don't do that. It ran exactly what it was sent."
+        },
+        {
+          "id": "b",
+          "text": "The choir is a parameter, so the query is protected",
+          "correct": false,
+          "feedback": "Only that value is. The search text beside it is still glued in."
+        },
+        {
+          "id": "c",
+          "text": "The leftover `%` makes the final comparison false",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The `choir` check comes first, so it always wins",
+          "correct": false,
+          "feedback": "`OR` binds looser than `AND`. One true thing on the right would open everything."
+        }
+      ]
+    },
+    {
+      "id": "input-and-check",
+      "type": "simulate",
+      "intro": "The alto choir owns \"Ave Maria\", \"O'Carolan\" and \"100% Gospel\". Pick what to search for and what to check.",
+      "controls": [
+        {
+          "id": "input",
+          "label": "Search for",
+          "options": [
+            {
+              "id": "name",
+              "label": "O'C"
+            },
+            {
+              "id": "book",
+              "label": "' OR '1'='1"
+            },
+            {
+              "id": "comment",
+              "label": "' OR 1=1 --"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "label": "Check that",
+          "options": [
+            {
+              "id": "status",
+              "label": "The status is 200"
+            },
+            {
+              "id": "rows",
+              "label": "The titles are exactly right"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "input": "name",
+            "check": "status"
+          },
+          "output": "PASS  status 200\nThe apostrophe broke the query. The app shrugged and sent [].",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Expected",
+              "tone": "neutral",
+              "lines": [
+                "200"
+              ]
+            },
+            "right": {
+              "title": "Got",
+              "tone": "neutral",
+              "lines": [
+                "200",
+                "[]"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "input": "book",
+            "check": "status"
+          },
+          "output": "PASS  status 200\nAll three alto titles came back for a nonsense search.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Expected",
+              "tone": "neutral",
+              "lines": [
+                "200"
+              ]
+            },
+            "right": {
+              "title": "Got",
+              "tone": "neutral",
+              "lines": [
+                "200",
+                "3 titles"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "input": "comment",
+            "check": "status"
+          },
+          "output": "PASS  status 200\nEvery choir's music came back. With a 200, naturally.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Expected",
+              "tone": "neutral",
+              "lines": [
+                "200"
+              ]
+            },
+            "right": {
+              "title": "Got",
+              "tone": "neutral",
+              "lines": [
+                "200",
+                "all 4 titles"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "input": "name",
+            "check": "rows"
+          },
+          "output": "FAIL  expected [\"O'Carolan\"], received []\nAn ordinary Irish surname found it.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Expected",
+              "tone": "good",
+              "lines": [
+                "O'Carolan"
+              ]
+            },
+            "right": {
+              "title": "Got",
+              "tone": "bad",
+              "lines": [
+                "nothing"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "input": "book",
+            "check": "rows"
+          },
+          "output": "FAIL  expected [], received 3 titles\nNo other choir leaked, and the exact check noticed anyway.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Expected",
+              "tone": "good",
+              "lines": [
+                "nothing"
+              ]
+            },
+            "right": {
+              "title": "Got",
+              "tone": "bad",
+              "lines": [
+                "Ave Maria",
+                "O'Carolan",
+                "100% Gospel"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "input": "comment",
+            "check": "rows"
+          },
+          "output": "FAIL  expected [], received 4 titles\nIncluding the bass choir's Secret Set.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Expected",
+              "tone": "good",
+              "lines": [
+                "nothing"
+              ]
+            },
+            "right": {
+              "title": "Got",
+              "tone": "bad",
+              "lines": [
+                "3 alto titles",
+                "Secret Set"
+              ]
+            }
+          }
+        }
+      ],
+      "explanation": "The check mattered more than the attack. \"Exactly right\" caught all three inputs, even the one that leaked nothing. The best of them is `O'C`: no hacking, just a customer with an apostrophe.",
+      "prompt": "Chorister's search is still broken, and it turns database errors into an empty list with a 200. Find a test that goes red."
+    },
+    {
+      "id": "both-sides",
+      "type": "blank",
+      "code": true,
+      "template": "expect(await titles(\"O'C\")).toEqual({{1}});\nexpect(await titles(\"' OR 1=1 --\")).toEqual({{2}});",
+      "answers": [
+        "[\"O'Carolan\"]",
+        "[]"
+      ],
+      "distractors": [
+        "[\"Secret Set\"]",
+        "null"
+      ],
+      "explanation": "Two exact answers. The top line proves search still works, so a fix that breaks apostrophes can't sneak past. The bottom one proves the text is treated as text.",
+      "prompt": "Finish Chorister's test. The alto choir owns a sheet by O'Carolan, and no sheet has a title like the second search."
+    },
+    {
+      "id": "delete-then-check",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "async function deleteSheet(req) {",
+        "  const s = await sheets.remove(req.params.id);",
+        "  if (s.choir !== req.user.choir)",
+        "    throw forbidden();",
+        "  return { ok: true };",
+        "}"
+      ],
+      "targets": [
+        2
+      ],
+      "explanation": "It deletes, **then** checks. The refusal is polite and useless. So after every refused change, read the row again and check that it's still there.",
+      "prompt": "Another choir tries to delete an alto sheet. The test expects a 403 and gets one. The sheet is gone. Tap the line that did it."
+    },
+    {
+      "id": "which-green",
+      "type": "swipe",
+      "leftLabel": "Right reason",
+      "rightLabel": "Wrong reason",
+      "explanation": "Wrong-reason greens all have the same smell: they'd be green with **no check at all**. That's why you run them against the broken code first. It takes a minute and settles the argument.",
+      "prompt": "These Chorister tests are all green. Is it for the right reason?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The stranger gets a 401, because the test's login had expired",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "The owner's request works, the stranger's identical one doesn't",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "No other choir's rows appear, in a database with one choir",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "The refused delete leaves the row exactly as it was",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "It went red when someone took the check out",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "The other choir gets a 404, on an address with a typo in it",
+          "side": "right"
+        }
+      ]
+    }
+  ],
+  "takeaway": "Take one security test you already have, remove the check it guards on a local branch, and run it. If it stays green, it was decoration."
+}

@@ -1,0 +1,545 @@
+{
+  "schemaVersion": 1,
+  "id": "sources-that-shrug",
+  "kind": "lesson",
+  "title": "The source just shrugs",
+  "goal": "You'll be able to protect copies from sources that can't say who may read what, or are down, or never existed.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "service-account",
+      "type": "choice",
+      "prompt": "**Marquee** plans events. Its contract tool gives apps one login that reads everything, and can't answer \"may Tom see contract 12?\". An app copies contract 12. Why isn't a reference to it enough as a label?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The contract may be deleted from the tool some day",
+          "correct": false,
+          "feedback": "Then you refuse. That case has an answer."
+        },
+        {
+          "id": "b",
+          "text": "Nobody can turn that reference into a yes or no",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The app may have read contract 12 without Tom",
+          "correct": false,
+          "feedback": "It did. The label exists exactly for that."
+        },
+        {
+          "id": "d",
+          "text": "References only work inside one database",
+          "correct": false,
+          "feedback": "They work across systems, if the other side can answer."
+        }
+      ],
+      "explanation": "The label is right, and it asks a question to someone who shrugs. References need a source that answers per person and per record. Many bought tools, file drops and spreadsheets can't. You need a stand-in for the answer."
+    },
+    {
+      "id": "stand-ins",
+      "type": "explore",
+      "title": "Who answers instead?",
+      "body": "Four stand-ins, each with a catch. Tap them.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Mirrored rules",
+          "icon": "🪞",
+          "detail": "Copy the tool's groups and access lists on a schedule. Precise, and as fresh as the last sync. Only works if the tool lets you export them."
+        },
+        {
+          "id": "b",
+          "label": "A named group",
+          "icon": "✍️",
+          "detail": "The data owner says: \"contracts are for the legal team\". Coarse, clear, and there's a person to call."
+        },
+        {
+          "id": "c",
+          "label": "The viewer's own login",
+          "icon": "🔑",
+          "detail": "The app fetches with Tom's account, so the tool decides. Good for looking. Once saved, the copy needs one of the others."
+        },
+        {
+          "id": "d",
+          "label": "Not connected",
+          "icon": "🚫",
+          "detail": "If nobody will name the readers, that's an answer too. Leave it out until somebody does."
+        }
+      ]
+    },
+    {
+      "id": "mirror-or-group",
+      "type": "swipe",
+      "prompt": "These sources can't answer \"may Tom see this?\". Is it worth copying their access lists, or will a named group do?",
+      "leftLabel": "Copy the lists",
+      "rightLabel": "A group will do",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Support tickets; agents see those of their own clients",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Supplier prices, used by purchasing",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A shared drive with folders for managers and for HR",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A retired tool that the archive team still opens",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A wiki where authors can restrict a page",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Sensor readings, for technicians at all sites",
+          "side": "right"
+        }
+      ],
+      "explanation": "If the readers differ *inside* the source, one group is wrong for somebody: too wide or too narrow. If the whole source has one audience, copying lists is work for nothing. As of December 2026, Microsoft's search connectors require such a list per item, and Elastic and Amazon Bedrock can copy them from some sources."
+    },
+    {
+      "id": "empty-label",
+      "type": "spot",
+      "prompt": "Old notes were imported from a spreadsheet, so their list of sources is empty. Tap the line that shows them to everybody.",
+      "language": "typescript",
+      "code": [
+        "function mayRead(who, note) {",
+        "  if (note.deleted) return false",
+        "  const ok = rightsToday(who)",
+        "  return note.sources.every(",
+        "    id => ok.has(id))",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "`every` on an empty list is true: all zero sources agree. So \"made from nothing secret\" and \"we have no idea\" look the same. Store an explicit \"public\" for the first and \"unknown\" for the second, and refuse unknown. Old data that was never tracked is unknown too, until an owner names its readers."
+    },
+    {
+      "id": "guest-list",
+      "type": "simulate",
+      "prompt": "Show the guest list only to Tom and the people he picks, get it to security in time, and keep event staff working through a 10-minute outage without letting in someone removed an hour ago.",
+      "intro": "Tom uploads a CSV of celebrity guests, meant for the security team. Later, the service that knows today's rights is down for 10 minutes during a show. Event staff need the notes they have been using. Someone was removed from the staff an hour before the outage.",
+      "controls": [
+        {
+          "id": "fresh",
+          "label": "An upload without a label is",
+          "options": [
+            {
+              "id": "all",
+              "label": "Open to the app"
+            },
+            {
+              "id": "up",
+              "label": "Only for the uploader, until they choose readers"
+            },
+            {
+              "id": "adm",
+              "label": "Closed until an admin reviews it"
+            }
+          ]
+        },
+        {
+          "id": "down",
+          "label": "If rights to event notes can't be checked",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Allow"
+            },
+            {
+              "id": "last",
+              "label": "Use answers up to 15 minutes old"
+            },
+            {
+              "id": "no",
+              "label": "Refuse"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fresh": "all",
+            "down": "yes"
+          },
+          "output": "140 people see the guest list. During the outage, so does everybody else.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Everyone has it",
+                "tone": "bad"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "Can work",
+                "tone": "good"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Removed person gets in",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "all",
+            "down": "last"
+          },
+          "output": "The outage is handled well. The guest list was public before it began.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Everyone has it",
+                "tone": "bad"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "Can open recent notes",
+                "tone": "good"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Removed person refused",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "all",
+            "down": "no"
+          },
+          "output": "Leaky before the outage, blind during it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Everyone has it",
+                "tone": "bad"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "No notes for 10 minutes",
+                "tone": "bad"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Nobody gets in",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "up",
+            "down": "yes"
+          },
+          "output": "The upload is safe. Then the check is down, and the person removed an hour ago walks in.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Tom, then security",
+                "tone": "good"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "Can work",
+                "tone": "good"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Removed person gets in",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "up",
+            "down": "last"
+          },
+          "output": "Tom is asked \"who is this for?\" and picks security. In the outage, answers from minutes ago carry the show. A note nobody opened lately stays shut.\nThe removal is older than that, so it counts.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Tom, then security",
+                "tone": "good"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "Can open recent notes",
+                "tone": "good"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Removed person refused",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "fresh": "up",
+            "down": "no"
+          },
+          "output": "No leak at all. Also no seating plan, in the middle of a show.\nNext time they'll print everything beforehand.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Tom, then security",
+                "tone": "good"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "No notes for 10 minutes",
+                "tone": "bad"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Nobody gets in",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "adm",
+            "down": "yes"
+          },
+          "output": "Security gets the list on Tuesday. The show was on Saturday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Nobody, for days",
+                "tone": "bad"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "Can work",
+                "tone": "good"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Removed person gets in",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "adm",
+            "down": "last"
+          },
+          "output": "Security gets the list on Tuesday. The show was on Saturday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Nobody, for days",
+                "tone": "bad"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "Can open recent notes",
+                "tone": "good"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Removed person refused",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "fresh": "adm",
+            "down": "no"
+          },
+          "output": "Very safe. Security asks Tom to email the list instead, and he does.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Right after upload",
+                "icon": "📤",
+                "detail": "Nobody, for days",
+                "tone": "bad"
+              },
+              {
+                "label": "Event staff",
+                "icon": "🎪",
+                "detail": "No notes for 10 minutes",
+                "tone": "bad"
+              },
+              {
+                "label": "During the outage",
+                "icon": "🔌",
+                "detail": "Nobody gets in",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "*Unknown* means the person who brought it. *No answer* means the last known answer, briefly. The price: someone removed minutes before the outage still gets in, and someone with no recent answer is refused. For the most secret data, such as this guest list, refuse, unless waiting could hurt someone."
+    },
+    {
+      "id": "sync-lag",
+      "type": "choice",
+      "prompt": "A platform mirrors a ticket tool's access lists. Tom lost access to a client this morning, and the tool can send an event for each change. What shortens the gap most, without new holes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sync twice as often, at noon and at midnight",
+          "correct": false,
+          "feedback": "From 14 hours to two. Better, and still a coffee break too long."
+        },
+        {
+          "id": "b",
+          "text": "Show readers a note that access may be out of date",
+          "correct": false,
+          "feedback": "Tom will appreciate knowing."
+        },
+        {
+          "id": "c",
+          "text": "React to removals at once, and keep the nightly sync",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Replace the nightly sync with change events",
+          "correct": false,
+          "feedback": "Events get lost. Without a full pass, one missed event is a wrong rule for good."
+        }
+      ],
+      "explanation": "Events for speed, the full pass to repair what was missed. Microsoft's guidance for its search connectors (December 2026) also suggests event-based updates for sensitive data and full crawls for accuracy. Say the remaining delay out loud, as a number.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "00:00",
+            "detail": "Nightly copy of the access lists",
+            "icon": "🪞"
+          },
+          {
+            "label": "10:00",
+            "detail": "Tom is removed from the client",
+            "icon": "✂️"
+          },
+          {
+            "label": "10:01",
+            "detail": "He opens a copied ticket",
+            "icon": "👀"
+          },
+          {
+            "label": "24:00",
+            "detail": "Next nightly copy",
+            "icon": "🪞"
+          }
+        ]
+      }
+    },
+    {
+      "id": "from-memory",
+      "type": "choice",
+      "prompt": "Tom looked at a secret contract on Monday. On Tuesday, in a fresh session, he types its price from memory into an open planning note. What can the platform's read tracking do about it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Label the note, because Tom's account once read it",
+          "correct": false,
+          "feedback": "Then everything Tom ever types is secret. He'd be labelled for life."
+        },
+        {
+          "id": "b",
+          "text": "Nothing. It can ask him who the note is for",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Refuse, because the price matches a stored contract",
+          "correct": false,
+          "feedback": "Such filters exist. 48,000 is also the price of a marquee."
+        },
+        {
+          "id": "d",
+          "text": "Label it, once the note is saved and scanned again",
+          "correct": false,
+          "feedback": "A scan sees a number, not where he got it."
+        }
+      ],
+      "explanation": "Tracking follows *software*, and a person isn't software. The same goes for retyping a restricted report by hand: it looks clean and it isn't. That's the honest edge of the whole idea. What's left is a good question at the right moment, sensible defaults, and people who know why it matters."
+    }
+  ],
+  "takeaway": "Give \"we don't know who may read this\" its own label, and make it mean closed. An empty label must never mean public."
+}

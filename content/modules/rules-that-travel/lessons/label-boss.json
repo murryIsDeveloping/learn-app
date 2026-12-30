@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "id": "label-boss",
+  "kind": "boss",
+  "title": "Boss: The Sealed Logbook",
+  "goal": "You'll be able to decide what an app has read, what sticks to its copies, and who may peel it off.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "Incident files at **Longship**, a ferry line, are closed to the crew. Which parts of this crew app carry something from them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The roster",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The search page",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The fleet summary",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The drill list",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The ship tracker",
+          "correct": false
+        }
+      ],
+      "explanation": "The roster is the quiet one: it holds only names and shifts, but *who is missing* was decided by the incident files. An empty search is an answer too. The drill list never asks about incidents, so it would read the same without them. So would the tracker.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Roster",
+            "icon": "📅",
+            "detail": "Crew on duty with no open incident"
+          },
+          {
+            "label": "Search",
+            "icon": "🔎",
+            "detail": "Finds incidents by name, or says \"none\""
+          },
+          {
+            "label": "Fleet summary",
+            "icon": "📰",
+            "detail": "Written after reading all incidents"
+          },
+          {
+            "label": "Drill list",
+            "icon": "🛟",
+            "detail": "Everyone due for a drill, incident or not"
+          },
+          {
+            "label": "Ship tracker",
+            "icon": "🛰️",
+            "detail": "Positions, from a public service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "summary-label",
+      "type": "choice",
+      "prompt": "A safety office was sent 14 incident files from 3 ferries, and an app makes one summary of them. Captains swap ships every few weeks, and some files get stricter rules later. What should the summary's label hold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The three captains and the safety office's staff",
+          "correct": false,
+          "feedback": "Right today. In a month two of them sail on other ships."
+        },
+        {
+          "id": "b",
+          "text": "The class \"confidential\", the strictest of the 14",
+          "correct": false,
+          "feedback": "Every captain is cleared for something confidential. Then each reads about all the ships."
+        },
+        {
+          "id": "c",
+          "text": "The permanent IDs of the 14 files",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The group \"captains\", since each has a file in it",
+          "correct": false,
+          "feedback": "That is the union. It lets each captain read about the others."
+        }
+      ],
+      "explanation": "Fourteen short references, each asked about today's readers. Captains who swap ships lose and gain access without anybody touching the summary. For now only the safety office passes all 14, which is correct. Had the app *searched* for the files, the place it searched would go on the label too."
+    },
+    {
+      "id": "fleet-summary",
+      "type": "simulate",
+      "prompt": "Let each captain read the news about their own ship as soon as it's written, and nothing about other ships.",
+      "intro": "Each Friday at 17:00 an app writes up three ships from their incident files. Captains may read the files of their own ship only. The safety office may read all, and signs releases on Monday mornings.",
+      "controls": [
+        {
+          "id": "build",
+          "label": "The summary is",
+          "options": [
+            {
+              "id": "one",
+              "label": "One text about all ships"
+            },
+            {
+              "id": "each",
+              "label": "A separate text per ship, each in its own session"
+            }
+          ]
+        },
+        {
+          "id": "lift",
+          "label": "Released by",
+          "options": [
+            {
+              "id": "sign",
+              "label": "The safety office signs each one"
+            },
+            {
+              "id": "none",
+              "label": "Nobody, labels decide"
+            },
+            {
+              "id": "app",
+              "label": "The app is approved once"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "build": "one",
+            "lift": "none"
+          },
+          "output": "Every captain fails two of the three ships. Only the safety office can open it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Own ship",
+                "icon": "🛳️",
+                "detail": "Refused",
+                "tone": "bad"
+              },
+              {
+                "label": "Other ships",
+                "icon": "🚢",
+                "detail": "Hidden",
+                "tone": "good"
+              },
+              {
+                "label": "When",
+                "icon": "⏱️",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "one",
+            "lift": "sign"
+          },
+          "output": "\"I can't sign this for Captain Ode,\" says the safety office. \"Two thirds of it isn't about her ship.\"",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Own ship",
+                "icon": "🛳️",
+                "detail": "Refused",
+                "tone": "bad"
+              },
+              {
+                "label": "Other ships",
+                "icon": "🚢",
+                "detail": "Hidden",
+                "tone": "good"
+              },
+              {
+                "label": "When",
+                "icon": "⏱️",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "one",
+            "lift": "app"
+          },
+          "output": "Everybody reads everything at 17:00. Captain Ode learns who fell overboard, and from which ship.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Own ship",
+                "icon": "🛳️",
+                "detail": "Readable",
+                "tone": "good"
+              },
+              {
+                "label": "Other ships",
+                "icon": "🚢",
+                "detail": "Readable",
+                "tone": "bad"
+              },
+              {
+                "label": "When",
+                "icon": "⏱️",
+                "detail": "Friday 17:00",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "each",
+            "lift": "none"
+          },
+          "output": "Each text was made from one ship's files, so that ship's captain passes. Friday, 17:00, nobody signed anything.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Own ship",
+                "icon": "🛳️",
+                "detail": "Readable",
+                "tone": "good"
+              },
+              {
+                "label": "Other ships",
+                "icon": "🚢",
+                "detail": "Hidden",
+                "tone": "good"
+              },
+              {
+                "label": "When",
+                "icon": "⏱️",
+                "detail": "Friday 17:00",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "build": "each",
+            "lift": "sign"
+          },
+          "output": "Safe, and late. The labels already let the right captain in, but the release waits for Monday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Own ship",
+                "icon": "🛳️",
+                "detail": "Readable later",
+                "tone": "warn"
+              },
+              {
+                "label": "Other ships",
+                "icon": "🚢",
+                "detail": "Hidden",
+                "tone": "good"
+              },
+              {
+                "label": "When",
+                "icon": "⏱️",
+                "detail": "Monday",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "build": "each",
+            "lift": "app"
+          },
+          "output": "The approval covers whatever the app writes, so the labels no longer count. All texts are open to all.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Own ship",
+                "icon": "🛳️",
+                "detail": "Readable",
+                "tone": "good"
+              },
+              {
+                "label": "Other ships",
+                "icon": "🚢",
+                "detail": "Readable",
+                "tone": "bad"
+              },
+              {
+                "label": "When",
+                "icon": "⏱️",
+                "detail": "Friday 17:00",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The best declassification is the one you don't need. Keep the ingredients apart, and the ordinary labels let the right people in. The separate *sessions* matter, with the app's memory wiped in between. Write all three in one go and each text is made from everything."
+    },
+    {
+      "id": "merge-log",
+      "type": "spot",
+      "prompt": "Two crew files were merged, and one was erased. When Captain Ode opens a note, the platform first asks the note's source file. Tap the line where it does the wrong thing.",
+      "language": "log",
+      "code": [
+        "note 5: file 31 -> now file 12",
+        "note 5: file 12 -> Ode: no",
+        "note 5: refused",
+        "note 9: file 44 -> erased",
+        "note 9: shown",
+        "note 7: file 20 -> Ode: yes",
+        "note 7: shown"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "No source, no replacement, and the note is shown anyway: the check failed open. \"Erased\" means nobody can say yes any more. The first refusal is right, if annoying: after the merge, the main file's rules count. That can also let new people in, so merges need care."
+    },
+    {
+      "id": "usable-roster",
+      "type": "choice",
+      "prompt": "A ferry roster leaves out crew with an open incident, so it inherits the label of all incident files. The crew can't read their own roster. Which fix lets them, with the right person deciding what a gap may give away?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Note only the fields that appear in the roster",
+          "correct": false,
+          "feedback": "Then the label is wrong instead of annoying. The gap still talks, and no owner agreed to it."
+        },
+        {
+          "id": "b",
+          "text": "Have the safety office publish a \"fit for duty\" list, and build on that",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Sort the roster by name, so gaps are hard to notice",
+          "correct": false,
+          "feedback": "The missing man's colleagues will notice."
+        },
+        {
+          "id": "d",
+          "text": "Let the app read incidents with its own rights",
+          "correct": false,
+          "feedback": "Whose rights it uses doesn't change what the answer depends on."
+        }
+      ],
+      "explanation": "The owner makes a narrow result (yes or no, no reason given) and takes responsibility for its audience. The app never touches an incident file. The list still says *something* about people, which is why the owner decides and not the app builder."
+    },
+    {
+      "id": "ode-report",
+      "type": "choice",
+      "prompt": "Captain Ode wrote a logbook page. A safety officer added details from another ship's incident, noticed, deleted them and saved. Ode is locked out and needs her page today. What works?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give Ode the version from before the officer's edit",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Turn the current version green, as the details are gone",
+          "correct": false,
+          "feedback": "Written by a session that knew them. The platform can't vouch for the rest."
+        },
+        {
+          "id": "c",
+          "text": "Have her retype the page from the current text",
+          "correct": false,
+          "feedback": "She may not open the current text. And retyping a red page is copying it by hand."
+        },
+        {
+          "id": "d",
+          "text": "Add Ode to the other ship's incident file for a day",
+          "correct": false,
+          "feedback": "It opens the page by giving her exactly what she shouldn't have."
+        }
+      ],
+      "explanation": "The version before the edit has a clean family tree: made by Ode, from nothing secret. This only works if versions keep their own labels. If the officer's other corrections matter, someone with authority over the incident has to sign them off."
+    },
+    {
+      "id": "symptoms",
+      "type": "match",
+      "prompt": "Match each complaint about an app platform to the design decision behind it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "\"One edit, and my whole team is out\"",
+          "right": "One label covers the entire record"
+        },
+        {
+          "id": "b",
+          "left": "\"She left in March and can still read it\"",
+          "right": "The label stores names of people"
+        },
+        {
+          "id": "c",
+          "left": "\"After the merge, nobody can open it\"",
+          "right": "Replacement links are not followed"
+        },
+        {
+          "id": "d",
+          "left": "\"The board shows who is under investigation\"",
+          "right": "Only returned rows are noted"
+        }
+      ],
+      "explanation": "Learn to hear the design in the complaint. The leaver and the merge are opposites: a list of names never asks the source, and a strict reference asks but gives up too soon."
+    },
+    {
+      "id": "handles-itself",
+      "type": "swipe",
+      "prompt": "A ferry company labels copies with source IDs and asks the source on every view. Does this change take effect by itself, or does somebody have to act?",
+      "leftLabel": "By itself",
+      "rightLabel": "Somebody acts",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A captain moves to another ship",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "An officer types an incident from memory",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A file gets a stricter list of readers",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A signed summary turns out to name someone",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A new captain joins the ship",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Two open lists, joined, show who is ill",
+          "side": "right"
+        }
+      ],
+      "explanation": "References follow the *readers* of a source beautifully. They know nothing about meaning, nothing about what's in people's heads, and nothing about a signature given in error. Those three need people, and a way to take a signature back."
+    },
+    {
+      "id": "hidden-row",
+      "type": "choice",
+      "prompt": "An app shows a safety office a harmless crew table. The office signs it for all staff. A week later, incident details turn up in the released data. The signature is genuine. Which flaw allowed this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The signature was tied to one fixed version",
+          "correct": false,
+          "feedback": "That part was right. It released exactly that version, hidden column included."
+        },
+        {
+          "id": "b",
+          "text": "The office signed what the app chose to show",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The office had no authority over the incidents",
+          "correct": false,
+          "feedback": "It is their data. The authority is fine."
+        },
+        {
+          "id": "d",
+          "text": "The app had read more files than it needed to",
+          "correct": false,
+          "feedback": "Worth fixing, but a signer who sees everything would have caught it."
+        }
+      ],
+      "explanation": "The table had a hidden column. A right person, a right version, and a wrong *view*. The platform must render what is really stored, or refuse content that it can't show completely."
+    }
+  ],
+  "takeaway": "Give each secret its own place and its own session. The label you never mix is the label you never have to lift.",
+  "mission": {
+    "title": "Label a pot of soup",
+    "brief": "Tracking feels abstract until you do it by hand. Ten minutes with paper shows you where labels get stuck.",
+    "minutes": 15,
+    "steps": [
+      "Write six facts about an invented club on slips of paper. On each, note two or three invented members who may read it.",
+      "Combine three slips into a short announcement. Work out who may read it.",
+      "Write a second text from the announcement plus one more slip. Who is left?",
+      "Now find the one slip that shrank the audience, and rewrite the text without it.",
+      "Tell someone which slip it was, and why nobody noticed sooner."
+    ],
+    "done": "Two texts with their readers, and the name of the slip that locked most people out.",
+    "caution": "Use invented people and facts, not real ones from work or friends."
+  }
+}

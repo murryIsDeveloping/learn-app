@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "id": "told-not-shown",
+  "kind": "lesson",
+  "title": "The quiz that knew too much",
+  "goal": "You'll be able to spot what an app tells the phone but only pretends to hide.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "message",
+      "type": "spot",
+      "prompt": "**Last Orders** runs one live quiz in 300 pubs. The top team wins £5,000. This message reaches every phone 20 seconds before the question appears. Which line would a cheat pay for?",
+      "language": "json",
+      "code": [
+        "{",
+        "  \"type\": \"question\",",
+        "  \"round\": 4,",
+        "  \"text\": \"Which planet has the shortest day?\",",
+        "  \"options\": [\"Mars\", \"Jupiter\", \"Venus\"],",
+        "  \"showAt\": \"20:14:30\",",
+        "  \"answer\": 1,",
+        "  \"bonusForSpeed\": true",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "Options count from 0, so 1 is Jupiter, and the phone knew it all along. The screen hides it, but the owner of a phone can read everything it receives. `showAt` is not a lock. It is a polite request to the app."
+    },
+    {
+      "id": "told",
+      "type": "concept",
+      "title": "Told is not shown",
+      "body": "A phone in a customer's hand works for the customer. Rules that only the app enforces are called **client-side enforcement** (CWE-602). Ask two things: what does the server tell the phone, and what does it believe when the phone answers?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "🖥️"
+          },
+          {
+            "id": "p",
+            "label": "Phone",
+            "icon": "📱"
+          },
+          {
+            "id": "e",
+            "label": "Screen",
+            "icon": "👀"
+          }
+        ],
+        "edges": [
+          {
+            "from": "s",
+            "to": "p",
+            "label": "everything",
+            "animated": true
+          },
+          {
+            "from": "p",
+            "to": "e",
+            "label": "what the app shows",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "early",
+      "type": "choice",
+      "prompt": "Last Orders removes the answer. Questions still arrive 20 seconds early, so that slow pub Wi-Fi is no disadvantage. Which design keeps that and gives nobody a head start?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Send the question early and let the app reveal it on time",
+          "correct": false,
+          "feedback": "That is the present design. Reading the message gives you 20 seconds to think."
+        },
+        {
+          "id": "o4",
+          "text": "Send the question on time and trust the phone's own clock",
+          "correct": false,
+          "feedback": "Now the phone reports how fast you were. It will always say: very."
+        },
+        {
+          "id": "o3",
+          "text": "Send the question on time and give slow pubs extra seconds",
+          "correct": false,
+          "feedback": "Then \"my Wi-Fi is slow\" becomes a strategy."
+        },
+        {
+          "id": "o1",
+          "text": "Send the question early but locked, and the key on time",
+          "correct": true
+        }
+      ],
+      "explanation": "The heavy part travels early and unreadable. The key is tiny, so even bad Wi-Fi gets it quickly. This is a nice habit: when a design seems to need trust, look for one that needs less."
+    },
+    {
+      "id": "sequence",
+      "type": "order",
+      "prompt": "Last Orders wants fast phones to have no head start. Put the locked-question design in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "The server locks the next question with a fresh key"
+        },
+        {
+          "id": "i2",
+          "text": "The locked question travels to every phone"
+        },
+        {
+          "id": "i3",
+          "text": "20:14:30 arrives, and the server sends the key"
+        },
+        {
+          "id": "i4",
+          "text": "Phones unlock the question and show it"
+        },
+        {
+          "id": "i5",
+          "text": "Answers travel back, and the server notes when"
+        }
+      ],
+      "explanation": "The key must leave *after* the question has arrived everywhere, or slow pubs still wait. And the last step matters as much as the lock: the server's clock decides who was fast. A little unfair to slow Wi-Fi, and much harder to talk into anything."
+    },
+    {
+      "id": "risks",
+      "type": "multi",
+      "prompt": "Last Orders is a live quiz in 300 pubs with a £5,000 prize. This is the version before your changes. Which risks does it have?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Speed",
+            "icon": "⏱️",
+            "detail": "The phone reports how fast you answered"
+          },
+          {
+            "label": "Joining",
+            "icon": "🎟️",
+            "detail": "Free code. You pay at the bar"
+          },
+          {
+            "label": "Pub TV",
+            "icon": "📺",
+            "detail": "Shows the team names"
+          },
+          {
+            "label": "Answers",
+            "icon": "✉️",
+            "detail": "Never sent to other teams"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o4",
+          "text": "A team that reads its rivals' answers",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A team name on the TV that empties the pub",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "One table that joins as five teams",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A player who asks an AI on a second phone",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A phone that reports impossible speeds",
+          "correct": true
+        }
+      ],
+      "explanation": "Only one is ruled out: rivals' answers are never sent. No code stops the second phone. Short answer times and a host who walks around help, and so does a final played in one room. Not every fix is in the app. Impossible speeds, five teams and rude names are input that nobody checked."
+    },
+    {
+      "id": "pair",
+      "type": "choice",
+      "prompt": "One quiz, 300 pubs, £5,000 for the best team. These four features of Last Orders are harmless alone. Which two together let a team cheat?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Start",
+            "icon": "🍺",
+            "detail": "New this month: each pub may begin up to 15 minutes late"
+          },
+          {
+            "label": "Results",
+            "icon": "📊",
+            "detail": "A public page shows the results of each question live"
+          },
+          {
+            "label": "Prize",
+            "icon": "💷",
+            "detail": "Paid the next morning"
+          },
+          {
+            "label": "Team names",
+            "icon": "📺",
+            "detail": "Shown on the TV in every pub"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "The late start and the next-day prize",
+          "correct": false,
+          "feedback": "The delay before paying helps you. It gives time to look at odd results."
+        },
+        {
+          "id": "o1",
+          "text": "The late start and the live results page",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The live results page and the team names",
+          "correct": false,
+          "feedback": "Now everyone knows who is winning. That is a leaderboard, not a leak."
+        },
+        {
+          "id": "o4",
+          "text": "The team names and the next-day prize",
+          "correct": false,
+          "feedback": "A rude winner is a nuisance. Nobody learned an answer."
+        }
+      ],
+      "explanation": "Pubs that start on time publish the answers for the pubs that don't. Neither feature has a bug, and neither team would find this in its own review. You find it by asking what each feature assumes: the live page assumes that everybody has finished."
+    },
+    {
+      "id": "stakes",
+      "type": "swipe",
+      "prompt": "The quiz app Last Orders also runs small quizzes where the prize is a bowl of chips. Which problems still matter there?",
+      "leftLabel": "Only with a big prize",
+      "rightLabel": "Whatever the prize",
+      "cards": [
+        {
+          "id": "c6",
+          "text": "Insults on a screen in a family pub",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Late pubs that look up the answers",
+          "side": "left"
+        },
+        {
+          "id": "c7",
+          "text": "Players who ask an AI under the table",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Phones that exaggerate their speed",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Everyone can see players' email addresses",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A host page that opens without a login",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "One table playing as five teams",
+          "side": "left"
+        }
+      ],
+      "explanation": "Cheating is worth what winning is worth. For chips, a glare from the next table is enough control. Harm to people and to the pub doesn't depend on the prize. Sorting findings this way keeps a review from treating a quiz like a bank."
+    }
+  ],
+  "takeaway": "For anything people can win, read what the server sends to the phone, not what the screen shows. Then ask what the server believes when the phone replies."
+}

@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "id": "what-green-means",
+  "kind": "lesson",
+  "title": "What Green Doesn't Say",
+  "goal": "You'll be able to find tests that check nothing, and state honestly what your evidence covers.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "survived-guard",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "npx stryker run"
+          },
+          {
+            "kind": "output",
+            "text": "[Survived] ConditionalExpression"
+          },
+          {
+            "kind": "output",
+            "text": "src/can.ts:4:7"
+          },
+          {
+            "kind": "output",
+            "text": "-  if (user.suspended) return false"
+          },
+          {
+            "kind": "output",
+            "text": "+  if (false) return false"
+          },
+          {
+            "kind": "output",
+            "text": "Tests ran:"
+          },
+          {
+            "kind": "output",
+            "text": "  owner can"
+          },
+          {
+            "kind": "output",
+            "text": "  other cannot"
+          },
+          {
+            "kind": "output",
+            "text": "  admin can"
+          }
+        ]
+      },
+      "explanation": "Choose a person for whom **only this line** says no. An owner may delete, unless suspended. The suspended stranger is the trap: two reasons to refuse him, so one of them can vanish without a trace.",
+      "prompt": "Tandem insures bicycles. All tests for `canDelete` are green. A mutation tool breaks the code on purpose and shows a change that **nobody noticed**. Which test is missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An owner who isn't suspended deletes their own claim",
+          "correct": false,
+          "feedback": "That's \"owner can\". It passes with or without the line."
+        },
+        {
+          "id": "b",
+          "text": "A suspended owner tries to delete their own claim",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A suspended stranger tries to delete someone's claim",
+          "correct": false,
+          "feedback": "He'd be refused anyway, for being a stranger. You'd learn nothing."
+        },
+        {
+          "id": "d",
+          "text": "A stranger tries to delete someone else's claim",
+          "correct": false,
+          "feedback": "That's \"other cannot\". It exists, and it noticed nothing here."
+        }
+      ]
+    },
+    {
+      "id": "mutate-guards",
+      "type": "concept",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Caught",
+            "value": 13,
+            "tone": "good"
+          },
+          {
+            "label": "Not noticed",
+            "value": 2,
+            "tone": "bad"
+          }
+        ],
+        "unit": "mutants",
+        "caption": "One 5-line rule, three green tests"
+      },
+      "title": "Start with the lines that say no",
+      "body": "Mutation testing the whole app takes hours. Point it at the few files that decide **who may do what**. A survivor there isn't a style problem. It's proof that someone could delete a security check and your build would stay green."
+    },
+    {
+      "id": "outside-help",
+      "type": "match",
+      "explanation": "The disclosure policy costs the least and is forgotten most. It says where to report, what's allowed, and that you won't sue honest finders. Without one, the kind stranger tells the internet, or nobody. You need it before you pay for a bounty.",
+      "prompt": "Tandem wants outside eyes. Match each kind of help to what it's good at.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Penetration test",
+          "right": "A focused look, with a report by a set date"
+        },
+        {
+          "id": "b",
+          "left": "Bug bounty",
+          "right": "Many people, no fixed end, paid per find"
+        },
+        {
+          "id": "c",
+          "left": "Disclosure policy",
+          "right": "A safe way for strangers to tell you"
+        },
+        {
+          "id": "d",
+          "left": "Red team exercise",
+          "right": "Whether you'd notice, and how fast"
+        }
+      ]
+    },
+    {
+      "id": "bounty-now",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "What do you suggest?",
+          "choices": [
+            {
+              "text": "Fix those first, open a reporting address now, and start the bounty small.",
+              "next": "order",
+              "quality": "good",
+              "feedback": "You don't pay to hear what you know already."
+            },
+            {
+              "text": "Go ahead. The pressure of outside eyes will finally get those 40 to the top of the list.",
+              "next": "launch",
+              "quality": "bad",
+              "feedback": "It'll get them reported, 40 times each, by people who want to be paid."
+            },
+            {
+              "text": "Start with 20 invited hunters, right away.",
+              "next": "private",
+              "quality": "ok",
+              "feedback": "Calmer. But they'll still find the 40 first."
+            }
+          ]
+        },
+        {
+          "id": "private",
+          "text": "In the first week you get 31 reports. 28 are among the 40.",
+          "choices": [
+            {
+              "text": "Pause it, fix the known ones, then open it again.",
+              "next": "order",
+              "quality": "good",
+              "feedback": "A cheap lesson, and the hunters will respect it."
+            },
+            {
+              "text": "Go public, so that we get fresh eyes on it.",
+              "next": "launch",
+              "quality": "bad",
+              "feedback": "Fresh eyes, the same 40 findings."
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "text": "Three months later the bounty brings in one real find: a claim could be approved twice. It's fixed in a day. Anything else?",
+          "choices": [
+            {
+              "text": "Which test should have caught it? Write that one, at the lowest level.",
+              "next": "test",
+              "quality": "good",
+              "feedback": "One report becomes a rule that never sleeps."
+            },
+            {
+              "text": "Pay the hunter quickly and thank her in public. A good name brings in better hunters.",
+              "next": "paid",
+              "quality": "bad",
+              "feedback": "Do that too. It won't stop the bug from coming back in June."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "test",
+          "title": "One bug, paid once",
+          "text": "The race test runs nightly now. The hunter got her money and a tandem bell.",
+          "success": true
+        },
+        {
+          "id": "launch",
+          "title": "A very public list",
+          "text": "600 reports in a week, mostly duplicates. The one that mattered was number 412.",
+          "success": false
+        },
+        {
+          "id": "paid",
+          "title": "Hello again",
+          "text": "The same bug returns with the next rewrite. Same hunter, second invoice.",
+          "success": false
+        }
+      ],
+      "explanation": "Outside finders are the last net, and the most expensive one. Do the cheap things first. Then treat every report as two questions: how do we fix it, and which **test** was missing?",
+      "prompt": "Tandem's marketing team wants a public bug bounty for the launch. \"Unlimited hackers, and we only pay for results.\" You know of 40 open findings from the last pentest."
+    },
+    {
+      "id": "over-claim",
+      "type": "swipe",
+      "leftLabel": "Supported",
+      "rightLabel": "Says too much",
+      "explanation": "The honest ones name **what**, **how many** and **when**. They sound smaller, and you can defend each of them. The big ones may even be true. You just haven't shown it, and one screenshot is enough to prove you wrong.",
+      "prompt": "Does the evidence support the claim?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "\"Nobody can read another customer's claim\"",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "\"Our known attack wordings failed, 0 of 300, on this model\"",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "\"Our dependencies are safe\"",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "\"A stranger's request for each claim by ID is refused on every listed route\"",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "\"No published flaws in the packages we list, as of today\"",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "\"The assistant is immune to prompt injection\"",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "why-missed",
+      "type": "choice",
+      "explanation": "The old routes were served by a second app that nobody had added to the test. So the fix is bigger than one check: list the routes of **everything** that answers on that domain. A miss tells you where your map ends.",
+      "prompt": "A customer of Tandem opened someone else's claim through an old mobile route, `/v1/claims/:id`. The access test for all routes was green. What's the most useful question?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Why does the old mobile app still need that route?",
+          "correct": false,
+          "feedback": "A fair question for the product team. It won't fix the test."
+        },
+        {
+          "id": "b",
+          "text": "Why didn't the last pentest report that route?",
+          "correct": false,
+          "feedback": "They had five days. Your test runs every hour of the year."
+        },
+        {
+          "id": "c",
+          "text": "Why did the developer forget the check on that route?",
+          "correct": false,
+          "feedback": "Because people forget. The list was meant to catch exactly that."
+        },
+        {
+          "id": "d",
+          "text": "Why wasn't that route in the list that the test walks?",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "still-unknown",
+      "type": "multi",
+      "explanation": "Tests guard the rules you **thought of**, in the places on your list. They don't tell you that a rule is unwise, or what happens at a partner's office. Hence the alarms, the outside eyes, and a plan for a bad day.",
+      "prompt": "Tandem now has it all: access table, property tests, races, stub model, policies, alarms. All green. What can still go wrong without any test turning red?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A rule that's wrong, and tested just as it's written",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A partner who loses the key you gave them",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "An idea for an attack that nobody here has had",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "An export the leak test covers shows a stranger's claims",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A listed route stops checking the owner",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "Write \"what this doesn't cover\" at the end of your next test plan. If the list is empty, you haven't thought about it long enough."
+}

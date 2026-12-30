@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "id": "who-may-press-it",
+  "kind": "lesson",
+  "title": "The button that wakes a valley",
+  "goal": "You'll be able to rank risks when too much and too little are both dangerous.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "first-fix",
+      "type": "choice",
+      "prompt": "**Highwater** warns 40,000 people about floods with sirens and phone alerts. The flood season starts in two weeks and lasts three months. You can fix one thing before then. Which one?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Buttons",
+            "icon": "🔘",
+            "detail": "Practice sits beside real. Mixed up twice this year, stopped by the second officer"
+          },
+          {
+            "label": "Siren radio",
+            "icon": "📻",
+            "detail": "Unsigned. Reaches one siren from close by"
+          },
+          {
+            "label": "Supplier",
+            "icon": "☎️",
+            "detail": "Stores 40,000 phone numbers"
+          },
+          {
+            "label": "Sensors",
+            "icon": "🌊",
+            "detail": "Batteries last 9 months, changed every 12. These are 8 months old. No warning when one dies"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Sensor batteries last 9 months and are changed yearly",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "A supplier stores the phone numbers of all 40,000 residents",
+          "correct": false,
+          "feedback": "A leak would be serious. It doesn't get worse in flood season."
+        },
+        {
+          "id": "o2",
+          "text": "The practice button sits right next to the real one",
+          "correct": false,
+          "feedback": "It happened twice. Both times the second officer stopped it."
+        },
+        {
+          "id": "o3",
+          "text": "Someone with a radio could set off a single siren",
+          "correct": false,
+          "feedback": "A bad night for one village. He'd have to be nearby, with equipment."
+        }
+      ],
+      "explanation": "This one needs no attacker. The batteries run out this season, and nobody is told. The others compete with drama: a mistake that happened, a hacker, a big number. Ask of each: how likely is it *this season*, what already stops it, and would we notice?"
+    },
+    {
+      "id": "hawaii",
+      "type": "concept",
+      "title": "Wrong twice",
+      "body": "In January 2018, Hawaii's emergency agency sent a false missile alert to phones across the state. No second officer had to confirm it. The correction on the same channels took **38 minutes**: nobody had prepared one. An alarm can fail in two directions, and someone must be able to take it back.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "8:07",
+            "detail": "\"Ballistic missile threat inbound to Hawaii\"",
+            "icon": "🚨"
+          },
+          {
+            "label": "8:20",
+            "detail": "First correction, on social media",
+            "icon": "💬"
+          },
+          {
+            "label": "8:45",
+            "detail": "Correction reaches phones",
+            "icon": "📱"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flat",
+      "type": "spot",
+      "prompt": "03:10 at Highwater, and heavy rain is falling across the whole valley. New since last week: an engineer is paged when a reading is missing. These are the river levels in metres. Which sensor worries you most?",
+      "language": "text",
+      "code": [
+        "SENSOR      00:00   01:00   02:00   03:00",
+        "Weir         1.41    1.58    1.77    1.93",
+        "Ferry        1.22    1.40      --      --",
+        "Old bridge   1.12    1.12    1.12    1.12",
+        "Mill         1.30    1.49    1.66    1.84",
+        "School       0.95    1.02    1.10    1.19"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The ferry sensor is dead, and an engineer already knows. The old bridge is the only place where the river doesn't rise at all. That isn't calm water, it is a stuck sensor repeating itself, and it pages nobody. This is a **silent failure**. Alarm on \"no change while the neighbours change\"."
+    },
+    {
+      "id": "who",
+      "type": "simulate",
+      "prompt": "A real flood at 3 am must reach people within 5 minutes, even if one officer doesn't pick up the phone. A mistaken alarm must be corrected within 5 minutes.",
+      "intro": "Two officers are on duty. One of them is at home, asleep.",
+      "controls": [
+        {
+          "id": "send",
+          "label": "A siren alarm needs",
+          "options": [
+            {
+              "id": "two",
+              "label": "Both officers"
+            },
+            {
+              "id": "one",
+              "label": "One officer, who types the town's name"
+            },
+            {
+              "id": "auto",
+              "label": "No one: any high reading triggers it"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "To correct a mistake",
+          "options": [
+            {
+              "id": "ready",
+              "label": "Either officer sends a prepared \"all clear\""
+            },
+            {
+              "id": "write",
+              "label": "Write a message when it happens"
+            },
+            {
+              "id": "boss",
+              "label": "The mayor approves the text first"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "send": "two",
+            "back": "write"
+          },
+          "output": "3:04. The second officer doesn't pick up.\nThe water is at the first doors.\nThe next mistake: what do we write? Who sends it?\nIt takes 40 minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "Waiting for a phone call",
+                "tone": "bad"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "two",
+            "back": "ready"
+          },
+          "output": "3:04. The second officer doesn't pick up.\nThe water is at the first doors.\nThe next mistake is taken back after 2 minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "Waiting for a phone call",
+                "tone": "bad"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Corrected in 2 minutes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "two",
+            "back": "boss"
+          },
+          "output": "3:04. The second officer doesn't pick up.\nThe water is at the first doors.\nThe next mistake: the mayor is on a plane.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "Waiting for a phone call",
+                "tone": "bad"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "one",
+            "back": "write"
+          },
+          "output": "3:02. She types MILLTOWN. The sirens start.\nThe next mistake: what do we write? Who sends it?\nIt takes 40 minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "People warned in time",
+                "tone": "good"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "one",
+            "back": "ready"
+          },
+          "output": "3:02. She types MILLTOWN. The sirens start.\nThe next mistake is taken back after 2 minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "People warned in time",
+                "tone": "good"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Corrected in 2 minutes",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "send": "one",
+            "back": "boss"
+          },
+          "output": "3:02. She types MILLTOWN. The sirens start.\nThe next mistake: the mayor is on a plane.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "People warned in time",
+                "tone": "good"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "auto",
+            "back": "write"
+          },
+          "output": "3:01. The sirens start. Last week they also\nstarted for a duck on a sensor.\nThe next mistake: what do we write? Who sends it?\nIt takes 40 minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "People warned in time",
+                "tone": "good"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "auto",
+            "back": "ready"
+          },
+          "output": "3:01. The sirens start. Last week they also\nstarted for a duck on a sensor.\nNobody pressed anything, so nobody notices the\nmistake until the phones start ringing.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "People warned in time",
+                "tone": "good"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "send": "auto",
+            "back": "boss"
+          },
+          "output": "3:01. The sirens start. Last week they also\nstarted for a duck on a sensor.\nThe next mistake: the mayor is on a plane.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A real flood",
+                "icon": "🌊",
+                "detail": "People warned in time",
+                "tone": "good"
+              },
+              {
+                "label": "A mistaken alarm",
+                "icon": "↩️",
+                "detail": "Goes on far too long",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Two approvals protect money, and can cost lives here. NIST SP 800-53 says to weigh the risk of **dual authorisation** where an immediate response is needed. Know the price: this year the second officer caught two mistakes. Now typing the name must catch them, and a quick undo does the rest."
+    },
+    {
+      "id": "direction",
+      "type": "swipe",
+      "prompt": "Highwater can fail in two ways: people are warned for nothing, or not warned at all. Which failure does each problem lead to?",
+      "leftLabel": "A false alarm",
+      "rightLabel": "A missing alarm",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "The phone network is overloaded during the storm",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "So many alarms this month that people sleep on",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A sensor repeats its last value for days",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A leaf on a sensor reads as two metres",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "An officer's login expires at night",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A forged radio signal reaches a siren",
+          "side": "left"
+        }
+      ],
+      "explanation": "Look at the tired villagers: **false alarms become missing ones**, because people stop listening. So \"better one too many\" is only half true. Every fix pushes the scale one way. Say which way before you approve it."
+    },
+    {
+      "id": "accept",
+      "type": "spot",
+      "prompt": "Highwater can't replace its old siren radios before spring. The council must accept the risk until then. This is the note. Tap the line that makes it worthless in April.",
+      "language": "text",
+      "code": [
+        "RISK     Someone near a siren can set it off by radio",
+        "EFFECT   One village is woken for nothing",
+        "UNTIL    Reviewed when there is time",
+        "OWNER    Head of civil protection, A. Marsh",
+        "WATCH    A siren without an order pages the officer"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "A **risk acceptance** needs a sentence people understand, an owner with a name, a way to notice, and an *end date*. This one has everything except the end. \"When there is time\" means for ever. With \"until 31 March\" it is a decision. Without a date it is a drawer."
+    }
+  ],
+  "takeaway": "For any alarm, block or lockout, ask about both failures: what if it fires wrongly, and what if it stays silent? Then plan how to take it back."
+}

@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 1,
+  "id": "who-holds-the-database",
+  "kind": "lesson",
+  "title": "Who else has the keys?",
+  "goal": "You'll be able to name the people who can read stored data around the labels, and choose what to do about each.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "console",
+      "type": "choice",
+      "prompt": "**Nightlight** is a helpline. Volunteers build apps, and the platform checks labels whenever an app reads notes. To fix a bug, builder Sol gets a login for the app's database. Which notes can he read there?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The notes that he may read in the app",
+          "correct": false,
+          "feedback": "The app asks the platform. The database console doesn't."
+        },
+        {
+          "id": "b",
+          "text": "All of them, whatever their labels say",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "None, because labelled notes are encrypted",
+          "correct": false,
+          "feedback": "Nobody said so. A label is a tag, not a lock."
+        },
+        {
+          "id": "d",
+          "text": "Only the notes without any label",
+          "correct": false,
+          "feedback": "The label is sitting in the next column, being ignored."
+        }
+      ],
+      "explanation": "A label works at the door where it's checked. The database login is another door. The app can be perfectly safe, and Sol reads everything without opening it."
+    },
+    {
+      "id": "builder-doors",
+      "type": "multi",
+      "prompt": "Labels on a helpline's notes are checked only when an app reads them through the platform. Where else could a builder come across what a caller said?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In a crash report with the full request in it",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "In a preview of the app that runs on live data",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "In a prompt log kept for debugging the AI part",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "In a read log that holds only note IDs and times",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "In the source code of the notes page",
+          "correct": false
+        }
+      ],
+      "explanation": "Debugging tools are copies with a small, technical and very curious audience. While an AI builds the app, real rows easily end up in its prompts too. The read log shows *that* someone opened a note, which is sensitive in its own way, but not what the caller said."
+    },
+    {
+      "id": "who-bypasses",
+      "type": "concept",
+      "title": "Some people are above the rules",
+      "body": "In PostgreSQL, superusers always bypass row rules, and a table's owner does by default. Someone must back up and repair. Other products narrow this circle, but never to nobody. So the question isn't \"can anyone?\" but **who, how often, and who notices?** Those who remain are part of the *trusted base*.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Viewers",
+            "icon": "👥",
+            "detail": "Checked on every read"
+          },
+          {
+            "label": "Builders",
+            "icon": "🛠️",
+            "detail": "Checked, if the platform is their only door"
+          },
+          {
+            "label": "Database admins",
+            "icon": "🗄️",
+            "detail": "Above row rules. Watched, or kept out by encryption"
+          },
+          {
+            "label": "Whoever runs the keys",
+            "icon": "🔑",
+            "detail": "Trusted. Keep them few"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stops-whom",
+      "type": "swipe",
+      "prompt": "A database superuser at a helpline is curious and queries the notes table. Does this measure keep the stories from her?",
+      "leftLabel": "Keeps them safe",
+      "rightLabel": "She can read them",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The disks are encrypted, and the database unlocks them at start",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "Notes are locked before they're stored, and a separate team holds the key",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Row rules in the database hide notes by reader",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Apps never receive a database login",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Notes are locked on the volunteer's own device",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Crash reports show IDs instead of contents",
+          "side": "right"
+        }
+      ],
+      "explanation": "Disk encryption stops a thief with the disk. Row rules skip superusers. The rest happens above her. Only a key she can't reach keeps her out. That still doesn't stop a builder whose app gets the notes unlocked. And whoever holds the key, or runs the code that uses it, is now the one to trust."
+    },
+    {
+      "id": "encrypt-price",
+      "type": "choice",
+      "prompt": "A helpline encrypts notes with a key that its database never sees. What will the volunteers notice first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Notes take noticeably longer to open one by one",
+          "correct": false,
+          "feedback": "Decrypting one note is quick. Nobody will feel it."
+        },
+        {
+          "id": "b",
+          "text": "Former volunteers can still read their old notes",
+          "correct": false,
+          "feedback": "That depends on who gets the key service to answer, as before."
+        },
+        {
+          "id": "c",
+          "text": "Labels stop working, as nobody can read them",
+          "correct": false,
+          "feedback": "Labels can stay readable. But tie each one to its note, or an admin can swap in a laxer one."
+        },
+        {
+          "id": "d",
+          "text": "Searching inside the notes no longer works",
+          "correct": true
+        }
+      ],
+      "explanation": "A database can't search what it can't read. Special schemes bring back exact matches and, by 2026, some partial ones. You pay in secrecy, effort or trust in special hardware, and long free text stays hard. So encrypt this way where the admins are a real worry, and tell people what goes missing."
+    },
+    {
+      "id": "swapped-label",
+      "type": "choice",
+      "prompt": "Notes are encrypted with a key that the database admin can't get. Labels are plain text in the next column. She can't change who may see what. She wants to read one closed note. What could still work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy the locked note to her laptop and take her time",
+          "correct": false,
+          "feedback": "Without the key it stays noise, on any laptop."
+        },
+        {
+          "id": "b",
+          "text": "Give it an open note's label, then open it in the app",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Delete the label, so that nothing guards the note",
+          "correct": false,
+          "feedback": "An unknown label should mean closed. She would lock everyone out."
+        },
+        {
+          "id": "d",
+          "text": "Make herself the table's owner, to skip the row rules",
+          "correct": false,
+          "feedback": "Row rules aren't what stops her. She would own a table full of noise."
+        }
+      ],
+      "explanation": "The platform sees a harmless label and unlocks the note for her. So tie the label and the note's ID to the encryption, as *additional authenticated data*: change either, and unlocking fails. AWS KMS calls it \"encryption context\" (December 2026) and logs it readably, so use IDs there, not telling names."
+    },
+    {
+      "id": "sol-debugs",
+      "type": "simulate",
+      "prompt": "Fix the crash this week, without anyone looking at callers' stories unseen or without need.",
+      "intro": "The app crashes on some real notes. It turns out to be an emoji in a date field, which nobody would invent. Sol, the builder, isn't cleared for callers' notes.",
+      "controls": [
+        {
+          "id": "data",
+          "label": "Sol normally works with",
+          "options": [
+            {
+              "id": "real",
+              "label": "A copy of the live notes"
+            },
+            {
+              "id": "mask",
+              "label": "Live notes with names removed"
+            },
+            {
+              "id": "fake",
+              "label": "Invented notes"
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "label": "Access to one real case",
+          "options": [
+            {
+              "id": "free",
+              "label": "Whenever he likes"
+            },
+            {
+              "id": "never",
+              "label": "Never"
+            },
+            {
+              "id": "hour",
+              "label": "One hour, with a reason, approved and logged"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "data": "real",
+            "live": "free"
+          },
+          "output": "Fixed in an hour. Sol's laptop now holds 6,000 callers, and nobody could say what he read.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "All on a laptop",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "real",
+            "live": "never"
+          },
+          "output": "\"No live access\" is a strong rule, for someone who has a copy.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "All on a laptop",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "real",
+            "live": "hour"
+          },
+          "output": "A careful procedure for one note, next to a copy of all of them.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "All on a laptop",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Only for one note",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "mask",
+            "live": "free"
+          },
+          "output": "The names are gone. \"I'm the only baker in Elm Village\" is still there.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "Recognisable",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "mask",
+            "live": "never"
+          },
+          "output": "The names are gone. \"I'm the only baker in Elm Village\" is still there.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "Recognisable",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "mask",
+            "live": "hour"
+          },
+          "output": "The names are gone. \"I'm the only baker in Elm Village\" is still there, 6,000 times over.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "Recognisable",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Only for one note",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "fake",
+            "live": "free"
+          },
+          "output": "The invented notes are lovely. He doesn't use them much, since the real ones are one click away.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "Read at will",
+                "tone": "bad"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Nobody",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "fake",
+            "live": "never"
+          },
+          "output": "\"Works with my test data.\" The app keeps crashing, and volunteers go back to paper.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "Untouched",
+                "tone": "good"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Still there",
+                "tone": "bad"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Nothing to know",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "data": "fake",
+            "live": "hour"
+          },
+          "output": "The invented notes don't crash. Sol asks for one real one, a supervisor agrees, the look is logged.\nHe adds an emoji to the invented set.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Callers' stories",
+                "icon": "📞",
+                "detail": "One, for a reason",
+                "tone": "good"
+              },
+              {
+                "label": "The bug",
+                "icon": "🐛",
+                "detail": "Fixed",
+                "tone": "good"
+              },
+              {
+                "label": "Who knows of a look",
+                "icon": "🧾",
+                "detail": "Supervisor and log",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Invented data for every day, and a narrow, watched exception for the day it isn't enough. This is **break-glass access**. The bill: someone must be on call to approve, and someone must really read the log. An exception used daily is a second front door."
+    },
+    {
+      "id": "last-circle",
+      "type": "choice",
+      "prompt": "A helpline locks builders out, encrypts notes and logs every exception. A caller asks: \"So nobody at all can read my story?\" What is the most accurate answer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Correct, everything is encrypted.\"",
+          "correct": false,
+          "feedback": "Encrypted for whom? The volunteers can read it, so somebody's code unlocks it."
+        },
+        {
+          "id": "b",
+          "text": "\"The volunteers on your case, and few others, with a record.\"",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "\"Only our technical staff, and they are trained.\"",
+          "correct": false,
+          "feedback": "It leaves out the volunteers. And training doesn't limit who can read."
+        },
+        {
+          "id": "d",
+          "text": "\"We cannot say, as our provider runs the servers.\"",
+          "correct": false,
+          "feedback": "You can say a lot more than that, and you should."
+        }
+      ],
+      "explanation": "Whoever can change the code that decrypts can, in the end, read. You make that circle small, need two people for such a change, and keep a record. An honest \"few, and recorded\" survives an incident. \"Nobody\" doesn't."
+    }
+  ],
+  "takeaway": "Draw every door to the stored data, not only the app's. For each, ask who has the key and who would notice."
+}

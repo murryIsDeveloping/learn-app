@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "id": "script-the-middle",
+  "kind": "lesson",
+  "title": "Same Morning, Different Person",
+  "goal": "You'll be able to replay a whole session as someone else and read the results.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "eighty-requests",
+      "type": "choice",
+      "explanation": "The trick is to send **Ana's** addresses with **Ben's** login. Burp's Autorize extension does this while you browse. In mitmproxy it's a script of about a dozen lines.",
+      "prompt": "Plotwise runs waiting lists for allotments. Ana's normal morning makes 80 requests. You want to know which of them also work with Ben's login. What gets you there?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Browse once as Ana, and let the proxy resend each as Ben",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Resend each request by hand, swapping the cookie each time",
+          "correct": false,
+          "feedback": "Right method, 80 times over. You'll be bored by 15 and careless by 30."
+        },
+        {
+          "id": "c",
+          "text": "Browse the same pages as Ben and note any that load",
+          "correct": false,
+          "feedback": "Ben's screen never links to Ana's plot, so you'd never ask for it."
+        },
+        {
+          "id": "d",
+          "text": "Run an active scan while you're logged in as Ben",
+          "correct": false,
+          "feedback": "It throws odd input at Ben's own pages. It has no idea what is Ana's."
+        }
+      ]
+    },
+    {
+      "id": "replay-as-ben",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Ana browses",
+            "icon": "👩"
+          },
+          {
+            "id": "n1",
+            "label": "Proxy",
+            "icon": "🎭"
+          },
+          {
+            "id": "n2",
+            "label": "Plotwise",
+            "icon": "🖥️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "her request"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "as Ana"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "again, as Ben",
+            "tone": "warn",
+            "animated": true
+          }
+        ]
+      },
+      "title": "A proxy with a second passport",
+      "body": "For each response to Ana, the script copies the request, swaps the login and sends it again. Ana browses. Ben follows her, one step behind, trying every door she opened."
+    },
+    {
+      "id": "swap-script",
+      "type": "spot",
+      "language": "python",
+      "code": [
+        "from mitmproxy import ctx",
+        "",
+        "BEN = \"session=ben-test\"",
+        "",
+        "def response(flow):",
+        "    if flow.is_replay:",
+        "        return",
+        "    if flow.request.method == \"OPTIONS\":",
+        "        return",
+        "    twin = flow.copy()",
+        "    twin.request.headers[\"cookie\"] = BEN",
+        "    ctx.master.commands.call(",
+        "        \"replay.client\", [twin])"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "It skips only `OPTIONS`, so every `DELETE` and `POST` is sent twice, once as Ben. If access control is broken, Ben really does cancel Ana's plot. Start with `GET` only. The `is_replay` check looks odd, but without it the script would answer itself forever.",
+      "prompt": "A tester points this mitmproxy script at Plotwise's staging site and browses as Ana. It could wreck Ana's data. Tap the condition that lets a `DELETE` be sent again."
+    },
+    {
+      "id": "read-replay",
+      "type": "swipe",
+      "leftLabel": "Looks fine",
+      "rightLabel": "Look closer",
+      "explanation": "Status codes fib. A 200 can carry a refusal. The same bytes can be a leak or just the opening hours. And the half-filtered `/waitlist/40` is the one an automatic \"same size?\" check would wave through.",
+      "prompt": "Ana opened these, then the proxy resent each as Ben. Should this one worry you?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "`/plots/12/export`: 302, off to the login page",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "`/waitlist/40`: 200, Ana's phone number missing, her address there",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "`/plots/12`: 200, the same bytes as Ana got",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "`/me`: 200, but Ben's own name inside",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "`/opening-hours`: 200, the same bytes as Ana got",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "`/invoices/88`: 200, body says `{\"error\":\"not yours\"}`",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "compare-mode",
+      "type": "simulate",
+      "intro": "There are 3 real leaks among the 80. Choose how to compare, and who else to replay as.",
+      "controls": [
+        {
+          "id": "by",
+          "label": "Compare",
+          "options": [
+            {
+              "id": "status",
+              "label": "Status codes"
+            },
+            {
+              "id": "body",
+              "label": "The bodies"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "Replay as",
+          "options": [
+            {
+              "id": "both",
+              "label": "Ben, and nobody at all"
+            },
+            {
+              "id": "ben",
+              "label": "Ben"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "by": "status",
+            "who": "ben"
+          },
+          "output": "61 flagged: Ben got a 200.\nIncludes his own profile, the help pages and the polite refusals.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Flagged",
+                "value": 61,
+                "tone": "bad"
+              },
+              {
+                "label": "Real leaks among them",
+                "value": 3
+              }
+            ],
+            "unit": "requests"
+          }
+        },
+        {
+          "when": {
+            "by": "status",
+            "who": "both"
+          },
+          "output": "38 flagged after dropping what everyone can open.\nPolite refusals still look like success.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Flagged",
+                "value": 38,
+                "tone": "bad"
+              },
+              {
+                "label": "Real leaks among them",
+                "value": 3
+              }
+            ],
+            "unit": "requests"
+          }
+        },
+        {
+          "when": {
+            "by": "body",
+            "who": "ben"
+          },
+          "output": "26 flagged: Ben got Ana's content.\nTwenty-three are the same for everybody. Hello again, opening hours.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Flagged",
+                "value": 26,
+                "tone": "warn"
+              },
+              {
+                "label": "Real leaks among them",
+                "value": 3
+              }
+            ],
+            "unit": "requests"
+          }
+        },
+        {
+          "when": {
+            "by": "body",
+            "who": "both"
+          },
+          "output": "4 flagged: Ana's content, seen by Ben, hidden from the public.\nThree are leaks. One is a shared noticeboard, as designed.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Flagged",
+                "value": 4,
+                "tone": "good"
+              },
+              {
+                "label": "Real leaks among them",
+                "value": 3
+              }
+            ],
+            "unit": "requests"
+          }
+        }
+      ],
+      "explanation": "**Nobody** is your most useful user. Whatever a visitor without a login can read is public, so it can't be a leak. What's left still needs a person: only you know that the noticeboard is meant to be shared.",
+      "prompt": "Replay Ana's 80 requests to Plotwise and find the real leaks, without drowning in false ones."
+    },
+    {
+      "id": "trusted-ca",
+      "type": "choice",
+      "explanation": "You told your browser: \"believe anything this key signs\". For testing, use a separate browser profile, and delete it afterwards.",
+      "prompt": "To read HTTPS, a proxy like Burp or mitmproxy makes its own certificate authority and you tell your browser to trust it. The test is over. Why remove that trust?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whoever has its private key can pose as any site to you",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The certificate goes on working for the site you tested",
+          "correct": false,
+          "feedback": "The site never knew about it. It's your browser that was told to trust it."
+        },
+        {
+          "id": "c",
+          "text": "Other testers' proxies share that same certificate key",
+          "correct": false,
+          "feedback": "Each installation makes its own key. Yours is the one to look after."
+        },
+        {
+          "id": "d",
+          "text": "The proxy keeps recording your traffic until it is removed",
+          "correct": false,
+          "feedback": "It only sees traffic you send through it. Close it and it sees nothing."
+        }
+      ]
+    },
+    {
+      "id": "three-users",
+      "type": "blank",
+      "template": "If a request works for the owner and the stranger, replay it with {{1}}. If that works too, the page is {{2}}.",
+      "answers": [
+        "no login",
+        "public"
+      ],
+      "distractors": [
+        "an admin login",
+        "broken"
+      ],
+      "explanation": "Without that third run, public pages look like leaks and you spend the afternoon on opening hours. An admin login would tell you nothing: admins are supposed to get in.",
+      "prompt": "A replay test needs one more identity than most people expect.",
+      "code": false
+    }
+  ],
+  "takeaway": "When you compare two users, compare three: the owner, the stranger and nobody. \"Nobody\" tells you what is simply public.",
+  "mission": {
+    "title": "Read someone else's page, legally",
+    "brief": "PortSwigger's free lab has a shop where the page trusts an ID in the address. You'll do the attack once by hand, so the automated version makes sense.",
+    "minutes": 15,
+    "steps": [
+      "Sign in to PortSwigger's Web Security Academy (free account) and find the lab \"User ID controlled by request parameter\".",
+      "Log in with the account the lab gives you and look at the address of your account page.",
+      "Change one value so the page shows Carlos instead of you, and hand in what the lab asks for.",
+      "Write the broken assumption as \"the server assumed that ...\", then write the rule that should hold."
+    ],
+    "done": "The lab says \"Solved\", and you have one rule in one sentence.",
+    "caution": "Only use the lab's own address. The same change on any other site is an attack on real people."
+  }
+}

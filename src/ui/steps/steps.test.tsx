@@ -3,6 +3,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StepOf } from '../../content/index.ts'
 import { gradeStep } from '../../engine/index.ts'
+import { Announcer } from '../components/Announcer.tsx'
 import { all, button, click, playStep, render, tap, wait } from '../test-tools.tsx'
 import { StepView } from './index.tsx'
 import { throwSide } from './SwipeStep.tsx'
@@ -241,6 +242,19 @@ describe('simulate', () => {
     tap('Run it')
     wait(600)
     expect(document.querySelector('.lab-count')?.textContent).toBe('Run 1')
+  })
+  it('tells screen readers how each run went', () => {
+    render(<Announcer />)
+    const heard = () => document.querySelector('.is-announcer')?.textContent?.trim()
+    playStep(step)
+    choose('Max')
+    tap('Run it')
+    wait(600)
+    expect(heard()).toBe('Not there yet. Too much')
+    choose('High')
+    tap('Run again')
+    wait(600)
+    expect(heard()).toBe('You found it. *raw* `text`')
   })
   it('ignores a second press during a run, without taking the button away from the keyboard', () => {
     playStep(two)

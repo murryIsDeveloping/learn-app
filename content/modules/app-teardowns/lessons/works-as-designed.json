@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "id": "works-as-designed",
+  "kind": "lesson",
+  "title": "Day 41 without a drink",
+  "goal": "You'll be able to find harm in an app where nothing is hacked and nothing is broken.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "who-knows",
+      "type": "multi",
+      "prompt": "**Steady** helps people stop drinking. Employers pay for it. Who can learn too much **while everything works as planned**?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Daily message",
+            "icon": "📱",
+            "detail": "\"Day 41 without a drink!\""
+          },
+          {
+            "label": "Buddy",
+            "icon": "💬",
+            "detail": "Chat with a matched stranger"
+          },
+          {
+            "label": "Meetings",
+            "icon": "📍",
+            "detail": "Every user can see the first names of who is coming"
+          },
+          {
+            "label": "Bill",
+            "icon": "🧾",
+            "detail": "Active users for each office, monthly"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "The manager of an office with two employees",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The buddy who reads the messages she sent him",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "The bank that handles her employer's payment",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "The HR team that looks up who has signed up",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "The colleague next to her phone in a meeting",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A neighbour who scrolls through tonight's meetings",
+          "correct": true
+        }
+      ],
+      "explanation": "No attacker, no bug. A lock screen, a small office and a guest list tell the wrong person. The bank sees a company paying, HR gets a count and no names, and the buddy reads what she chose to say. Here the threat model isn't \"hackers\". It is **people who know her**."
+    },
+    {
+      "id": "invoice",
+      "type": "spot",
+      "prompt": "Steady's monthly bill goes to the HR team of Halden Freight, a haulage firm. The price depends on the number of employees, not on who uses the app. Tap the line that points at one person.",
+      "language": "text",
+      "code": [
+        "STEADY FOR WORK             March",
+        "Customer      Halden Freight",
+        "Price         2.00 per employee",
+        "Employees     212",
+        "Hull depot    15 active users",
+        "Leeds depot   1 active user",
+        "Total         424.00"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "If few people work in Leeds, \"1 active user\" is almost a name. Now look at the price: 212 times 2. Usage isn't needed for the bill at all, so nobody has to discuss how small a group may be. The safest number is the one you don't send."
+    },
+    {
+      "id": "no-breach",
+      "type": "concept",
+      "title": "Harm without a breach",
+      "body": "A security test asks: can it do something it *shouldn't*? Steady needs another question: who gets hurt when it does exactly what it **should**? Under UK and EU law, information about someone's health gets extra protection, and \"uses an app to stop drinking\" is a strong hint."
+    },
+    {
+      "id": "streaks",
+      "type": "scenario",
+      "prompt": "You review Steady's daily message: \"Day 41 without a drink!\" It appears on locked phones. Find a way forward with the product manager.",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "text": "She says: \"Those messages keep people going. I won't turn them off because someone *might* look over a shoulder.\"",
+          "choices": [
+            {
+              "text": "\"Let users switch them off in settings, if they are worried about it.\"",
+              "next": "setting",
+              "quality": "ok",
+              "feedback": "Fair, but people find that setting after the meeting, not before."
+            },
+            {
+              "text": "\"Keep them. What if the locked phone said only 'You have a message'?\"",
+              "next": "s2",
+              "quality": "good",
+              "feedback": "You keep her goal and remove the harm."
+            },
+            {
+              "text": "\"It's health data. The law says it can't be on a lock screen.\"",
+              "next": "law",
+              "quality": "bad",
+              "feedback": "Overstated, and she'll ask you for the paragraph."
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "text": "\"Hm. It's less exciting. People open fewer messages if they can't see what it says.\"",
+          "choices": [
+            {
+              "text": "\"Then the numbers will just have to drop. Privacy goes first.\"",
+              "next": "law",
+              "quality": "bad",
+              "feedback": "It may well. But she was asking for help, not for a verdict."
+            },
+            {
+              "text": "\"Then ask each person once, at the start, with quiet pre-selected.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Everyone decides once, before anything appears."
+            },
+            {
+              "text": "\"Then keep the full text, but send it at home, in the evening.\"",
+              "next": "evening",
+              "quality": "ok",
+              "feedback": "Home is where some people need the secret most."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Quiet by default",
+          "text": "Some people choose the loud version on day one. It was their choice, on their phone.",
+          "success": true
+        },
+        {
+          "id": "setting",
+          "title": "Page four of settings",
+          "text": "Only 2 in 100 ever change it. One of the others is in a meeting right now.",
+          "success": false
+        },
+        {
+          "id": "evening",
+          "title": "8 pm, at the kitchen table",
+          "text": "Her partner picks up the phone. \"Day 41 of *what*?\"",
+          "success": false
+        },
+        {
+          "id": "law",
+          "title": "Taken to legal",
+          "text": "The message stays as it is while two departments exchange emails.",
+          "success": false
+        }
+      ],
+      "explanation": "The default decides for nearly everyone, so it must be safe for the person with the most to lose. Loud can still exist, one tap away. The cost is honest: fewer opened messages. Say that number aloud and let the team own it."
+    },
+    {
+      "id": "sos",
+      "type": "simulate",
+      "prompt": "Someone in a bad moment presses SOS. A person should answer within minutes, and nobody who hardly knows her may find out where she is.",
+      "intro": "Buddies are matched by the app. They have never met.",
+      "controls": [
+        {
+          "id": "to",
+          "label": "Who gets the call for help",
+          "options": [
+            {
+              "id": "buddy",
+              "label": "Her buddy and one friend she named"
+            },
+            {
+              "id": "group",
+              "label": "Everyone from her meeting"
+            },
+            {
+              "id": "emergency",
+              "label": "The emergency services"
+            }
+          ]
+        },
+        {
+          "id": "what",
+          "label": "What they receive",
+          "options": [
+            {
+              "id": "place",
+              "label": "Her exact location"
+            },
+            {
+              "id": "call",
+              "label": "\"Please ring me now\""
+            },
+            {
+              "id": "meeting",
+              "label": "The address of her usual meeting"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "to": "group",
+            "what": "place"
+          },
+          "output": "Fourteen people know where she is.\nShe knows four of them. One rings.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Known to near-strangers",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "group",
+            "what": "meeting"
+          },
+          "output": "Fourteen people know. Two drive to the hall.\nShe isn't there, and nobody rings.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Her usual meeting is revealed",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "group",
+            "what": "call"
+          },
+          "output": "Fourteen phones buzz. Everyone thinks\nsomeone else will ring. Nobody does.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Known only to her",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "buddy",
+            "what": "place"
+          },
+          "output": "Her friend rings. Her buddy, whom she has\nnever met, is on his way to her flat.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Known to near-strangers",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "buddy",
+            "what": "meeting"
+          },
+          "output": "They go to an empty hall, and nobody rings.\nHer friend now knows where she goes on Tuesdays.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Her usual meeting is revealed",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "buddy",
+            "what": "call"
+          },
+          "output": "Her friend rings after two minutes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "Yes",
+                "tone": "good"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Known only to her",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "to": "emergency",
+            "what": "place"
+          },
+          "output": "An ambulance starts looking for someone\nwho only needed a voice.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Sent to the control room",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "emergency",
+            "what": "meeting"
+          },
+          "output": "An ambulance starts looking for someone\nwho only needed a voice.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Her usual meeting is revealed",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "to": "emergency",
+            "what": "call"
+          },
+          "output": "The operators are busy with a fire. One rings\nback after 40 minutes, and asks for her address.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "A voice, quickly",
+                "icon": "📞",
+                "detail": "No",
+                "tone": "bad"
+              },
+              {
+                "label": "Where she is",
+                "icon": "📍",
+                "detail": "Known only to her",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The features that comfort (a buddy, a map) are dangerous when combined, because the buddy is a stranger with a kind profile. Asking for a call gives her the voice and keeps the address hers. For real emergencies, the app should simply show the number."
+    },
+    {
+      "id": "blocked",
+      "type": "choice",
+      "prompt": "Rosa blocks a buddy who has become frightening. Steady stops his messages and never matches them again. He keeps his own account. Everything else stays as shown. How can he still find her?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Day counter",
+            "icon": "📅",
+            "detail": "Shown to your present buddy"
+          },
+          {
+            "label": "Meetings",
+            "icon": "📍",
+            "detail": "Lists first names of who is coming, for every user"
+          },
+          {
+            "label": "SOS",
+            "icon": "🆘",
+            "detail": "Asks your buddy and one friend to ring"
+          },
+          {
+            "label": "Buddy search",
+            "icon": "🔎",
+            "detail": "Skips pairs that were blocked"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o4",
+          "text": "He watches her day counter for signs of life",
+          "correct": false,
+          "feedback": "It is shown to her present buddy only."
+        },
+        {
+          "id": "o1",
+          "text": "He opens the meetings and looks for her name",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "He waits until she presses SOS and gets the call",
+          "correct": false,
+          "feedback": "It goes to her present buddy. That is somebody else now."
+        },
+        {
+          "id": "o3",
+          "text": "He signs up again and is matched with her",
+          "correct": false,
+          "feedback": "A second account might be matched one day. But he'd have to be lucky. He needs no luck."
+        }
+      ],
+      "explanation": "Block was built for *messages*, by the team that builds messages. For Rosa it means: he can't find me. When a safety feature is named after a promise, check that promise against every screen, not only against the one it lives on. And yes, a second account deserves a thought as well."
+    }
+  ],
+  "takeaway": "For apps about health, money trouble or relationships, ask who could be hurt while everything works. Picture someone who knows the user, not a hacker."
+}

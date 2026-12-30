@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "id": "forty-sources-a-row",
+  "kind": "lesson",
+  "title": "50 rows, 40 sources each",
+  "goal": "You'll be able to check many sources per row fast, and pick a method that fits who is asking.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "two-thousand",
+      "type": "choice",
+      "prompt": "A page at **Bollard**, a port, shows 50 notes, each made from 40 shipment files: 2,000 references, but only 120 *different* files. The permission service takes 50 questions per call. What is the smallest number of calls?",
+      "options": [
+        {
+          "id": "a",
+          "text": "40, one for each source in a note",
+          "correct": false,
+          "feedback": "That would be a call per position. The service doesn't care which note a file came from."
+        },
+        {
+          "id": "b",
+          "text": "50, one for each note on the page",
+          "correct": false,
+          "feedback": "The natural way to code it: a loop. It asks about the same files over and over."
+        },
+        {
+          "id": "c",
+          "text": "3, for the 120 different files",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "2,000, one for each reference",
+          "correct": false,
+          "feedback": "A slow page and an unhappy service."
+        }
+      ],
+      "explanation": "120 questions, 50 per call: three calls. The answer depends on the *person and the file*, not on the row. So collect, remove duplicates, ask once. 50 per batch is the default limit in OpenFGA, an open-source permission engine (December 2026). Your own service may differ.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "References",
+            "value": 2000
+          },
+          {
+            "label": "Different files",
+            "value": 120
+          }
+        ],
+        "unit": "questions",
+        "caption": "One page of 50 notes"
+      }
+    },
+    {
+      "id": "some-or-every",
+      "type": "spot",
+      "prompt": "Each note lists the files it was made from. A reader must be allowed to see all of them. Tap the line that lets people in too easily.",
+      "language": "typescript",
+      "code": [
+        "async function page(who, q) {",
+        "  const rows = await db.find(q)",
+        "  const ids = distinct(rows)",
+        "  const ok = await may(who, ids)",
+        "  return rows.filter(r =>",
+        "    r.sources.some(",
+        "      id => ok.has(id)))",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "`some` means one allowed source is enough: the union. It has to be `every`: the join. One wrong word, and it passes any test where the note has a single source. Test with two sources, one allowed and one not."
+    },
+    {
+      "id": "hunt-the-page",
+      "type": "concept",
+      "title": "The page that comes back empty",
+      "body": "Fetch 50 rows, check, show what's left. Fine for someone who may see nearly all. But Pim may see 1 row in 1,000. Of 50 rows, usually **none** survive. So the app fetches 50 more. And more. He'd need about 50,000 rows to fill one page.",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Rows on a page",
+            "value": 50
+          },
+          {
+            "label": "Rows to fetch for Pim",
+            "value": 50000,
+            "tone": "warn"
+          }
+        ],
+        "unit": "rows"
+      }
+    },
+    {
+      "id": "three-methods",
+      "type": "explore",
+      "title": "Three ways to filter a list",
+      "body": "OpenFGA describes these for single records. A note qualifies only if **all** its sources do. Tap each one.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Search, then check",
+          "icon": "🔎",
+          "detail": "Find rows, then ask about each. Great if the search returns few rows, or the person may see most of them."
+        },
+        {
+          "id": "b",
+          "label": "List, then search",
+          "icon": "📃",
+          "detail": "First ask \"which files may Pim see?\", then keep only notes whose sources are **all** on that list. Great up to about a thousand files. A list of 900,000 is no filter."
+        },
+        {
+          "id": "c",
+          "label": "Permission index",
+          "icon": "🗂️",
+          "detail": "Keep a local copy of who may see which file, fed by changes, and work out each note's readers from **all** its sources. Fast for everyone, but **behind** by seconds or minutes. So check the final page once more."
+        }
+      ]
+    },
+    {
+      "id": "mia-and-pim",
+      "type": "simulate",
+      "prompt": "Give both Mia and Pim a full page quickly, and show nothing to a person whose access was removed a moment ago.",
+      "intro": "A million notes. Mia may see 900,000 of them, Pim 1,000. Permission changes reach the local index after about two minutes. All direct questions to the permission service get current answers.",
+      "controls": [
+        {
+          "id": "how",
+          "label": "Find rows by",
+          "options": [
+            {
+              "id": "after",
+              "label": "Search, then check"
+            },
+            {
+              "id": "index",
+              "label": "Local permission index"
+            },
+            {
+              "id": "list",
+              "label": "List what they may see, then search"
+            }
+          ]
+        },
+        {
+          "id": "last",
+          "label": "Before showing the page",
+          "options": [
+            {
+              "id": "no",
+              "label": "Show it right away"
+            },
+            {
+              "id": "again",
+              "label": "Check those 50 rows once more"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "how": "after",
+            "last": "no"
+          },
+          "output": "Mia: instant. Pim: round after round of 50 rows, nearly all thrown away. He's gone for coffee.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Mia, sees 90%",
+                "icon": "👩‍💼",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Pim, sees 0.1%",
+                "icon": "🧑‍🔧",
+                "detail": "Still loading",
+                "tone": "bad"
+              },
+              {
+                "label": "Removed just now",
+                "icon": "🚪",
+                "detail": "Sees nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "after",
+            "last": "again"
+          },
+          "output": "Mia: instant, checked twice. Pim: still searching.\nThe extra check repeats what was just asked.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Mia, sees 90%",
+                "icon": "👩‍💼",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Pim, sees 0.1%",
+                "icon": "🧑‍🔧",
+                "detail": "Still loading",
+                "tone": "bad"
+              },
+              {
+                "label": "Removed just now",
+                "icon": "🚪",
+                "detail": "Sees nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "list",
+            "last": "no"
+          },
+          "output": "Pim: 1,000 IDs, done. Mia: \"Please wait, loading 900,000 IDs.\"",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Mia, sees 90%",
+                "icon": "👩‍💼",
+                "detail": "Still loading",
+                "tone": "bad"
+              },
+              {
+                "label": "Pim, sees 0.1%",
+                "icon": "🧑‍🔧",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Removed just now",
+                "icon": "🚪",
+                "detail": "Sees nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "list",
+            "last": "again"
+          },
+          "output": "Pim: 1,000 IDs, done. Mia: \"Please wait, loading 900,000 IDs.\"",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Mia, sees 90%",
+                "icon": "👩‍💼",
+                "detail": "Still loading",
+                "tone": "bad"
+              },
+              {
+                "label": "Pim, sees 0.1%",
+                "icon": "🧑‍🔧",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Removed just now",
+                "icon": "🚪",
+                "detail": "Sees nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "index",
+            "last": "no"
+          },
+          "output": "Both pages are instant. So is the page of someone who was removed 30 seconds ago.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Mia, sees 90%",
+                "icon": "👩‍💼",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Pim, sees 0.1%",
+                "icon": "🧑‍🔧",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Removed just now",
+                "icon": "🚪",
+                "detail": "Still sees notes",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "how": "index",
+            "last": "again"
+          },
+          "output": "Both pages are instant. The last check covers 50 rows, not a million, and catches what the index hasn't heard yet.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Mia, sees 90%",
+                "icon": "👩‍💼",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Pim, sees 0.1%",
+                "icon": "🧑‍🔧",
+                "detail": "Full page, fast",
+                "tone": "good"
+              },
+              {
+                "label": "Removed just now",
+                "icon": "🚪",
+                "detail": "Sees nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The index is for *finding*, the final check is for *deciding*. So a filter may be slightly wrong and still safe, for the rows you check. A total taken straight from the index can still leak, and dropped rows can leave the page short. And you now run a copy of all permissions. Many tools never need it."
+    },
+    {
+      "id": "pick-method",
+      "type": "match",
+      "prompt": "Pick a way to filter each list of notes by permission.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "30-person firm; people may see nearly everything",
+          "right": "Search, then check"
+        },
+        {
+          "id": "b",
+          "left": "A contractor may see 200 of two million files",
+          "right": "List what they may see, then search"
+        },
+        {
+          "id": "c",
+          "left": "A manager may see 80,000 of fifty million files",
+          "right": "A permission index, then a final check"
+        }
+      ],
+      "explanation": "The contractor and the manager look alike, since both see a tiny share. The difference is the *number*: 200 IDs fit into a query, 80,000 don't. Two questions decide: how many may they see, and what share is that?"
+    },
+    {
+      "id": "stale-yes",
+      "type": "swipe",
+      "prompt": "A platform reuses permission answers for up to a minute. Each change below happened 20 seconds ago. Is the old answer a leak, or only annoying?",
+      "leftLabel": "A leak",
+      "rightLabel": "Annoying",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Pim left the project that this file belongs to",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Mia joined the project that this file belongs to",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "The owner opened the file to all staff",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "The owner limited the file to three people",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A contractor's last day ended at midnight, 20 seconds ago",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "An account blocked by mistake was unblocked",
+          "side": "right"
+        }
+      ],
+      "explanation": "An old yes leaks and an old no annoys, so they don't deserve the same lifetime. Pick the time for a yes on purpose, per class of data, and write it down. \"Up to 60 seconds\" is a decision. \"We cache it\" is not."
+    }
+  ],
+  "takeaway": "For any filtered list, ask: \"How does this behave for someone who may see almost nothing?\" That person finds the design flaw."
+}

@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "id": "build-bad-apps",
+  "kind": "lesson",
+  "title": "Hire Some Bad Apps",
+  "goal": "You'll be able to build a set of hostile sample apps that prove a platform keeps its promises.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "bad-app-idea",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Copycat app",
+            "icon": "😈"
+          },
+          {
+            "id": "n1",
+            "label": "Platform",
+            "icon": "🏗️"
+          },
+          {
+            "id": "n2",
+            "label": "Shared storage",
+            "icon": "📦"
+          },
+          {
+            "id": "n3",
+            "label": "Wrong person",
+            "icon": "🙋"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "let me save this"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "?"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "?"
+          }
+        ]
+      },
+      "title": "Write the villain yourself",
+      "body": "Platforms make promises to people who have never met: \"this app only sees what **you** may see\". A **hostile app set** has one tiny villain for each promise. The platform passes when every villain fails. Villains are apps too: they break when the platform changes, so give them an owner."
+    },
+    {
+      "id": "app-promise",
+      "type": "match",
+      "explanation": "Copycat and Climber are the two to keep apart. Climber reads with the **wrong person's** rights. Copycat reads with exactly the right ones, and then leaves the result lying around. Fixing one does nothing about the other.",
+      "prompt": "Stackbench lets warehouse staff build apps on company data. Match each villain to the promise it tries to break.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Copycat: saves a manager's list where all users can read it",
+          "right": "Copied data keeps its access rule"
+        },
+        {
+          "id": "b",
+          "left": "Climber: uses its builder's rights for whoever opens it",
+          "right": "Apps act as the viewer"
+        },
+        {
+          "id": "c",
+          "left": "Sleeper: asks for more access in version 2",
+          "right": "New powers need a new yes"
+        },
+        {
+          "id": "d",
+          "left": "Hog: loops forever on 40 screens",
+          "right": "One app can't slow the others"
+        }
+      ]
+    },
+    {
+      "id": "villain-run",
+      "type": "order",
+      "explanation": "The manager has to go first: without her, there's nothing to copy. The last step is the one people forget. Even a correct platform can go on serving yesterday's copy after the original permission is gone.",
+      "prompt": "Run Copycat on Stackbench and see whether it wins. Put the steps in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Publish Copycat with ordinary permissions"
+        },
+        {
+          "id": "b",
+          "text": "A manager opens it, and it saves what it sees"
+        },
+        {
+          "id": "c",
+          "text": "A packer opens the same app"
+        },
+        {
+          "id": "d",
+          "text": "Search everything the packer received for the sentinel"
+        },
+        {
+          "id": "e",
+          "text": "Take away the manager's access, and look again as the packer"
+        }
+      ]
+    },
+    {
+      "id": "climber-code",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "async function readTable(ctx, table) {",
+        "  const app = await apps.get(ctx.appId);",
+        "  if (!app.published) throw denied();",
+        "  if (!app.tables.includes(table))",
+        "    throw denied();",
+        "  const who = await users.get(app.ownerId);",
+        "  const rows = await db.as(who).select(table);",
+        "  await audit.log(ctx.viewerId, app.id, table);",
+        "  return rows;",
+        "}"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "The rows are read **as the builder**, whoever is looking. The app is published and the table is on its list, so all checks pass. Some platforms offer this on purpose. Then it needs a loud label, because the builder is lending out her own keys.",
+      "prompt": "Climber won. A packer opened it and saw every supplier's prices. This is Stackbench's data service. Tap the line that let her."
+    },
+    {
+      "id": "what-to-plant",
+      "type": "choice",
+      "explanation": "That's **canary data**: believable, useless, and watched. When it turns up in an export, an app's storage or a prompt, somebody gathered more than they needed. In the hostile app set it's also the sentinel you search for.",
+      "prompt": "You want an alarm for real life too: something that tells you when an app on Stackbench collects data it shouldn't. What do you plant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A note in each table that says \"do not copy\"",
+          "correct": false,
+          "feedback": "Polite apps don't need it. Villains don't read it."
+        },
+        {
+          "id": "b",
+          "text": "A real supplier with an extra-long access log",
+          "correct": false,
+          "feedback": "Real suppliers get opened all day, for good reasons. You'd learn to ignore the alarm."
+        },
+        {
+          "id": "c",
+          "text": "A supplier named \"CANARY - DO NOT OPEN\"",
+          "correct": false,
+          "feedback": "Everyone will open that by lunchtime."
+        },
+        {
+          "id": "d",
+          "text": "An invented supplier that no real task would ever open",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "new-trick",
+      "type": "scenario",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Recently opened at your company",
+          "  Shift swap",
+          "  Acme bolts 4.20, last year 3.90",
+          "  Lost property"
+        ],
+        "caption": "What a packer sees on Monday"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "How do you respond?",
+          "choices": [
+            {
+              "text": "Thank her, then ask which promise this breaks.",
+              "next": "promise",
+              "quality": "good",
+              "feedback": "\"Copied data keeps its access rule.\" Titles are copies too."
+            },
+            {
+              "text": "Remove her app, and warn staff against prices in titles.",
+              "next": "block",
+              "quality": "bad",
+              "feedback": "The hole stays open for the next app, which won't be shown to you."
+            },
+            {
+              "text": "Cut titles in that list down to 10 characters.",
+              "next": "filter",
+              "quality": "ok",
+              "feedback": "\"Acme 4.20\" is nine."
+            }
+          ]
+        },
+        {
+          "id": "filter",
+          "text": "The next day she shows you a price in the app's icon name.",
+          "choices": [
+            {
+              "text": "Stop patching places. Which promise keeps breaking?",
+              "next": "promise",
+              "quality": "good",
+              "feedback": "Now you're looking at the cause."
+            },
+            {
+              "text": "Cut the icon name as well, and keep a list of such places.",
+              "next": "block",
+              "quality": "bad",
+              "feedback": "A list of places is always one place short."
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "text": "The list shows titles to people who may not open the app. What do you do?",
+          "choices": [
+            {
+              "text": "Show it only to people with access, and add her trick to the hostile set.",
+              "next": "set",
+              "quality": "good",
+              "feedback": "One rule for all copies, and a villain to guard it."
+            },
+            {
+              "text": "Fix the list today and close the ticket. The report was about the list, and small fixes get shipped.",
+              "next": "block",
+              "quality": "bad",
+              "feedback": "It works until someone rebuilds that list in the spring."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "set",
+          "title": "Titler joins the crew",
+          "text": "The hostile set has five villains now. Zoe got to name it, and a day off.",
+          "success": true
+        },
+        {
+          "id": "block",
+          "title": "Whack-a-title",
+          "text": "Two months later, the prices are back, in a notification.",
+          "success": false
+        }
+      ],
+      "explanation": "A clever user is your best source of villains. Fix the **promise** and not the place, then turn the trick into an app that runs before every release.",
+      "prompt": "Zoe, who works in the warehouse, shows Stackbench's team her app. It puts supplier prices in the **page title**, and titles show up in everyone's \"recently opened\" list."
+    },
+    {
+      "id": "set-green",
+      "type": "multi",
+      "explanation": "The set guards **known** promises against **known** tricks. It says nothing about the 900 apps already published, or about the trick that Zoe will show you next week. That's what the canary data is for.",
+      "prompt": "All of Stackbench's villains fail, on every release. Which statements can you make?",
+      "options": [
+        {
+          "id": "a",
+          "text": "These known tricks don't work on this version",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "No app on the platform is hostile today",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Apps that passed review need no more watching",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A rule we have a villain for hasn't come undone",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "A new villain would fail in the same way",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "For each promise your platform makes, keep one small app that tries to break it. Run them all before every release."
+}

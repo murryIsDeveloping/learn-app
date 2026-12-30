@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "id": "bench-boss",
+  "kind": "boss",
+  "title": "Boss: The Curator of False Alarms",
+  "goal": "You'll be able to choose a tool, judge its findings and name the test that should replace it.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "first-tool",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Public calendar: a single-page app",
+          "Hirers log in: quotes, contracts, PDFs",
+          "Stewards log in: rotas for their hall",
+          "Seating plans: CSV upload by hirers",
+          "Payments: provider's hosted page",
+          "Hosting: one managed platform"
+        ],
+        "caption": "Orchestrion, the brief"
+      },
+      "explanation": "This app is mostly \"who may see which contract?\". Two hirers and a replaying proxy test that directly, and the traffic doubles as your map for everything else.",
+      "prompt": "Orchestrion rents out concert halls. It's new to you, and staging is yours to test for two days. Which first hour teaches you most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scan the ports of the managed platform it runs on",
+          "correct": false,
+          "feedback": "The platform's ports belong to the provider, and so does the permission."
+        },
+        {
+          "id": "b",
+          "text": "Point sqlmap at the calendar's date filter",
+          "correct": false,
+          "feedback": "One input out of dozens, before you know what the app does."
+        },
+        {
+          "id": "c",
+          "text": "Browse as two hirers through a replaying proxy",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Guess 9,000 page names on the public calendar",
+          "correct": false,
+          "feedback": "A single-page app names its own routes in its JavaScript. Read that first."
+        }
+      ]
+    },
+    {
+      "id": "worth-an-hour",
+      "type": "multi",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "replay as hirer B"
+          },
+          {
+            "kind": "output",
+            "text": "/contracts/310.pdf  200  same as A"
+          },
+          {
+            "kind": "output",
+            "text": "/calendar           200  same as A"
+          },
+          {
+            "kind": "output",
+            "text": "/quotes/77          200  \"no access\""
+          },
+          {
+            "kind": "input",
+            "text": "ffuf -ac"
+          },
+          {
+            "kind": "output",
+            "text": "export/rota.csv  [Status: 200, Size: 88120]"
+          },
+          {
+            "kind": "output",
+            "text": "admin            [Status: 403, Size: 12]"
+          },
+          {
+            "kind": "input",
+            "text": "gitleaks git ."
+          },
+          {
+            "kind": "output",
+            "text": "stripe-access-token  9f1e  2 years old"
+          }
+        ]
+      },
+      "explanation": "The calendar is public, and the quote page refuses politely inside a 200. A 403 is a closed door. That leaves a contract, a staff rota and a key whose **age** proves nothing: old keys work until someone cancels them.",
+      "prompt": "Three tools ran on Orchestrion's staging site. Which results deserve an hour of your time? (Output shortened.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The shared calendar",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "The quote page",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "The payment key",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The admin page",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The contract PDF",
+          "correct": true
+        },
+        {
+          "id": "f",
+          "text": "The rota export",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "replay-log",
+      "type": "spot",
+      "language": "text",
+      "code": [
+        "request          A         B         nobody",
+        "/halls/3         200 5.1K  200 5.1K  200 5.1K",
+        "/me              200 310   200 298   401",
+        "/quotes/77       200 2.0K  200 31    401",
+        "/contracts/9/log 200 4.4K  200 4.1K  401",
+        "/contracts/9     200 9.0K  404       401",
+        "/seating/form    200 700   200 700   200 700"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "B is refused the contract, but gets a slightly **smaller** version of its log. A tool that looks for identical sizes would pass over it. `/me` differs too, but there each hirer gets their own page. For `/quotes/77`, 31 bytes is a refusal.",
+      "prompt": "Hirer A's requests to Orchestrion, resent as hirer B and as nobody. Tap the line that needs a bug report."
+    },
+    {
+      "id": "explains",
+      "type": "swipe",
+      "leftLabel": "Evidence",
+      "rightLabel": "Not yet",
+      "explanation": "Evidence is **repeatable** and **specific**. The version number is the tempting one: many systems get fixes without changing the version they show, so it's a lead to check, not a finding.",
+      "prompt": "Orchestrion's tools report these. Is it evidence of a flaw yet?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A template reports `/config.json`, because the answer was 200",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "The scan got slower after the 400th request",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A version number in a header matches one with a known flaw",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Hirer B's reply contains a sentence only hirer A typed",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "A key from the history still logs in to a test account",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "The same crafted CSV gives a database error five times out of five",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "scan-went-wrong",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "What do you do first?",
+          "choices": [
+            {
+              "text": "Stop the scan and tell him the time window it ran in.",
+              "next": "stopped",
+              "quality": "good",
+              "feedback": "Now it isn't getting worse, and he knows which emails to look at."
+            },
+            {
+              "text": "Let it finish in four minutes, so the results are complete.",
+              "next": "finish",
+              "quality": "bad",
+              "feedback": "Complete results, and a few hundred more emails."
+            },
+            {
+              "text": "Exclude the quote form and leave the rest running.",
+              "next": "filter",
+              "quality": "ok",
+              "feedback": "You're guessing at the cause while it's still sending."
+            }
+          ]
+        },
+        {
+          "id": "filter",
+          "text": "Ten more emails go out. The contact form sends too.",
+          "choices": [
+            {
+              "text": "Stop everything, then look at which forms were hit.",
+              "next": "stopped",
+              "quality": "good",
+              "feedback": "Late, but right."
+            },
+            {
+              "text": "Exclude that form as well, and keep going.",
+              "next": "finish",
+              "quality": "bad",
+              "feedback": "Whack-a-mole, with customers as the moles."
+            }
+          ]
+        },
+        {
+          "id": "stopped",
+          "text": "It's quiet now. Dele asks how staging could reach real people.",
+          "choices": [
+            {
+              "text": "It holds a copy of live addresses. Let's use invented ones and a fake mailbox.",
+              "next": "fix",
+              "quality": "good",
+              "feedback": "That's the cause. The scan was only the thing that found it."
+            },
+            {
+              "text": "No more scans on staging until we've agreed a process for who may run them, and when.",
+              "next": "blame",
+              "quality": "bad",
+              "feedback": "Then the next developer who tests the quote form will email them instead."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "fix",
+          "title": "Fake people, real tests",
+          "text": "Staging gets invented hirers and a mailbox that goes nowhere. Next week the scan runs at noon.",
+          "success": true
+        },
+        {
+          "id": "finish",
+          "title": "Four more minutes",
+          "text": "600 emails, and an apology that takes longer than the scan.",
+          "success": false
+        },
+        {
+          "id": "blame",
+          "title": "Quiet, for now",
+          "text": "No scans, no findings, and staging can still email everyone.",
+          "success": false
+        }
+      ],
+      "explanation": "Stop, tell people when it ran, then look for the cause. An active scanner presses every button. The real flaw is a test system wired to real people.",
+      "prompt": "Your scan of Orchestrion's staging site is running. Dele from bookings appears at your desk: \"Two hundred hirers just got a quote by email. From staging.\""
+    },
+    {
+      "id": "first-sight",
+      "type": "match",
+      "explanation": "The proxy only replays addresses that A visited, so it never meets the unlinked export. And one more flaw was on none of these lists, because no tool knew the story behind it.",
+      "prompt": "Orchestrion had one flaw of each kind. Match it to the tool that would show it to you first.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Hirer B can read A's contract log",
+          "right": "A replaying proxy"
+        },
+        {
+          "id": "b",
+          "left": "A rota export that nothing links to",
+          "right": "Path discovery"
+        },
+        {
+          "id": "c",
+          "left": "A payment key deleted two years ago",
+          "right": "A scan of the Git history"
+        },
+        {
+          "id": "d",
+          "left": "A PDF library with a published flaw",
+          "right": "A dependency scan"
+        }
+      ]
+    },
+    {
+      "id": "cancelled-hirer",
+      "type": "choice",
+      "explanation": "Tools compare what they're shown: two users, one moment. \"Used to be allowed\" needs a story: in, cancelled, in again. No scanner knows that the middle step happened, so this one is yours to write.",
+      "prompt": "No tool found this one: a hirer who cancelled in March still opens his contracts, in a browser tab he never closed. Which test would have caught it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replay an active hirer's requests as a second hirer",
+          "correct": false,
+          "feedback": "Both have a contract with you. The point is somebody who **used** to."
+        },
+        {
+          "id": "b",
+          "text": "Cancel an account, then try to log in with it",
+          "correct": false,
+          "feedback": "That's refused, correctly. He never logged in again. He never logged out."
+        },
+        {
+          "id": "c",
+          "text": "Log in, cancel the account, then use the same session",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Check that `isActive()` says no after cancelling",
+          "correct": false,
+          "feedback": "It does say no. The open session never asks it."
+        }
+      ]
+    },
+    {
+      "id": "explain-clean",
+      "type": "choice",
+      "explanation": "Overclaiming is one mistake. Hiding behind \"nothing is ever certain\" is the other. Say what was tried, how it went and when. A precise sentence can be true **and** reassuring.",
+      "prompt": "After the fixes, a hirer asks Orchestrion: \"Can other hirers read my contract?\" Your evidence from 4 May: every known contract route, tried with another hirer's login, all refused. What can the owner say?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No test can ever prove that, so we'd rather not promise anything",
+          "correct": false,
+          "feedback": "True and useless. You have a real result, and he asked a fair question."
+        },
+        {
+          "id": "b",
+          "text": "No other hirer can read your contract, and we've proved it",
+          "correct": false,
+          "feedback": "Close, and a bit too big. You tried the routes you know, on one day."
+        },
+        {
+          "id": "c",
+          "text": "On 4 May, every contract route we know refused a stranger",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Our scanners are green, so your contract is in safe hands",
+          "correct": false,
+          "feedback": "The scanners don't know whose contract is whose. The replay is your evidence, and it's better."
+        }
+      ]
+    }
+  ],
+  "takeaway": "A tool gives you a lead. Repeat it by hand, name the rule it broke, and leave a test behind.",
+  "mission": {
+    "title": "A scan with nothing to lose",
+    "brief": "Run a baseline scan against a shop that was built to be broken, and practise reading the report from the bottom up. The scan traffic stays on your machine.",
+    "minutes": 30,
+    "steps": [
+      "With Docker running: `docker network create lab`",
+      "Start OWASP Juice Shop inside that network: `docker run -d --rm --network lab --name juice bkimminich/juice-shop`",
+      "Wait a minute, then scan it: `docker run --rm --network lab -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://juice:3000`",
+      "Find the number of URLs first. Then pick one warning and write what an attacker would gain from it, or \"nothing I can see\".",
+      "Clean up: `docker stop juice` and `docker network rm lab`"
+    ],
+    "done": "You can say how many URLs it reached, and one kind of flaw the report doesn't cover, such as opening another customer's basket.",
+    "caution": "No ports are opened, so the shop is only reachable inside the lab network. Keep it that way, and never change the target to a real site."
+  }
+}

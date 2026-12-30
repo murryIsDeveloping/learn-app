@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "id": "whose-label-wins",
+  "kind": "lesson",
+  "title": "Who locked my report?",
+  "goal": "You'll be able to predict whose label wins when people edit together, and avoid locking out the author.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "locked-out",
+      "type": "choice",
+      "prompt": "**Trowel** lets archaeologists build apps. Tom writes a dig report. Vera adds one line with the exact location, which is secret because of looters. Next morning Tom can't open his own report, but Vera's team can. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A record takes the strictest label of its parts",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A report moves to the team of its last editor",
+          "correct": false,
+          "feedback": "It looks that way from outside. But nobody took Tom off the report."
+        },
+        {
+          "id": "c",
+          "text": "Tom's rights were checked against an old copy",
+          "correct": false,
+          "feedback": "He had access yesterday. An old answer would let him in."
+        },
+        {
+          "id": "d",
+          "text": "A report with a secret closes until it is reviewed",
+          "correct": false,
+          "feedback": "Then it would be closed for Vera's team as well."
+        }
+      ],
+      "explanation": "The join, doing its job. The rule is right about the *line* and rude about the other 40. Expect this ticket in week one: \"I wrote it. I can't open it.\""
+    },
+    {
+      "id": "label-size",
+      "type": "explore",
+      "title": "How big is one label?",
+      "body": "The finer the label, the less gets locked, and the more you must keep apart. Tap each size.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Whole record",
+          "icon": "📄",
+          "detail": "Easy to build, easy to explain. One red word locks all of it."
+        },
+        {
+          "id": "b",
+          "label": "Section or field",
+          "icon": "🧩",
+          "detail": "Tom keeps his sections. But the platform must know who wrote *which* section, and layouts show gaps."
+        },
+        {
+          "id": "c",
+          "label": "Linked note",
+          "icon": "📎",
+          "detail": "The secret lives in its own record. The report only says \"location: see note\". Coarse labels are enough again."
+        },
+        {
+          "id": "d",
+          "label": "Every version",
+          "icon": "🕰️",
+          "detail": "Each saved version keeps its own label. Old green versions stay green, which will save you in a minute."
+        }
+      ]
+    },
+    {
+      "id": "vera-saves",
+      "type": "simulate",
+      "prompt": "Let Tom keep working on his report, and let Vera's team store the location where Tom can't read it.",
+      "intro": "Tom may not see the location. Vera reads it from the site register, then adds it to Tom's report. What does the platform do when she saves? If it offers something sensible, she takes it.",
+      "controls": [
+        {
+          "id": "size",
+          "label": "A label covers",
+          "options": [
+            {
+              "id": "whole",
+              "label": "The whole report"
+            },
+            {
+              "id": "part",
+              "label": "Each section"
+            }
+          ]
+        },
+        {
+          "id": "save",
+          "label": "On Vera's save",
+          "options": [
+            {
+              "id": "ok",
+              "label": "Save and say nothing"
+            },
+            {
+              "id": "ask",
+              "label": "Warn, and offer a linked note"
+            },
+            {
+              "id": "no",
+              "label": "Refuse to mix"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "size": "whole",
+            "save": "ok"
+          },
+          "output": "Saved. The report is red now, all of it.\nTom: \"Did someone fire me?\"",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom's own sections",
+                "icon": "📝",
+                "detail": "Locked",
+                "tone": "bad"
+              },
+              {
+                "label": "The location",
+                "icon": "📍",
+                "detail": "Hidden from Tom",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "size": "whole",
+            "save": "ask"
+          },
+          "output": "\"This will lock out Tom and 11 others. Put it in a linked note?\" Vera clicks yes.\nThe platform stores a red note and adds a fixed link. The report stays at its green version.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom's own sections",
+                "icon": "📝",
+                "detail": "Open to Tom",
+                "tone": "good"
+              },
+              {
+                "label": "The location",
+                "icon": "📍",
+                "detail": "In a red note",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "size": "whole",
+            "save": "no"
+          },
+          "output": "Refused, with no way forward. Vera sends the location by chat.\nThe safest store in the building was not used.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom's own sections",
+                "icon": "📝",
+                "detail": "Open to Tom",
+                "tone": "good"
+              },
+              {
+                "label": "The location",
+                "icon": "📍",
+                "detail": "In a chat group",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "size": "part",
+            "save": "ok"
+          },
+          "output": "The platform lets her session write to her own section only. That one turns red, the others are untouched. Tom sees his text and a grey box.\n(The grey box says something too. More on that later.)",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom's own sections",
+                "icon": "📝",
+                "detail": "Open to Tom",
+                "tone": "good"
+              },
+              {
+                "label": "The location",
+                "icon": "📍",
+                "detail": "In a red section",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "size": "part",
+            "save": "ask"
+          },
+          "output": "She is warned and picks the linked note. The platform adds only a fixed link, so all sections stay green.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom's own sections",
+                "icon": "📝",
+                "detail": "Open to Tom",
+                "tone": "good"
+              },
+              {
+                "label": "The location",
+                "icon": "📍",
+                "detail": "In a red note",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "size": "part",
+            "save": "no"
+          },
+          "output": "Refused, with no way forward. Vera sends the location by chat.\nThe safest store in the building was not used.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom's own sections",
+                "icon": "📝",
+                "detail": "Open to Tom",
+                "tone": "good"
+              },
+              {
+                "label": "The location",
+                "icon": "📍",
+                "detail": "In a chat group",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Fine labels or a good question at the right moment: either works. One condition for the link: the platform adds it, in fixed words, because Vera's own session has seen the secret. Refusing looks strict and moves the secret to a chat app."
+    },
+    {
+      "id": "delete-the-line",
+      "type": "choice",
+      "prompt": "Vera deletes the secret location from a dig report and saves the report. The only secret line is gone. Should the platform turn the report green by itself?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, since the label follows what the text contains now",
+          "correct": false,
+          "feedback": "The platform can't read meaning. \"Near the old mill\" may still be in there."
+        },
+        {
+          "id": "b",
+          "text": "No, since her session had the secret when it wrote this version",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Yes, but only after some days without a red edit",
+          "correct": false,
+          "feedback": "Waiting doesn't remove a hint."
+        },
+        {
+          "id": "d",
+          "text": "No, since a report that was once red can never change",
+          "correct": false,
+          "feedback": "It can. It takes a clean restart or a signature."
+        }
+      ],
+      "explanation": "The new version was written by a session that had opened the red one. The location may survive in other words, on purpose or not. Cleaning up isn't the platform's call. There are two honest ways back: someone who hasn't seen the secret carries on from a version that was never red, or its owner signs."
+    },
+    {
+      "id": "washed-green",
+      "type": "spot",
+      "prompt": "A new version should get the strictest label of what it was made from. The site register is secret, the photos are not. Each line shows a version, its author, what it was made from and its label. Tap the wrong label.",
+      "language": "log",
+      "code": [
+        "v1 Tom   new            green",
+        "v2 Vera  v1 + register  red",
+        "v3 Ana   v1 + photos    green",
+        "v4 Vera  v2             green",
+        "v5 Tom   v3             green",
+        "v6 Vera  v3 + register  red"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Vera's fourth version was made from the red second one, so it must be red too, even if she read nothing new. Versions made from v1 and v3 have a clean family tree. The photos are open to all, so v3 is fine. Follow the parents, not only the new sources.",
+      "hint": "Trace each version back to its parents."
+    },
+    {
+      "id": "ceiling",
+      "type": "concept",
+      "title": "Set a ceiling before you start",
+      "body": "There's a way to avoid the accident: give the session a **clearance**, a limit on what it may read. In a \"green\" session, opening the location *fails* instead of turning everything red. The Hails research system did this per request, using the rights of the person at the browser.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "No ceiling",
+          "tone": "info",
+          "lines": [
+            "Read red: works",
+            "Session turns red",
+            "Next save locks people out"
+          ]
+        },
+        "right": {
+          "title": "Green ceiling",
+          "tone": "info",
+          "lines": [
+            "Read red: refused",
+            "Session stays green",
+            "To see it, start a red session"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ways-back",
+      "type": "multi",
+      "prompt": "A dig report has turned red because of one line. Which of these are honest ways back to a green report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Have Tom carry on from the last version that was never red",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Get the register's owner to sign off a cleaned version",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Copy the text into a new, empty report",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Retype the harmless parts by hand while reading the red report",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "Have Tom write it again from his own field notes, without the red report",
+          "correct": true
+        }
+      ],
+      "explanation": "Copying is a read followed by a write, so the new report starts red. Retyping from the red one is the same, done by hand where no platform can see it. Either the secret was never in the room, or somebody with authority says it isn't in the text."
+    }
+  ],
+  "takeaway": "Before an app mixes a secret into shared work, have it say who will lose access, and offer a separate place."
+}

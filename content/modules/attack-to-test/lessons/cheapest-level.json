@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "id": "cheapest-level",
+  "kind": "lesson",
+  "title": "The Cheapest Test That Catches It",
+  "goal": "You'll be able to pick the lowest test level that would really catch a given flaw.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "levels",
+      "type": "concept",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "End-to-end",
+            "icon": "🌐",
+            "detail": "a real browser and its rules. Seconds each"
+          },
+          {
+            "label": "Integration",
+            "icon": "🔌",
+            "detail": "routes, middleware, real database. Tens of ms"
+          },
+          {
+            "label": "Unit",
+            "icon": "🧩",
+            "detail": "one function, one decision. About a ms"
+          }
+        ]
+      },
+      "title": "Tests live on floors too",
+      "body": "A **unit test** checks one decision in milliseconds. An **integration test** adds the wiring: routes, middleware, a real database. An **end-to-end test** adds a real browser. Higher floors see more, but they are slower and break more often."
+    },
+    {
+      "id": "tramshed",
+      "type": "simulate",
+      "intro": "Choose the test's level and who tries the import.",
+      "controls": [
+        {
+          "id": "level",
+          "label": "Test",
+          "options": [
+            {
+              "id": "unit",
+              "label": "Unit: canEditRota()"
+            },
+            {
+              "id": "route",
+              "label": "Integration: POST the CSV"
+            },
+            {
+              "id": "page",
+              "label": "Browser: the edit page"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "Acting as",
+          "options": [
+            {
+              "id": "own",
+              "label": "The depot's own lead"
+            },
+            {
+              "id": "other",
+              "label": "A lead from another depot"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "level": "unit",
+            "who": "own"
+          },
+          "output": "PASS  own lead may edit\nTrue, and no help.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Test",
+                "icon": "🧪"
+              },
+              {
+                "id": "n1",
+                "label": "canEditRota",
+                "icon": "🧩"
+              },
+              {
+                "id": "n2",
+                "label": "CSV import",
+                "icon": "📥"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "checked"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "level": "unit",
+            "who": "other"
+          },
+          "output": "PASS  other lead may not edit\nThe rule says no, correctly. The import never asks it.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Test",
+                "icon": "🧪"
+              },
+              {
+                "id": "n1",
+                "label": "canEditRota",
+                "icon": "🧩"
+              },
+              {
+                "id": "n2",
+                "label": "CSV import",
+                "icon": "📥"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "checked"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "level": "route",
+            "who": "own"
+          },
+          "output": "PASS  own lead can import (204)\nGood to know. It would be green without any check, too.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Test",
+                "icon": "🧪"
+              },
+              {
+                "id": "n1",
+                "label": "CSV import",
+                "icon": "📥"
+              },
+              {
+                "id": "n2",
+                "label": "canEditRota",
+                "icon": "🧩"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "real request"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "level": "route",
+            "who": "other"
+          },
+          "output": "FAIL  other depot's lead can't import\n  expected rota to be unchanged\n  received 14 new shifts\nThere it is. The import never asked the rule.",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Test",
+                "icon": "🧪"
+              },
+              {
+                "id": "n1",
+                "label": "CSV import",
+                "icon": "📥"
+              },
+              {
+                "id": "n2",
+                "label": "Their rota",
+                "icon": "📅"
+              },
+              {
+                "id": "n3",
+                "label": "canEditRota",
+                "icon": "🧩"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "real request"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "14 shifts",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "level": "page",
+            "who": "own"
+          },
+          "output": "PASS  lead can edit in the browser (6.1 s)\nSlow, green, and on the wrong page.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Browser",
+                "icon": "🧪"
+              },
+              {
+                "id": "n1",
+                "label": "Edit page",
+                "icon": "📄"
+              },
+              {
+                "id": "n2",
+                "label": "canEditRota",
+                "icon": "🧩"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "clicks"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "level": "page",
+            "who": "other"
+          },
+          "output": "PASS  edit button is hidden (5.8 s)\nThe edit page does ask the rule. The import isn't on the edit page.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Browser",
+                "icon": "🧪"
+              },
+              {
+                "id": "n1",
+                "label": "Edit page",
+                "icon": "📄"
+              },
+              {
+                "id": "n2",
+                "label": "canEditRota",
+                "icon": "🧩"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "clicks"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "asks"
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "The rule was right and nobody asked it. A unit test can't see a **missing call**. You need a real request to the real route, sent by the person who should be refused.",
+      "prompt": "Tramshed is a tram museum's rota app. `canEditRota()` is **correct**, but the new CSV import never calls it. Find a test that goes red."
+    },
+    {
+      "id": "unit-or-wiring",
+      "type": "swipe",
+      "leftLabel": "A unit test can",
+      "rightLabel": "Needs the wiring",
+      "explanation": "A unit test sees a wrong **decision**. It can't see that nobody asked. Most broken access control is of that second kind, so a wall of green unit tests can sit happily on top of an open door.",
+      "prompt": "Could a unit test catch it, or do you need the real wiring?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "The login check is registered after the export route",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "The role rule treats a suspended lead as active",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The rule is right, but one route never calls it",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "The file name check lets `../` through",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "The discount maths can go below zero",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "The app's database role skips the row policies",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "browser-only",
+      "type": "concept",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "HTTP client sees",
+          "tone": "neutral",
+          "lines": [
+            "status, headers, body",
+            "whether the header is there"
+          ]
+        },
+        "right": {
+          "title": "Browser shows",
+          "tone": "neutral",
+          "lines": [
+            "whether the script ran",
+            "whether the cookie was sent"
+          ]
+        }
+      },
+      "title": "Some rules only exist in a browser",
+      "body": "`SameSite`, CSP and CORS are instructions **to a browser**. A plain HTTP client ignores all three. It will send any cookie you hand it, and it never runs a script. To test what they do, you need a real browser."
+    },
+    {
+      "id": "browser-test",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "test(\"a note can't run\", async ({ page }) => {",
+        "  await saveNote(",
+        "    \"Hi <img src=x onerror='window.hit=1'>\");",
+        "",
+        "  await page.goto(\"/notes/1\");",
+        "  const note = page.locator(\"p\");",
+        "  await expect(note).toContainText(\"Hi\");",
+        "",
+        "  const hit = await page.evaluate(\"window.hit\");",
+        "  expect(hit).toBeUndefined();",
+        "});"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "On an empty page nothing runs, so the last check alone would be happy. Seeing \"Hi\" proves that the note arrived. If the page forgets to escape it, the broken image fires `onerror` and `hit` becomes 1. An HTTP client would only have seen some text.",
+      "prompt": "This **Playwright** test opens a real browser and checks that a note can't run as script. Tap the line that would fail if the page came up **empty**."
+    },
+    {
+      "id": "samesite-client",
+      "type": "choice",
+      "explanation": "The test **assumed** the browser's behaviour and then checked something else. To test `SameSite`, load a page from another site in a real browser, let it post the form, and see what cookie arrives.",
+      "prompt": "A test calls `/transfer` with an HTTP client and **no cookie**, and gets a 401. It is named \"SameSite blocks cross-site posts\". What does it really prove?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The session cookie is sent with `SameSite=Strict`",
+          "correct": false,
+          "feedback": "The test never looked at the cookie's attributes."
+        },
+        {
+          "id": "b",
+          "text": "Another website can't submit a form to `/transfer`",
+          "correct": false,
+          "feedback": "It might. This client simply forgot to bring a cookie."
+        },
+        {
+          "id": "c",
+          "text": "The server turns away requests with no session",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A browser holds the cookie back on cross-site posts",
+          "correct": false,
+          "feedback": "No browser took part, so nobody held anything back."
+        }
+      ]
+    },
+    {
+      "id": "flaw-level",
+      "type": "match",
+      "explanation": "The join is the tricky one. With a mocked database, the mock returns whatever you told it to, filter or no filter. Only a real database can show you another customer's rows.",
+      "prompt": "Match each flaw to the cheapest check that would catch it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A wrong branch in the role rule",
+          "right": "Unit test on the rule"
+        },
+        {
+          "id": "b",
+          "left": "A tenant filter missing from a join",
+          "right": "Integration test, real database"
+        },
+        {
+          "id": "c",
+          "left": "An uploaded note runs as script",
+          "right": "Test in a real browser"
+        },
+        {
+          "id": "d",
+          "left": "The storage bucket is public",
+          "right": "Check on the deployed settings"
+        }
+      ]
+    },
+    {
+      "id": "combos",
+      "type": "choice",
+      "explanation": "Two different flaws, two levels. Wrong **decisions** are cheap to check by the hundred. Missing **calls** need one real request per route. Neither replaces the other.",
+      "prompt": "A hospital rota has 8 roles, 12 actions and 3 employment states: 288 combinations, all decided in one function. It is called from 40 routes. What's the best split?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All 288 on the function, then one refused request per route",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "One refused request per route, since the function is shared",
+          "correct": false,
+          "feedback": "That checks the wiring, but leaves about 250 of the 288 decisions untested."
+        },
+        {
+          "id": "c",
+          "text": "All 288 on every route, since that is where attacks arrive",
+          "correct": false,
+          "feedback": "11,520 requests to learn that one function gives the same answer 40 times."
+        },
+        {
+          "id": "d",
+          "text": "All 288 on the function, as it makes every decision",
+          "correct": false,
+          "feedback": "And the route that forgets to call it stays green forever."
+        }
+      ]
+    }
+  ],
+  "takeaway": "For your next security test, ask: which is the lowest level that can see this flaw? Test there."
+}

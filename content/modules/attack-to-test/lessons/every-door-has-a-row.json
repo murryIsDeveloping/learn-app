@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "every-door-has-a-row",
+  "kind": "lesson",
+  "title": "Every Door Has a Row",
+  "goal": "You'll be able to build an access test that fails when someone adds a route and forgets it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "new-route",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "vitest run access"
+          },
+          {
+            "kind": "error",
+            "text": "FAIL  every route has a row"
+          },
+          {
+            "kind": "error",
+            "text": "expected [ 'DELETE /dives/:id', …(2) ]"
+          },
+          {
+            "kind": "error",
+            "text": "  to deeply equal [ …, …(3) ]"
+          },
+          {
+            "kind": "output",
+            "text": "- Expected"
+          },
+          {
+            "kind": "output",
+            "text": "+ Received"
+          },
+          {
+            "kind": "output",
+            "text": "-   \"GET /dives/export\","
+          }
+        ]
+      },
+      "explanation": "The failure is a question: \"who is this for?\" It arrives while Kim still remembers. Without it, the same question arrives in a year, from a stranger with a CSV file.",
+      "prompt": "Blue Locker is a dive club's app. Kim adds a route and the access test fails, though nothing is broken yet. (\"Expected\" is the app's own list of routes.) What's the right next move?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decide who may export, and add a row for it",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Leave exports out, since they only read data",
+          "correct": false,
+          "feedback": "Exports read **all** of it, in one file. Few routes deserve a row more."
+        },
+        {
+          "id": "c",
+          "text": "Give the row the same access as `GET /dives`",
+          "correct": false,
+          "feedback": "Perhaps. But that list shows a diver's own dives, and the export has everyone's. Decide it, don't copy it."
+        },
+        {
+          "id": "d",
+          "text": "Ask the server what each role gets, and record that",
+          "correct": false,
+          "feedback": "That writes today's behaviour down as correct, bugs included."
+        }
+      ]
+    },
+    {
+      "id": "matrix-as-data",
+      "type": "concept",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "const live = app.routes",
+          "  .filter(r => r.method !== \"ALL\")",
+          "  .map(r => `${r.method} ${r.path}`);",
+          "",
+          "expect(Object.keys(MATRIX).sort())",
+          "  .toEqual([...new Set(live)].sort());"
+        ],
+        "caption": "Hono. The filter drops middleware, and `app.all()` routes too: list those by hand"
+      },
+      "title": "Let the app list its own doors",
+      "body": "Most frameworks can print their routes. Compare that list with your table of who may do what. A route without a row fails the build. Then one short test walks through the table as each person. The price: someone keeps that table up to date."
+    },
+    {
+      "id": "not-200",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "test.each(ROWS)(\"%s %s %s\", async (...row) => {",
+        "  const [who, method, path, ok] = row;",
+        "  const res = await as(who)",
+        "    .request(path, { method });",
+        "  if (ok) {",
+        "    expect(res.ok).toBe(true);",
+        "  } else {",
+        "    expect(res.status).not.toBe(200);",
+        "  }",
+        "});"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "The delete succeeded with **204 No Content**, which is \"not 200\". A crash with a 500 would pass as well. Say what a refusal looks like: exactly 401, 403 or 404. Then check that the log still exists.",
+      "prompt": "This test walks Blue Locker's whole table. A diver can delete another diver's log, and the test stays green. Tap the line at fault."
+    },
+    {
+      "id": "circular-table",
+      "type": "choice",
+      "explanation": "It checks the wiring and can never disagree with the rule. Someone has to write down what the **club** wants, by hand, without looking at the code. That's the boring part that finds the bugs.",
+      "prompt": "To save typing, Lena fills the \"allowed?\" column by calling the app's own `can(role, action)`. All 200 rows pass. What has she tested?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That each route does whatever `can()` says",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "That each role has the access the club intended",
+          "correct": false,
+          "feedback": "Only if `can()` is right. If it lets divers delete, the table now agrees."
+        },
+        {
+          "id": "c",
+          "text": "Nothing at all, as the two sides are identical",
+          "correct": false,
+          "feedback": "Not quite. A route that forgets to call `can()` would still show up."
+        },
+        {
+          "id": "d",
+          "text": "That `can()` gives the right answer for each role",
+          "correct": false,
+          "feedback": "It's being compared with itself. It wins every time."
+        }
+      ]
+    },
+    {
+      "id": "which-actors",
+      "type": "multi",
+      "explanation": "Roles are one axis. Add **whose** (another club), **still** (removed but logged in) and **state** (suspended). A second admin has the same rights as the first. How a guide logs in doesn't change what he may do.",
+      "prompt": "Blue Locker's table has rows for admin, guide and diver. Which extra people would find bugs that those three can't?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A guide who turned on two-factor login",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A guide who was removed yesterday, still logged in",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A diver from another club",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A second admin of the same club",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A diver whose account is suspended",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "cell-cause",
+      "type": "match",
+      "explanation": "The pattern in the red cells tells you where to look. One row red for a single route means a missing call. One **person** red on every route means the way you work out who they are is wrong.",
+      "prompt": "Four cells in Blue Locker's table are red. Match each one to its most likely cause.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Nobody logged in, one route answers 200",
+          "right": "The route is registered before the login check"
+        },
+        {
+          "id": "b",
+          "left": "A diver deletes, and gets a 204",
+          "right": "That route never checks the role"
+        },
+        {
+          "id": "c",
+          "left": "Another club's diver reads a log",
+          "right": "The query looks up by ID alone"
+        },
+        {
+          "id": "d",
+          "left": "Yesterday's guide still edits",
+          "right": "The role is stored in the session"
+        }
+      ]
+    },
+    {
+      "id": "wrong-row",
+      "type": "blank",
+      "template": "Take the expected answers from {{1}}. Take the list of routes from {{2}}.",
+      "answers": [
+        "the people who own the rules",
+        "the running app"
+      ],
+      "distractors": [
+        "the code of the check",
+        "the app's menu"
+      ],
+      "explanation": "Swap them and it falls apart. If the code supplies the answers, bugs become expected. If people supply the list of routes, they leave out the ones they've forgotten, and those are the ones you want.",
+      "prompt": "Where does the expected answer in an access table come from?",
+      "code": false
+    }
+  ],
+  "takeaway": "An access matrix should fail when a route is missing from it. That one check turns \"please remember\" into \"you can't merge\"."
+}

@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "id": "follow-the-copy",
+  "kind": "lesson",
+  "title": "Follow the Copy",
+  "goal": "You'll be able to test that data doesn't reach the wrong person through a copy.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "some-mornings",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "as recruiter: GET /people/7"
+          },
+          {
+            "kind": "output",
+            "text": "{\"name\":\"Ivo\"}"
+          },
+          {
+            "kind": "input",
+            "text": "as hr:        GET /people/7"
+          },
+          {
+            "kind": "output",
+            "text": "{\"name\":\"Ivo\",\"pay\":91000}"
+          },
+          {
+            "kind": "input",
+            "text": "as recruiter: GET /people/7"
+          },
+          {
+            "kind": "output",
+            "text": "{\"name\":\"Ivo\",\"pay\":91000}"
+          }
+        ]
+      },
+      "explanation": "The check runs when the page is **built**. The cache then hands that page to anyone. A test on a clean cache can't see it: the order \"important person first\" is what breaks it.",
+      "prompt": "Hirewell's recruiters may see candidates. Only HR may see pay. The test says recruiters never get `pay`, and passes. Yet some mornings, they do. What explains both?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HR's version was cached and served to the recruiter",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The recruiter was given HR rights by mistake",
+          "correct": false,
+          "feedback": "That would show on the first request as well."
+        },
+        {
+          "id": "c",
+          "text": "The role check sometimes fails when it's busy",
+          "correct": false,
+          "feedback": "The first and third requests are identical. What changed in between is one visit from HR."
+        },
+        {
+          "id": "d",
+          "text": "HR's login was still active in the recruiter's browser",
+          "correct": false,
+          "feedback": "Then the name of the logged-in user would change too. Here only the data did."
+        }
+      ]
+    },
+    {
+      "id": "sentinel",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Sentinel in pay",
+            "icon": "🔖"
+          },
+          {
+            "id": "n1",
+            "label": "Search index",
+            "icon": "📇"
+          },
+          {
+            "id": "n2",
+            "label": "Digest email",
+            "icon": "📧"
+          },
+          {
+            "id": "n3",
+            "label": "Export",
+            "icon": "📊"
+          },
+          {
+            "id": "n4",
+            "label": "Wrong person looks",
+            "icon": "🕵️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1"
+          },
+          {
+            "from": "n0",
+            "to": "n2"
+          },
+          {
+            "from": "n0",
+            "to": "n3"
+          },
+          {
+            "from": "n1",
+            "to": "n4"
+          },
+          {
+            "from": "n2",
+            "to": "n4"
+          },
+          {
+            "from": "n3",
+            "to": "n4"
+          }
+        ]
+      },
+      "title": "Plant something you can find",
+      "body": "A **sentinel** is a fake value that appears nowhere else, such as `PAY-7731-IVO`. Put it in one protected field. Use the app. Then search everything the wrong person can reach. If it turns up, something made a copy without its rules."
+    },
+    {
+      "id": "sentinel-recipe",
+      "type": "order",
+      "explanation": "The one people skip is the HR search. If HR can't find the sentinel either, the index isn't ready, and the recruiter's clean result means nothing. That's your **positive control**.",
+      "prompt": "Test whether Ivo's pay escapes from Hirewell through any copy. Put the steps in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Save a sentinel in Ivo's pay field"
+        },
+        {
+          "id": "b",
+          "text": "Open and export Ivo's record as HR"
+        },
+        {
+          "id": "c",
+          "text": "Wait until the index and the email job have finished"
+        },
+        {
+          "id": "d",
+          "text": "Check that HR can find the sentinel in search"
+        },
+        {
+          "id": "e",
+          "text": "Look for it everywhere as a recruiter"
+        }
+      ]
+    },
+    {
+      "id": "cold-cache",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "const PAY = \"PAY-7731-IVO\";",
+        "",
+        "test(\"recruiters never see pay\", async () => {",
+        "  await db.setPay(7, PAY);",
+        "  await hr.get(\"/people/7\");",
+        "  await cache.flush();",
+        "  const res = await recruiter.get(\"/people/7\");",
+        "  expect(res.status).toBe(200);",
+        "  expect(res.text).toContain(\"Ivo\");",
+        "  expect(res.text).not.toContain(PAY);",
+        "});"
+      ],
+      "targets": [
+        6
+      ],
+      "explanation": "Someone added the flush because \"tests should start clean\". They should. But here the leftover **is** the bug. Clean up before the test, never in the middle of the story.",
+      "prompt": "This test should catch Hirewell's cache problem. It passes, and the problem is still there. Tap the line that spoils it."
+    },
+    {
+      "id": "where-to-look",
+      "type": "simulate",
+      "intro": "Ivo's pay holds a sentinel. The page and the export ask who you are. The nightly index job reads whole records. Choose what happens first, and where the recruiter looks.",
+      "controls": [
+        {
+          "id": "first",
+          "label": "First",
+          "options": [
+            {
+              "id": "nothing",
+              "label": "Nothing, look at once"
+            },
+            {
+              "id": "jobs",
+              "label": "HR edits Ivo, all jobs finish"
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "label": "Recruiter checks",
+          "options": [
+            {
+              "id": "page",
+              "label": "Ivo's page"
+            },
+            {
+              "id": "search",
+              "label": "Search"
+            },
+            {
+              "id": "csv",
+              "label": "The candidate export"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "first": "nothing",
+            "look": "page"
+          },
+          "output": "No sentinel. The page asks for permission every time.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Pay",
+                "icon": "🔖"
+              },
+              {
+                "id": "n1",
+                "label": "Page",
+                "icon": "📄"
+              },
+              {
+                "id": "n2",
+                "label": "Recruiter",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "checked"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "name only"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "first": "nothing",
+            "look": "search"
+          },
+          "output": "No results. Not for HR either: the index hasn't run yet.\nEmpty, not safe.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Pay",
+                "icon": "🔖"
+              },
+              {
+                "id": "n1",
+                "label": "Index",
+                "icon": "📇"
+              },
+              {
+                "id": "n2",
+                "label": "Recruiter",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "not yet"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "nothing"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "first": "nothing",
+            "look": "csv"
+          },
+          "output": "No sentinel. The export leaves out pay for recruiters.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Pay",
+                "icon": "🔖"
+              },
+              {
+                "id": "n1",
+                "label": "Export",
+                "icon": "📊"
+              },
+              {
+                "id": "n2",
+                "label": "Recruiter",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "checked"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no pay column"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "first": "jobs",
+            "look": "page"
+          },
+          "output": "No sentinel. They fixed that cache last week.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Pay",
+                "icon": "🔖"
+              },
+              {
+                "id": "n1",
+                "label": "Page",
+                "icon": "📄"
+              },
+              {
+                "id": "n2",
+                "label": "Recruiter",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "checked"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "name only"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "first": "jobs",
+            "look": "search"
+          },
+          "output": "FAIL  1 result: \"...PAY-7731-IVO...\"\nThe index copied the whole record, and search never asks who you are.",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Pay",
+                "icon": "🔖"
+              },
+              {
+                "id": "n1",
+                "label": "Index",
+                "icon": "📇"
+              },
+              {
+                "id": "n2",
+                "label": "Recruiter",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "whole record",
+                "tone": "bad"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "sentinel",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "first": "jobs",
+            "look": "csv"
+          },
+          "output": "No sentinel. The export leaves out pay for recruiters.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Pay",
+                "icon": "🔖"
+              },
+              {
+                "id": "n1",
+                "label": "Export",
+                "icon": "📊"
+              },
+              {
+                "id": "n2",
+                "label": "Recruiter",
+                "icon": "🙋"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1",
+                "label": "checked"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no pay column"
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "Checked at once, search came back empty for everybody. \"Not copied yet\" looks exactly like \"protected\". Always give the copy time to be made before you go looking for it.",
+      "prompt": "Hirewell keeps copies in three places, and one of them has lost its access rule. Find the test that shows it."
+    },
+    {
+      "id": "built-app-rule",
+      "type": "choice",
+      "explanation": "Data keeps its rules only if someone carries them along. The app read as HR and stored the result where anyone can look. Test it end to end: **HR runs it, the recruiter opens it**, then look for the sentinel.",
+      "prompt": "Hirewell lets staff build small apps on its data. HR runs one that saves \"people to call\" in the app's own table. A recruiter opens the same app. Which rule would you test?",
+      "options": [
+        {
+          "id": "a",
+          "text": "What the recruiter gets isn't more than they could read at the source",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The app's table can only be written by whoever built the app",
+          "correct": false,
+          "feedback": "HR ran it, so HR's data went in. Who may write isn't the issue."
+        },
+        {
+          "id": "c",
+          "text": "The app can only read records that its builder could read",
+          "correct": false,
+          "feedback": "The builder's rights don't decide what this recruiter should see."
+        },
+        {
+          "id": "d",
+          "text": "The app's table is encrypted, and each read of it is logged",
+          "correct": false,
+          "feedback": "Good habits. The recruiter still sees the pay, decrypted and logged."
+        }
+      ]
+    },
+    {
+      "id": "revoke-too",
+      "type": "blank",
+      "template": "After Mia loses access, the sentinel must be gone from {{1}} as well, within a {{2}} you've agreed.",
+      "answers": [
+        "every copy",
+        "time limit"
+      ],
+      "distractors": [
+        "the original record",
+        "user role"
+      ],
+      "explanation": "Checking the original is easy, and it's usually right. Saved exports, indexes and cached pages can go on showing yesterday's access. Decide how long is acceptable, then test exactly that.",
+      "prompt": "Access can also end. Mia moves from HR to recruiting. What do you test?",
+      "code": false
+    }
+  ],
+  "takeaway": "Plant a value nobody would ever type, use the app as someone important, then go looking for it as someone who shouldn't have it."
+}

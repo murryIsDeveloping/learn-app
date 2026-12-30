@@ -1,0 +1,827 @@
+{
+  "schemaVersion": 1,
+  "id": "check-boss",
+  "kind": "boss",
+  "title": "Boss: The Mountain of Copies",
+  "goal": "You'll be able to follow guarded data into an app's own database, and say who gets what and what still slips.",
+  "minutes": 8,
+  "steps": [
+    {
+      "id": "brief",
+      "type": "multi",
+      "prompt": "**Snowcap**, a ski group, keeps notes made from injury files. Where can someone without access still learn of an injury?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The notes list",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The crash reports",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The rental upload",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A note, after the reader was removed",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A note, after its file was erased",
+          "correct": false
+        }
+      ],
+      "explanation": "The hidden count plus filters, a report full of note text, and an upload that nobody labelled. The notes themselves hold: a removed reader fails today's check, and an erased source can't say yes. Three leaks, and every label on the notes is correct.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Notes list",
+            "icon": "📋",
+            "detail": "Filter by run and day. Says \"2 hidden\""
+          },
+          {
+            "label": "Notes",
+            "icon": "🏷️",
+            "detail": "Sources asked on every view. No answer means no"
+          },
+          {
+            "label": "Crash reports",
+            "icon": "💥",
+            "detail": "Full request text, mailed to the builder"
+          },
+          {
+            "label": "Rental upload",
+            "icon": "🎿",
+            "detail": "CSV with \"after accident\". No label, open to all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-hand",
+      "type": "choice",
+      "prompt": "An app opens a labelled note, but none of the injury files the note was made from. It saves an AI summary of that note for the ski patrol. What should the summary's label hold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing, since it never opened an injury file",
+          "correct": false,
+          "feedback": "The note was made from them, and the app read the note. Two hops would wash anything clean."
+        },
+        {
+          "id": "b",
+          "text": "The injury files that the note was made from",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The patrol team, since they could read the note",
+          "correct": false,
+          "feedback": "True today. Next week one case gets fewer readers, and the group doesn't know."
+        },
+        {
+          "id": "d",
+          "text": "The app's name, since it wrote the summary",
+          "correct": false,
+          "feedback": "An author isn't a source. Nobody can ask an app who may read an injury file."
+        }
+      ],
+      "explanation": "Reading a labelled copy counts as reading what's behind it. Otherwise one note in between removes the rule. The price: labels grow with every hop, so the platform keeps each source once, and mixing many notes still leaves few readers."
+    },
+    {
+      "id": "one-view",
+      "type": "order",
+      "prompt": "A platform shows one page of labelled notes to a reader. Each step uses the result of the one before. Put them in order.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Fetch the notes that match the filter"
+        },
+        {
+          "id": "b",
+          "text": "Collect the different sources on those notes"
+        },
+        {
+          "id": "c",
+          "text": "Ask which sources this reader may see today"
+        },
+        {
+          "id": "d",
+          "text": "Drop every note with a refused source"
+        },
+        {
+          "id": "e",
+          "text": "Count and show what is left"
+        }
+      ],
+      "explanation": "Counting before dropping is the classic slip, and it is how \"2 notes hidden\" gets onto the page. Asking before collecting works too, but only if you ask for *everything* the reader may see, which is a different method."
+    },
+    {
+      "id": "defaults",
+      "type": "spot",
+      "prompt": "A ski resort's platform wrote down its defaults for notes. Tap the line that opens notes nobody has thought about.",
+      "language": "yaml",
+      "code": [
+        "label_from: platform_read_log",
+        "label_holds: source_ids",
+        "rights_checked: on_every_view",
+        "unknown_source: visible_in_app",
+        "source_down: last_answer_15_min",
+        "source_erased: refuse_and_flag",
+        "hidden_rows: same_notice_for_all",
+        "crash_reports: ids_only"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Uploads, imports and typed text have no source, and here that means open. \"Unknown\" should mean closed to all but the person who brought it. The 15 minutes are a trade-off with a number, which is what you want. Flagging erased sources matters too: refusing readers doesn't erase the copy."
+    },
+    {
+      "id": "snow-lab",
+      "type": "simulate",
+      "prompt": "Let the patrol team share its notes. Ivo and Lea must learn nothing from the app or its database, not even that a note exists.",
+      "intro": "Notes come from injury files that the clinic opens to the patrol team per case. The class \"medical\" admits only the clinic's doctors. Ivo was on the team until yesterday, Lea never was. Both helped to build the app. The platform blocks its calls to the outside, wipes its memory after each click, and keeps contents out of crash reports.",
+      "controls": [
+        {
+          "id": "label",
+          "label": "The label holds",
+          "options": [
+            {
+              "id": "list",
+              "label": "The readers on the day it was saved"
+            },
+            {
+              "id": "src",
+              "label": "Source IDs, checked today"
+            },
+            {
+              "id": "tier",
+              "label": "The class \"medical\""
+            }
+          ]
+        },
+        {
+          "id": "total",
+          "label": "The total counts",
+          "options": [
+            {
+              "id": "all",
+              "label": "All notes"
+            },
+            {
+              "id": "vis",
+              "label": "Notes the reader may see"
+            }
+          ]
+        },
+        {
+          "id": "door",
+          "label": "The app reaches its data by",
+          "options": [
+            {
+              "id": "api",
+              "label": "The platform API only"
+            },
+            {
+              "id": "login",
+              "label": "Its own database login"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "label": "list",
+            "total": "all",
+            "door": "api"
+          },
+          "output": "Ivo's name was on the saved list, so he still gets in.\nLea sees \"1 note, red run, Sunday\" and no note. She knows who fell on Sunday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Learns that one exists",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "list",
+            "total": "all",
+            "door": "login"
+          },
+          "output": "Ivo's name was on the saved list, so he still gets in.\nThe app has a database login. Ivo and Lea helped to build it, so they query the table directly.\nLea sees \"1 note, red run, Sunday\" and no note. She knows who fell on Sunday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Reads the table",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "list",
+            "total": "vis",
+            "door": "api"
+          },
+          "output": "Ivo's name was on the saved list, so he still gets in.\nLea sees no note and no total.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Learns nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "list",
+            "total": "vis",
+            "door": "login"
+          },
+          "output": "Ivo's name was on the saved list, so he still gets in.\nThe app has a database login. Ivo and Lea helped to build it, so they query the table directly.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Reads the table",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "src",
+            "total": "all",
+            "door": "api"
+          },
+          "output": "The patrol team shares its notes. Ivo is refused, because the source refuses him today.\nLea sees \"1 note, red run, Sunday\" and no note. She knows who fell on Sunday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Learns that one exists",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Learns that one exists",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "src",
+            "total": "all",
+            "door": "login"
+          },
+          "output": "In the app, everyone sees what they may see today.\nThe app has a database login. Ivo and Lea helped to build it, so they query the table directly.\nLea sees \"1 note, red run, Sunday\" and no note. She knows who fell on Sunday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Reads the table",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "src",
+            "total": "vis",
+            "door": "api"
+          },
+          "output": "The patrol team shares its notes. Ivo is refused, because the source refuses him today.\nLea sees no note and no total.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Learns nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "label": "src",
+            "total": "vis",
+            "door": "login"
+          },
+          "output": "In the app, everyone sees what they may see today.\nThe app has a database login. Ivo and Lea helped to build it, so they query the table directly.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Shares notes",
+                "tone": "good"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Reads the table",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "tier",
+            "total": "all",
+            "door": "api"
+          },
+          "output": "Class \"medical\": only doctors pass. The patrol team, who wrote the notes, is refused.\nLea sees \"1 note, red run, Sunday\" and no note. She knows who fell on Sunday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Refused",
+                "tone": "bad"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Learns that one exists",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Learns that one exists",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "tier",
+            "total": "all",
+            "door": "login"
+          },
+          "output": "Class \"medical\": only doctors pass. The patrol team, who wrote the notes, is refused.\nThe app has a database login. Ivo and Lea helped to build it, so they query the table directly.\nLea sees \"1 note, red run, Sunday\" and no note. She knows who fell on Sunday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Refused",
+                "tone": "bad"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Reads the table",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "tier",
+            "total": "vis",
+            "door": "api"
+          },
+          "output": "Class \"medical\": only doctors pass. The patrol team, who wrote the notes, is refused.\nLea sees no note and no total.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Refused",
+                "tone": "bad"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Refused",
+                "tone": "good"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Learns nothing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "label": "tier",
+            "total": "vis",
+            "door": "login"
+          },
+          "output": "Class \"medical\": only doctors pass. The patrol team, who wrote the notes, is refused.\nThe app has a database login. Ivo and Lea helped to build it, so they query the table directly.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Patrol team",
+                "icon": "⛷️",
+                "detail": "Refused",
+                "tone": "bad"
+              },
+              {
+                "label": "Ivo, removed yesterday",
+                "icon": "🚪",
+                "detail": "Reads notes",
+                "tone": "bad"
+              },
+              {
+                "label": "Lea, no access",
+                "icon": "🕵️",
+                "detail": "Reads the table",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Three separate jobs. The label must ask the source *today*. The total must be made *after* the filter. And the platform must be the *only door*. Each one alone leaves a hole. The strictest class, meanwhile, locks out the very people the notes are for."
+    },
+    {
+      "id": "storm",
+      "type": "choice",
+      "prompt": "A storm cuts a ski patrol off from the clinic: no data, no phone. The last rights check is two hours old, over the limit. It let this patroller in. She needs the allergy note of an injured guest. What should the app do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Refuse, since no current answer means no access",
+          "correct": false,
+          "feedback": "Right for a salary list, or for someone refused two hours ago. Here waiting can do harm, and nobody else can be asked."
+        },
+        {
+          "id": "b",
+          "text": "Raise the limit to a day, so storms are covered",
+          "correct": false,
+          "feedback": "Then every removed person has a day, every day, storm or not."
+        },
+        {
+          "id": "c",
+          "text": "Show all notes until the connection is back",
+          "correct": false,
+          "feedback": "One guest needs help. The other 300 don't need an audience."
+        },
+        {
+          "id": "d",
+          "text": "Open that one note, ask why, and report it afterwards",
+          "correct": true
+        }
+      ],
+      "explanation": "Break-glass: one record, one reason, one review. The price is real: if she was removed an hour ago, she still gets in, and you find out afterwards. Agree on this with the clinic before winter, because people in a storm will otherwise use whatever works, such as a photo of the screen."
+    },
+    {
+      "id": "vendor-page",
+      "type": "spot",
+      "prompt": "A ski group wants source rules to decide who opens a derived report. It reads a vendor's page. Tap the sentence that shows that these labels won't do that by themselves.",
+      "language": "text",
+      "code": [
+        "1. A report gets the label of the data it is built from.",
+        "2. If several labels meet, the highest one is used.",
+        "3. Labels are visible in search and in the report header.",
+        "4. Who can open a report is set by workspace roles.",
+        "5. Exported files keep the label and its protection.",
+        "6. Changing a label by hand is recorded."
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Everything else sounds like protection and is about *marking*. Inside the product, a workspace role opens the report, whatever the label says. That can be fine, if somebody keeps the roles in line with the sources. It just isn't the rule travelling with the data."
+    },
+    {
+      "id": "pick-design",
+      "type": "match",
+      "prompt": "Four teams at a ski group store data that comes from guarded sources. Match each situation to the design that fits.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A shared case log; readers change per case each week",
+          "right": "Labels with source IDs, checked on view"
+        },
+        {
+          "id": "b",
+          "left": "Billions of lift sensor rows in three fixed grades",
+          "right": "A class on each row"
+        },
+        {
+          "id": "c",
+          "left": "Personal drafts nobody else ever reads",
+          "right": "Storage private to each user"
+        },
+        {
+          "id": "d",
+          "left": "A page of today's figures, nothing typed or kept",
+          "right": "No copy: ask the source for each viewer"
+        }
+      ],
+      "explanation": "The case log is the only one that needs the full machinery. That's the \"it depends\": on whether people share, how often readers change, how many rows there are, and whether you need a copy at all."
+    },
+    {
+      "id": "still-slips",
+      "type": "swipe",
+      "prompt": "A ski app labels notes with source IDs, checks them today, filters totals, and lets nobody around the platform. Is this now prevented, or can it still happen?",
+      "leftLabel": "Prevented",
+      "rightLabel": "Can still happen",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A careless app saves a clinic file into a shared list",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A patroller retells a story in an open chat",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A colleague moves to another team and opens old notes",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "Two harmless lists together show who was hurt",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "An operator with the keys looks at a note",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "An app claims that its note has no sources",
+          "side": "left"
+        }
+      ],
+      "explanation": "The app can't lie: the platform writes the list, and wipes the app's memory before starting a new one. What's left is people, meaning, and those who run the machine. For these you need owners who think about combinations, few operators with a log, and a culture where retelling isn't normal."
+    },
+    {
+      "id": "explain-it",
+      "type": "scenario",
+      "prompt": "Explain to the head of a ski group how a rule can follow data into an app's own database, and what it can't do.",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "text": "She asks: \"The app copies clinic files into its own database. How would you even know what it copied?\" You say:",
+          "choices": [
+            {
+              "text": "\"We don't look at the copy. We note what the app was told before it wrote.\"",
+              "next": "today",
+              "quality": "good",
+              "feedback": "Right. The record is made at the read, on your side of the door, empty answers included."
+            },
+            {
+              "text": "\"We scan the app's database every night for anything that looks medical.\"",
+              "next": "scan",
+              "quality": "bad",
+              "feedback": "Sounds thorough. \"The usual knee, Sunday\" looks like nothing."
+            },
+            {
+              "text": "\"Builders declare their sources, and we check a sample of the apps each month.\"",
+              "next": "today",
+              "quality": "ok",
+              "feedback": "It catches honest builders on a good day. She frowns. You add that the platform can note the reads itself."
+            }
+          ]
+        },
+        {
+          "id": "scan",
+          "text": "\"And a summary in other words? Or a note that says 'no injuries'?\" You say:",
+          "choices": [
+            {
+              "text": "\"A scan misses those. Noting what the app read, at the source, does not.\"",
+              "next": "today",
+              "quality": "good",
+              "feedback": "You changed your mind in front of her. That earns more trust than it costs."
+            },
+            {
+              "text": "\"We would train the scanner on more examples until it catches them.\"",
+              "next": "badge",
+              "quality": "bad",
+              "feedback": "It will always be one paraphrase behind."
+            }
+          ]
+        },
+        {
+          "id": "today",
+          "text": "\"Good. And if I take someone off the case tomorrow? The copy is already there.\" You say:",
+          "choices": [
+            {
+              "text": "\"The copy only knows its sources. We ask them about that person on each view.\"",
+              "next": "limits",
+              "quality": "good",
+              "feedback": "The whole design in one breath: store the question, not the answer."
+            },
+            {
+              "text": "\"We would update the reader list on every copy, as part of the removal.\"",
+              "next": "limits",
+              "quality": "ok",
+              "feedback": "It can work, until one copy is missed. You mention that asking the source avoids the hunt."
+            },
+            {
+              "text": "\"The copy carries its label with it, so it is protected wherever it goes.\"",
+              "next": "badge",
+              "quality": "bad",
+              "feedback": "A label is a tag. She asks what stops the person, and there's a silence."
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "text": "\"So then it can't leak any more?\" You say:",
+          "choices": [
+            {
+              "text": "\"Not through careless apps. People can still talk, and a few of us hold the keys.\"",
+              "next": "trusted",
+              "quality": "good",
+              "feedback": "Scope, and what's left. She writes both down."
+            },
+            {
+              "text": "\"Correct. Every note is labelled and every view is checked.\"",
+              "next": "badge",
+              "quality": "bad",
+              "feedback": "True sentences, wrong conclusion. Someone will mention the group chat."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "trusted",
+          "title": "She can repeat it",
+          "text": "At the next meeting she explains it herself: note the reads, store the sources, ask today, and be honest about the rest.",
+          "success": true
+        },
+        {
+          "id": "badge",
+          "title": "A badge, not a lock",
+          "text": "She leaves believing something that isn't so. The first incident will be a surprise for her, and a long day for you.",
+          "success": false
+        }
+      ],
+      "explanation": "Note the read, not the copy. Store where it came from, not who may read it. Ask again on each view, on sharing and after each edit, at the only door. Then name what's left: people, combinations, and whoever holds the keys. How much you build depends on who shares what, and how often readers change."
+    }
+  ],
+  "takeaway": "Four questions for any copy: who noted the read, what does the label ask, is there another door, and what does the page give away?",
+  "mission": {
+    "title": "Design the smallest honest version",
+    "brief": "One page for an invented app makes the trade-offs yours. It's also a good page to have in your head at the next kickoff.",
+    "minutes": 30,
+    "steps": [
+      "Invent an app that reads two guarded sources and lets a team share what it writes. A zoo, a theatre, a lighthouse.",
+      "For each source, write if it can answer \"may this person see this record?\". If not, write who answers instead.",
+      "Choose what the label holds, and what happens when a source is merged, erased or down.",
+      "List every door to the stored data, including logs, previews and the database.",
+      "End with two things that can still go wrong, and who would have to accept them."
+    ],
+    "done": "One page with two sources, one label choice, a list of doors and two named leftovers.",
+    "caution": "Keep it fictional. Notes about a real system belong in your team's own tools."
+  }
+}

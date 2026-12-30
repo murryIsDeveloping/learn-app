@@ -35,7 +35,7 @@ For anything it builds, Claude researches the topic, writes the lessons and chec
 1. **Bookmark it.** In a lesson, on its result screen or on the path, save that you want to go deeper. Add your question if you have one.
 2. **Hand it over.** On the Side quests screen, copy or share the request, for one bookmark or all that are waiting. Get it to your computer, for example by sending it to yourself.
 3. **Paste it into Claude Code** in this folder. Claude builds the side quest.
-4. **Publish it.** Say "commit and push". This needs the one-time setup below.
+4. **Publish it.** Say "commit and push".
 5. **Play it.** A few minutes later, open the app while online and accept the update. The bookmark now shows as ready, and the side quest branches off its lesson.
 
 Keep questions general: no company names, secrets, customer data or details of a weakness in a live system. A bookmark stays on your phone, but a side quest built from it can end up in a public repository.
@@ -50,30 +50,15 @@ Modules are plain JSON files in `content/modules/`. `npm run validate` tells you
 
 ## Put it on your phone
 
-Phones need a secure web address to install an app. GitHub Pages gives you one for free.
+The app is live at **<https://murryisdeveloping.github.io/learn-app/>**, published by GitHub Pages from [murryIsDeveloping/learn-app](https://github.com/murryIsDeveloping/learn-app).
 
-> **Your content will be public.** With a free GitHub account, Pages only works for public repositories, so anyone can read the code and the lessons. A paid plan allows a private repository, but the published site itself is still public. Don't put private or work-confidential material in lessons. Your progress is never uploaded.
+To publish a change, ask Claude to "commit and push", or push to `main` yourself. Every push checks everything first. If a check fails, the old version stays online.
 
-Once:
-
-1. Create an empty **public** repository on GitHub, for example `sidequest`.
-2. Push this folder to it:
-   ```
-   git add -A
-   git commit -m "First version"
-   git remote add origin https://github.com/<your-name>/sidequest.git
-   git push -u origin main
-   ```
-3. On GitHub, open **Settings > Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-4. Open the **Actions** tab. If the first run failed because Pages was not on yet, open it and choose **Re-run jobs**.
-
-When the run is green, the app is at `https://<your-name>.github.io/sidequest/`.
-
-After that, every push to `main` checks everything and publishes. If a check fails, the old version stays online. You can ask Claude to "commit and push" for you.
+> **Your content is public.** With a free GitHub account, Pages only works for public repositories, so anyone can read the code and the lessons. A paid plan allows a private repository, but the published site itself is still public. Don't put private or work-confidential material in lessons. Your progress is never uploaded.
 
 ### Install
 
-**iPhone**: open the address in Safari, tap **Share** (it may be in the page menu), then **Add to Home Screen**. Leave **Open as Web App** on and tap **Add**.
+**iPhone**: open the [address](https://murryisdeveloping.github.io/learn-app/) in Safari, tap **Share** (it may be in the page menu), then **Add to Home Screen**. Leave **Open as Web App** on and tap **Add**.
 
 **Android**: open the address in Chrome, tap the three dots, then **Install and create shortcut > Install**. The wording differs a little between versions.
 
@@ -95,3 +80,9 @@ In the app, open **You > Settings** and choose **Save to a file**. Keep the file
 | `npm run mutate -- <file.json>` | Mutation testing. Ask Claude to "run mutation testing" |
 
 What the app is and how it is built: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md).
+
+### Publish your own copy
+
+1. Create an empty public repository and push this folder to its `main` branch.
+2. On GitHub, open **Settings > Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open the **Actions** tab. If the first run failed because Pages was not on yet, open it and choose **Re-run jobs**.

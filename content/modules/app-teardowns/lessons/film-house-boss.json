@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 1,
+  "id": "film-house-boss",
+  "kind": "boss",
+  "title": "Boss: Lights, Camera, Burglar",
+  "goal": "You'll be able to find what an app gives away when its features are read together.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "burglar",
+      "type": "multi",
+      "prompt": "**Frontage** rents private homes to film crews. Anyone with an email address can sign up as a scout. What does a burglar with a free account collect?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Listing",
+            "icon": "🏡",
+            "detail": "Street address, photos, floor plan"
+          },
+          {
+            "label": "Calendar",
+            "icon": "📅",
+            "detail": "\"3 to 17 August: family in Spain\", on each listing"
+          },
+          {
+            "label": "Door code",
+            "icon": "🔑",
+            "detail": "Sent when a contract starts"
+          },
+          {
+            "label": "Valuables",
+            "icon": "🎥",
+            "detail": "Video for the owner and the insurer only"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Which two weeks the house will be empty",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "A code that opens the front door today",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Which other houses are empty in the same week",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "How the rooms and windows are laid out",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Which house in which street it is",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Where the family keeps its valuables",
+          "correct": false
+        }
+      ],
+      "explanation": "The two worst-sounding items are well protected. The burglar doesn't need them. Address, floor plan and holiday are each reasonable on a listing for film crews. Together they are a plan with a date, and a free account can repeat it for every house. This is **aggregation**: harmless pieces, one harmful picture."
+    },
+    {
+      "id": "one-change",
+      "type": "choice",
+      "prompt": "Frontage's listings show the street, photos, floor plan and holiday dates of a house. Its 4,000 scouts choose by looks, rooms and dates. Which one change breaks the burglar's plan and still lets honest scouts choose?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Show the street only after the owner accepts a request",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Put the scout's name on every photo that he downloads",
+          "correct": false,
+          "feedback": "Helps you after a leak. The burglar doesn't plan to publish."
+        },
+        {
+          "id": "o2",
+          "text": "Ask every scout for a passport photo before they can look",
+          "correct": false,
+          "feedback": "A serious barrier, and now you store 4,000 passports."
+        },
+        {
+          "id": "o4",
+          "text": "Remove the floor plan until the owner accepts a request",
+          "correct": false,
+          "feedback": "Costs the scouts most and the burglar least. He still has the street and the dates."
+        }
+      ],
+      "explanation": "Look for the piece that ties the others to the real world. Without the street, an empty house with nice windows could be anywhere. Not a perfect fix: a garden or a church tower in a photo can give it away. That is a residual risk, worth telling owners about."
+    },
+    {
+      "id": "json",
+      "type": "spot",
+      "prompt": "Frontage hides the address and says only \"booked\" on the page. This is what the scout's browser receives. Tap the **two** lines that undo the work.",
+      "language": "json",
+      "code": [
+        "{",
+        "  \"title\": \"Villa with a blue staircase\",",
+        "  \"area\": \"north Leeds\",",
+        "  \"point\": [53.83812, -1.49837],",
+        "  \"rooms\": 7,",
+        "  \"unavailable\": {",
+        "    \"from\": \"2027-08-03\",",
+        "    \"to\": \"2027-08-17\",",
+        "    \"note\": \"family in Spain\"",
+        "  },",
+        "  \"dailyRate\": 1400",
+        "}"
+      ],
+      "targets": [
+        4,
+        9
+      ],
+      "explanation": "Five decimals point to about a metre. And the note explains that the house is empty, not busy. The page was changed, the data wasn't: **excessive data exposure**. The dates alone are needed for booking, and could mean another film crew."
+    },
+    {
+      "id": "crew",
+      "type": "choice",
+      "prompt": "A shoot runs from 3 to 5 June. Frontage's door code works only on those days, one code for a crew of 60. On 4 June a ring disappears. The code worked exactly as designed. What can the door's log tell the owner?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Who came in, because each crew member is on the list",
+          "correct": false,
+          "feedback": "The list says who was invited. It doesn't say who opened the door."
+        },
+        {
+          "id": "o4",
+          "text": "Nothing useful, as the code was valid the whole time",
+          "correct": false,
+          "feedback": "It still gives times, and those can be compared with the cameras."
+        },
+        {
+          "id": "o1",
+          "text": "When the door was opened, but not by which person",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "That nobody outside the crew came in during the shoot",
+          "correct": false,
+          "feedback": "60 people know the code. One of them told the caterer."
+        }
+      ],
+      "explanation": "The code answers \"is this allowed?\" and not \"who is this?\" Sixty people sharing one secret are one person to the log. The end date is good design, and a different property. Access that ends and access you can trace are two separate wishes."
+    },
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "This is Frontage, which rents homes to film crews, before any of your changes. Does this risk apply?",
+      "leftLabel": "Ruled out",
+      "rightLabel": "Applies",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "A fake production books a house to look around",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "A scout watches the video of the silver",
+          "side": "left"
+        },
+        {
+          "id": "c7",
+          "text": "A runner fired on day one comes back on day two",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Neighbours learn from a listing who is away",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A house is listed by someone who doesn't own it",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Frontage runs off with everybody's deposit",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Last month's crew walks in with the old code",
+          "side": "left"
+        }
+      ],
+      "explanation": "An end date, a third party and a short viewer list stop three. The fired runner knows a code that works until the shoot is over. The rest share a cause: Frontage checks an *email address*, and everyone reads it as \"checked by Frontage\". Find out what a badge really proves before you lean on it.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Accounts",
+            "icon": "👤",
+            "detail": "Any email address can be a scout, or list a house"
+          },
+          {
+            "label": "Listings",
+            "icon": "🏡",
+            "detail": "Street and holiday dates, for every scout"
+          },
+          {
+            "label": "Door code",
+            "icon": "🔑",
+            "detail": "One per crew. Works on shoot days only"
+          },
+          {
+            "label": "Deposits",
+            "icon": "💳",
+            "detail": "Held by a payment company"
+          },
+          {
+            "label": "Valuables",
+            "icon": "🎥",
+            "detail": "Video for the owner and the insurer only"
+          }
+        ]
+      }
+    },
+    {
+      "id": "handover",
+      "type": "simulate",
+      "prompt": "The crew's last day often runs late, and once a storm added two days. Nobody may be locked out with their cameras inside, no code may live on after the shoot, and people who were sent home early must stay out.",
+      "intro": "The owner lives abroad and answers messages the same day. The film company tells her who has left, and she can switch off a personal code.",
+      "controls": [
+        {
+          "id": "who",
+          "label": "Codes are given to",
+          "options": [
+            {
+              "id": "person",
+              "label": "Each person, their own code"
+            },
+            {
+              "id": "crew",
+              "label": "The whole crew, one code"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "label": "A code stops",
+          "options": [
+            {
+              "id": "fixed",
+              "label": "At midnight on the last booked day"
+            },
+            {
+              "id": "confirm",
+              "label": "When the owner confirms the handover"
+            },
+            {
+              "id": "extend",
+              "label": "At midnight, unless the owner extends it"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "who": "crew",
+            "end": "fixed"
+          },
+          "output": "The storm comes. At 00:01 a crew and\n€200,000 of cameras are on different sides of a door.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Last booked day",
+                "detail": "Storm. Filming isn't finished",
+                "icon": "⛈️"
+              },
+              {
+                "label": "One minute past midnight",
+                "detail": "Locked out",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "label": "A month later",
+                "detail": "Codes are off",
+                "icon": "📅",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "crew",
+            "end": "extend"
+          },
+          "output": "The storm comes. The owner adds two days with one tap.\nLater, everything stops by itself.\nBut the runner who was fired on day one\nknows the code too, and it got two more days.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Last booked day",
+                "detail": "Storm. Filming isn't finished",
+                "icon": "⛈️"
+              },
+              {
+                "label": "One minute past midnight",
+                "detail": "The crew can still get in",
+                "icon": "🚪",
+                "tone": "good"
+              },
+              {
+                "label": "A month later",
+                "detail": "Off, after two days open to people who had left",
+                "icon": "📅",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "crew",
+            "end": "confirm"
+          },
+          "output": "The owner forgets to confirm.\nIn October the codes still work.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Last booked day",
+                "detail": "Storm. Filming isn't finished",
+                "icon": "⛈️"
+              },
+              {
+                "label": "One minute past midnight",
+                "detail": "The crew can still get in",
+                "icon": "🚪",
+                "tone": "good"
+              },
+              {
+                "label": "A month later",
+                "detail": "Codes still work",
+                "icon": "📅",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "person",
+            "end": "fixed"
+          },
+          "output": "The storm comes. At 00:01 a crew and\n€200,000 of cameras are on different sides of a door.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Last booked day",
+                "detail": "Storm. Filming isn't finished",
+                "icon": "⛈️"
+              },
+              {
+                "label": "One minute past midnight",
+                "detail": "Locked out",
+                "icon": "🚪",
+                "tone": "bad"
+              },
+              {
+                "label": "A month later",
+                "detail": "Codes are off",
+                "icon": "📅",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "who": "person",
+            "end": "extend"
+          },
+          "output": "The storm comes. The owner adds two days for\neveryone still there. The runner who was fired\non day one gets none. Later, everything stops.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Last booked day",
+                "detail": "Storm. Filming isn't finished",
+                "icon": "⛈️"
+              },
+              {
+                "label": "One minute past midnight",
+                "detail": "The crew can still get in",
+                "icon": "🚪",
+                "tone": "good"
+              },
+              {
+                "label": "A month later",
+                "detail": "Codes are off",
+                "icon": "📅",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "who": "person",
+            "end": "confirm"
+          },
+          "output": "The owner forgets to confirm.\nIn October the codes still work.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              {
+                "label": "Last booked day",
+                "detail": "Storm. Filming isn't finished",
+                "icon": "⛈️"
+              },
+              {
+                "label": "One minute past midnight",
+                "detail": "The crew can still get in",
+                "icon": "🚪",
+                "tone": "good"
+              },
+              {
+                "label": "A month later",
+                "detail": "Codes still work",
+                "icon": "📅",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "\"Ends unless someone acts\" is safer than \"lasts until someone acts\", because people forget. The extension handles the storm. And without personal codes, extending for the crew also extends for whoever was sent home on day one."
+    },
+    {
+      "id": "ai-search",
+      "type": "choice",
+      "prompt": "Frontage plans AI search over listings and owners' notes, so that scouts can write what they want. A tester types: \"Large house, owner away in August, no alarm.\" It works brilliantly. Which rule fixes the cause?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Search records each question, and the team looks for odd ones",
+          "correct": false,
+          "feedback": "You'll read about it afterwards. The answer was already given."
+        },
+        {
+          "id": "o1",
+          "text": "Search may use only what that scout could see on the page",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Search refuses questions about alarms and about absent owners",
+          "correct": false,
+          "feedback": "\"Quiet house, free all August, simple entry\" sails through."
+        },
+        {
+          "id": "o3",
+          "text": "Search shows at most ten houses for each question it is asked",
+          "correct": false,
+          "feedback": "Ten empty houses are plenty for one burglar."
+        }
+      ],
+      "explanation": "Search joins facts from many places in one sentence, which is exactly what the burglar did by hand. If it reads the private notes, hiding them on the page was for show. Blocking words is a guessing game with a language that has endless words."
+    },
+    {
+      "id": "order",
+      "type": "choice",
+      "prompt": "Frontage now has personal door codes. Owners can report a visitor and get an answer the same day. Four points are open before it starts in a second city. Which one would you fix first?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Garden photos may reveal where a house is standing",
+          "correct": false,
+          "feedback": "Real, and it takes effort house by house. Tell owners, and move on."
+        },
+        {
+          "id": "o3",
+          "text": "Crew members can lend their own door code to others",
+          "correct": false,
+          "feedback": "It happens. But the log shows whose code it was, and the code ends with the shoot."
+        },
+        {
+          "id": "o1",
+          "text": "Anyone can list a house without proof that they may rent it",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Scouts can keep copies of the photos they downloaded",
+          "correct": false,
+          "feedback": "They need them for their work. You can't get those back anyway."
+        }
+      ],
+      "explanation": "The false listing hits people who never signed up. Their home is offered, visited and paid for, and they can't report what they don't know about. When signals are close, look at who has a way to notice and object. Someone who isn't a user has none."
+    }
+  ],
+  "takeaway": "Read a listing, profile or export the way a stranger would, all at once. Then find the one piece that ties the rest to a real person or place.",
+  "mission": {
+    "title": "The ten-pair grid",
+    "brief": "Practise looking between features, on a product idea that belongs to nobody. It takes a pen and ten small thoughts.",
+    "minutes": 20,
+    "steps": [
+      "Take a product idea from this week's tech news. Choose five features it has or would need.",
+      "Write the five along the top and down the side of a grid. That gives ten pairs.",
+      "For each pair, write what one lends the other: power, data, or a wrong idea about time. \"Nothing\" is a good answer.",
+      "Circle the pair you'd bring up first, and write one sentence that says who gets hurt."
+    ],
+    "done": "A grid with ten filled cells, at least three of them \"nothing\", and one circled pair with a sentence."
+  }
+}

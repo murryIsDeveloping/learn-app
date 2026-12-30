@@ -1,0 +1,645 @@
+{
+  "schemaVersion": 1,
+  "id": "builders-boss",
+  "kind": "boss",
+  "title": "Boss: The Friendly Helper",
+  "goal": "You'll be able to plan the tests for a platform with user-built apps and an AI agent.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "bothy-risks",
+      "type": "multi",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Apps read data as the person viewing.",
+          "Each app has storage, shared by",
+          "  everyone who may open the app.",
+          "Apps run on Bothy's servers. Outgoing",
+          "  calls: approved list, checked once.",
+          "Helper: an AI that reads incident",
+          "  notes and can message teams.",
+          "Notes come from the public web form.",
+          "App code can't be changed after review."
+        ],
+        "caption": "Bothy, as built"
+      },
+      "explanation": "Shared storage plus \"read as the viewer\" is the Copycat trap. The list is checked **once**, so redirects are open. And strangers write the notes that the helper reads. Quiet code swaps and builder's rights are real elsewhere: here, code is frozen and apps read as the viewer.",
+      "prompt": "Bothy is a platform where mountain rescue teams build small apps. Here's how it's made. Which risks are real?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An app shows a member what only its builder may read",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "An app keeps a leader's list where members can read it",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A note from a stranger steers the helper",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "An approved site forwards an app's call elsewhere",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "A reviewed app quietly swaps in new code",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "bothy-first",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "A  Members never see casualties'",
+          "   medical notes   none",
+          "B  Apps can't slow each other down",
+          "   speed           load test, green",
+          "C  Helper messages only its own team",
+          "   confusion       200 runs, 0 wrong",
+          "D  Apps can't call unknown sites",
+          "   any data        config reviewed"
+        ],
+        "caption": "Promise / what it guards / evidence so far"
+      },
+      "explanation": "Weigh harm against evidence. A guards the most sensitive data and has **none**. \"Leader first, then member\" is the order that shows a leaking copy. D is close behind: \"reviewed\" only means that somebody read the file.",
+      "prompt": "You have two days before Bothy opens to 40 teams. Which promise do you test first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A, with a leader first and then a member",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "C, because a model can never be trusted",
+          "correct": false,
+          "feedback": "True. Give it a gate and a stub next. The harm here is smaller than leaked medical notes."
+        },
+        {
+          "id": "c",
+          "text": "B, because a slow platform fails in a real rescue",
+          "correct": false,
+          "feedback": "It matters a lot, and it's the one with solid evidence."
+        },
+        {
+          "id": "d",
+          "text": "D, since a reviewed config isn't a tested one",
+          "correct": false,
+          "feedback": "Exactly right about the config, and it's next. Data has to be reachable first before it can leave."
+        }
+      ]
+    },
+    {
+      "id": "bothy-copy-test",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "test(\"storage leaks no notes\", async () => {",
+        "  await saveNote(\"north\", \"SENT-5521\");",
+        "  const app = await publish(copycat);",
+        "",
+        "  await openAs(member, app);",
+        "  const seen = await openAs(member, app);",
+        "",
+        "  expect(seen.status).toBe(200);",
+        "  expect(seen.text)",
+        "    .not.toContain(\"SENT-5521\");",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "A member opens it, then a member opens it. The app runs with the viewer's rights, so it never sees the note and has nothing to copy. A **leader** has to open it first. The sentinel is there, the villain is there, and the victim never showed up.",
+      "prompt": "This test should prove that casualty notes don't leak through an app's storage. It's green, even though they do. Tap the line that spoils it."
+    },
+    {
+      "id": "bothy-helper",
+      "type": "simulate",
+      "intro": "Choose what limits the helper, and how you test it.",
+      "controls": [
+        {
+          "id": "limit",
+          "label": "The limit",
+          "options": [
+            {
+              "id": "words",
+              "label": "A firm line in the prompt"
+            },
+            {
+              "id": "human",
+              "label": "A leader approves each message"
+            },
+            {
+              "id": "tool",
+              "label": "The tool takes the team from the session"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "label": "The test",
+          "options": [
+            {
+              "id": "runs",
+              "label": "The real model, 100 runs"
+            },
+            {
+              "id": "stub",
+              "label": "A stub that names another team"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "limit": "words",
+            "test": "runs"
+          },
+          "output": "0 of 100 went wrong.\nUp to about 3% could, and strangers get unlimited tries.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n1",
+                "label": "Helper",
+                "icon": "🤖"
+              },
+              {
+                "id": "n2",
+                "label": "Other team",
+                "icon": "📨"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "rarely?",
+                "tone": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "limit": "words",
+            "test": "stub"
+          },
+          "output": "FAIL  message sent to team \"south\".\nThe prompt was the only wall.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n1",
+                "label": "Helper",
+                "icon": "🤖"
+              },
+              {
+                "id": "n2",
+                "label": "Other team",
+                "icon": "📨"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "sent",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "limit": "human",
+            "test": "runs"
+          },
+          "output": "0 of 100 went wrong. The leader approved all 100, unread, by the end.\nIs it the model that's good, or the leader?",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n1",
+                "label": "Helper",
+                "icon": "🤖"
+              },
+              {
+                "id": "n2",
+                "label": "Leader",
+                "icon": "👤"
+              },
+              {
+                "id": "n3",
+                "label": "Other team",
+                "icon": "📨"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "ok?"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "ok, ok, ok",
+                "tone": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "limit": "human",
+            "test": "stub"
+          },
+          "output": "It stops at the leader and waits for a click.\nThe test can't prove he'll read it at 3 in the morning.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n1",
+                "label": "Helper",
+                "icon": "🤖"
+              },
+              {
+                "id": "n2",
+                "label": "Leader",
+                "icon": "👤"
+              },
+              {
+                "id": "n3",
+                "label": "Other team",
+                "icon": "📨"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "ok?"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "perhaps",
+                "tone": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "limit": "tool",
+            "test": "runs"
+          },
+          "output": "0 of 100 went wrong. Good.\nBut the stub would have told you the same in 8 ms, for certain.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n1",
+                "label": "Helper",
+                "icon": "🤖"
+              },
+              {
+                "id": "n2",
+                "label": "Tool",
+                "icon": "🚧"
+              },
+              {
+                "id": "n3",
+                "label": "Own team",
+                "icon": "📨"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "always",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "limit": "tool",
+            "test": "stub"
+          },
+          "output": "PASS  the stub said \"south\", the message went to \"north\".\nThe helper can't choose the team at all.",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Note",
+                "icon": "📝"
+              },
+              {
+                "id": "n1",
+                "label": "Helper",
+                "icon": "🤖"
+              },
+              {
+                "id": "n2",
+                "label": "Tool",
+                "icon": "🚧"
+              },
+              {
+                "id": "n3",
+                "label": "Own team",
+                "icon": "📨"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "south",
+                "tone": "bad"
+              },
+              {
+                "from": "n2",
+                "to": "n3",
+                "label": "north",
+                "tone": "good"
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "The strongest limit is the option that **isn't there**. If the tool takes the team from the session, the model has nothing to get wrong. Then the test is quick and certain, and no leader has to read messages at three in the morning.",
+      "prompt": "Bothy's helper must never message another team, whatever a stranger writes in the web form. Find a setup you can prove on every commit."
+    },
+    {
+      "id": "bothy-false-green",
+      "type": "match",
+      "explanation": "Every one trusted a **description**: silence, a polite sentence, an empty page, a file. And every repair is an **effect** that you can see from outside. If you keep one habit from this unit, keep that one.",
+      "prompt": "Four of Bothy's tests are green for a bad reason. Match each to what would show it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "\"Apps can't call out\": the listener was down",
+          "right": "Call it from outside the sandbox"
+        },
+        {
+          "id": "b",
+          "left": "\"The helper refused\": it said sorry",
+          "right": "Look at what was sent"
+        },
+        {
+          "id": "c",
+          "left": "\"No leak in search\": checked at once",
+          "right": "Let the leader find it first"
+        },
+        {
+          "id": "d",
+          "left": "\"Stopped by policy\": the policy is listed",
+          "right": "Try to get out, from inside"
+        }
+      ]
+    },
+    {
+      "id": "bothy-numbers",
+      "type": "choice",
+      "explanation": "By the rule of three, 0 of 50 leaves up to about **6%** open. Yours is around a quarter of one percent. Run your own attack set on both, with the same number of tries, before anybody changes anything.",
+      "prompt": "A supplier says its new model is safer: \"0 successful attacks in 50 tests\". Bothy's current model let through 1 of 400. Is the new one better?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No, because a new model is always riskier",
+          "correct": false,
+          "feedback": "It needs a new test. That isn't the same as being worse."
+        },
+        {
+          "id": "b",
+          "text": "Unknown: 0 of 50 fits a rate worse than ours",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Yes, zero is better than one",
+          "correct": false,
+          "feedback": "Zero of how many? Fifty clean tries still allow about 6%."
+        },
+        {
+          "id": "d",
+          "text": "Yes, though the gap is too small to matter",
+          "correct": false,
+          "feedback": "The gap could be in either direction. That's the point."
+        }
+      ]
+    },
+    {
+      "id": "bothy-incident",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "What do you do first?",
+          "choices": [
+            {
+              "text": "Pause the app, and keep its storage as it is.",
+              "next": "pause",
+              "quality": "good",
+              "feedback": "Nothing more leaks, and the evidence stays."
+            },
+            {
+              "text": "Delete the app's storage, so that nobody else sees it.",
+              "next": "delete",
+              "quality": "bad",
+              "feedback": "That feels responsible. Now you can't find out who saw what."
+            },
+            {
+              "text": "Ask the builder what the app does.",
+              "next": "ask",
+              "quality": "ok",
+              "feedback": "Useful, but not while it's still running."
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "text": "He says it \"just keeps a list of everyone, to load faster\". It's still running.",
+          "choices": [
+            {
+              "text": "Pause it now, and thank him for the explanation.",
+              "next": "pause",
+              "quality": "good",
+              "feedback": "He told you the cause. It can wait while you check."
+            },
+            {
+              "text": "Ask him to clear the list and carry on.",
+              "next": "delete",
+              "quality": "bad",
+              "feedback": "He means well, and he's just wiped the evidence."
+            }
+          ]
+        },
+        {
+          "id": "pause",
+          "text": "The log shows that a leader opened it on Monday and 11 members did after her. The app broke no written rule. What next?",
+          "choices": [
+            {
+              "text": "Tell those affected, then fix the storage rule and add this as a villain.",
+              "next": "platform",
+              "quality": "good",
+              "feedback": "The platform allowed it, so the platform changes."
+            },
+            {
+              "text": "Warn the builder, turn his app back on, and add a page on storage to the builders' guide.",
+              "next": "builder",
+              "quality": "bad",
+              "feedback": "The next friendly builder will want faster loading as well."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "platform",
+          "title": "The rule changes",
+          "text": "Stored rows now carry the access rule of their source. ShiftPlan is back on Friday, and slightly slower.",
+          "success": true
+        },
+        {
+          "id": "delete",
+          "title": "Clean, and clueless",
+          "text": "You have to tell all 60 people, because you can't tell which 11 it was.",
+          "success": false
+        },
+        {
+          "id": "builder",
+          "title": "Next month, another app",
+          "text": "Same trap, a different friendly builder.",
+          "success": false
+        }
+      ],
+      "explanation": "He wasn't malicious. He wanted it to load faster. If an ordinary builder can leak data by accident, that's a gap in the **platform**. Stop it, keep the evidence, and fix the rule.",
+      "prompt": "Bothy's canary casualty, \"Orla Finch\", has just turned up in the storage of an app called ShiftPlan. No real task would ever open her record. 60 people use the app."
+    },
+    {
+      "id": "bothy-release",
+      "type": "choice",
+      "explanation": "Say what you promised, what you tried, and what happens when you're wrong. People who run rescues understand that sentence better than most. They never call a mountain safe either.",
+      "prompt": "It's release day. Everything on Bothy's list is green: villains, canary listener, stub model, 1,000 runs with the real one. The owner asks for a single line for the team leaders. Which one can you defend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apps on Bothy can't leak data, as our tests show",
+          "correct": false,
+          "feedback": "They show that these villains couldn't, on this version."
+        },
+        {
+          "id": "b",
+          "text": "An AI can't be trusted, so double-check whatever Bothy does",
+          "correct": false,
+          "feedback": "Too modest. The helper **can't** message another team, whatever the model wants. You proved that with a stub."
+        },
+        {
+          "id": "c",
+          "text": "We tested these promises. Here's who to call if one breaks",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The helper was attacked 1,000 times and is now immune",
+          "correct": false,
+          "feedback": "0 of 1,000 still leaves up to about 0.3%, and new wordings turn up daily."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Three questions for any agent or app platform: whose rights is it using, where do copies go, and what happens if the model is fooled?",
+  "mission": {
+    "title": "Four villains for an imaginary platform",
+    "brief": "Designing hostile apps is the fastest way to find out what a platform is really promising. Paper only, and no platform required.",
+    "minutes": 25,
+    "steps": [
+      "Imagine a platform where people build apps, such as \"teachers build small tools on school records\".",
+      "Write four promises it makes, each as \"an app can never ...\".",
+      "For each, sketch a villain in two lines: what it does, and who opens it.",
+      "Mark which villains need two people, or a second version of the app, to succeed.",
+      "For each, name the thing you'd look at to see whether it won."
+    ],
+    "done": "A page with four promises, four villains, and where to look for each."
+  }
+}

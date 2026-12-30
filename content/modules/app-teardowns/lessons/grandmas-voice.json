@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "id": "grandmas-voice",
+  "kind": "lesson",
+  "title": "Once upon a time, she said",
+  "goal": "You'll be able to judge a feature that turns what people gave you into something new.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "new-risk",
+      "type": "choice",
+      "prompt": "In **Lullabook**, grandparents record bedtime stories. Next month AI learns each voice: any relative types a text, and Grandma's voice reads it. Which risk is **new**, and not just an old one that grew?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "She can be heard saying something that she never said",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Her stories stay in the app after she has stopped using it",
+          "correct": false,
+          "feedback": "Also true before. Hold on to this one, you'll need it."
+        },
+        {
+          "id": "o3",
+          "text": "A relative who fell out with her can still hear her stories",
+          "correct": false,
+          "feedback": "True since the first day of family groups. And worth fixing."
+        },
+        {
+          "id": "o2",
+          "text": "Her recordings could be stolen from Lullabook's servers",
+          "correct": false,
+          "feedback": "They could be stolen last month too. The loot got better, that's true."
+        }
+      ],
+      "explanation": "Recordings can only repeat her. A voice model can *speak for* her. The data stayed the same and the power changed. When a feature turns stored data into something that acts, ask what it can now do that its owner never did."
+    },
+    {
+      "id": "scope",
+      "type": "concept",
+      "title": "Yes to what, exactly?",
+      "body": "Grandma said yes to: \"record a story\". Did she say yes to: \"say anything, for ever\"? Consent has a **scope**. Drifting past it step by step is called **purpose creep**. In 2023 the US consumer agency FTC warned that scammers can copy a relative's voice from a short clip and phone the family for money.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "She records a story",
+            "detail": "For Leo, aged 4",
+            "icon": "🎙️"
+          },
+          {
+            "label": "AI learns her voice",
+            "detail": "So that she can read new books",
+            "icon": "🧠"
+          },
+          {
+            "label": "Anyone in the family types",
+            "detail": "So that Dad can add a story",
+            "icon": "⌨️"
+          },
+          {
+            "label": "Clips can be shared",
+            "detail": "So that aunts can hear it",
+            "icon": "📤"
+          }
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "type": "simulate",
+      "prompt": "Leo should get a new story every night, even when Grandma is in hospital. Nobody may make her say whatever they like, and no sound file of her voice may leave the app.",
+      "intro": "Leo's parents separated last year. Both are still in the family group.",
+      "controls": [
+        {
+          "id": "text",
+          "label": "Her voice may read",
+          "options": [
+            {
+              "id": "library",
+              "label": "Books from Lullabook's library"
+            },
+            {
+              "id": "any",
+              "label": "Any text a family member types"
+            },
+            {
+              "id": "her",
+              "label": "Only texts that she approves first"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "label": "Stories can be",
+          "options": [
+            {
+              "id": "file",
+              "label": "Saved as a sound file"
+            },
+            {
+              "id": "app",
+              "label": "Played in the app only"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "text": "any",
+            "share": "file"
+          },
+          "output": "\"Leo, don't tell Mummy, but ...\" says Grandma's voice.\nGrandma is asleep.\nA file with 20 minutes of her clear voice\nis now in someone's downloads.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Leo's story tonight",
+                "icon": "🐻",
+                "detail": "Ready",
+                "tone": "good"
+              },
+              {
+                "label": "Words put in her mouth",
+                "icon": "🗣️",
+                "detail": "Possible",
+                "tone": "bad"
+              },
+              {
+                "label": "Her voice outside the app",
+                "icon": "📤",
+                "detail": "In a downloads folder",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "any",
+            "share": "app"
+          },
+          "output": "\"Leo, don't tell Mummy, but ...\" says Grandma's voice.\nGrandma is asleep.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Leo's story tonight",
+                "icon": "🐻",
+                "detail": "Ready",
+                "tone": "good"
+              },
+              {
+                "label": "Words put in her mouth",
+                "icon": "🗣️",
+                "detail": "Possible",
+                "tone": "bad"
+              },
+              {
+                "label": "Her voice outside the app",
+                "icon": "📤",
+                "detail": "Nowhere",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "library",
+            "share": "file"
+          },
+          "output": "Leo picks the one about the bear. Again.\nA file with 20 minutes of her clear voice\nis now in someone's downloads.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Leo's story tonight",
+                "icon": "🐻",
+                "detail": "Ready",
+                "tone": "good"
+              },
+              {
+                "label": "Words put in her mouth",
+                "icon": "🗣️",
+                "detail": "Not possible",
+                "tone": "good"
+              },
+              {
+                "label": "Her voice outside the app",
+                "icon": "📤",
+                "detail": "In a downloads folder",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "library",
+            "share": "app"
+          },
+          "output": "Leo picks the one about the bear. Again.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Leo's story tonight",
+                "icon": "🐻",
+                "detail": "Ready",
+                "tone": "good"
+              },
+              {
+                "label": "Words put in her mouth",
+                "icon": "🗣️",
+                "detail": "Not possible",
+                "tone": "good"
+              },
+              {
+                "label": "Her voice outside the app",
+                "icon": "📤",
+                "detail": "Nowhere",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "text": "her",
+            "share": "file"
+          },
+          "output": "She is in hospital. Eleven stories wait for her approval.\nA file with 20 minutes of her clear voice\nis now in someone's downloads.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Leo's story tonight",
+                "icon": "🐻",
+                "detail": "Waiting for approval",
+                "tone": "bad"
+              },
+              {
+                "label": "Words put in her mouth",
+                "icon": "🗣️",
+                "detail": "Not possible",
+                "tone": "good"
+              },
+              {
+                "label": "Her voice outside the app",
+                "icon": "📤",
+                "detail": "In a downloads folder",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "text": "her",
+            "share": "app"
+          },
+          "output": "She is in hospital. Eleven stories wait for her approval.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Leo's story tonight",
+                "icon": "🐻",
+                "detail": "Waiting for approval",
+                "tone": "bad"
+              },
+              {
+                "label": "Words put in her mouth",
+                "icon": "🗣️",
+                "detail": "Not possible",
+                "tone": "good"
+              },
+              {
+                "label": "Her voice outside the app",
+                "icon": "📤",
+                "detail": "Nowhere",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "The library is the middle way: no approvals, no surprises. It costs the feature that marketing liked best, a made-up story about Leo's own dog. Asking her each time is the most respectful, and fails on the nights when the feature matters most."
+    },
+    {
+      "id": "ask-now",
+      "type": "choice",
+      "prompt": "Grandma is recording her first story for Lullabook's voice feature. Which question must be asked **today**, because later nobody else can answer it?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "How many years may we keep your recordings on our servers?",
+          "correct": false,
+          "feedback": "Closer than it looks. But it is about files, and she cares about being heard."
+        },
+        {
+          "id": "o1",
+          "text": "What should happen to your voice when you stop or die?",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Do you accept that a computer company processes your voice?",
+          "correct": false,
+          "feedback": "Needed on paper. It doesn't tell you what she wants."
+        },
+        {
+          "id": "o3",
+          "text": "Which of your relatives may invite others into the group?",
+          "correct": false,
+          "feedback": "She can change her mind next week. This one keeps."
+        }
+      ],
+      "explanation": "One day a daughter will want the voice deleted and a son will want it kept. Without her answer, your support desk chooses between two grieving people. Some decisions belong to one person, and there is a last day to ask. She may change her mind, so ask again now and then."
+    },
+    {
+      "id": "facts",
+      "type": "multi",
+      "prompt": "Lullabook reads bedtime stories in a cloned voice of Grandma. These are its rules. Which worries are still open?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Family group",
+            "icon": "👨‍👩‍👧",
+            "detail": "Joined by a link that never ends"
+          },
+          {
+            "label": "Stories",
+            "icon": "📖",
+            "detail": "Never public. Each one begins: \"This is a computer reading\""
+          },
+          {
+            "label": "Voice company",
+            "icon": "🏭",
+            "detail": "May not train on recordings"
+          },
+          {
+            "label": "Deletion",
+            "icon": "🗑️",
+            "detail": "A voice model is gone within a day, when asked"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "A link in an old family email lets someone else in",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Strangers find her stories through a search engine",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "Nobody has decided who may ask for a voice to be deleted",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Her voice improves the voice company's product",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "A listener takes the story for a real recording",
+          "correct": false
+        }
+      ],
+      "explanation": "Three are settled: nothing is public, the contract stops training, and each story says what it is. A small child may still not grasp that, so keep an eye on it. Now read the deletion fact again: \"when asked\". *Asked by whom?* A fast button isn't worth much while nobody knows who may press it."
+    },
+    {
+      "id": "creep",
+      "type": "swipe",
+      "prompt": "Grandparents recorded bedtime stories in Lullabook for their family. Which use is still inside what they agreed to, and which one needs a new yes?",
+      "leftLabel": "Inside the old yes",
+      "rightLabel": "Needs a new yes",
+      "cards": [
+        {
+          "id": "c3",
+          "text": "A story is backed up in a second data centre",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Recordings help to guess who is lonely",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Old recordings are used to build a voice model",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "A recorded story is played again on Leo's new tablet",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Background noise is removed from a recording",
+          "side": "left"
+        }
+      ],
+      "explanation": "Playing, cleaning and backing up serve the story she recorded. The rest use the same file for another goal. A useful test: would she be surprised? If yes, ask her. The UK's data protection regulator asks much the same."
+    }
+  ],
+  "takeaway": "When a feature reuses data that people already gave you, ask what they thought they were saying yes to. If they'd be surprised, ask again."
+}

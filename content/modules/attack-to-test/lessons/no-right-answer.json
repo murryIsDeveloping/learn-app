@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "id": "no-right-answer",
+  "kind": "lesson",
+  "title": "When Nobody Knows the Right Answer",
+  "goal": "You'll be able to test results you can't predict, and let an API's own description test it.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "unknown-result",
+      "type": "choice",
+      "explanation": "You don't know the answer, but you know how two answers must **relate**. Taking away a filter can only add homes. A home that appears only **with** the filter is wrong. The limit: a draft that leaks into both searches passes unseen.",
+      "prompt": "Flatfinder searches 40,000 homes. \"2 rooms, under 1,200\" gives 312 results. You need a test for hidden drafts leaking in, and nobody knows whether 312 is right. What can you check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The number stays 312 the next time that the test runs",
+          "correct": false,
+          "feedback": "Someone lists a flat on Tuesday and your test fails. It would also protect a wrong 312."
+        },
+        {
+          "id": "b",
+          "text": "The search takes less than a second for that many homes",
+          "correct": false,
+          "feedback": "Good to know. A fast leak is still a leak."
+        },
+        {
+          "id": "c",
+          "text": "The first ten results look right to a person who checks",
+          "correct": false,
+          "feedback": "Once, on a good day. The draft is number eleven."
+        },
+        {
+          "id": "d",
+          "text": "Every result also appears when you drop the price limit",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "metamorphic",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Wide search",
+            "icon": "🔎"
+          },
+          {
+            "id": "n1",
+            "label": "Same, plus a filter",
+            "icon": "🔎"
+          },
+          {
+            "id": "n2",
+            "label": "Second inside first?",
+            "icon": "⚖️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n2"
+          },
+          {
+            "from": "n1",
+            "to": "n2"
+          }
+        ]
+      },
+      "title": "Ask twice, compare",
+      "body": "That's **metamorphic testing**: change the question in a way whose effect you know, then compare the answers. You never need the right answer, only the relation. It suits search, reports, permissions and machine learning."
+    },
+    {
+      "id": "which-relations",
+      "type": "swipe",
+      "leftLabel": "Must hold",
+      "rightLabel": "Needn't hold",
+      "explanation": "The permission one is the security test: do the same search with **fewer** rights, and you may only lose results. It needs no list of who may see what, so it works on a million rows as well as on ten.",
+      "prompt": "Flatfinder's data doesn't change during the test. Must this always hold?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Raising the maximum price finds fewer homes",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "In a fixed order, pages 1 and 2 equal one page of double size",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "A longer search text finds more homes",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Sorting by price changes which homes match",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Taking away a permission never adds a home",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "Adding a filter never adds a home",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "read-relation",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "search({ beds: 2 })"
+          },
+          {
+            "kind": "output",
+            "text": "[ 2 ]"
+          },
+          {
+            "kind": "input",
+            "text": "search({ beds: 2, max: 1200 })"
+          },
+          {
+            "kind": "output",
+            "text": "[ 3 ]"
+          },
+          {
+            "kind": "error",
+            "text": "narrow result isn't part of the wide one"
+          }
+        ]
+      },
+      "explanation": "Home 3 shows up only when a limit is set. The price filter took a different path through the code, and that path lost `draft = false`. The relation noticed. Looking up home 3 explained it.",
+      "prompt": "fast-check tried random filters on Flatfinder and shrank the failure. Home 2 is published, home 3 is marked as a draft. Which bug fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "With a price limit, the number of rooms is ignored",
+          "correct": false,
+          "feedback": "Then you'd expect homes of every size. Home 3 has two rooms, as asked."
+        },
+        {
+          "id": "b",
+          "text": "The test sorted the two lists in different ways",
+          "correct": false,
+          "feedback": "One list has only home 2, the other only home 3. Sorting can't do that."
+        },
+        {
+          "id": "c",
+          "text": "With a price limit, the search forgets to hide drafts",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Without a price limit, homes under 1,200 are left out",
+          "correct": false,
+          "feedback": "Then dropping the limit should hide home 2 as well, or show home 3 for some other reason. Look at what else home 3 is."
+        }
+      ]
+    },
+    {
+      "id": "schema-fuzzing",
+      "type": "concept",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "st run http://localhost:8000/openapi.json"
+          },
+          {
+            "kind": "output",
+            "text": "Operations: 3 selected / 3 total"
+          },
+          {
+            "kind": "error",
+            "text": "ST101 Server error: 1"
+          },
+          {
+            "kind": "error",
+            "text": "ST103 Undocumented status code: 2"
+          },
+          {
+            "kind": "output",
+            "text": "Test cases: 315 generated"
+          }
+        ]
+      },
+      "title": "Let the API's own promises test it",
+      "body": "An OpenAPI file lists every route and what it accepts. **Schemathesis** reads it, invents requests, and checks that the answers match the promises. No tests to write. Aim it at a local copy: it will happily create and delete things."
+    },
+    {
+      "id": "zero-days",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "error",
+            "text": "ST101 Server error"
+          },
+          {
+            "kind": "output",
+            "text": "[500] Internal Server Error"
+          },
+          {
+            "kind": "output",
+            "text": "Reproduce with:"
+          },
+          {
+            "kind": "output",
+            "text": "curl -X POST ... -d '{\"size\":1,\"days\":0}'"
+          }
+        ]
+      },
+      "explanation": "Two fixes: say `minimum: 1` in the description, **and** refuse 0 in the code. A crash isn't always a security hole. It does tell you where nobody has thought about the input, and that's where the holes are.",
+      "prompt": "Boxwell rents parcel lockers. Schemathesis reports this for `POST /quotes`. The description says `days: integer`, nothing more. What have you learned?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone with 0 days can rent a locker without paying",
+          "correct": false,
+          "feedback": "A 500 means nothing was quoted. Worth checking, but this doesn't show it."
+        },
+        {
+          "id": "b",
+          "text": "The API's description forbids 0 days, and the code allows it",
+          "correct": false,
+          "feedback": "Then the code would have to accept it. It fell over instead."
+        },
+        {
+          "id": "c",
+          "text": "The API's description allows 0 days, and the code can't cope",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The tool sent something no real client would ever send",
+          "correct": false,
+          "feedback": "`{\"days\":0}` is one typo away. And attackers aren't \"real clients\" either."
+        }
+      ]
+    },
+    {
+      "id": "schema-blind",
+      "type": "multi",
+      "explanation": "Ana's locker gave a tidy 200, and the wrong price is a perfectly formed number. Schemathesis 4.x can check Ana's locker too, if you set it up with **two** users. It still can't know your prices.",
+      "prompt": "Boxwell's API description says nothing about who owns what. You run Schemathesis with one login. Which problems will it walk past?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A missing locker answers with an HTML page",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Zero days makes the server crash with a 500",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Ben can open the page of Ana's locker",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A two-year rental is priced as two days",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "relation-rule",
+      "type": "blank",
+      "template": "The same search with fewer {{1}} must return a {{2}} of the results.",
+      "answers": [
+        "rights",
+        "subset"
+      ],
+      "distractors": [
+        "filters",
+        "copy"
+      ],
+      "explanation": "Fewer **filters** would give more results, not fewer. An exact copy is allowed (perhaps nothing was hidden), but it isn't required. \"Subset\" covers both, and it needs no expected answers at all.",
+      "prompt": "Write the security version of the relation, for any search or report.",
+      "code": false
+    }
+  ],
+  "takeaway": "Can't say what the right answer is? Ask twice, with one change, and say how the second answer must relate to the first."
+}

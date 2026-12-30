@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "id": "no-quote-needed",
+  "kind": "lesson",
+  "title": "No Quote Needed",
+  "goal": "You'll be able to test for injections that need no quote, or that show nothing at all.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "eight-minus-one",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "db.query(",
+          "  `SELECT name FROM rooms",
+          "   WHERE id = ${req.params.id}`,",
+          ");"
+        ],
+        "caption": "The query behind it"
+      },
+      "explanation": "There are no quotes around `id`, so there's nothing to break out of. The famous input failed because it **has** quotes. A test for a number needs its own question: send `8-1` and expect a 400.",
+      "prompt": "Cluebox runs escape rooms. Its injection test sends `' OR '1'='1` as the room number, gets an error and no rows, and passes. Then you ask for `/rooms/8-1` and get room **7**. What does that tell you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The database did the sum, so our text runs as SQL",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Nothing much, because the test with the quote was refused",
+          "correct": false,
+          "feedback": "It wasn't refused. The stray quotes broke the query. That's an accident, not a defence."
+        },
+        {
+          "id": "c",
+          "text": "A placeholder would do the same, as `8-1` is a number",
+          "correct": false,
+          "feedback": "Postgres refuses `8-1` for an integer placeholder. It wants a number, not a sum."
+        },
+        {
+          "id": "d",
+          "text": "The app cut the text down to the number it found first",
+          "correct": false,
+          "feedback": "Then you'd have got room 8."
+        }
+      ]
+    },
+    {
+      "id": "only-ends-text",
+      "type": "concept",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Inside quotes",
+          "tone": "neutral",
+          "lines": [
+            "name = '...'",
+            "a quote gets out"
+          ]
+        },
+        "right": {
+          "title": "No quotes",
+          "tone": "warn",
+          "lines": [
+            "id = ...",
+            "ORDER BY ...",
+            "LIMIT ...",
+            "already out"
+          ]
+        }
+      },
+      "title": "What a quote is for",
+      "body": "In an injection, the quote only ends a piece of text. Numbers, column names and `LIMIT` have no text to end. So removing or doubling quotes by hand protects one kind of place, and only if nobody forgets it."
+    },
+    {
+      "id": "doubled-quotes",
+      "type": "swipe",
+      "leftLabel": "Protected here",
+      "rightLabel": "Still open",
+      "explanation": "The helper works exactly where there are quotes around the value. That's what makes it dangerous: it passes the famous test, so it looks finished. Placeholders cover the values, numbers included. The column name needs your fixed list.",
+      "prompt": "An old helper at Cluebox doubles every single quote before the value is glued into the SQL. It's Postgres with normal settings. Does the helper protect this place?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A room number, glued in without quotes",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A surname, glued between single quotes",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The column that a list is sorted by",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A city, glued between single quotes",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "How many rows to show, after `LIMIT`",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "An email address, compared inside single quotes",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "object-as-code",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "{ \"id\": 7, \"code\": { \"not\": \"\" } }",
+          "",
+          "const { id, code } = req.body;",
+          "return prisma.booking.findFirst({",
+          "  where: { id, code },",
+          "});"
+        ],
+        "caption": "The request body, then the code"
+      },
+      "explanation": "\"Equal to this code\" became \"anything but empty\". No SQL was glued, so a raw query search never finds it. It's called **operator injection**. Check the shape at the door: `code` must be a string. The test sends an object and expects a 400.",
+      "prompt": "Guests open a booking with its secret code. Cluebox uses Prisma 7, with no raw SQL anywhere. What happens with this request?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing is found, as the values travel as placeholders",
+          "correct": false,
+          "feedback": "They do. But the visitor didn't change a value. She changed the comparison."
+        },
+        {
+          "id": "b",
+          "text": "Booking 7 opens, without its code",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "It searches for a code that looks like `{\"not\":\"\"}`",
+          "correct": false,
+          "feedback": "It would, if the object were turned into text first. Nobody did that."
+        },
+        {
+          "id": "d",
+          "text": "Prisma refuses it, since the code has to be text",
+          "correct": false,
+          "feedback": "Text **or** a filter object. That's how you'd write \"not empty\" yourself."
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Form",
+            "icon": "📝"
+          },
+          {
+            "id": "n1",
+            "label": "App",
+            "icon": "🖥️"
+          },
+          {
+            "id": "n2",
+            "label": "Database",
+            "icon": "🗄️"
+          },
+          {
+            "id": "n3",
+            "label": "Your test",
+            "icon": "🧪"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "text"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "changed SQL",
+            "tone": "bad",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "204, all fine"
+          }
+        ]
+      },
+      "title": "Some injections answer with nothing",
+      "body": "In a **blind** injection the page shows no rows and no error. An attacker can still learn from a small difference: another message, a longer wait. And an insert or update can do harm without any answer. A test on returned rows sees none of it."
+    },
+    {
+      "id": "read-the-sql",
+      "type": "concept",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "const sent = vi.spyOn(db, \"query\");",
+          "",
+          "await report(\"Door sticks\");",
+          "await report(\"Sam's key broke\");",
+          "",
+          "const [a, b] =",
+          "  sent.mock.calls.map(c => c[0]);",
+          "expect(b).toBe(a);"
+        ],
+        "caption": "Vitest, spying on the database driver"
+      },
+      "title": "Then read the question, not the answer",
+      "body": "Record what your app **sends** to the database. With placeholders, the SQL text stays the same when only a value changes. (Use the same filters both times: an optional filter adds SQL of its own.) If the text does change, a value has become part of the SQL. No attack is needed to see that."
+    },
+    {
+      "id": "silent-form",
+      "type": "simulate",
+      "intro": "Two ordinary notes, three things to look at.",
+      "controls": [
+        {
+          "id": "note",
+          "label": "Send",
+          "options": [
+            {
+              "id": "name",
+              "label": "Sam's key broke"
+            },
+            {
+              "id": "plain",
+              "label": "Door sticks"
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "label": "Check",
+          "options": [
+            {
+              "id": "status",
+              "label": "The answer is 204"
+            },
+            {
+              "id": "text",
+              "label": "The SQL text is the same as for another note"
+            },
+            {
+              "id": "saved",
+              "label": "The saved note is what was sent"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "note": "plain",
+            "look": "status"
+          },
+          "output": "PASS  204\nIt says that to everybody.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You saw",
+              "tone": "neutral",
+              "lines": [
+                "204"
+              ]
+            },
+            "right": {
+              "title": "Really",
+              "tone": "warn",
+              "lines": [
+                "note glued into the SQL"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "note": "plain",
+            "look": "saved"
+          },
+          "output": "PASS  \"Door sticks\" was saved.\nNothing in this note is special to SQL.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You saw",
+              "tone": "neutral",
+              "lines": [
+                "the right note"
+              ]
+            },
+            "right": {
+              "title": "Really",
+              "tone": "warn",
+              "lines": [
+                "note glued into the SQL"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "note": "plain",
+            "look": "text"
+          },
+          "output": "FAIL  the SQL text changed along with the note\nNot even an apostrophe was needed.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You saw",
+              "tone": "good",
+              "lines": [
+                "the note, inside the SQL"
+              ]
+            },
+            "right": {
+              "title": "Really",
+              "tone": "warn",
+              "lines": [
+                "note glued into the SQL"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "note": "name",
+            "look": "status"
+          },
+          "output": "PASS  204\nThe insert failed. The app shrugged and said thanks.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You saw",
+              "tone": "neutral",
+              "lines": [
+                "204"
+              ]
+            },
+            "right": {
+              "title": "Really",
+              "tone": "bad",
+              "lines": [
+                "nothing was saved"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "note": "name",
+            "look": "saved"
+          },
+          "output": "FAIL  expected \"Sam's key broke\", found no row\nOne apostrophe and a look at the table.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You saw",
+              "tone": "good",
+              "lines": [
+                "the row is missing"
+              ]
+            },
+            "right": {
+              "title": "Really",
+              "tone": "bad",
+              "lines": [
+                "nothing was saved"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "note": "name",
+            "look": "text"
+          },
+          "output": "FAIL  the SQL text changed along with the note",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "You saw",
+              "tone": "good",
+              "lines": [
+                "the note, inside the SQL"
+              ]
+            },
+            "right": {
+              "title": "Really",
+              "tone": "bad",
+              "lines": [
+                "nothing was saved"
+              ]
+            }
+          }
+        }
+      ],
+      "explanation": "The answer was 204 every time, so a test on the **answer** can't fail. Look behind it: at the row, or at the SQL. The SQL check needs no clever input, and that suits a list of 60 places better than guessing 60 attacks.",
+      "prompt": "Cluebox's \"report a problem\" form glues the note into an `INSERT`. It answers 204 whatever happens, and swallows errors. Find a test that goes red."
+    },
+    {
+      "id": "spy-blind",
+      "type": "multi",
+      "explanation": "The check sees what **this app** sends, on routes you **visit**. The room number and the silent form are its best catches. The price: a sort from a fixed list changes the text on purpose, so those few places need their own expected texts.",
+      "prompt": "You add the \"same SQL text\" check to every Cluebox route that your tests visit. All green. Where could user text still become SQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the accountant's script, on the same database",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "In a room number that is glued in without quotes",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "In a form that always answers with a 204",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "On a route that no test visits yet",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "In a database function that builds its own query",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "place-to-test",
+      "type": "match",
+      "explanation": "One famous input for all four would have passed on all of them. That's how \"we test for SQL injection\" and \"we're injectable\" can both be true. List the places first, then give each **kind** of place its own question.",
+      "prompt": "Match each place in Cluebox to the test that would catch it.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "A number in the address",
+          "right": "Send `8-1`, expect a 400"
+        },
+        {
+          "id": "b",
+          "left": "A secret code sent as JSON",
+          "right": "Send an object, expect a 400"
+        },
+        {
+          "id": "c",
+          "left": "A form that always says 204",
+          "right": "Read the saved row back"
+        },
+        {
+          "id": "d",
+          "left": "A sort column",
+          "right": "Send an unknown name, expect a 400"
+        }
+      ]
+    }
+  ],
+  "takeaway": "Send every input the wrong kind of thing: a sum for a number, an object for a code. Then read the SQL your app really sent."
+}

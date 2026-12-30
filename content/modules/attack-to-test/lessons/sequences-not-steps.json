@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "id": "sequences-not-steps",
+  "kind": "lesson",
+  "title": "It's the Order That Kills You",
+  "goal": "You'll be able to test random sequences of actions against a simple model.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-green",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "success",
+            "text": "PASS  an invited guest can open the door"
+          },
+          {
+            "kind": "success",
+            "text": "PASS  a stranger can't open the door"
+          },
+          {
+            "kind": "success",
+            "text": "PASS  removing a guest deletes their key"
+          }
+        ]
+      },
+      "explanation": "Every step works from a fresh start. The bug needs a **history**. With a handful of actions there are thousands of possible orders, and you'll think of about six.",
+      "prompt": "Latchkey gives holiday guests a door code on their phone. Three tests, all green. A removed guest walked in last week. What did nobody test?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A guest who is invited to the same house twice",
+          "correct": false,
+          "feedback": "It might cause an odd bug. It doesn't let a removed guest in."
+        },
+        {
+          "id": "b",
+          "text": "Someone who opened it, was removed, then tried again",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A stranger who tries the door many times in a row",
+          "correct": false,
+          "feedback": "Worth a rate limit. But he wasn't a stranger. He had been invited."
+        },
+        {
+          "id": "d",
+          "text": "Two guests who open the door at the same moment",
+          "correct": false,
+          "feedback": "Both are allowed, so there's nothing to break here."
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Random action",
+            "icon": "🎲"
+          },
+          {
+            "id": "n1",
+            "label": "Real system",
+            "icon": "🏠"
+          },
+          {
+            "id": "n2",
+            "label": "Tiny model",
+            "icon": "📝"
+          },
+          {
+            "id": "n3",
+            "label": "Do they agree?",
+            "icon": "⚖️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "animated": true
+          },
+          {
+            "from": "n0",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n1",
+            "to": "n3"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "title": "Keep a tiny twin",
+      "body": "**Stateful testing**, also called model-based testing, runs random actions on the real system **and** on a tiny model of it. Latchkey's model is one set of names: who is invited right now. After every action, the two must agree."
+    },
+    {
+      "id": "failing-sequence",
+      "type": "order",
+      "explanation": "The first visit matters. Without it there's no session, and removal works perfectly. That's why the test \"removing a guest deletes their key\" was green and true, and no use to anybody.",
+      "prompt": "The tool tried long random sequences on Latchkey, then shrank the failure to four actions. Put them in the order that exposes the bug.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Invite Ben"
+        },
+        {
+          "id": "b",
+          "text": "Ben opens the door, and a session starts"
+        },
+        {
+          "id": "c",
+          "text": "Remove Ben"
+        },
+        {
+          "id": "d",
+          "text": "Ben tries the door, and it opens"
+        }
+      ]
+    },
+    {
+      "id": "command-code",
+      "type": "blank",
+      "code": true,
+      "template": "async run(m, real) {\n  const opened = await real.open(g);\n  expect(opened).toBe({{1}});\n}\n// and in the \"remove\" action:\nawait real.remove(g); m.invited.{{2}}(g);",
+      "answers": [
+        "m.invited.has(g)",
+        "delete"
+      ],
+      "distractors": [
+        "await real.hasKey(g)",
+        "clear"
+      ],
+      "explanation": "The expected answer comes from the **model**. Ask the real system for it, and it's marking its own homework. `clear` would forget every guest, so the model would soon start blaming innocent people.",
+      "prompt": "Write the \"open the door\" action. `m` is the model and `real` is Latchkey."
+    },
+    {
+      "id": "which-fixes",
+      "type": "multi",
+      "explanation": "A shorter session makes the hole **smaller**: fourteen minutes is plenty to walk in. It's a common compromise, and fine if you decide it on purpose. Then put it in the rule: \"refused within 15 minutes\".",
+      "prompt": "After you remove Ben, Latchkey must refuse him from the next try on. Which changes keep that rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Removing a guest also ends his open sessions",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Removing a guest also changes the code for next week",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Sessions end after 15 minutes instead of 24 hours",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Each opening checks whether he's still invited",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "Removing a guest also hides the button in his app",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "needs-history",
+      "type": "swipe",
+      "leftLabel": "Single tests will do",
+      "rightLabel": "Try sequences",
+      "explanation": "Look for things that **remember**. If yesterday's actions change today's answer, the order matters. Text formatting forgets you the moment you leave.",
+      "prompt": "Would random sequences find more than single tests here?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Turning a price in cents into text",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Checking that a name isn't too long",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "Shared folders: invite, leave, re-invite, change role",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "A gift card: top up, spend, refund, expire",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Sorting search results by date",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "A subscription: trial, pay, pause, cancel, return",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "copied-model",
+      "type": "choice",
+      "explanation": "The copy forgets to end sessions too, so they agree on letting Ben in. Write the model from the **rule**: \"invited means yes, otherwise no\". If it takes more than a few lines, it's turning into a second product.",
+      "prompt": "Omar builds Latchkey's model by copying the real code and taking out the database calls. After 10,000 sequences, no difference. How happy should he be?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Very, since 10,000 is far more than you'd do by hand",
+          "correct": false,
+          "feedback": "Ten thousand times, two identical twins agreed with each other."
+        },
+        {
+          "id": "b",
+          "text": "Not very, as a model needs a database of its own",
+          "correct": false,
+          "feedback": "Simpler is better. A set of names beats a second database."
+        },
+        {
+          "id": "c",
+          "text": "Very, since a model should behave as the real thing does",
+          "correct": false,
+          "feedback": "It should give the **right** answers. This one gives the same ones."
+        },
+        {
+          "id": "d",
+          "text": "Not very, as both share the same mistakes",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "takeaway": "For anything that can be given and taken back, test the round trip: give, use, take away, use again."
+}

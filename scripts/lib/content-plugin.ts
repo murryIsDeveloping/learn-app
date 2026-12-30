@@ -1,6 +1,7 @@
 /**
  * Finds all modules and generates `virtual:content-index`: module data and lesson summaries that are
- * needed at startup, plus one lazy import per lesson so each lesson becomes its own small file.
+ * needed at startup, plus a lazy import of each module's lessons (`virtual:lessons/<module>`). One file
+ * per module: with one per lesson, saving everything for offline use took hundreds of requests.
  *
  * A module with errors is left out with a warning, so a half-written module cannot break the app for
  * everybody else. `npm run check` and the deploy workflow run the validator, which does fail.
@@ -13,6 +14,7 @@ import { contentDirectory, readContent, REPO_ROOT } from './read-content.ts'
 
 export const VIRTUAL_ID = 'virtual:content-index'
 const RESOLVED_ID = `\0${VIRTUAL_ID}`
+const LESSONS_ID = 'virtual:lessons/'
 
 export function buildIndex(input: readonly ModuleFiles[]): {
   entries: ModuleEntry[]
@@ -45,10 +47,12 @@ export function buildIndex(input: readonly ModuleFiles[]): {
   return { entries, files, skipped: input.map(({ folder }) => folder).filter((folder) => !included.has(folder)) }
 }
 
-export function renderIndex(index: Pick<ReturnType<typeof buildIndex>, 'entries' | 'files'>, root: string) {
-  const loaders = [...index.files].map(([key, path]) => {
-    const file = resolve(root, path).replaceAll('\\', '/')
-    return `  ${JSON.stringify(key)}: () => import(${JSON.stringify(file)}),`
+type Index = ReturnType<typeof buildIndex>
+
+export function renderIndex(index: Pick<Index, 'entries' | 'files'>) {
+  const loaders = [...index.files.keys()].map((key) => {
+    const [folder, id] = key.split('/')
+    return `  ${JSON.stringify(key)}: () => import(${JSON.stringify(LESSONS_ID + folder)}).then((lessons) => ({ default: lessons.default[${JSON.stringify(id)}] })),`
   })
   return [
     `export const entries = ${JSON.stringify(index.entries)}`,
@@ -56,28 +60,51 @@ export function renderIndex(index: Pick<ReturnType<typeof buildIndex>, 'entries'
   ].join('\n')
 }
 
+/** All lessons of one module by id, for `virtual:lessons/<module>`. */
+export function renderLessons(files: Index['files'], folder: string, root: string): string {
+  const lessons = [...files].flatMap(([key, path]) => {
+    const [owner, id] = key.split('/')
+    return owner === folder ? [{ id, file: resolve(root, path).replaceAll('\\', '/') }] : []
+  })
+  return [
+    ...lessons.map(({ file }, n) => `import lesson${n} from ${JSON.stringify(file)}`),
+    `export default {\n${lessons.map(({ id }, n) => `  ${JSON.stringify(id)}: lesson${n},`).join('\n')}\n}`,
+  ].join('\n')
+}
+
 export function contentPlugin(): Plugin {
   const directory = contentDirectory()
+  // Reading and checking everything takes seconds, and every module asks for it.
+  let current: Index | null = null
+  const getIndex = () => (current ??= buildIndex(readContent(directory)))
   return {
     name: 'learn-app:content',
-    resolveId: (id) => (id === VIRTUAL_ID ? RESOLVED_ID : undefined),
+    buildStart() {
+      current = null
+    },
+    resolveId: (id) => (id === VIRTUAL_ID || id.startsWith(LESSONS_ID) ? `\0${id}` : undefined),
     load(id) {
+      if (id.startsWith(`\0${LESSONS_ID}`)) {
+        return { code: renderLessons(getIndex().files, id.slice(LESSONS_ID.length + 1), REPO_ROOT), moduleType: 'js' }
+      }
       if (id !== RESOLVED_ID) return undefined
-      const index = buildIndex(readContent(directory))
+      const index = getIndex()
       if (index.skipped.length > 0) {
         this.warn(
           `Left out modules with errors: ${index.skipped.join(', ')}. Run "npm run validate" for details.`,
         )
       }
-      return { code: renderIndex(index, REPO_ROOT), moduleType: 'js' }
+      return { code: renderIndex(index), moduleType: 'js' }
     },
     configureServer(server) {
       server.watcher.add(directory)
       const prefix = directory.replaceAll('\\', '/')
       const reload = (file: string) => {
         if (!file.replaceAll('\\', '/').startsWith(prefix)) return
-        const module = server.moduleGraph.getModuleById(RESOLVED_ID)
-        if (module) server.moduleGraph.invalidateModule(module)
+        current = null
+        for (const [id, module] of server.moduleGraph.idToModuleMap) {
+          if (id === RESOLVED_ID || id.startsWith(`\0${LESSONS_ID}`)) server.moduleGraph.invalidateModule(module)
+        }
         server.ws.send({ type: 'full-reload' })
       }
       server.watcher.on('add', reload).on('change', reload).on('unlink', reload)

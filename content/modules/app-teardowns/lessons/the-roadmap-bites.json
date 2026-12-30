@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "id": "the-roadmap-bites",
+  "kind": "lesson",
+  "title": "Everyone here works for us",
+  "goal": "You'll be able to find the quiet assumption that next quarter's feature will break.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "today",
+      "type": "swipe",
+      "prompt": "**Snaglist** is used by a building company. Staff log defects in new houses with photos and frank comments. Next quarter, the people who *bought* the houses get a login. Which facts about today's design stop being fine?",
+      "leftLabel": "Still fine",
+      "rightLabel": "A problem from that day",
+      "cards": [
+        {
+          "id": "c4",
+          "text": "Any signed-in user may open any project",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Photos show the inside of other houses",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Comments say things like \"buyer is a pain\"",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Each defect names the worker who caused it",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Photos are made smaller on upload",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Staff sign in through the company login",
+          "side": "left"
+        }
+      ],
+      "explanation": "None of the new problems was a bug yesterday. \"Any user may open any project\" was a sensible choice for 60 colleagues. Names and frank comments are how defects get fixed. The feature doesn't add these problems, it *switches them on*."
+    },
+    {
+      "id": "assumption",
+      "type": "concept",
+      "title": "The sentence nobody wrote",
+      "body": "All four problems lean on one sentence: \"Everyone with a login works for us.\" Call it a **load-bearing assumption**: remove it, and things above it fall. It is rarely written down, because it seems too obvious. In a review, ask: *what would have to stay true?*",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Today",
+            "detail": "Builders and site managers log defects",
+            "icon": "👷"
+          },
+          {
+            "label": "Next quarter",
+            "detail": "House buyers get a login",
+            "icon": "🏠"
+          },
+          {
+            "label": "In summer",
+            "detail": "AI search over all projects",
+            "icon": "🔎"
+          },
+          {
+            "label": "In winter",
+            "detail": "Insurers read defects through an API",
+            "icon": "📑"
+          }
+        ]
+      }
+    },
+    {
+      "id": "late",
+      "type": "spot",
+      "prompt": "In summer, Snaglist adds AI search. A buyer asks about her cracks and reads about someone else's kitchen. In this code, one line does the right thing **too late**. Tap it.",
+      "language": "typescript",
+      "code": [
+        "async function ask(user: User, question: string) {",
+        "  const hits = await index.search(question, 8);",
+        "  const text = await llm.answer(question, hits);",
+        "  const own = hits.filter(h => user.canOpen(h.project));",
+        "  await log.search(user.id, question);",
+        "  return { text, sources: own };",
+        "}"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The list of sources is spotless. The answer was written one line earlier, from *all* the hits. Check rights while searching, or before the model reads. A tidy source list even makes it harder to notice, because nothing on the screen looks foreign."
+    },
+    {
+      "id": "insurers",
+      "type": "multi",
+      "prompt": "In winter, insurers get a read-only API for Snaglist. Each can copy the houses it insures, with comments and photos. Buyers don't see what is sent. What does this change bring?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "A wrong note raises a price, and the buyer can't object",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A defect that was deleted here lives on at the insurer",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A quick remark to a colleague becomes evidence in a claim",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "An insurer marks a defect as repaired to avoid paying",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A photo of a crack also shows how the family lives",
+          "correct": true
+        }
+      ],
+      "explanation": "Only the false \"repaired\" is ruled out: read-only. The rest is about **purpose**. A note or a photo was made to get a door fixed and is now used to set a price, in a copy that you can't correct. Words don't change when the reader does. Their meaning does."
+    },
+    {
+      "id": "now",
+      "type": "choice",
+      "prompt": "It is January. You know Snaglist's plans: buyers next quarter, AI search in summer, insurers in winter. There are 3,000 comments today and about 90,000 by winter. What is worth doing **this month**?",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "January",
+            "value": 3000
+          },
+          {
+            "label": "Buyers join",
+            "value": 18000
+          },
+          {
+            "label": "AI search",
+            "value": 50000
+          },
+          {
+            "label": "Insurers",
+            "value": 90000
+          }
+        ],
+        "unit": "comments"
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Give comments two boxes, \"internal\" and \"shared\"",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Let AI hide unkind comments when buyers get a login",
+          "correct": false,
+          "feedback": "It judges tone. \"Crack hidden behind the sofa\" is perfectly polite."
+        },
+        {
+          "id": "o2",
+          "text": "Ask all staff to write comments politely from now on",
+          "correct": false,
+          "feedback": "They will, until the first bad Monday. And 3,000 old ones stay as they are."
+        },
+        {
+          "id": "o4",
+          "text": "Wait for the insurers' contract, as plans may change",
+          "correct": false,
+          "feedback": "Sensible for the API. The comments pile up whatever the contract says."
+        }
+      ],
+      "explanation": "Code can often be changed later. **Data** can't: each new comment that mixes both kinds must be sorted by a person. When a roadmap changes who reads something, separate it before it grows. That holds even if the insurers never come. The price: two boxes, and people who pick the wrong one."
+    },
+    {
+      "id": "pm",
+      "type": "choice",
+      "prompt": "You get two minutes with Snaglist's product manager. Which question tells you most about next year's risks?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Will buyers have to use two-step login from the first day?",
+          "correct": false,
+          "feedback": "Good, and it protects each buyer's login. The wrong projects open anyway."
+        },
+        {
+          "id": "o3",
+          "text": "Which AI model are you planning to use for the new search?",
+          "correct": false,
+          "feedback": "The model gets the wrong pages whichever one you buy."
+        },
+        {
+          "id": "o4",
+          "text": "How long will you keep the photos after a house is sold?",
+          "correct": false,
+          "feedback": "Worth settling. It affects one kind of data, not who the readers are."
+        },
+        {
+          "id": "o1",
+          "text": "Who will be able to log in a year from now who can't today?",
+          "correct": true
+        }
+      ],
+      "explanation": "New readers break old assumptions, and product managers know about them long before engineers do. You don't need a security word for this question, and she can't answer it with \"yes\"."
+    }
+  ],
+  "takeaway": "Ask what has to stay true for today's design to be safe. Write that sentence down, and look at it each time the roadmap changes."
+}

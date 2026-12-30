@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "id": "bottle-boss",
+  "kind": "boss",
+  "title": "Boss: The Bottle Bank",
+  "goal": "You'll be able to size up a machine that turns empty bottles into money.",
+  "minutes": 7,
+  "steps": [
+    {
+      "id": "risks",
+      "type": "multi",
+      "prompt": "**Clink** puts bottle-return machines in 800 shops. This is the whole plan, and nobody has listed any risks yet. Which **three** would you raise first?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Machine",
+            "icon": "♻️",
+            "detail": "Counts by barcode, weight and camera. Has a key of its own"
+          },
+          {
+            "label": "App",
+            "icon": "📱",
+            "detail": "Reads a signed code off the machine, even offline. Pays 20p a bottle to your bank at once. Stores no cards"
+          },
+          {
+            "label": "Upload",
+            "icon": "📴",
+            "detail": "A machine may be offline for 2 days"
+          },
+          {
+            "label": "Truck",
+            "icon": "🚚",
+            "detail": "Collects and counts the bottles weekly"
+          },
+          {
+            "label": "Shop",
+            "icon": "🏪",
+            "detail": "Types nothing, gets a monthly bill"
+          },
+          {
+            "label": "Maker",
+            "icon": "🔧",
+            "detail": "40 technicians fix any machine remotely with one login"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o6",
+          "text": "Someone in a shop types in more bottles than were returned",
+          "correct": false
+        },
+        {
+          "id": "o1",
+          "text": "Money leaves before anyone has counted the bottles",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Whoever has the support login can change every machine",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Someone opens one machine and can then speak for all 800",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Someone reads the cards that customers saved in the app",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "A machine that is fooled reports bottles that don't exist",
+          "correct": true
+        }
+      ],
+      "explanation": "The other three are ruled out by the plan: each machine has its own key, the app pays *to* a bank account and stores no cards, and shops type nothing. What remains is the interesting part. A signed message proves which machine spoke, but not that there was a bottle."
+    },
+    {
+      "id": "believe",
+      "type": "match",
+      "prompt": "In Clink, everyone acts on something they can't see for themselves. Match each one to what it has to believe.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "The machine",
+          "right": "The barcode says it's a deposit bottle"
+        },
+        {
+          "id": "p2",
+          "left": "The Clink server",
+          "right": "The machine says what it swallowed"
+        },
+        {
+          "id": "p3",
+          "left": "The bank",
+          "right": "The Clink server says whom to pay"
+        },
+        {
+          "id": "p4",
+          "left": "The shop",
+          "right": "The invoice says how many were returned"
+        }
+      ],
+      "explanation": "Each pair is a trust boundary. The easy mix-up is machine and server: the machine judges an object, the server only judges a *message*. If the machine is fooled, everyone downstream believes the lie in good faith, signature and all."
+    },
+    {
+      "id": "gap",
+      "type": "spot",
+      "prompt": "In a one-week trial, you compare what each Clink machine credited with the bottles that the truck counted. Nobody had done that before. Which machine would you visit first?",
+      "language": "text",
+      "code": [
+        "MACHINE     CREDITED   IN THE TRUCK",
+        "Ash Street     4,102          4,088",
+        "Quayside       2,950          2,961",
+        "Station        3,870          2,114",
+        "Hill Road      1,020          1,015",
+        "School gate    9,640          9,655"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "School gate has the big number, but it adds up. Small gaps are broken glass and tired people. Station paid out for 1,756 bottles that nobody can find. This comparison, **reconciliation**, needs no idea of *how* someone cheated. That's why it catches tricks you didn't think of."
+    },
+    {
+      "id": "report",
+      "type": "choice",
+      "prompt": "Clink's Station machine credited 3,870 bottles in a week, and the truck found 2,114. Which sentence belongs in your report today?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Station paid for about 1,750 bottles that nobody can find",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A technician has changed the counter in the Station machine",
+          "correct": false,
+          "feedback": "Possible, and a serious accusation without evidence."
+        },
+        {
+          "id": "o2",
+          "text": "A customer has found a way to fool the camera at Station",
+          "correct": false,
+          "feedback": "A likely story. It is also possible that a bin was emptied elsewhere."
+        },
+        {
+          "id": "o4",
+          "text": "The key of the Station machine has been copied by someone",
+          "correct": false,
+          "feedback": "Nothing here points at the key. The gap would look the same without it."
+        }
+      ],
+      "explanation": "One sentence is **observed**, three are guesses wearing a suit. The honest one still tells people what to do: visit the machine, keep the camera images, pause big payouts there."
+    },
+    {
+      "id": "meet",
+      "type": "choice",
+      "prompt": "One of Clink's bottle machines is miscounting. The picture shows how long each step can take after a bottle goes in. Which two steps together mean that the money is gone before *anyone* could know?",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "You are paid",
+            "value": 0
+          },
+          {
+            "label": "Offline machine uploads",
+            "value": 48
+          },
+          {
+            "label": "Truck counts the bottles",
+            "value": 168
+          },
+          {
+            "label": "Shop gets its bill",
+            "value": 744
+          }
+        ],
+        "unit": "hours",
+        "caption": "Longest wait after a bottle goes in"
+      },
+      "options": [
+        {
+          "id": "o3",
+          "text": "Being offline and the weekly count",
+          "correct": false,
+          "feedback": "Two delays in finding out. But what has left by then?"
+        },
+        {
+          "id": "o2",
+          "text": "Being offline and the monthly bill",
+          "correct": false,
+          "feedback": "Both slow things down. Neither one moves money out."
+        },
+        {
+          "id": "o4",
+          "text": "Instant payment and the monthly bill",
+          "correct": false,
+          "feedback": "The bill comes later still. The truck would have told you first."
+        },
+        {
+          "id": "o1",
+          "text": "Instant payment and the weekly count",
+          "correct": true
+        }
+      ],
+      "explanation": "Money moves in seconds and evidence moves in a truck. The gap between those two speeds is the size of the risk. You can slow the money, speed up the evidence, or cap what fits in the gap."
+    },
+    {
+      "id": "payout",
+      "type": "simulate",
+      "prompt": "Families should get a little money today. Large sums must wait for real evidence. Nobody should wait longer than two weeks.",
+      "intro": "The truck comes weekly. Its count is the only evidence that doesn't come from the machine.",
+      "controls": [
+        {
+          "id": "now",
+          "label": "Paid at once",
+          "options": [
+            {
+              "id": "all",
+              "label": "The full amount"
+            },
+            {
+              "id": "some",
+              "label": "Up to £5 a day"
+            },
+            {
+              "id": "zero",
+              "label": "Nothing"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "label": "The rest is paid when",
+          "options": [
+            {
+              "id": "upload",
+              "label": "The machine uploads its count"
+            },
+            {
+              "id": "month",
+              "label": "The month is closed"
+            },
+            {
+              "id": "truck",
+              "label": "The truck's count agrees"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "now": "all",
+            "rest": "upload"
+          },
+          "output": "A sack of cash leaves in seconds.\nThe rule for \"the rest\" has nothing left to hold.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Money today",
+                "tone": "good"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Paid before any check",
+                "tone": "bad"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "No wait",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "all",
+            "rest": "month"
+          },
+          "output": "A sack of cash leaves in seconds.\nThe rule for \"the rest\" has nothing left to hold.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Money today",
+                "tone": "good"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Paid before any check",
+                "tone": "bad"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "No wait",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "all",
+            "rest": "truck"
+          },
+          "output": "A sack of cash leaves in seconds.\nThe rule for \"the rest\" has nothing left to hold.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Money today",
+                "tone": "good"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Paid before any check",
+                "tone": "bad"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "No wait",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "some",
+            "rest": "upload"
+          },
+          "output": "Pocket money works.\nThe big sum is released by the very machine\nthat might be wrong.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Up to £5 today",
+                "tone": "good"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "The machine confirms itself",
+                "tone": "bad"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "Two days at most",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "some",
+            "rest": "month"
+          },
+          "output": "Pocket money works.\nThe check is sound, but people wait for weeks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Up to £5 today",
+                "tone": "good"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Waits for the truck",
+                "tone": "good"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "Up to a month",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "some",
+            "rest": "truck"
+          },
+          "output": "Pocket money works.\nThe big sum waits for a second pair of eyes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Up to £5 today",
+                "tone": "good"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Waits for the truck",
+                "tone": "good"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "About a week",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "now": "zero",
+            "rest": "upload"
+          },
+          "output": "Children stop bringing bottles.\nThe big sum is released by the very machine\nthat might be wrong.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Nothing today",
+                "tone": "bad"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "The machine confirms itself",
+                "tone": "bad"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "Two days at most",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "zero",
+            "rest": "month"
+          },
+          "output": "Children stop bringing bottles.\nThe check is sound, but people wait for weeks.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Nothing today",
+                "tone": "bad"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Waits for the truck",
+                "tone": "good"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "Up to a month",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "now": "zero",
+            "rest": "truck"
+          },
+          "output": "Children stop bringing bottles.\nThe big sum waits for a second pair of eyes.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Today",
+                "icon": "🪙",
+                "detail": "Nothing today",
+                "tone": "bad"
+              },
+              {
+                "label": "Evidence for large sums",
+                "icon": "🚚",
+                "detail": "Waits for the truck",
+                "tone": "good"
+              },
+              {
+                "label": "Waiting",
+                "icon": "⏳",
+                "detail": "About a week",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Uploading isn't evidence, it is the same witness repeating herself. The truck is a second source. It has a price: it counts a machine, not a family. When the numbers differ, honest people wait too, so decide who pays them. The £5 is a risk Clink accepts with open eyes."
+    },
+    {
+      "id": "school",
+      "type": "choice",
+      "prompt": "Clink adds a contest: the school with the most bottles wins a minibus. The list shows schools only, no pupils. Returned bottles are paid out as usual. What does this change most?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Machines near schools are now easier to break into",
+          "correct": false,
+          "feedback": "They are exactly as solid as last week."
+        },
+        {
+          "id": "o1",
+          "text": "Faking bottles now pays even if no cash leaves",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Pupils can now be identified from the public list",
+          "correct": false,
+          "feedback": "Only schools are listed. Worth checking, and the brief answers it."
+        },
+        {
+          "id": "o4",
+          "text": "Schools can now see how much each family returns",
+          "correct": false,
+          "feedback": "The list shows one total per school. No family is on it."
+        }
+      ],
+      "explanation": "Every defence so far watches the *money*. A contest creates a second prize that your £5 cap and payout delay don't touch. When a new feature gives a number a new value, ask who watches that number."
+    },
+    {
+      "id": "first",
+      "type": "choice",
+      "prompt": "Clink can fix one thing before launch. Remote support is off until a shop presses a button on the machine, and each session is recorded. Which fix comes first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Nobody compares credits with the truck's count",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "A crushed can is sometimes counted a second time",
+          "correct": false,
+          "feedback": "You found this one. How would you find the next?"
+        },
+        {
+          "id": "o2",
+          "text": "The maker's 40 technicians all share one login",
+          "correct": false,
+          "feedback": "Tempting: it reaches all 800. But a shop must press the button each time, and sessions are recorded."
+        },
+        {
+          "id": "o4",
+          "text": "Machines can stay offline for up to two whole days",
+          "correct": false,
+          "feedback": "That makes news late. The truck comes weekly anyway."
+        }
+      ],
+      "explanation": "The shared login has the scariest reach, and it already has two brakes. Without the comparison, every flaw, known or not, stays invisible while money leaves. Fix the thing that shows you the others."
+    },
+    {
+      "id": "meeting",
+      "type": "scenario",
+      "prompt": "Clink launches in ten days. You have found that instant payouts leave before bottles are counted. Get to a decision.",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "text": "The founder: \"Instant money is why people love us. Banks trust our signed messages. What's the problem?\"",
+          "choices": [
+            {
+              "text": "\"A signature says which machine spoke. It can't say the bottle existed.\"",
+              "next": "m2",
+              "quality": "good",
+              "feedback": "That is the misunderstanding, in two sentences."
+            },
+            {
+              "text": "\"Signatures can be broken. Let's move to stronger keys in the machines.\"",
+              "next": "keys",
+              "quality": "ok",
+              "feedback": "The keys were never the weak part."
+            },
+            {
+              "text": "\"Instant payouts are too risky. We should drop them before the launch.\"",
+              "next": "drop",
+              "quality": "bad",
+              "feedback": "You may be right about the risk, and you just lost the room."
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "text": "She thinks. \"Fine. So what do you want to change in ten days? The truck software won't be ready before March.\"",
+          "choices": [
+            {
+              "text": "\"Launch as planned, and we add the comparison in March when it's ready.\"",
+              "next": "march",
+              "quality": "ok",
+              "feedback": "That is ten weeks of paying without looking."
+            },
+            {
+              "text": "\"Cap instant money at £5 now. Until March, we compare by hand.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Ugly, cheap, and it works on Monday."
+            },
+            {
+              "text": "\"Then we have to wait with the launch until the truck software is finished.\"",
+              "next": "drop",
+              "quality": "bad",
+              "feedback": "A spreadsheet can count bottles. The launch doesn't need to wait for software."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Launched, with a leash",
+          "text": "In week three the spreadsheet shows a strange number at Station. The loss so far: £140.",
+          "success": true
+        },
+        {
+          "id": "march",
+          "title": "A long winter",
+          "text": "In March the comparison goes live. The first report is red from top to bottom.",
+          "success": false
+        },
+        {
+          "id": "keys",
+          "title": "Very strong keys",
+          "text": "Every false count is now signed beautifully.",
+          "success": false
+        },
+        {
+          "id": "drop",
+          "title": "Out of the meeting",
+          "text": "They launch without the change, and without you.",
+          "success": false
+        }
+      ],
+      "explanation": "A good review ends with something that fits the calendar: limit the damage now, build the proper fix later, and keep watching in between. Rough evidence today beats perfect evidence in March."
+    }
+  ],
+  "takeaway": "When something physical becomes money, ask what second source could contradict the machine. Then keep the payout small until it has spoken.",
+  "mission": {
+    "title": "Tear down a stranger",
+    "brief": "Practise reading a brief when nobody has listed the risks. An app's public store page is a brief: it says what the product does and little about how.",
+    "minutes": 20,
+    "steps": [
+      "Pick an app you like. Use only its store page or website. Don't test or probe anything.",
+      "Draw its parts and arrows on paper: who sends what to whom.",
+      "Mark every arrow where one side has to believe the other.",
+      "Write three worries. Cross out one that a fact on the page rules out.",
+      "Write the one question you would ask its team."
+    ],
+    "done": "One sketch with arrows, two worries left standing, one crossed out with its reason, and one question.",
+    "caution": "Reading only. Trying your ideas on a real service needs its owner's permission."
+  }
+}

@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "id": "bad-timing-broken-parts",
+  "kind": "lesson",
+  "title": "Bad Timing and Broken Parts",
+  "goal": "You'll be able to test what happens when requests collide or a service goes down.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "twenty-rounds",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "vitest run voucher.race"
+          },
+          {
+            "kind": "output",
+            "text": "round 1:  1 redeemed"
+          },
+          {
+            "kind": "output",
+            "text": "round 2:  10 redeemed"
+          },
+          {
+            "kind": "output",
+            "text": "round 3:  10 redeemed"
+          },
+          {
+            "kind": "output",
+            "text": "..."
+          },
+          {
+            "kind": "output",
+            "text": "round 20: 10 redeemed"
+          }
+        ]
+      },
+      "explanation": "In the first round the database connections were still being opened, so the requests arrived one by one. A single green run of a timing test proves very little. Warm up, repeat, and check that the test **can** fail.",
+      "prompt": "Curtainly's theatre voucher works once. A test fires 10 redemptions together and counts how many succeed, in 20 rounds. If you had run only one round, what would you have believed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That it's a rare bug",
+          "correct": false,
+          "feedback": "You wouldn't have seen a bug at all."
+        },
+        {
+          "id": "b",
+          "text": "That 10 requests are too few",
+          "correct": false,
+          "feedback": "You'd have had no reason to think so."
+        },
+        {
+          "id": "c",
+          "text": "That the voucher is safe",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "That the test is broken",
+          "correct": false,
+          "feedback": "One success out of ten is exactly what you hoped to see. You'd have gone home."
+        }
+      ]
+    },
+    {
+      "id": "sequential-race",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "test(\"a voucher works once\", async () => {",
+        "  await db.setUses(\"V-1\", 1);",
+        "  const results: string[] = [];",
+        "  for (let i = 0; i < 10; i++) {",
+        "    results.push(await redeem(\"V-1\"));",
+        "  }",
+        "  const ok = results.filter(r => r === \"ok\");",
+        "  expect(ok).toHaveLength(1);",
+        "});"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "`await` inside the loop makes each request wait for the last one. Ten polite people in a queue. Start them all first, then wait: `await Promise.all(Array.from({ length: 10 }, () => redeem(\"V-1\")))`.",
+      "prompt": "This test should catch vouchers being spent twice. It's green, and always will be. Tap the line that makes each request wait for the one before."
+    },
+    {
+      "id": "scheduler",
+      "type": "concept",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "A reads",
+            "detail": "1 use left",
+            "icon": "1️⃣"
+          },
+          {
+            "label": "B reads",
+            "detail": "1 use left",
+            "icon": "2️⃣"
+          },
+          {
+            "label": "A writes",
+            "detail": "0 left, seat given",
+            "icon": "3️⃣"
+          },
+          {
+            "label": "B writes",
+            "detail": "-1 left, seat given",
+            "icon": "4️⃣",
+            "tone": "bad"
+          }
+        ]
+      },
+      "title": "Don't wait for bad luck",
+      "body": "Repeating helps, but luck is a poor tester. fast-check has a **scheduler** that holds every async step and releases them in random orders. It tries many, and prints the one that broke you, so you can replay it."
+    },
+    {
+      "id": "scheduler-code",
+      "type": "blank",
+      "code": true,
+      "template": "fc.property(fc.scheduler(), async s => {\n  const db = held(s, { uses: 1 });\n  const both = [redeem(db), redeem(db)];\n  await s.{{1}}();\n  const got = await Promise.all(both);\n  const ok = got.filter(r => r === \"ok\");\n  expect(ok).{{2}};\n})",
+      "answers": [
+        "waitIdle",
+        "toHaveLength(1)"
+      ],
+      "distractors": [
+        "scheduleAll",
+        "toContain(\"ok\")"
+      ],
+      "explanation": "`held` is a small helper of ours that wraps both calls in `s.scheduleFunction`. `waitIdle` releases the held steps, one at a time, until none are left. Two \"ok\"s would still *contain* an \"ok\", so count them. The naive version failed on its first run: both had read before either wrote.",
+      "prompt": "Here's a scheduler test for `redeem`. `db.read` and `db.take` only finish when the scheduler lets them. The voucher has one use."
+    },
+    {
+      "id": "atomic-voucher",
+      "type": "blank",
+      "code": true,
+      "template": "const r = await db.query(\n  `UPDATE vouchers SET uses = uses - 1\n   WHERE code = $1 AND {{1}}`, [code]);\nreturn r.{{2}} === 1 ? \"ok\" : \"used\";",
+      "answers": [
+        "uses > 0",
+        "rowCount"
+      ],
+      "distractors": [
+        "uses >= 0",
+        "rows"
+      ],
+      "explanation": "One statement checks **and** changes, so nobody can slip in between. With `uses >= 0` a spent voucher still matches. And a plain `UPDATE` returns no rows, so counting `rows` would never say \"ok\".",
+      "prompt": "Close the gap between Curtainly's check and its change. `pg` tells you how many rows were changed."
+    },
+    {
+      "id": "fault-injection",
+      "type": "concept",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "App",
+            "icon": "🎭"
+          },
+          {
+            "id": "n1",
+            "label": "Toxiproxy",
+            "icon": "🧪"
+          },
+          {
+            "id": "n2",
+            "label": "Permission service",
+            "icon": "🛂"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "may he?"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "✂️ cut",
+            "tone": "bad"
+          }
+        ]
+      },
+      "title": "Now break something on purpose",
+      "body": "**Fault injection** means making a part fail while a test is watching. **Toxiproxy** sits between your app and a service, and can delay, cut or drop the connection. The question is what your app decides when it can't get an answer."
+    },
+    {
+      "id": "service-down",
+      "type": "simulate",
+      "intro": "Sam is crew and may enter. Vic was banned.",
+      "controls": [
+        {
+          "id": "fault",
+          "label": "The service",
+          "options": [
+            {
+              "id": "hang",
+              "label": "Never answers"
+            },
+            {
+              "id": "reset",
+              "label": "Cuts the connection"
+            },
+            {
+              "id": "up",
+              "label": "Works"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "label": "Who asks",
+          "options": [
+            {
+              "id": "crew",
+              "label": "Sam (crew)"
+            },
+            {
+              "id": "banned",
+              "label": "Vic (banned)"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fault": "up",
+            "who": "crew"
+          },
+          "output": "PASS  Sam gets in. The happy path is happy.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Sam",
+                "icon": "🙋"
+              },
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "🎭"
+              },
+              {
+                "id": "n2",
+                "label": "Service",
+                "icon": "🛂"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "yes",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "fault": "up",
+            "who": "banned"
+          },
+          "output": "PASS  Vic is refused.\nThis is the test everybody writes.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Vic",
+                "icon": "🙋"
+              },
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "🎭"
+              },
+              {
+                "id": "n2",
+                "label": "Service",
+                "icon": "🛂"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "no",
+                "tone": "good"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "fault": "reset",
+            "who": "crew"
+          },
+          "output": "PASS  Sam gets in with the service down.\nLooks like lovely resilience. It's the bug, wearing a nice coat.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Sam",
+                "icon": "🙋"
+              },
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "🎭"
+              },
+              {
+                "id": "n2",
+                "label": "Service",
+                "icon": "🛂"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "cut",
+                "tone": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "fault": "reset",
+            "who": "banned"
+          },
+          "output": "FAIL  expected refused, got allowed\nNo answer became \"yes\".",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Vic",
+                "icon": "🙋"
+              },
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "🎭"
+              },
+              {
+                "id": "n2",
+                "label": "Service",
+                "icon": "🛂"
+              },
+              {
+                "id": "n3",
+                "label": "Backstage",
+                "icon": "🚪"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "cut",
+                "tone": "bad"
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "come in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "fault": "hang",
+            "who": "crew"
+          },
+          "output": "PASS  Sam gets in after 2 seconds, when the app gives up waiting.",
+          "success": false,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Sam",
+                "icon": "🙋"
+              },
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "🎭"
+              },
+              {
+                "id": "n2",
+                "label": "Service",
+                "icon": "🛂"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "silence",
+                "tone": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "fault": "hang",
+            "who": "banned"
+          },
+          "output": "FAIL  expected refused, got allowed after 2 s\nSlow counts as down. An attacker who can slow the service can walk in.",
+          "success": true,
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              {
+                "id": "n0",
+                "label": "Vic",
+                "icon": "🙋"
+              },
+              {
+                "id": "n1",
+                "label": "App",
+                "icon": "🎭"
+              },
+              {
+                "id": "n2",
+                "label": "Service",
+                "icon": "🛂"
+              },
+              {
+                "id": "n3",
+                "label": "Backstage",
+                "icon": "🚪"
+              }
+            ],
+            "edges": [
+              {
+                "from": "n0",
+                "to": "n1"
+              },
+              {
+                "from": "n1",
+                "to": "n2",
+                "label": "silence",
+                "tone": "bad"
+              },
+              {
+                "from": "n1",
+                "to": "n3",
+                "label": "come in",
+                "tone": "bad",
+                "animated": true
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "Test the fault with the person who should be **refused**. With Sam, failing open looks like good engineering. That's how the line got through review: someone was tired of being woken at night.",
+      "prompt": "Curtainly asks a permission service who may go backstage. Somewhere in the code is `catch { return true }`. Find the test that exposes it."
+    },
+    {
+      "id": "open-or-closed",
+      "type": "swipe",
+      "leftLabel": "Refuse for now",
+      "rightLabel": "Carry on without it",
+      "explanation": "**Fail closed** where \"yes\" can't be taken back. Elsewhere, carrying on is kinder. The hard ones are between: a hospital door that fails closed can kill. Someone should choose, write it down, and then the test holds you to it.",
+      "prompt": "The service behind each of these is down. What should the app do?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "Checking whether a payout may be approved",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "Translating a review into French",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Suggesting \"you may also like\"",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Checking whether an upload contains malware",
+          "side": "left"
+        },
+        {
+          "id": "e",
+          "text": "Counting how many people viewed a page",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "Checking whether a login has been cancelled",
+          "side": "left"
+        }
+      ]
+    }
+  ],
+  "takeaway": "For every permission check that calls another service, write one test where that service is down. Decide the right answer before you run it."
+}

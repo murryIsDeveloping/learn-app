@@ -11,10 +11,12 @@ You are writing a game someone plays on a phone in spare minutes, and that leave
 
 **Only touch `content/modules/<module-id>/`.** If the app or validator seems to need a code change, finish what you can and tell the user. Do not commit or push unless they ask.
 
+If Git Bash cannot find `node`, start each command that uses `node` or `npm` with `export PATH="/c/Program Files/nodejs:$PATH";`. In PowerShell use `npm.cmd`.
+
 Read before writing:
 
 - The output of `node .claude/skills/add-module/scripts/limits.ts`: every field and limit, generated from `src/content/schema.ts`. The schema wins over every other document, including this one. No need to read it in full.
-- `docs/PRODUCT_SPEC.md` section 4 (what each step type does, quality bar) and section 8 (later decisions).
+- `docs/PRODUCT_SPEC.md` section 4 (what each step type does, quality bar) and section 8 (later decisions). For an experienced learner also section 11 (questions that cannot be guessed). For more of the advanced security track also section 9.
 - [references/writing.md](references/writing.md): progression, voice, and mistakes earlier authors made.
 - [references/step-types.md](references/step-types.md): which step fits which kind of knowledge, with valid JSON to copy.
 - One lesson and its boss from an existing module, to see the finished standard.
@@ -51,9 +53,9 @@ If the web is unavailable, say so and ask before continuing.
 
 ## 3. Plan before writing
 
-Write the plan in the conversation, in a compact table: unit, lesson id, what the learner can do afterwards, earlier idea it reuses, main step types, at least two visual moments, and the few lessons that get a mission (see "Missions" in writing.md). Then check it against "Progression" in writing.md. Do not wait for approval unless the user asked to see it first.
+Write the plan in the conversation, in a compact table: unit, lesson id, what the learner can do afterwards, earlier idea it reuses, main step types, at least two visual moments, and the few lessons that get a mission (see "Missions" in writing.md). Search `content/modules/` for the names of people and companies you invent, and pick others if they are taken. Then check it against "Progression" in writing.md. Do not wait for approval unless the user asked to see it first.
 
-Choose `id` (kebab-case, permanent, unique), `order` (the highest existing one plus 10) and `category` (reuse one that fits, otherwise a short, broad one such as "Food").
+Choose `id` (kebab-case, permanent, unique), `order` (the highest existing one plus 10, side quests included) and `category` (reuse one that fits, otherwise a short, broad one such as "Food").
 
 ## 4. Write
 
@@ -77,8 +79,6 @@ node .claude/skills/add-module/scripts/review.ts stats <module-id>
 
 It reports what the validator does not: answers guessable by length in either direction, prompts that lean on an earlier card, simulators that a fixed position solves, markup in simulator output, too few visuals. Items marked LOOK are hints to judge, not rules.
 
-In PowerShell use `npm.cmd`. If `node` is not found, CLAUDE.md has the fix.
-
 Steps 6 and 7 can run at the same time. Do not edit lessons until both are finished, then make all changes and repeat this step.
 
 ## 6. Play it as a learner
@@ -90,6 +90,8 @@ node .claude/skills/add-module/scripts/review.ts quiz <module-id> [lesson-id]
 ```
 
 It prints each question alone, without the answer, as Quick review shows it. Answer from what is on screen, then compare with the file. A subagent that has not seen the lessons does this best: give it only the quiz output and about five lines listing what was taught. Ask for its answer, its confidence, anything ambiguous, and whether each question was guessable without the teaching or needs something not on the list. Look at every wrong, hesitant, guessable or untaught one.
+
+Without subagents: answer the quiz output yourself before opening the lesson files again, and say in the report that no blind reader has tried it.
 
 Then go through the self-review list in writing.md, lesson by lesson. Rewrite weak lessons; do not just polish words.
 

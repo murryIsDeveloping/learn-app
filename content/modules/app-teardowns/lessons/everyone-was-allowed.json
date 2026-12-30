@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "everyone-was-allowed",
+  "kind": "lesson",
+  "title": "Allowed, allowed, allowed",
+  "goal": "You'll be able to trace a fact through apps that users built, and choose where to stop it.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "log",
+      "type": "spot",
+      "prompt": "Staff of a football club build their own apps on **Touchline**. A transfer agent has quoted a player's knee injury, and agents may not see medical data. Tap the line where the injury left its protection.",
+      "language": "text",
+      "code": [
+        "09:02 physio   opens    FitBoard        ok",
+        "09:02 FitBoard reads    medical/knee    ok",
+        "09:02 FitBoard writes   squad/status    ok",
+        "10:30 coach    reads    squad/status    ok",
+        "14:15 agent    opens    TicketDesk      ok",
+        "14:15 TicketDesk reads  squad/status    ok"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "The app read the knee with the physio's rights, correctly. Then it wrote \"knee, out for 5 weeks\" in a table that every login can read. The agent's app came five hours later and did nothing wrong. It only found what had been left there."
+    },
+    {
+      "id": "summary",
+      "type": "concept",
+      "title": "A summary is still the secret",
+      "body": "\"Knee, out for 5 weeks\" isn't a medical record. It is **derived data**: made from one, and it tells you the part that matters. Permissions sit on tables, not on facts. When a fact moves to a new table, it gets that table's rules.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "m",
+            "label": "Medical",
+            "icon": "🩺"
+          },
+          {
+            "id": "a",
+            "label": "FitBoard",
+            "icon": "🧩"
+          },
+          {
+            "id": "s",
+            "label": "Squad table",
+            "icon": "📋"
+          },
+          {
+            "id": "g",
+            "label": "Any login",
+            "icon": "👥"
+          }
+        ],
+        "edges": [
+          {
+            "from": "m",
+            "to": "a",
+            "label": "physio may",
+            "animated": true
+          },
+          {
+            "from": "a",
+            "to": "s",
+            "label": "app may",
+            "animated": true
+          },
+          {
+            "from": "s",
+            "to": "g",
+            "label": "all may",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "coach",
+      "type": "choice",
+      "prompt": "On Touchline, coaches need to know every morning who can play. Transfer agents, who have guest logins, must never know. Which change gives both, and keeps working when someone builds the next app?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Let FitBoard use the coach's rights and not the physio's",
+          "correct": false,
+          "feedback": "Coaches can't read knees, so FitBoard would have nothing to show."
+        },
+        {
+          "id": "o4",
+          "text": "Remove the agents' logins and send them tickets by email",
+          "correct": false,
+          "feedback": "It works today. Kit suppliers and journalists have guest logins too."
+        },
+        {
+          "id": "o2",
+          "text": "Tell TicketDesk's builder to stop reading the status of players",
+          "correct": false,
+          "feedback": "One app fixed. The next guest app reads the same table."
+        },
+        {
+          "id": "o1",
+          "text": "Give player status its own table for coaches and physios",
+          "correct": true
+        }
+      ],
+      "explanation": "The rule has to sit where the fact rests. Its price: builders must ask for access to one more table, and somebody must keep the list of readers. \"All staff\" would be too many, because the summary is still medical. Fixing apps one by one means fixing them for ever."
+    },
+    {
+      "id": "gaps",
+      "type": "multi",
+      "prompt": "Staff and guests of a football club build apps on Touchline. These are its rules. Which of these can still happen?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Rights",
+            "icon": "🪪",
+            "detail": "An app has the rights of whoever opens it"
+          },
+          {
+            "label": "Network",
+            "icon": "🚫",
+            "detail": "Apps can't send anything to outside servers"
+          },
+          {
+            "label": "Shared tables",
+            "icon": "📋",
+            "detail": "Any app can write. Any login can read, guests too"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o5",
+          "text": "A trainee opens the pay app and sees all wages",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "An app sends the wage list to a server abroad",
+          "correct": false
+        },
+        {
+          "id": "o2",
+          "text": "A guest builds an app that lists every shared table",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A doctor opens a new app, and it copies what she sees",
+          "correct": true
+        }
+      ],
+      "explanation": "Outside servers are blocked, and an app opened by a trainee has a trainee's rights. Both controls work. The shared table goes around both of them: written with strong rights, read with weak ones, never leaving the building."
+    },
+    {
+      "id": "default",
+      "type": "choice",
+      "prompt": "Touchline has 300 apps and one security person. Builders describe an app in words, and AI writes it. You can change **one** thing this quarter. Which removes most risk?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "The security person approves each app before it is shared",
+          "correct": false,
+          "feedback": "300 apps, all changing weekly. She becomes the queue, then the rubber stamp."
+        },
+        {
+          "id": "o1",
+          "text": "New shared tables start closed, and the builder adds readers",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The AI is told never to save private data in shared tables",
+          "correct": false,
+          "feedback": "A good sentence. It has to work every time, for every odd request."
+        },
+        {
+          "id": "o4",
+          "text": "Builders take a course on private data before they start",
+          "correct": false,
+          "feedback": "Useful, and forgotten by Thursday. The table is still open by default."
+        }
+      ],
+      "explanation": "A default works on days when nobody thinks about security, which is most days. \"Did anyone notice this was public?\" becomes \"whom do you want to add?\" The price is a few annoyed builders every week. And the old tables are still open: list them, and close those that nobody claims."
+    },
+    {
+      "id": "sentence",
+      "type": "choice",
+      "prompt": "On Touchline, a physio's app wrote an injury to a table that any login can read. A transfer agent found it. The draft finding says \"guests had too much access\". Which sentence leads to the right fix?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Medical facts were saved where people without medical access can read",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "A guest used an app that was able to read confidential information",
+          "correct": false,
+          "feedback": "True, and it points at guests and at that app. Neither one is the cause."
+        },
+        {
+          "id": "o3",
+          "text": "The physio published confidential data by using an unapproved app",
+          "correct": false,
+          "feedback": "She opened a board. You just blamed the person who did her job."
+        },
+        {
+          "id": "o4",
+          "text": "The platform doesn't check permissions when an app reads from shared tables",
+          "correct": false,
+          "feedback": "It does check. The table really is open to everyone."
+        }
+      ],
+      "explanation": "Everyone will fix the noun in your sentence. Say \"guests\" and guests lose access. Say \"physio\" and she gets a warning. Say **where the fact was saved** and somebody changes the table."
+    }
+  ],
+  "takeaway": "On any platform where people build apps, follow one sensitive fact until it stops moving. Then ask who can read the place where it rests."
+}

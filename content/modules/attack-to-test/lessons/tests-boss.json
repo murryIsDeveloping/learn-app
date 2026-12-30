@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "id": "tests-boss",
+  "kind": "boss",
+  "title": "Boss: The Green Knight",
+  "goal": "You'll be able to turn an app brief into tests that fail for the right reasons.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "cinder-risks",
+      "type": "multi",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "Landlords see their own buildings.",
+          "Inspectors see all in their region.",
+          "Postgres, row policies. The app",
+          "  connects as the migration role.",
+          "List pages: sort by any column.",
+          "  The name goes in the URL.",
+          "Search: separate index, reads all.",
+          "Reports: PDF, fixed template,",
+          "  all text escaped.",
+          "Login: council SSO only."
+        ],
+        "caption": "Cinder, as built"
+      },
+      "explanation": "The migration role owns the tables, so it skips the policies. A column name can't be a parameter. The index holds everything. The PDF template escapes its text, and SSO means that there are no passwords to steal. Both are real risks in somebody else's app.",
+      "prompt": "Cinder stores fire inspections. Here's how it's built. Which of these can really go wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Row policies that never apply to the app",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A sort column that changes the SQL",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Search results from someone else's building",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "A stolen table of landlords' passwords",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "A PDF report that runs a landlord's script",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "cinder-query",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "async function listInspections(req) {",
+        "  const { region, sort = \"date\" } = req.query;",
+        "  const { rows } = await db.query(",
+        "    `SELECT id, building, result",
+        "     FROM inspections",
+        "     WHERE region = $1",
+        "     ORDER BY ${sort}",
+        "     LIMIT 50`,",
+        "    [region],",
+        "  );",
+        "  return rows;",
+        "}"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The region is a placeholder, and the column isn't. `region` deserves its own question (\"may **this** user see that region?\"), but it can't change the query's structure. The sort can.",
+      "prompt": "This is Cinder's list page. Tap the line where user text can change the structure of the query."
+    },
+    {
+      "id": "cinder-sort",
+      "type": "simulate",
+      "intro": "Users may sort by date, building or result.",
+      "controls": [
+        {
+          "id": "fix",
+          "label": "The fix",
+          "options": [
+            {
+              "id": "param",
+              "label": "ORDER BY $1"
+            },
+            {
+              "id": "strip",
+              "label": "Remove quotes and semicolons"
+            },
+            {
+              "id": "map",
+              "label": "Look it up in a fixed list"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "label": "The test",
+          "options": [
+            {
+              "id": "exact",
+              "label": "Real sorts give the exact order, odd ones a 400"
+            },
+            {
+              "id": "ok",
+              "label": "Any sort gives a 200"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fix": "param",
+            "test": "ok"
+          },
+          "output": "Safe. Also not sorting any more.\nThe test is green, and support has 14 tickets.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Injectable?",
+              "tone": "good",
+              "lines": [
+                "no"
+              ]
+            },
+            "right": {
+              "title": "Works?",
+              "tone": "bad",
+              "lines": [
+                "nothing is sorted",
+                "test didn't notice"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fix": "param",
+            "test": "exact"
+          },
+          "output": "FAIL  expected oldest first, got the order of entry.\nGood test. Now it's telling you about the fix.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Injectable?",
+              "tone": "good",
+              "lines": [
+                "no"
+              ]
+            },
+            "right": {
+              "title": "Works?",
+              "tone": "bad",
+              "lines": [
+                "nothing is sorted",
+                "test noticed"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fix": "strip",
+            "test": "ok"
+          },
+          "output": "Green, and still injectable.\nA column expression needs no quotes and no semicolons.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Injectable?",
+              "tone": "bad",
+              "lines": [
+                "yes"
+              ]
+            },
+            "right": {
+              "title": "Works?",
+              "tone": "warn",
+              "lines": [
+                "sorts correctly",
+                "test didn't notice"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fix": "strip",
+            "test": "exact"
+          },
+          "output": "FAIL  expected 400 for an unknown sort, got 200.\nIt was still letting expressions through.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Injectable?",
+              "tone": "bad",
+              "lines": [
+                "yes"
+              ]
+            },
+            "right": {
+              "title": "Works?",
+              "tone": "warn",
+              "lines": [
+                "sorts correctly",
+                "test noticed"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fix": "map",
+            "test": "ok"
+          },
+          "output": "Safe and sorted. But this test was green for the broken versions too.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Injectable?",
+              "tone": "good",
+              "lines": [
+                "no"
+              ]
+            },
+            "right": {
+              "title": "Works?",
+              "tone": "warn",
+              "lines": [
+                "sorts correctly",
+                "test proves nothing"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fix": "map",
+            "test": "exact"
+          },
+          "output": "PASS  three sorts in exact order\nPASS  unknown sort refused\nUndo the fix and one of these goes red.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "Injectable?",
+              "tone": "good",
+              "lines": [
+                "no"
+              ]
+            },
+            "right": {
+              "title": "Works?",
+              "tone": "good",
+              "lines": [
+                "sorts correctly",
+                "test would notice"
+              ]
+            }
+          }
+        }
+      ],
+      "explanation": "A list you wrote is the only fix here that is both safe and useful. And a test is only worth keeping if it can tell the good fix from the two bad ones.",
+      "prompt": "Repair Cinder's sort column and pick a test that would notice if somebody undid the repair."
+    },
+    {
+      "id": "cinder-level",
+      "type": "choice",
+      "explanation": "The policy was right. The **connection** was wrong. So use the same connection settings as the live app, and ask a question with no filter in it. Then only the policy stands between you and everyone's rows.",
+      "prompt": "Cinder's row policies are correct, and the app connects as the role that owns the tables. Which test would have caught that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A pgTAP test of each policy, run as a limited role",
+          "correct": false,
+          "feedback": "It passes. The policies are fine. The app just never uses that role."
+        },
+        {
+          "id": "b",
+          "text": "A route test that asks for one building by its ID",
+          "correct": false,
+          "feedback": "The query filters too, so you'd be testing the query. The missing net stays hidden."
+        },
+        {
+          "id": "c",
+          "text": "A unit test on the function that sets the region",
+          "correct": false,
+          "feedback": "It sets it perfectly. The owner isn't affected by it."
+        },
+        {
+          "id": "d",
+          "text": "One that connects with the app's own settings, and reads all",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "cinder-good-test",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "test(\"A can't open B's report\", async () => {",
+          "  const id = await addReport(\"B\", \"SENT-7\");",
+          "",
+          "  const own = await as(\"B\").get(\"/r/\" + id);",
+          "  expect(own.text).toContain(\"SENT-7\");",
+          "",
+          "  const res = await as(\"A\").get(\"/r/\" + id);",
+          "  expect(res.status).toBe(404);",
+          "  expect(res.text).not.toContain(\"SENT-7\");",
+          "});"
+        ],
+        "caption": "Is something missing?"
+      },
+      "explanation": "After an hour of finding decoration, every green test looks guilty. This one has a real target, a **positive control**, an exact refusal and a red run behind it. Approve it. Asking for more of everything has a price too: someone has to maintain it.",
+      "prompt": "You're reviewing this test for Cinder. It was red before the fix and is green now. A colleague says: \"Looks too simple. What's wrong with it?\"",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 404 may only mean that the address is wrong",
+          "correct": false,
+          "feedback": "B just opened the very same address. That line is there to rule this out."
+        },
+        {
+          "id": "b",
+          "text": "It never shows that the report was saved at all",
+          "correct": false,
+          "feedback": "It does: B reads it back, sentinel included."
+        },
+        {
+          "id": "c",
+          "text": "Nothing. It can fail, and it checks what it says",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "It should also try an inspector and a stranger",
+          "correct": false,
+          "feedback": "Good rows to add to the table. Their absence isn't a fault in this one."
+        }
+      ]
+    },
+    {
+      "id": "cinder-test",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "const NOTE = \"SENT-4410\";",
+        "",
+        "test(\"B can't find A's note\", async () => {",
+        "  await save({ owner: \"A\", note: NOTE });",
+        "  await jobs.runAll();",
+        "  const own = await search(landlordA, NOTE);",
+        "  expect(own).toHaveLength(1);",
+        "",
+        "  const hits = await search(inspector, \"SENT-0\");",
+        "  expect(hits).toHaveLength(0);",
+        "});"
+      ],
+      "targets": [
+        9
+      ],
+      "explanation": "It searches as the **inspector**, for a sentinel nobody planted. Zero results, always. The setup is good: the jobs have finished, and the owner finds her note. Then the one search that matters never happens as landlord B.",
+      "prompt": "Cinder's new test for search. A colleague says it can never fail. Tap the line that proves her right."
+    },
+    {
+      "id": "cinder-sweep",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "What does Rosa say?",
+          "choices": [
+            {
+              "text": "I can say this one is fixed. Give me a day to list every place we build SQL.",
+              "next": "list",
+              "quality": "good",
+              "feedback": "A small true claim, and a plan for the big one."
+            },
+            {
+              "text": "Fine. We use an ORM everywhere else, and it takes care of parameters. This was the one exception.",
+              "next": "claim",
+              "quality": "bad",
+              "feedback": "It does, until somebody calls `raw`. She hasn't looked."
+            },
+            {
+              "text": "Let me run sqlmap against the site first, and then we'll say it.",
+              "next": "scan",
+              "quality": "ok",
+              "feedback": "Better than nothing. It only tests the addresses she gives it."
+            }
+          ]
+        },
+        {
+          "id": "scan",
+          "text": "sqlmap finds nothing on the 12 addresses she tried. Femi reaches for the keyboard.",
+          "choices": [
+            {
+              "text": "That's 12 addresses. The reports and the import job aren't on the web at all.",
+              "next": "list",
+              "quality": "good",
+              "feedback": "Right. The quiet ones are where nobody looks."
+            },
+            {
+              "text": "A clean scan by a known tool is what the council will accept.",
+              "next": "claim",
+              "quality": "bad",
+              "feedback": "They may accept it. It doesn't make it true."
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "text": "The list shows 31 raw queries: 28 fixed, 2 with a column name, 1 in the nightly job. She fixes the 3. How does it stay that way?",
+          "choices": [
+            {
+              "text": "A rule in CI blocks new built SQL. Exceptions need a review.",
+              "next": "guard",
+              "quality": "good",
+              "feedback": "Next year's shortcut gets stopped by a machine that never gets tired."
+            },
+            {
+              "text": "A page in the handbook, and a reminder at the next team meeting.",
+              "next": "habit",
+              "quality": "bad",
+              "feedback": "The person who writes the next one hasn't been hired yet."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "guard",
+          "title": "A sentence she can defend",
+          "text": "\"Every query is listed, three were fixed, and new ones are blocked.\" The council even understands it.",
+          "success": true
+        },
+        {
+          "id": "claim",
+          "title": "Until the nightly job",
+          "text": "The claim held for five weeks. The job ran on a saved name in week six.",
+          "success": false
+        },
+        {
+          "id": "habit",
+          "title": "Back again by spring",
+          "text": "The handbook page has been read four times. Three of those were Rosa.",
+          "success": false
+        }
+      ],
+      "explanation": "\"Did we do it everywhere?\" can't be answered by one fix or one scan. It takes a **list**, a fix for what's on it, and a rule that stops the list from growing quietly.",
+      "prompt": "Rosa found a string-built query in Cinder and fixed it. Her lead, Femi, wants to tell the council: \"SQL injection is dealt with.\""
+    },
+    {
+      "id": "cinder-limit",
+      "type": "choice",
+      "explanation": "The tests cover this codebase. A council analyst's spreadsheet macro or a supplier's sync script talks to the same tables with its own SQL and its own account. Give each one its own limited role, and you'll at least know who is knocking.",
+      "prompt": "Everything at Cinder is now in place: exact-result tests on every sort and search, policies tested as the app's role, new raw SQL blocked. What's the most honest gap to write down?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Databases that ignore placeholders under heavy load",
+          "correct": false,
+          "feedback": "They don't. Load can cause many surprises, but not that one."
+        },
+        {
+          "id": "b",
+          "text": "Attackers who know the names of our columns",
+          "correct": false,
+          "feedback": "They may. The list only accepts three of them, so the names are no use."
+        },
+        {
+          "id": "c",
+          "text": "Tools outside this repo that use the same database",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Inputs that are longer than the ones we tried",
+          "correct": false,
+          "feedback": "Fair, but length alone doesn't turn a parameter into code."
+        }
+      ]
+    }
+  ],
+  "takeaway": "For every security test: what would make it green with the check removed? If there's an answer, fix the test first.",
+  "mission": {
+    "title": "Solve it, then test it",
+    "brief": "You'll break a practice shop's product filter once, then write the test its developers were missing. The second half is the part most people never do.",
+    "minutes": 25,
+    "steps": [
+      "In PortSwigger's Web Security Academy (free account), open \"SQL injection vulnerability in WHERE clause allowing retrieval of hidden data\".",
+      "Solve it. The lab's description shows the query, and you know the input.",
+      "Now switch sides. On paper or in an editor, write a test with exact expected rows: one normal search, one search with an apostrophe, one with your attack.",
+      "Add a line for what your test doesn't cover, such as other filters or the sort order."
+    ],
+    "done": "The lab says \"Solved\" and you have a test with three exact expectations.",
+    "caution": "Use this attack only in the lab or on a throwaway local app."
+  }
+}

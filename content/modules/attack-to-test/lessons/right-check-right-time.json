@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 1,
+  "id": "right-check-right-time",
+  "kind": "lesson",
+  "title": "The Right Check at the Right Time",
+  "goal": "You'll be able to decide what blocks a merge, what runs at night and what waits for release.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "four-moments",
+      "type": "concept",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Commit",
+            "detail": "rules, access table, stub model, secrets",
+            "icon": "⚡"
+          },
+          {
+            "label": "Night",
+            "detail": "fuzzing, races, model runs after a change",
+            "icon": "🌙"
+          },
+          {
+            "label": "Release",
+            "detail": "hostile apps, active scan on staging",
+            "icon": "🚢"
+          },
+          {
+            "label": "Always",
+            "detail": "canaries, alarms, gentle probes",
+            "icon": "🌍"
+          }
+        ]
+      },
+      "title": "Four moments, four budgets",
+      "body": "**On commit**: minutes, and it may block. **At night**: hours, for the slow and random ones. **Before release**: the full attack set and a human. **In production**: gentle checks that never stop. The question is always: who is waiting, and for how long?"
+    },
+    {
+      "id": "commit-or-night",
+      "type": "swipe",
+      "leftLabel": "On every commit",
+      "rightLabel": "At night",
+      "explanation": "Quick and certain goes on the commit. Slow, random or costly goes to the night shift, and the model runs only after a model or prompt change. And a night job needs a **name** on it: a red result nobody reads at 9:00 is just a warm computer.",
+      "prompt": "Loafly delivers bread to cafés and has a ten-minute build. Where does each check go?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "After a prompt change: 30 attack wordings, 10 runs each, real model",
+          "side": "right"
+        },
+        {
+          "id": "b",
+          "text": "A search of the new commit for keys",
+          "side": "left"
+        },
+        {
+          "id": "c",
+          "text": "The refund rule against a stub model",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A fuzzer that keeps going as long as you let it",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "The race test: 200 warm rounds with a slowed service",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "The access table: 90 requests in 4 seconds",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "loafly-pipeline",
+      "type": "simulate",
+      "intro": "25 merges a day. Decide what stops one.",
+      "controls": [
+        {
+          "id": "scope",
+          "label": "Blocks on",
+          "options": [
+            {
+              "id": "all",
+              "label": "Any problem"
+            },
+            {
+              "id": "fresh",
+              "label": "Problems this change adds"
+            }
+          ]
+        },
+        {
+          "id": "speed",
+          "label": "Runs on commit",
+          "options": [
+            {
+              "id": "quick",
+              "label": "Quick, certain checks (6 min)"
+            },
+            {
+              "id": "every",
+              "label": "Every check we have (55 min)"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "scope": "all",
+            "speed": "every"
+          },
+          "output": "Day 1: nothing can be merged.\nDay 2: someone finds the \"skip checks\" button.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Went through them",
+                "value": 10
+              },
+              {
+                "label": "Skipped",
+                "value": 90,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "Merges that skip the checks, after a month"
+          }
+        },
+        {
+          "when": {
+            "scope": "all",
+            "speed": "quick"
+          },
+          "output": "Fast, and red for everyone, about somebody else's code.\n\"It's always red\" becomes a saying.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Went through them",
+                "value": 30
+              },
+              {
+                "label": "Skipped",
+                "value": 70,
+                "tone": "bad"
+              }
+            ],
+            "unit": "%",
+            "caption": "Merges that skip the checks, after a month"
+          }
+        },
+        {
+          "when": {
+            "scope": "fresh",
+            "speed": "every"
+          },
+          "output": "Fair, but 55 minutes. People stack up changes to wait less often.\nBigger changes, worse reviews.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Went through them",
+                "value": 65
+              },
+              {
+                "label": "Skipped",
+                "value": 35,
+                "tone": "warn"
+              }
+            ],
+            "unit": "%",
+            "caption": "Merges that skip the checks, after a month"
+          }
+        },
+        {
+          "when": {
+            "scope": "fresh",
+            "speed": "quick"
+          },
+          "output": "Six minutes, and red means you just did it.\nThe 412 old ones go into a list with an owner. It shrinks.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Went through them",
+                "value": 97
+              },
+              {
+                "label": "Skipped",
+                "value": 3,
+                "tone": "good"
+              }
+            ],
+            "unit": "%",
+            "caption": "Merges that skip the checks, after a month"
+          }
+        }
+      ],
+      "explanation": "That's a **ratchet**: old problems are written down in a baseline, new ones are blocked, so the number can only fall. The figures are invented. The pattern isn't: a check that's always red is one that people learn to walk around.",
+      "prompt": "Loafly just added Semgrep, and it found 412 old problems. Set it up so that people still care in a month."
+    },
+    {
+      "id": "never-blocks",
+      "type": "spot",
+      "language": "yaml",
+      "code": [
+        "security:",
+        "  runs-on: ubuntu-latest",
+        "  steps:",
+        "    - uses: actions/checkout@v6 # in lockfile",
+        "    - run: npm ci",
+        "    - run: npx vitest run tests/unit",
+        "    - run: npx vitest run tests/access",
+        "      continue-on-error: true",
+        "    - run: npx playwright test e2e/login"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "Someone added it on a Friday to get a hotfix out. The step fails, the job stays green, and nobody reads the log. Search your workflows for `continue-on-error` and `|| true`. Each one is a check that **reports** and doesn't guard.",
+      "prompt": "Loafly's access tests have been failing for three weeks, and every merge was green. Tap the line that explains it."
+    },
+    {
+      "id": "random-failure",
+      "type": "choice",
+      "explanation": "Random tests **should** fail at random: every night tries new inputs. The seed and path replay exactly that failure. Then turn the input into an ordinary test, so it's checked on every commit from now on.",
+      "prompt": "Loafly's nightly property test fails: `seed: 1071233650, path: \"2:2:3:4\"`. You run it again and it passes. What do you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run it with that seed and path, then save the input",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Wait and see if it fails again during the week",
+          "correct": false,
+          "feedback": "It might take months to stumble over that input again. You have it now."
+        },
+        {
+          "id": "c",
+          "text": "Fix the seed for good, so that every run is the same",
+          "correct": false,
+          "feedback": "Then it'll never find anything new. It becomes one test, run daily."
+        },
+        {
+          "id": "d",
+          "text": "Mark it as unreliable, and let it retry three times",
+          "correct": false,
+          "feedback": "It isn't unreliable. It found something, and the retry looks the other way."
+        }
+      ]
+    },
+    {
+      "id": "delete-one",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "A  access table, kept by hand",
+          "   2 hours a month   3 missing checks",
+          "B  race test, nightly",
+          "   red now and then, cause unknown",
+          "                     1 double refund",
+          "C  30 wordings x 10, real model",
+          "   60 euros a night  2 after an update",
+          "D  \"stranger gets 401\" in a browser",
+          "   6 minutes, fails at random",
+          "                     same 401 is in A"
+        ],
+        "caption": "Check / cost / what it found (invented)"
+      },
+      "explanation": "A test earns its place by what **only it** can see. D is slow, flaky and a duplicate: a browser adds nothing to a plain 401. The other three are expensive for a reason, so you make them cheaper instead.",
+      "prompt": "Loafly's security checks have become expensive. One has to go. Which one do you delete?",
+      "options": [
+        {
+          "id": "a",
+          "text": "B, since nobody trusts a test that is red at random",
+          "correct": false,
+          "feedback": "Tempting! But \"now and then\" is how a race looks. It did catch one. Repair it."
+        },
+        {
+          "id": "b",
+          "text": "A, since a table kept by hand is always out of date",
+          "correct": false,
+          "feedback": "The build fails when a route is missing, so it can't quietly go stale. And it found three."
+        },
+        {
+          "id": "c",
+          "text": "C, since it costs more than the other three together",
+          "correct": false,
+          "feedback": "Per night, yes. Run it when the model or prompt changes, and the bill drops to a few runs a month."
+        },
+        {
+          "id": "d",
+          "text": "D, since A already asks the same question faster",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "cheaper-checks",
+      "type": "match",
+      "explanation": "None of these repairs is \"check less strictly\". A random red gets worked on until it's red **every** time, with a slowed service or a scheduler. Grouping only helps if a route without a group still stops the build. (All the numbers here are invented.)",
+      "prompt": "Four good checks are getting too expensive. Match each one to the repair that keeps its value.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "The access table has reached 400 routes",
+          "right": "Group routes by rule; unlisted ones still fail"
+        },
+        {
+          "id": "b",
+          "left": "The race test is red one night in nine",
+          "right": "Hold the gap open, so it fails every time"
+        },
+        {
+          "id": "c",
+          "left": "Attack runs cost 60 euros a night",
+          "right": "Run them when the model or prompt changes"
+        },
+        {
+          "id": "d",
+          "left": "Semgrep flags 30 queries that are safe",
+          "right": "Write a reason beside each exception"
+        }
+      ]
+    },
+    {
+      "id": "no-code-changed",
+      "type": "multi",
+      "explanation": "Your code can stand still while the world moves: what's known, what the model does, how it's hosted. That's why dependency checks run on a timer and not only on commits.",
+      "prompt": "Nobody has changed Loafly's code since Monday. Which of these are still good reasons to run some security checks again?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your AI provider moved to a new model version",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A flaw was published in a library you use",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A colleague fixed a typo in the public docs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Someone changed a setting in the cloud console",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "The build server was replaced by a faster one",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ratchet-words",
+      "type": "blank",
+      "template": "Write the old findings into a {{1}}. Block only {{2}} ones. Agree who works through the rest.",
+      "answers": [
+        "baseline",
+        "new"
+      ],
+      "distractors": [
+        "blocklist",
+        "critical"
+      ],
+      "explanation": "Blocking only critical ones sounds sensible, but it lets fresh medium problems in every day. A baseline forgives the past, not the future. Look at the old list first, though: the live key could be in there.",
+      "prompt": "Describe how to start with a scanner in a codebase that has years of old findings.",
+      "code": false
+    }
+  ],
+  "takeaway": "Let a check block people only if it's quick, certain and about their change. Everything else gets an owner and a time of day."
+}

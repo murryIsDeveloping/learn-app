@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "id": "let-it-find-the-input",
+  "kind": "lesson",
+  "title": "Inputs You'd Never Type",
+  "goal": "You'll be able to write a property with a strong check, and feed it inputs that matter.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "read-counterexample",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "vitest run search.property"
+          },
+          {
+            "kind": "error",
+            "text": "Property failed after 32 tests"
+          },
+          {
+            "kind": "error",
+            "text": "Counterexample: [\"'\"]"
+          },
+          {
+            "kind": "error",
+            "text": "Shrunk 2 time(s)"
+          }
+        ]
+      },
+      "explanation": "Nobody told it about SQL. It made 32 random strings, one failed, and it **shrank** that one to the smallest that still fails. One character is a very good clue.",
+      "prompt": "A singing club's search for sheet music glued text into its SQL. A property test compares it with a plain in-memory search. What is this telling you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An apostrophe has to appear 32 times to break it",
+          "correct": false,
+          "feedback": "32 is the number of inputs it tried before one failed."
+        },
+        {
+          "id": "b",
+          "text": "2 of the 32 inputs broke it, each with an apostrophe",
+          "correct": false,
+          "feedback": "It stopped at the first failure. Then it made that input smaller, twice."
+        },
+        {
+          "id": "c",
+          "text": "The test itself can't cope with a quote in its input",
+          "correct": false,
+          "feedback": "The input is what the **search** received. The list just shows it in quotes."
+        },
+        {
+          "id": "d",
+          "text": "Searching for a single apostrophe goes wrong",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "oracle",
+      "type": "concept",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "await fc.assert(",
+          "  fc.property(fc.string(), async q => {",
+          "    const plain = MINE.filter(t =>",
+          "      t.toLowerCase()",
+          "        .includes(q.toLowerCase()));",
+          "    expect(await search(q))",
+          "      .toEqual(plain);",
+          "  }));"
+        ],
+        "caption": "The simple version is the oracle"
+      },
+      "title": "Who knows the right answer?",
+      "body": "Whatever decides \"right or wrong\" is the test's **oracle**. \"It didn't crash\" is a weak one. A second, simple version of the same feature is a strong one: slow and dull, but obviously correct. Then you compare the two, for any input at all."
+    },
+    {
+      "id": "like-pattern",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "error",
+            "text": "Property failed after 67 tests"
+          },
+          {
+            "kind": "error",
+            "text": "Counterexample: [\"\\\\ \"]"
+          }
+        ]
+      },
+      "explanation": "In a pattern, `%`, `_` and `\\` are instructions. So a search for `100%` matches too much. That isn't SQL injection, but text is still steering the query. Escape those characters, or use a function that searches for plain text.",
+      "prompt": "The singing club moves to placeholders: `title ILIKE '%' || $2 || '%'`. The injection is gone. The property test still fails, with this. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`LIKE` gives some characters a special meaning",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The in-memory version is wrong about backslashes",
+          "correct": false,
+          "feedback": "It looks for exactly what was typed. That's what the user expects."
+        },
+        {
+          "id": "c",
+          "text": "The placeholder can't hold a backslash, so it is lost",
+          "correct": false,
+          "feedback": "It holds one perfectly well. `LIKE` is the one that reads it differently."
+        },
+        {
+          "id": "d",
+          "text": "The backslash ends the text early, as the quote did",
+          "correct": false,
+          "feedback": "Nothing is ended here. The query's structure is safe."
+        }
+      ]
+    },
+    {
+      "id": "return-path",
+      "type": "simulate",
+      "intro": "Pick a version, and what fast-check feeds it.",
+      "controls": [
+        {
+          "id": "fn",
+          "label": "Version",
+          "options": [
+            {
+              "id": "slash",
+              "label": "Must start with /"
+            },
+            {
+              "id": "slash2",
+              "label": "...and not with //"
+            },
+            {
+              "id": "path",
+              "label": "Parse it, check the site, return the path"
+            },
+            {
+              "id": "full",
+              "label": "Parse it, check the site, return the full address"
+            }
+          ]
+        },
+        {
+          "id": "gen",
+          "label": "Inputs",
+          "options": [
+            {
+              "id": "bits",
+              "label": "20,000 mixes of / \\ . : @ and names"
+            },
+            {
+              "id": "any",
+              "label": "100 random strings"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "fn": "slash",
+            "gen": "any"
+          },
+          "output": "PASS after 100 tests\nIt never happened to write two slashes in a row.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "good",
+              "lines": [
+                "passed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "bad",
+              "lines": [
+                "//evil.example gets out"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "slash",
+            "gen": "bits"
+          },
+          "output": "FAIL after 195 tests: [\"//\"]\nTwo slashes mean \"another site, same protocol\".",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "bad",
+              "lines": [
+                "failed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "bad",
+              "lines": [
+                "//evil.example gets out"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "slash2",
+            "gen": "any"
+          },
+          "output": "PASS after 100 tests\nNothing it tried looked like a link.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "good",
+              "lines": [
+                "passed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "bad",
+              "lines": [
+                "/\\evil.example gets out"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "slash2",
+            "gen": "bits"
+          },
+          "output": "FAIL after 315 tests: [\"/\\\\\"]\nBrowsers read \\ as / in a web address.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "bad",
+              "lines": [
+                "failed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "bad",
+              "lines": [
+                "/\\evil.example gets out"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "path",
+            "gen": "any"
+          },
+          "output": "PASS after 100 tests\nLooks finished. It isn't.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "good",
+              "lines": [
+                "passed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "bad",
+              "lines": [
+                ".//evil.example gets out"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "path",
+            "gen": "bits"
+          },
+          "output": "FAIL after 118 tests: [\".//\"]\nIt was checked as one address and handed back as another:\nthe path alone is \"//...\".",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "bad",
+              "lines": [
+                "failed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "bad",
+              "lines": [
+                ".//evil.example gets out"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "full",
+            "gen": "any"
+          },
+          "output": "PASS after 100 tests\nTrue, but these inputs also passed the three broken versions.",
+          "success": false,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "good",
+              "lines": [
+                "passed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "good",
+              "lines": [
+                "stays on trail.example"
+              ]
+            }
+          }
+        },
+        {
+          "when": {
+            "fn": "full",
+            "gen": "bits"
+          },
+          "output": "PASS after 20,000 tests\nThe address it checked is the address it returns.",
+          "success": true,
+          "visual": {
+            "kind": "compare",
+            "left": {
+              "title": "The tool says",
+              "tone": "good",
+              "lines": [
+                "passed"
+              ]
+            },
+            "right": {
+              "title": "The truth",
+              "tone": "good",
+              "lines": [
+                "stays on trail.example"
+              ]
+            }
+          }
+        }
+      ],
+      "explanation": "Random letters almost never form a link, so three broken versions passed. Tell the generator what the danger is **made of**. And notice the version that parses and returns the path: a careful check on one value, then a different value returned.",
+      "prompt": "Trailhead sends hikers back to where they came from after login: `?next=/hikes/7`. The rule: **they always stay on trail.example**. Find a version that really holds, tested with inputs that would have caught the others."
+    },
+    {
+      "id": "fast-check-line",
+      "type": "blank",
+      "code": true,
+      "template": "{{1}} fc.assert(\n  fc.property(linkBits, staysHere),\n  { {{2}}: 20000 });",
+      "answers": [
+        "await",
+        "numRuns"
+      ],
+      "distractors": [
+        "expect",
+        "maxLength"
+      ],
+      "explanation": "Without `await`, the test function ends before the property does. Vitest reports the late failure as an unhandled error, but another runner might not. If you come from version 4, this is the line to check everywhere.",
+      "prompt": "Run the return-path rule on 20,000 inputs. fast-check version 5 runs every property asynchronously."
+    },
+    {
+      "id": "stuck-fuzzer",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "npx jazzer coupon.fuzz.js \\"
+          },
+          {
+            "kind": "output",
+            "text": "    -- -max_total_time=60"
+          },
+          {
+            "kind": "output",
+            "text": "#2       INITED cov: 5"
+          },
+          {
+            "kind": "output",
+            "text": "#65536   pulse  cov: 5"
+          },
+          {
+            "kind": "output",
+            "text": "#524288  pulse  cov: 5"
+          },
+          {
+            "kind": "output",
+            "text": "#575167  DONE   cov: 5"
+          }
+        ]
+      },
+      "explanation": "`cov` counts the code it has reached, and it's stuck at 5. The pattern check answers only yes or no, so there's no \"getting warmer\". With one valid example to start from, the same fuzzer found a 222% discount after **115** tries.",
+      "prompt": "Next, a **coverage-guided fuzzer**: it keeps inputs that reach new code and builds on them. It's testing a coupon parser that starts with a pattern check for text like `SAVE-20`. After a minute, this. What helps most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Start it with a valid coupon such as `SAVE-20`",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Run it overnight, as a minute isn't long enough",
+          "correct": false,
+          "feedback": "`cov` hasn't moved in half a million tries. A night is just more of the same."
+        },
+        {
+          "id": "c",
+          "text": "Allow longer inputs than the current maximum",
+          "correct": false,
+          "feedback": "A coupon is seven characters. Size isn't what's missing."
+        },
+        {
+          "id": "d",
+          "text": "Conclude that the parser is safe with bad input",
+          "correct": false,
+          "feedback": "It never got **into** the parser. Every input bounced off the front door."
+        }
+      ]
+    }
+  ],
+  "takeaway": "When random testing finds nothing, look at the inputs it made before you trust the result. Would any of them have opened the door?",
+  "mission": {
+    "title": "One rule, a thousand inputs",
+    "brief": "Property tests feel strange until one surprises you. A five-line function in an empty folder is enough to get surprised.",
+    "minutes": 25,
+    "steps": [
+      "In a new folder: `npm init -y`, then `npm i -D vitest fast-check`.",
+      "Write a small function that turns a title into a web address part, such as \"Ana's Café!\" into `ana-s-cafe`.",
+      "Write one rule it must obey for any text, such as \"only letters, digits and dashes come out\".",
+      "Check the rule with `fc.string()`. Then add `unit: 'grapheme'` to get accents and emoji, and run it again.",
+      "Save the smallest failure as an ordinary test."
+    ],
+    "done": "You have one failing input that you'd never have thought of, or 1,000 passing runs and a look at what was tried."
+  }
+}

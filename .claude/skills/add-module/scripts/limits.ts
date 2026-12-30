@@ -5,7 +5,8 @@
  * compare fields (one correct answer, no loops, ...) are reported by the validator.
  */
 import { z } from 'zod'
-import { lessonSchema, moduleSchema, STEP_COUNT, stepSchema, visualSchema } from '../../../../src/content/schema.ts'
+import { lessonSchema, moduleSchema, STEP_COUNT, stepSchema, visualSchema, type Lesson } from '../../../../src/content/schema.ts'
+import { checkTextLengths } from '../../../../src/content/validate.ts'
 
 interface Node {
   type?: string
@@ -54,9 +55,22 @@ function printVariants(title: string, schema: z.ZodType, key: string): void {
   }
 }
 
+/** Lengths the validator warns about, found by giving it a step of each kind that is far too long. */
+function comfortableLengths(): string {
+  const text = 'x'.repeat(5000)
+  const item = { text, left: text, right: text, detail: text }
+  const fields = { prompt: text, options: [item], cards: [item], pairs: [item], items: [item], answers: [text], distractors: [text], hotspots: [item] }
+  const steps = stepSchema.options.map((option) => ({ ...fields, id: 'x', type: option.shape.type.value }))
+  const flow = { ...fields, id: 'x', type: 'concept', visual: { kind: 'flow', nodes: [{ label: text }] } }
+  const findings = checkTextLengths({ steps: [...steps, flow] } as unknown as Lesson)
+  const lengths = new Map(findings.map(({ field, fix }) => [field?.replace('[0]', '[]'), /\d+/.exec(fix)?.[0]]))
+  return [...lengths].map(([field, length]) => `${field} ${length}`).join(', ')
+}
+
 console.log('"?" means optional. Numbers after text are the maximum length.')
 console.log(`\nmodule.json\n  ${fields(toNode(moduleSchema))}`)
 console.log(`\nlesson file\n  ${fields(toNode(lessonSchema), ['steps'])}`)
 console.log(`  steps: ${STEP_COUNT.lesson.min}-${STEP_COUNT.lesson.max} in a lesson, ${STEP_COUNT.boss.min}-${STEP_COUNT.boss.max} in a boss`)
 printVariants('steps, by "type"', stepSchema, 'type')
 printVariants('visual, by "kind"', visualSchema, 'kind')
+console.log(`\ncomfortable on a phone, longer gives a warning\n  ${comfortableLengths()}`)

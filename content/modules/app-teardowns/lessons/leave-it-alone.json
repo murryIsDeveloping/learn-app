@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "leave-it-alone",
+  "kind": "lesson",
+  "title": "It's a knitting app",
+  "goal": "You'll be able to find the one thing worth fixing, and leave the rest alone.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "worst-day",
+      "type": "choice",
+      "prompt": "**Purl** counts rows while you knit. It has no accounts, and 90,000 people use it. What is a realistic bad day?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "On your phone",
+            "icon": "🧶",
+            "detail": "Row counts and patterns"
+          },
+          {
+            "label": "Backup, if you want",
+            "icon": "☁️",
+            "detail": "Stored under a long random code, no name"
+          },
+          {
+            "label": "Donations",
+            "icon": "💛",
+            "detail": "A link to a payment company's page"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o2",
+          "text": "Someone's knitting habits are linked to her name",
+          "correct": false,
+          "feedback": "No accounts, no names. The backup says \"row 48\"."
+        },
+        {
+          "id": "o1",
+          "text": "Someone loses their place in a complicated sleeve",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Someone's card number is copied from the donation",
+          "correct": false,
+          "feedback": "Typed on the payment company's own page. Purl never sees it."
+        },
+        {
+          "id": "o3",
+          "text": "Someone reads every backup by trying out codes",
+          "correct": false,
+          "feedback": "Long and random codes. They would be trying until the sun burns out."
+        }
+      ],
+      "explanation": "After a dozen apps you may be itching to find something terrible. Finding *little* is also a result. An honest review of a small app is short, and saying \"this is fine\" takes more nerve than adding a tenth finding."
+    },
+    {
+      "id": "audit",
+      "type": "spot",
+      "prompt": "An outside firm checked Purl, a row counter with no accounts and 90,000 users. Here is its report. Tap the finding that could really hurt all 90,000.",
+      "language": "text",
+      "code": [
+        "CRITICAL  Row counts are not encrypted on the phone",
+        "HIGH      Anyone can use the app without a login",
+        "HIGH      Pattern files are opened without a scan",
+        "MEDIUM    No limit on presses of the + button",
+        "LOW       Four people share the app store login"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Whoever has that login can send an \"update\" to 90,000 phones, and nobody could say which of the four it was. The rest describe a banking app that Purl isn't. The labels came from a template. Rank by what could happen *here*, and not by the word in capitals."
+    },
+    {
+      "id": "proportion",
+      "type": "concept",
+      "title": "A lock has a price",
+      "body": "Controls cost money, time and patience. A login on a row counter collects 90,000 email addresses that someone must now protect. Measures that look strong and stop nothing are called **security theatre**. **Proportionality** asks: what does it stop, how likely is that here, and what does it cost?"
+    },
+    {
+      "id": "worth-it",
+      "type": "swipe",
+      "prompt": "Purl, a row counter for knitters, stores no names. What would you ask its makers to do?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Makers",
+            "icon": "👩‍💻",
+            "detail": "Two people and two helpers, in their spare time"
+          },
+          {
+            "label": "App store",
+            "icon": "🏪",
+            "detail": "One login, shared by all four"
+          },
+          {
+            "label": "Phones",
+            "icon": "📱",
+            "detail": "90,000 of them update by themselves. Old advert code still runs"
+          }
+        ]
+      },
+      "leftLabel": "Leave it",
+      "rightLabel": "Do it",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "Switch on two-step login at the app store",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "Encrypt the row counts on each phone",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Give each person their own store login",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Add a login so that backups are safer",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Buy a firewall for the backup server",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Remove the advert code they stopped using",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "Order a yearly test by outside experts",
+          "side": "left"
+        }
+      ],
+      "explanation": "The jobs worth doing take an afternoon. Two protect the only path to 90,000 phones, and one removes code that still runs for a company they no longer work with. A login for knitters creates the very data it wants to protect."
+    },
+    {
+      "id": "review-again",
+      "type": "multi",
+      "prompt": "\"It's fine\" has an end date. Which of these plans for Purl, a knitting counter without accounts, should bring you back for a proper look?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The app comes out in Polish and Welsh",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A version with very large buttons for tired eyes",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "The backup is tied to an email address",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Knitters post photos and comment on each other's",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The counter works for two sleeves at once",
+          "correct": false
+        }
+      ],
+      "explanation": "Photos and comments bring strangers' content and people who bother each other. Emails turn \"row 48\" into a person's data. Languages, big buttons and a second sleeve change nothing that you relied on. Write the triggers next to the word \"fine\". It makes a short review safe to rely on."
+    },
+    {
+      "id": "checklist",
+      "type": "scenario",
+      "prompt": "Purl was bought by a big company. Its policy wants a 60-point checklist for every app. You know the row counter has one real problem: a shared store login.",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "text": "The policy manager says: \"Rules are rules. Every app gets a login, a firewall and a yearly test. Including the knitting one.\"",
+          "choices": [
+            {
+              "text": "\"It's a *knitting app*. Your checklist is a waste of time.\"",
+              "next": "cold",
+              "quality": "bad",
+              "feedback": "He has heard that about apps that weren't knitting apps."
+            },
+            {
+              "text": "\"Which of those three would stop something here?\"",
+              "next": "c2",
+              "quality": "good",
+              "feedback": "You ask about the risk and not about the rule. He has to think, too."
+            },
+            {
+              "text": "\"Fine. We can have all 60 points done by the end of the year.\"",
+              "next": "busy",
+              "quality": "ok",
+              "feedback": "Peaceful. And the shared login is point 47."
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "A pause. \"Not much, honestly. But I can't just write 'not needed' on 57 points. Somebody will ask me why.\"",
+          "choices": [
+            {
+              "text": "\"Then ask the board for an exception. That should take a few weeks.\"",
+              "next": "busy",
+              "quality": "bad",
+              "feedback": "Weeks, during which four people share a password."
+            },
+            {
+              "text": "\"Then mark them as done. Nobody will ever look at a row counter.\"",
+              "next": "lie",
+              "quality": "ok",
+              "feedback": "Someone will look, on the day it starts to sell patterns."
+            },
+            {
+              "text": "\"I'll write one page: the facts, the one fix, and when to look again.\"",
+              "next": "win",
+              "quality": "good",
+              "feedback": "He gets something to show. You get your afternoon."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "One page, one fix",
+          "text": "The store logins are separate by Friday. The page says when to look again.",
+          "success": true
+        },
+        {
+          "id": "busy",
+          "title": "Fully compliant",
+          "text": "59 points are green. The shared login is still being discussed.",
+          "success": false
+        },
+        {
+          "id": "lie",
+          "title": "On paper",
+          "text": "Two years later, someone trusts the 57 ticks.",
+          "success": false
+        },
+        {
+          "id": "cold",
+          "title": "Escalated",
+          "text": "You now have a meeting about your tone.",
+          "success": false
+        }
+      ],
+      "explanation": "He isn't your enemy. His rule exists because nobody wrote down *why* something was safe. Give him that in writing: facts, decision, and the conditions that end it. Skipping a control openly is judgement. Skipping it silently is a surprise for later."
+    }
+  ],
+  "takeaway": "When you decide \"this is fine\", write down the facts that make it fine. The day one of them changes is the day you look again.",
+  "mission": {
+    "title": "Defend doing nothing",
+    "brief": "Finding problems is the easy half. Practise saying what you would leave out, and why, about a harmless app.",
+    "minutes": 15,
+    "steps": [
+      "Pick the most harmless app on your phone: a torch, a metronome, a plant diary.",
+      "From its store page alone, write three facts that keep the risk low.",
+      "List three security measures you would **not** ask for, each with the reason.",
+      "Write two changes to the app that would make you review it properly."
+    ],
+    "done": "Half a page that a cautious colleague could read without getting nervous."
+  }
+}

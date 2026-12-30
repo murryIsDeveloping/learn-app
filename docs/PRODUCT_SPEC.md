@@ -197,6 +197,10 @@ About 4 units per module, each with 3-4 lessons plus a boss.
 
 ## 8. Contract decisions made during the build
 
+- Offline copy: one file per module, not per lesson, and the service worker (`src/sw/`) fetches several at a time. It keeps Workbox's cache name, so an update only fetches what changed. The app says that it works with no signal only once everything is saved.
+- Every file in the offline copy has a sha256 hash, because GitHub's servers may send an old `index.html` next to a new `sw.js`. A file that does not match is refused, the old version keeps running, and the update is tried again at the next visit. The build fails when a hash in `sw.js` does not match the finished file, because that would block every later update. Nothing may change files in `dist` after the build.
+- A history entry without a trail is the start of a new trail, unless a link or `navigate` just opened it. The first release left such entries, and going back past them could leave the app.
+- Back button: every history entry remembers the screens before it. Closing a lesson goes back to the path if the learner came from there, and replaces the lesson otherwise. The entry of a finished lesson keeps its result, so a reload shows it again and rewards nothing twice.
 - `simulate.output` and `defaultOutput` are plain text, never parsed for markup, because real output contains `*` and backticks.
 - `simulate.defaultOutput` is required only when some control combination matches no outcome. The app shows it only after a run that matches nothing. Before the first run it shows its own neutral idle state.
 - `blank` accepts one fixed order. Authors must not write gaps whose answers could be swapped.

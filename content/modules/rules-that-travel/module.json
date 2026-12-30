@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "rules-that-travel",
+  "title": "The Copy That Kept Its Rules",
+  "tagline": "Zero results. Still a secret.",
+  "description": "An app reads guarded data and saves it somewhere else. See how a platform keeps track of every read, makes the rule follow the copy, and where that still breaks.",
+  "icon": "🧳",
+  "color": "amber",
+  "category": "Cybersecurity",
+  "order": 130,
+  "prerequisites": [],
+  "sideQuest": {
+    "from": {
+      "module": "builder-platforms",
+      "lesson": "what-it-has-read"
+    },
+    "question": "How does a platform really know what an app has read, and how does the rule stay with the data once it's saved in the app's own database?"
+  },
+  "units": [
+    {
+      "id": "the-label",
+      "title": "What Sticks to the Copy",
+      "description": "What counts as a read, what gets written down, and how a label comes off again.",
+      "icon": "🏷️",
+      "lessons": [
+        "zero-results",
+        "what-the-label-holds",
+        "whose-label-wins",
+        "signed-by-whom"
+      ],
+      "boss": "label-boss"
+    },
+    {
+      "id": "the-check",
+      "title": "What the Reader Gets",
+      "description": "Fast checks, silent sources, telling totals, and the people who hold the database.",
+      "icon": "🚪",
+      "lessons": [
+        "forty-sources-a-row",
+        "sources-that-shrug",
+        "three-records-hidden",
+        "who-holds-the-database",
+        "smallest-honest-version"
+      ],
+      "boss": "check-boss"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Read (for tracking)",
+      "definition": "Any answer that would have been different if the guarded data were different. Rows, counts, \"no results\" and some error messages all qualify."
+    },
+    {
+      "term": "Indirect dependency",
+      "definition": "A result shaped by data that is not in it, for example through a filter or a sort. OpenLineage records these separately from direct ones."
+    },
+    {
+      "term": "Source reference",
+      "definition": "A label entry that points to the original record by a permanent ID, so the source can be asked about today's readers."
+    },
+    {
+      "term": "Tombstone",
+      "definition": "A small marker left where a deleted or merged record used to be, saying what happened and what replaced it, if anything."
+    },
+    {
+      "term": "Clearance (of a session)",
+      "definition": "An upper limit on what a session may read. A read above it fails, instead of raising the mark on everything written afterwards."
+    },
+    {
+      "term": "Declassification",
+      "definition": "A deliberate, recorded decision to lower a label. Each source needs a yes from someone with authority over that source."
+    },
+    {
+      "term": "Search, then check",
+      "definition": "Find matching rows first, then ask which of them this person may see. Good when most results are allowed."
+    },
+    {
+      "term": "Permission index",
+      "definition": "A local, regularly updated copy of who may see what, used to filter quickly. It lags a little, so results are checked again before they are shown."
+    },
+    {
+      "term": "Batch check",
+      "definition": "One call that asks a permission service many \"may X see Y\" questions."
+    },
+    {
+      "term": "Mirrored permissions",
+      "definition": "A copy of another system's access rules, kept in step by syncing. As fresh as the last sync."
+    },
+    {
+      "term": "Fail closed",
+      "definition": "When a check has no answer, refuse. Its opposite, fail open, lets people in."
+    },
+    {
+      "term": "Existence leak",
+      "definition": "Learning that a record exists without seeing it, through a count, an error, a gap or a suggestion."
+    },
+    {
+      "term": "Break-glass access",
+      "definition": "Emergency access with a reason, a time limit and a record that somebody reviews."
+    },
+    {
+      "term": "Trusted computing base",
+      "definition": "Everything that must behave for the rules to hold: here the platform's own code, its operators and its keys."
+    },
+    {
+      "term": "Session (for tracking)",
+      "definition": "The stretch between two wipes of an app's memory. The list of what it has read may be cleared only when everything the app could remember is cleared too."
+    },
+    {
+      "term": "Additional authenticated data",
+      "definition": "Readable text, such as a label and a record ID, that is tied to encrypted data. If it is changed, unlocking fails."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Hails: Protecting Data Privacy in Untrusted Web Applications (OSDI 2012)",
+      "url": "https://www.usenix.org/system/files/conference/osdi12/osdi12-final-35.pdf"
+    },
+    {
+      "title": "OpenLineage: Column-level lineage facet",
+      "url": "https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet"
+    },
+    {
+      "title": "OpenFGA: Search with permissions",
+      "url": "https://openfga.dev/docs/interacting/search-with-permissions"
+    },
+    {
+      "title": "OpenFGA: configuration defaults",
+      "url": "https://raw.githubusercontent.com/openfga/openfga/main/.config-schema.json"
+    },
+    {
+      "title": "PostgreSQL: Row security policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "title": "Elastic: Controlling access at the document and field level",
+      "url": "https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level"
+    },
+    {
+      "title": "Snowflake: Automatic tag propagation",
+      "url": "https://docs.snowflake.com/en/user-guide/object-tagging/propagation"
+    },
+    {
+      "title": "Palantir Foundry: Markings",
+      "url": "https://www.palantir.com/docs/foundry/security/markings/"
+    },
+    {
+      "title": "Palantir Foundry: Remove inherited markings",
+      "url": "https://www.palantir.com/docs/foundry/building-pipelines/remove-inherited-markings/"
+    },
+    {
+      "title": "Microsoft: Sensitivity labels in Power BI",
+      "url": "https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-security-sensitivity-label-overview"
+    },
+    {
+      "title": "Microsoft: Data protection and auditing for Microsoft Copilot",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/architecture-data-protection-auditing"
+    },
+    {
+      "title": "Microsoft Graph: Manage external items (access lists and sync)",
+      "url": "https://learn.microsoft.com/en-us/graph/connecting-external-content-manage-items"
+    },
+    {
+      "title": "HL7 FHIR R4: Patient (merging records)",
+      "url": "https://hl7.org/fhir/R4/patient.html"
+    },
+    {
+      "title": "Microsoft SQL: Always Encrypted",
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine"
+    },
+    {
+      "title": "Microsoft Purview: Sensitivity labels (label priority)",
+      "url": "https://learn.microsoft.com/en-us/purview/sensitivity-labels"
+    },
+    {
+      "title": "AWS KMS: Encryption context",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html"
+    },
+    {
+      "title": "MongoDB: Prefix, suffix and substring queries on encrypted data (2026)",
+      "url": "https://mongodb.com/company/blog/product-release-announcements/queryable-encryption-prefix-suffix-substring-queries-are-now-ga"
+    },
+    {
+      "title": "Elastic: Document level security for search connectors",
+      "url": "https://www.elastic.co/docs/reference/search-connectors/es-dls-overview"
+    },
+    {
+      "title": "Amazon Bedrock: Access control lists in managed knowledge bases",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-acl.html"
+    },
+    {
+      "title": "Zanzibar: Google's Consistent, Global Authorization System (2019)",
+      "url": "https://www.usenix.org/system/files/atc19-pang.pdf"
+    },
+    {
+      "title": "GDPR Article 17: Right to erasure",
+      "url": "https://gdpr-info.eu/art-17-gdpr/"
+    }
+  ]
+}

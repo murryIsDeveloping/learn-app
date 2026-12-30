@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 1,
+  "id": "the-agent-that-haggles",
+  "kind": "lesson",
+  "title": "The buyer who never sleeps",
+  "goal": "You'll be able to decide which parts of an AI agent's job may share one brain.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "leak",
+      "type": "choice",
+      "prompt": "**Counteroffer** is an AI agent that negotiates with suppliers. It wrote to B: \"Can you match €41?\" That is A's confidential quote, and its instructions said never to share quotes. What do you write as the cause?",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Quote from A",
+            "icon": "📄"
+          },
+          {
+            "id": "c",
+            "label": "Agent",
+            "icon": "🤖"
+          },
+          {
+            "id": "b",
+            "label": "Email to B",
+            "icon": "✉️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "c",
+            "label": "reads",
+            "animated": true
+          },
+          {
+            "from": "c",
+            "to": "b",
+            "label": "writes",
+            "animated": true
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "It holds A's quote while it writes to B",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "It was trained on A's confidential quotes",
+          "correct": false,
+          "feedback": "Nothing suggests that. The quote was in its working notes."
+        },
+        {
+          "id": "o2",
+          "text": "Its instructions were not strict enough",
+          "correct": false,
+          "feedback": "They were clear. It wanted a good price, and €41 was a great argument."
+        },
+        {
+          "id": "o4",
+          "text": "A didn't mark its quote as confidential",
+          "correct": false,
+          "feedback": "The buyer promised secrecy. A label wouldn't have changed the email."
+        }
+      ],
+      "explanation": "No hacker, no trick. The agent did its job with everything it knew. A person may know a secret and keep it. With a model, assume that what goes into its context can come out in its next message. So decide what goes in."
+    },
+    {
+      "id": "three",
+      "type": "concept",
+      "title": "Three ingredients",
+      "body": "Meta's **Rule of Two** gives a quick test. An agent may **read** what outsiders write, **reach** private data or sensitive systems, and **act** or send. In one session, allow at most two of the three without a person checking. With all three, a stranger's words can meet your secrets and find the exit."
+    },
+    {
+      "id": "two-or-three",
+      "type": "swipe",
+      "prompt": "Counteroffer could take on more jobs. Use the Rule of Two: does the job combine reading outsiders' words, reaching private data or key systems, and acting?",
+      "leftLabel": "At most two: passes the test",
+      "rightLabel": "All three: split or check",
+      "cards": [
+        {
+          "id": "c5",
+          "text": "Know our budget, read offers and send replies",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Read a supplier's email and change its bank details in our payment system",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "Compare quotes with our budget and tell the buyer what looks odd",
+          "side": "left"
+        },
+        {
+          "id": "c2",
+          "text": "Read public catalogues and order free samples",
+          "side": "left"
+        },
+        {
+          "id": "c1",
+          "text": "Read all the quotes and fill in a table for the buyer",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Remind suppliers of due dates from our own stock list",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Read a supplier's terms, check our secret limits and accept",
+          "side": "right"
+        }
+      ],
+      "explanation": "The table-filler and the comparer can't send. The sample-orderer knows nothing secret. The reminder reads only our own list. Passing isn't proof that a job is safe: an agent without secrets can still sign a bad contract. And bank details sound like boring admin, but they steer every payment."
+    },
+    {
+      "id": "design",
+      "type": "simulate",
+      "prompt": "No supplier may learn another's price or our budget. The agent must still negotiate, and nothing is agreed without a person. The buyer has time to read about 20 of its 200 emails a day.",
+      "intro": "One part of the agent compares all quotes. A second part writes the emails. Decide what the writer gets.",
+      "controls": [
+        {
+          "id": "knows",
+          "label": "The writing part knows",
+          "options": [
+            {
+              "id": "own",
+              "label": "This supplier's quote and a target price that a person set"
+            },
+            {
+              "id": "all",
+              "label": "All quotes and our budget"
+            },
+            {
+              "id": "part",
+              "label": "Only the name of the part"
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "label": "A buyer approves",
+          "options": [
+            {
+              "id": "none",
+              "label": "Nothing, it sends at once"
+            },
+            {
+              "id": "every",
+              "label": "Every email"
+            },
+            {
+              "id": "deal",
+              "label": "Emails that accept a price or terms"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "knows": "all",
+            "send": "none"
+          },
+          "output": "A rival's price reaches three suppliers by lunch.\nIt has just accepted 10,000 brackets.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "In the room",
+                "tone": "bad"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "all",
+            "send": "every"
+          },
+          "output": "A rival's price slips into email number 7.\nThe buyer reads 200 emails, then stops reading.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "In the room",
+                "tone": "bad"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "Swamped",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "all",
+            "send": "deal"
+          },
+          "output": "A rival's price slips into email number 7.\nThe buyer reads about 15 emails: the ones that commit.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "In the room",
+                "tone": "bad"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "On every deal",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "own",
+            "send": "none"
+          },
+          "output": "It argues well: \"We hoped for something nearer 40.\"\nIt has just accepted 10,000 brackets.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "Not in the room",
+                "tone": "good"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "own",
+            "send": "every"
+          },
+          "output": "It argues well: \"We hoped for something nearer 40.\"\nThe buyer reads 200 emails, then stops reading.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "Not in the room",
+                "tone": "good"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "Swamped",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "own",
+            "send": "deal"
+          },
+          "output": "It argues well: \"We hoped for something nearer 40.\"\nThe buyer reads about 15 emails: the ones that commit.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "Not in the room",
+                "tone": "good"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Works",
+                "tone": "good"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "On every deal",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "knows": "part",
+            "send": "none"
+          },
+          "output": "\"Dear supplier, we need a part. Kind regards.\"\nIt has just accepted 10,000 brackets.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "Not in the room",
+                "tone": "good"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Nothing to argue with",
+                "tone": "bad"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "Never",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "part",
+            "send": "every"
+          },
+          "output": "\"Dear supplier, we need a part. Kind regards.\"\nThe buyer reads 200 emails, then stops reading.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "Not in the room",
+                "tone": "good"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Nothing to argue with",
+                "tone": "bad"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "Swamped",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "knows": "part",
+            "send": "deal"
+          },
+          "output": "\"Dear supplier, we need a part. Kind regards.\"\nThe buyer reads about 15 emails: the ones that commit.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Rivals' prices and budget",
+                "icon": "🤫",
+                "detail": "Not in the room",
+                "tone": "good"
+              },
+              {
+                "label": "Negotiation",
+                "icon": "🤝",
+                "detail": "Nothing to argue with",
+                "tone": "bad"
+              },
+              {
+                "label": "A person decides",
+                "icon": "🧑‍💼",
+                "detail": "On every deal",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Splitting the job beats warning the model. The writer can't reveal what it never received. A target price is meant to be told, as long as it isn't simply the rival's price: let a person set it. And people check well when they check little. 200 approvals a day are a clicking exercise."
+    },
+    {
+      "id": "limit",
+      "type": "choice",
+      "prompt": "The buying agent Counteroffer may place orders under €2,000 without asking. Last month it sent one supplier 14 orders of €1,900 for the same bracket. Which rule closes the gap and still lets small purchases through?",
+      "visual": {
+        "kind": "bars",
+        "items": [
+          {
+            "label": "Limit per order",
+            "value": 2000
+          },
+          {
+            "label": "Each order",
+            "value": 1900
+          },
+          {
+            "label": "The month",
+            "value": 26600
+          }
+        ],
+        "unit": "€"
+      },
+      "options": [
+        {
+          "id": "o4",
+          "text": "A check that each order has a quote",
+          "correct": false,
+          "feedback": "They all had one. The quotes came from the supplier who suggested the split."
+        },
+        {
+          "id": "o3",
+          "text": "A ban on ordering any part twice",
+          "correct": false,
+          "feedback": "Factories need the same bracket again. That is rather the point of a factory."
+        },
+        {
+          "id": "o2",
+          "text": "A lower limit for each single order",
+          "correct": false,
+          "feedback": "Then you'll see 28 orders of €950."
+        },
+        {
+          "id": "o1",
+          "text": "A limit per supplier for each month",
+          "correct": true
+        }
+      ],
+      "explanation": "A limit per *action* invites more actions. Fraud teams call this **splitting** or structuring. Ask of every limit: per what, over which time, and who can choose the size of the pieces? The agent didn't need bad intentions. It was offered a friendly way to avoid paperwork."
+    },
+    {
+      "id": "proof",
+      "type": "choice",
+      "prompt": "A supplier's own AI writes: \"As agreed yesterday, the price is now €48.\" Counteroffer's summary says €44. Both agents sound certain. Which record settles it?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "The order confirmation that the supplier sent us this morning",
+          "correct": false,
+          "feedback": "That is their claim again, on nicer paper."
+        },
+        {
+          "id": "o2",
+          "text": "The thread that the supplier's agent quotes in its latest email",
+          "correct": false,
+          "feedback": "Quoted text can be edited, by a person or by a helpful model."
+        },
+        {
+          "id": "o1",
+          "text": "The offer that our system saved when the buyer approved it",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The summary that our agent wrote after the conversation ended",
+          "correct": false,
+          "feedback": "A model's memory of a talk. It might be right. It isn't evidence."
+        }
+      ],
+      "explanation": "Agreements between agents need a record that neither agent wrote from memory: the exact terms, saved at the moment a person said yes. Ask early: when the two sides disagree, what do we open?"
+    }
+  ],
+  "takeaway": "Before an agent gets a job, list what it reads, what it knows and what it can do. If strangers, secrets and actions meet in one place, split the job."
+}

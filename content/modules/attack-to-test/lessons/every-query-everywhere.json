@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "every-query-everywhere",
+  "kind": "lesson",
+  "title": "Did We Get Every Query?",
+  "goal": "You'll be able to find every place an app builds SQL, and stop new unsafe ones.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "placeholder-or-list",
+      "type": "swipe",
+      "leftLabel": "A placeholder can",
+      "rightLabel": "Needs a fixed list",
+      "explanation": "Placeholders carry **values**. The database settles which columns and tables it will use before any value arrives. So names and keywords must come from a list you wrote, with the user only choosing from it.",
+      "prompt": "Glasshouse runs stock software for plant nurseries. Users control each of these. Can a placeholder like `$1` carry it?",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A list of plant IDs",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "The column to sort by",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "Ascending or descending",
+          "side": "right"
+        },
+        {
+          "id": "d",
+          "text": "Which season's table to read",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A customer's surname",
+          "side": "left"
+        },
+        {
+          "id": "f",
+          "text": "How many rows per page",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "id": "order-by-param",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "await db.query(",
+          "  \"SELECT name FROM stock ORDER BY $1\",",
+          "  [\"price\"],",
+          ");"
+        ]
+      },
+      "explanation": "Postgres sorts every row by the same constant text, which changes nothing. It's safe and broken. Then someone \"repairs\" it by gluing the column back in, and the hole returns. A test for the **order** would have stopped both.",
+      "prompt": "A well-meaning colleague \"fixes\" the sort in Glasshouse with `ORDER BY $1` and passes `'price'`. It's Postgres. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It sorts by price, and injection is impossible",
+          "correct": false,
+          "feedback": "Injection is indeed impossible. So is sorting."
+        },
+        {
+          "id": "b",
+          "text": "An error, since columns can't be parameters",
+          "correct": false,
+          "feedback": "That's what a **table** name does: a syntax error. `ORDER BY` accepts it and shrugs."
+        },
+        {
+          "id": "c",
+          "text": "No error, and the plants aren't sorted",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "It sorts by price, but could still be injected",
+          "correct": false,
+          "feedback": "The value can't become code. It can't become a column either."
+        }
+      ]
+    },
+    {
+      "id": "escape-hatches",
+      "type": "concept",
+      "visual": {
+        "kind": "code",
+        "language": "typescript",
+        "lines": [
+          "prisma.$queryRawUnsafe(text) // v7",
+          "sql.raw(text)       // Drizzle",
+          "knex.raw(text)      // safe with ? and ??",
+          "db.query(text)      // text built above?",
+          "",
+          "-- and inside the database:",
+          "EXECUTE 'SELECT ... ' || q;"
+        ],
+        "caption": "Side doors worth knowing"
+      },
+      "title": "Every toolkit has a side door",
+      "body": "ORMs use parameters for you, until someone needs something clever. Then there's a raw call. These are the names to search for. Finding one isn't a bug. It's a place where **you** are the only protection."
+    },
+    {
+      "id": "second-order",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "async function nightlyReport(id: number) {",
+        "  const { rows: [f] } = await db.query(",
+        "    \"SELECT * FROM filters WHERE id = $1\",",
+        "    [id],",
+        "  );",
+        "  const stock = await db.query(",
+        "    `SELECT * FROM stock",
+        "     WHERE bench = '${f.bench}'`,",
+        "  );",
+        "  await mail(f.email, toCsv(stock.rows));",
+        "}"
+      ],
+      "targets": [
+        8
+      ],
+      "explanation": "The value came from **your own database**, so it feels safe. A user typed it in March. Storing it with a placeholder kept it intact, quotes and all. This is **second-order injection**: planted in one place, triggered in another.",
+      "prompt": "Users of Glasshouse name their saved filters, and the name is stored with a placeholder. This job runs at night. Tap the dangerous line."
+    },
+    {
+      "id": "inside-the-database",
+      "type": "spot",
+      "language": "sql",
+      "code": [
+        "CREATE FUNCTION count_stock(q text)",
+        "RETURNS bigint",
+        "LANGUAGE plpgsql AS $$",
+        "DECLARE n bigint;",
+        "BEGIN",
+        "  EXECUTE 'SELECT count(*) FROM stock'",
+        "    || ' WHERE name = ''' || q || ''''",
+        "    INTO n;",
+        "  RETURN n;",
+        "END $$;"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "The placeholder carried `q` safely **to** the function, which then glued it into new SQL. Use `EXECUTE '... WHERE name = $1' INTO n USING q`. For a table or column name, `format()` with `%I` quotes it, and a fixed list decides which are allowed.",
+      "prompt": "Glasshouse calls `SELECT count_stock($1)`. With a placeholder! Still injectable. Tap the line where user text is glued in."
+    },
+    {
+      "id": "semgrep-rule",
+      "type": "blank",
+      "code": true,
+      "template": "patterns:\n  - pattern: $DB.query({{1}}, ...)\n  - pattern-not: $DB.query({{2}}, ...)",
+      "answers": [
+        "$SQL",
+        "\"...\""
+      ],
+      "distractors": [
+        "$1",
+        "'SELECT'"
+      ],
+      "explanation": "`$SQL` matches anything, `\"...\"` matches any fixed string. What's left is SQL that was put together. It also catches `db.query(text)` with `text` built three lines up, because that isn't a fixed string either.",
+      "prompt": "Finish this Semgrep rule. It should flag every `query` call, except those whose SQL is one plain fixed string."
+    },
+    {
+      "id": "rule-misses",
+      "type": "multi",
+      "explanation": "The rule reads one language and one method name. The SQL file, the Python script and the hidden helper are out of its sight. Extend it to each, or list them as places to review by hand. That list is your real coverage.",
+      "prompt": "That rule is now green on Glasshouse's TypeScript. Which of these could still build SQL from user text?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Python script behind the monthly export",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A stored function created in a migration",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "`db.query(\"... LIMIT $1\", [size])`, size from the user",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A helper, `runReport(where)`, from an internal package",
+          "correct": true
+        },
+        {
+          "id": "e",
+          "text": "`db.query(text)`, with `text` built just above it",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "takeaway": "\"We use parameters\" is a habit. A list of every raw query, plus a rule that blocks new ones, is proof you can show someone.",
+  "mission": {
+    "title": "Count the raw doors",
+    "brief": "You code against SQL injection already. This tells you whether \"everywhere\" is true, for one codebase you're allowed to read. Reading only: nothing gets attacked.",
+    "minutes": 30,
+    "steps": [
+      "Pick one codebase you work on, or a small open-source app. Search it for the raw calls: `queryRawUnsafe`, `sql.raw`, `.raw(`, `EXECUTE`, and SQL words inside backtick strings.",
+      "Include migrations, report scripts, scheduled jobs and admin tools. They're usually left out.",
+      "Sort each hit: fixed text, values passed separately, or text built from something.",
+      "For every \"built from something\", follow the value back to where it came from, even if that's the database."
+    ],
+    "done": "One count for each of the three groups, and a list of the places that build text.",
+    "caution": "If you find a real problem, put it in your team's own tracker. Don't paste company code into tools your employer hasn't approved."
+  }
+}

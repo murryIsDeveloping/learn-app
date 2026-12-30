@@ -275,7 +275,7 @@ Every failing result teaches something, and two of them are nearly equal on purp
 
 ## Visuals
 
-Sizes that work on a 360px screen: a `flow` of up to about 4 nodes, labels of 1 to 3 short words, code lines under about 40 characters.
+Sizes that work on a 360px screen: a `flow` of up to about 4 nodes, labels of 1 to 3 short words, lines of `spot`, `code`, `terminal` and simulator output up to 32 characters. Longer `spot` lines wrap, which real code survives, but a table or log falls apart. Longer `code` lines have to be scrolled sideways.
 
 Attach one to the step it explains. In a graded step it is visible before the answer, so show the situation there and not the result. Use neutral tones and no highlight on the decisive part (see "gives away the answer" in writing.md).
 

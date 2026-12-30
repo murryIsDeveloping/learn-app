@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "id": "doors-and-echoes",
+  "kind": "lesson",
+  "title": "Doors and Echoes",
+  "goal": "You'll be able to read port scans and path discovery without being fooled by the echo.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "all-hit",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "ffuf -w words.txt \\"
+          },
+          {
+            "kind": "output",
+            "text": "    -u https://staging.example/FUZZ"
+          },
+          {
+            "kind": "output",
+            "text": "staff      [Status: 200, Size: 39]"
+          },
+          {
+            "kind": "output",
+            "text": "backup     [Status: 200, Size: 39]"
+          },
+          {
+            "kind": "output",
+            "text": "old        [Status: 200, Size: 39]"
+          },
+          {
+            "kind": "output",
+            "text": "config     [Status: 200, Size: 39]"
+          },
+          {
+            "kind": "output",
+            "text": "beta       [Status: 200, Size: 39]"
+          }
+        ]
+      },
+      "explanation": "Many single-page apps answer **every** address with the same shell and a 200. So \"it exists\" and \"it doesn't\" look identical. The size gives it away.",
+      "prompt": "Beaconry rents out old lighthouses. You have permission to test staging, so you guess some page names with ffuf. What do these results mean? (Output shortened.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Five hidden pages exist, and two of them look risky",
+          "correct": false,
+          "feedback": "Exactly 39 bytes each? Five different pages rarely agree that well."
+        },
+        {
+          "id": "b",
+          "text": "The server is blocking you with a fake success page",
+          "correct": false,
+          "feedback": "Some defences do that. But a plain app shell explains it with no villain needed."
+        },
+        {
+          "id": "c",
+          "text": "The site gives this same page for any address",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The pages exist, but they need a login to show more",
+          "correct": false,
+          "feedback": "You'd usually expect a 401, 403 or a redirect, and sizes that differ."
+        }
+      ]
+    },
+    {
+      "id": "calibrate",
+      "type": "concept",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "ffuf -w words.txt -ac -rate 20 \\"
+          },
+          {
+            "kind": "output",
+            "text": "    -u https://staging.example/FUZZ"
+          },
+          {
+            "kind": "output",
+            "text": "admin      [Status: 401, Size: 18]"
+          },
+          {
+            "kind": "output",
+            "text": "backup.zip [Status: 200, Size: 902]"
+          }
+        ]
+      },
+      "title": "Shout nonsense first",
+      "body": "**Calibration** means asking for addresses that can't exist and learning what \"nothing here\" looks like. ffuf does it with `-ac`: it sends random names first, then hides everything that matches that answer. `-fs 39` hides one size by hand."
+    },
+    {
+      "id": "calibrated-list",
+      "type": "spot",
+      "language": "text",
+      "code": [
+        "status     [Status: 200, Size: 15]",
+        "admin      [Status: 401, Size: 18]",
+        "api        [Status: 405, Size: 27]",
+        "db.sql.gz  [Status: 200, Size: 48211903]",
+        "logout     [Status: 302, Size: 0]",
+        "robots.txt [Status: 200, Size: 64]"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "Forty-eight megabytes of something called `db.sql.gz`, with no login. Check the first few bytes, not the whole file: you need proof, not a copy of the customers. `admin` draws the eye, but a 401 is a door doing its job.",
+      "prompt": "You run a calibrated search on Beaconry's staging site. Tap the result to open first."
+    },
+    {
+      "id": "port-states",
+      "type": "match",
+      "explanation": "People read \"closed\" as \"protected\". It isn't. The machine is reachable and simply has nothing running there **today**. \"Filtered\" means nmap can't tell, which is what a firewall looks like from outside.",
+      "prompt": "What is nmap telling you about each port?",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "open",
+          "right": "A program is listening and answers"
+        },
+        {
+          "id": "b",
+          "left": "closed",
+          "right": "The machine answers: nothing here"
+        },
+        {
+          "id": "c",
+          "left": "filtered",
+          "right": "Something in between swallows the question"
+        }
+      ]
+    },
+    {
+      "id": "where-you-stand",
+      "type": "choice",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "From the office VPN",
+          "tone": "neutral",
+          "lines": [
+            "443 open",
+            "5432 open"
+          ]
+        },
+        "right": {
+          "title": "From a café",
+          "tone": "neutral",
+          "lines": [
+            "443 open",
+            "5432 filtered"
+          ]
+        }
+      },
+      "explanation": "Always write down **where** you scanned from. The next question is whether everyone on the VPN needs to reach the database, or just the app.",
+      "prompt": "Two scans of the same Beaconry server, on the same day. What do they tell you together?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The database went down between the first scan and the second",
+          "correct": false,
+          "feedback": "Then you'd expect \"closed\", because the machine would still answer."
+        },
+        {
+          "id": "b",
+          "text": "The first scan is wrong, as ports can't be both",
+          "correct": false,
+          "feedback": "They can. A scan describes a path, not a server."
+        },
+        {
+          "id": "c",
+          "text": "The database is safe, because the internet can't see it",
+          "correct": false,
+          "feedback": "Safe from the café. One infected laptop on the VPN sees it fine."
+        },
+        {
+          "id": "d",
+          "text": "The firewall works; the VPN reaches the database",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "logout-word",
+      "type": "choice",
+      "explanation": "A guessing tool follows every address, including the ones that **do** things: `/logout`, `/reset`, `/import/start`. Take those words out, and check now and then that you're still logged in.",
+      "prompt": "Halfway through a logged-in search of Beaconry, results change. Before the word `logout`: a normal mix. After it: every line is a 302 to `/login`. What happened?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The tool visited `/logout` and lost its session",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The site noticed the guessing and blocked your address",
+          "correct": false,
+          "feedback": "A block would usually hit public pages too, with a 403 or 429."
+        },
+        {
+          "id": "c",
+          "text": "Every page after that point really does need a login",
+          "correct": false,
+          "feedback": "They need one, and you had one. Until you clicked \"log out\" at speed."
+        },
+        {
+          "id": "d",
+          "text": "The session timed out, as sessions do after a while",
+          "correct": false,
+          "feedback": "Possible, but it would be a coincidence to time out on that very word."
+        }
+      ]
+    },
+    {
+      "id": "polite-rate",
+      "type": "simulate",
+      "intro": "The word list has 9,000 names.",
+      "controls": [
+        {
+          "id": "rate",
+          "label": "Speed",
+          "options": [
+            {
+              "id": "free",
+              "label": "No limit"
+            },
+            {
+              "id": "slow",
+              "label": "20 a second (-rate 20)"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "label": "Start",
+          "options": [
+            {
+              "id": "lunch",
+              "label": "12:30"
+            },
+            {
+              "id": "demo",
+              "label": "10:55"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "rate": "free",
+            "when": "demo"
+          },
+          "output": "800 requests a second. The demo freezes on the pricing page.\nffuf: half the results are errors, so the search was useless too.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Server copes with",
+                "value": 60
+              },
+              {
+                "label": "You send",
+                "value": 800,
+                "tone": "bad"
+              }
+            ],
+            "unit": "requests a second"
+          }
+        },
+        {
+          "when": {
+            "rate": "free",
+            "when": "lunch"
+          },
+          "output": "Nobody was watching the demo. Everything still fell over.\nThe gaps in your results are timeouts, not missing pages.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Server copes with",
+                "value": 60
+              },
+              {
+                "label": "You send",
+                "value": 800,
+                "tone": "bad"
+              }
+            ],
+            "unit": "requests a second"
+          }
+        },
+        {
+          "when": {
+            "rate": "slow",
+            "when": "demo"
+          },
+          "output": "It survives, a little slower. Sales notices, and asks who you are.\nSeven and a half minutes, in the middle of somebody's demo.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Server copes with",
+                "value": 60
+              },
+              {
+                "label": "You send",
+                "value": 20,
+                "tone": "warn"
+              }
+            ],
+            "unit": "requests a second"
+          }
+        },
+        {
+          "when": {
+            "rate": "slow",
+            "when": "lunch"
+          },
+          "output": "9,000 names in seven and a half minutes. Clean results, no calls.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "Server copes with",
+                "value": 60
+              },
+              {
+                "label": "You send",
+                "value": 20,
+                "tone": "good"
+              }
+            ],
+            "unit": "requests a second"
+          }
+        }
+      ],
+      "explanation": "A tool with no limit goes as fast as it can, and an overloaded server gives **wrong answers**. Slower is kinder and more accurate. Agree the time with whoever else uses the place.",
+      "prompt": "Beaconry's staging server copes with about 60 requests a second, and the sales team is doing a demo on it at 11:00. Search it without becoming the outage."
+    }
+  ],
+  "takeaway": "Before you believe any discovery result, ask for something that can't exist. If the answer looks the same, you're hearing an echo."
+}

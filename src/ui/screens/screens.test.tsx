@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Module, StepOf } from '../../content/schema.ts'
 import { EMPTY_PROGRESS } from '../../engine/index.ts'
 import { createProgressRepository, PROGRESS_KEY } from '../../storage/index.ts'
+import { keepWithEntry } from '../lib/router.ts'
 import { createProgressStore, StoreContext } from '../lib/store.ts'
 import { all, button, click, render, tap, wait } from '../test-tools.tsx'
 import { HomeScreen } from './HomeScreen.tsx'
@@ -37,8 +38,14 @@ vi.mock('../../content/index.ts', async (original) => {
 })
 
 let isFull = false
+type Place = 'first' | 'boss' | 'review' | 'home'
 /** Opens the app in a fresh page. Nothing but the storage is kept. */
-async function open(lessonId: 'first' | 'boss' | 'review' | 'home', resume = false) {
+async function open(lessonId: Place, resume = false) {
+  keepWithEntry(undefined)
+  return reload(lessonId, resume)
+}
+/** Loads the same page again, as phones do with a page that was in the background. */
+async function reload(lessonId: Place, resume = false) {
   document.body.innerHTML = ''
   const store = createProgressStore(createProgressRepository(localStorage, () => 1))
   const node = lessonId === 'home' ? <HomeScreen /> : lessonId === 'review' ? <ReviewScreen resume={resume} onImmersive={() => {}} /> : <LessonScreen moduleId="m" lessonId={lessonId} />
@@ -92,6 +99,29 @@ it('counts a lesson once when it could only be saved on the second try', async (
   await open('home')
   expect(text()).toContain('Boss')
   expect(document.body.innerHTML).not.toContain('/continue')
+})
+
+it('shows a finished lesson again after a reload, without another reward', async () => {
+  await open('first')
+  answer('Yes')
+  go()
+  const shown = document.querySelector('.complete')!.textContent
+  expect(shown).toContain('Lamp lit')
+  const { progress } = (await reload('first')).getState()
+  expect(document.querySelector('.complete')?.textContent).toBe(shown)
+  expect(progress.lessons['m/first']?.completions).toBe(1)
+  expect(progress).toEqual((await reload('first')).getState().progress)
+})
+
+it('goes on with a lesson that could not be saved, even though its end was shown', async () => {
+  await open('first')
+  answer('Yes')
+  isFull = true
+  go()
+  expect(text()).toContain('Lamp lit')
+  isFull = false
+  await reload('first')
+  expect(text()).toContain('Pick up where you left off?')
 })
 
 it('offers a lesson again when it was never saved, and counts it then', async () => {

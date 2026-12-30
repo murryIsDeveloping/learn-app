@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "id": "three-records-hidden",
+  "kind": "lesson",
+  "title": "\"3 records hidden\"",
+  "goal": "You'll be able to find what totals, errors and gaps reveal, and decide when to admit that something is hidden.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "narrow-it",
+      "type": "choice",
+      "prompt": "At **Contrail**, an airline, staff search case files. Closed files are only counted. With the filters Leeds and May, Tom sees \"0 results, 1 hidden\". With Leeds and June he sees \"0 results\". What has he found out?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing, as the file itself stays closed to him",
+          "correct": false,
+          "feedback": "He didn't open it. He learned that it exists, where and when."
+        },
+        {
+          "id": "b",
+          "text": "That the filter is broken for closed files",
+          "correct": false,
+          "feedback": "It works perfectly. That's how he found it."
+        },
+        {
+          "id": "c",
+          "text": "That there is a case about Leeds in May",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The name of the person in the Leeds case",
+          "correct": false,
+          "feedback": "Not yet. Let him try the name filter next."
+        }
+      ],
+      "explanation": "A friendly counter plus free filters is a guessing game with answers. Next he filters by name. This is an **existence leak**: no content escaped, and in a small base he may not need any."
+    },
+    {
+      "id": "tells",
+      "type": "explore",
+      "title": "Places that count for you",
+      "body": "The rows are filtered. These often aren't. Tap each one.",
+      "hotspots": [
+        {
+          "id": "a",
+          "label": "Totals and pages",
+          "icon": "🔢",
+          "detail": "\"Page 1 of 9\", and only two pages have anything on them."
+        },
+        {
+          "id": "b",
+          "label": "Suggestions",
+          "icon": "💡",
+          "detail": "Type \"redund\" and the box offers \"redundancy plan, Leeds\"."
+        },
+        {
+          "id": "c",
+          "label": "Errors",
+          "icon": "🛑",
+          "detail": "\"Case 2041 already exists.\" Thank you, I didn't know that."
+        },
+        {
+          "id": "d",
+          "label": "Order and score",
+          "icon": "📶",
+          "detail": "Search scores may count words in hidden files too. Elastic's documentation says its scores ignore the document filter (December 2026)."
+        },
+        {
+          "id": "e",
+          "label": "The label itself",
+          "icon": "🏷️",
+          "detail": "\"Hidden because of: investigation-k-moss\". The reason gives away more than the row."
+        }
+      ]
+    },
+    {
+      "id": "which-reply",
+      "type": "spot",
+      "prompt": "Tom may not know that case 2041 exists. A tester tries four things as Tom, for case 2041 and for case 9999, which doesn't exist. Tap the reply that confirms 2041.",
+      "language": "log",
+      "code": [
+        "open    2041 -> 404 not found",
+        "open    9999 -> 404 not found",
+        "search  2041 -> 0 results",
+        "search  9999 -> 0 results",
+        "export  2041 -> 404 not found",
+        "export  9999 -> 404 not found",
+        "create  2041 -> 409 number taken",
+        "create  9999 -> 201 created"
+      ],
+      "targets": [
+        7
+      ],
+      "explanation": "Compare the pairs: only `create` treats them differently. Someone hid the case in three places, and the database kept its unique numbers honest in the fourth. That's how you test for this: same request, one hidden and one missing, and the replies must match."
+    },
+    {
+      "id": "honest-database",
+      "type": "concept",
+      "title": "Even the database tattles",
+      "body": "PostgreSQL's row rules hide rows from queries, but unique and foreign key checks still look at **all** rows. They must, or the data would break. The manual warns of a \"covert channel\". Random IDs from the platform fix the case number. Other unique fields, such as an email address, still tattle.",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "insert case 2041"
+          },
+          {
+            "kind": "error",
+            "text": "duplicate key: 2041 exists"
+          },
+          {
+            "kind": "input",
+            "text": "select case 2041"
+          },
+          {
+            "kind": "output",
+            "text": "0 rows"
+          }
+        ]
+      }
+    },
+    {
+      "id": "admit-it",
+      "type": "swipe",
+      "prompt": "This page shows a notice only when something was really left out. Should it show one here, or keep quiet?",
+      "leftLabel": "Say so",
+      "rightLabel": "Keep quiet",
+      "cards": [
+        {
+          "id": "a",
+          "text": "An aircraft's repair history, with one repair restricted",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A disciplinary case about the reader's neighbour",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A medical handover where an allergy note is closed",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "A planned takeover, in a list of projects",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "A budget total without two bases",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask what goes wrong on each side. A missing repair, allergy or base misleads people who act on the page. In the other two, the *existence* is the secret. Foundry has both (December 2026): a marking on the file hides it, one inherited from its data shows it's there. Is there a third way? Next card."
+    },
+    {
+      "id": "honest-total",
+      "type": "simulate",
+      "prompt": "Make sure Tom can't confirm a case, and Uma doesn't take an incomplete total for the full one.",
+      "intro": "The page lists the reader's cases, with a total and free filters. Tom hunts for one hidden case. Uma plans staff from the total and may not see every case.",
+      "controls": [
+        {
+          "id": "sum",
+          "label": "The total counts",
+          "options": [
+            {
+              "id": "all",
+              "label": "All cases"
+            },
+            {
+              "id": "vis",
+              "label": "Cases the reader may see"
+            }
+          ]
+        },
+        {
+          "id": "say",
+          "label": "The page says",
+          "options": [
+            {
+              "id": "num",
+              "label": "\"3 cases are hidden\""
+            },
+            {
+              "id": "no",
+              "label": "Nothing about hidden cases"
+            },
+            {
+              "id": "gen",
+              "label": "\"Totals cover only cases you may see\", always"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "sum": "all",
+            "say": "num"
+          },
+          "output": "Total 12, hidden 3. Tom needs four filters to pin it down.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom, who is curious",
+                "icon": "🕵️",
+                "detail": "Finds the case",
+                "tone": "bad"
+              },
+              {
+                "label": "Uma, who plans",
+                "icon": "📊",
+                "detail": "Knows it is incomplete",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sum": "all",
+            "say": "no"
+          },
+          "output": "Total 12, and 9 rows. Tom can subtract.\nUma can too, if she counts rows. She doesn't.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom, who is curious",
+                "icon": "🕵️",
+                "detail": "Finds the case",
+                "tone": "bad"
+              },
+              {
+                "label": "Uma, who plans",
+                "icon": "📊",
+                "detail": "Puzzled by 12 and 9",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sum": "all",
+            "say": "gen"
+          },
+          "output": "The sentence says one thing, the number another. Tom subtracts 9 from 12.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom, who is curious",
+                "icon": "🕵️",
+                "detail": "Finds the case",
+                "tone": "bad"
+              },
+              {
+                "label": "Uma, who plans",
+                "icon": "📊",
+                "detail": "Puzzled by 12 and 9",
+                "tone": "warn"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sum": "vis",
+            "say": "num"
+          },
+          "output": "The total is clean. The helpful line under it isn't.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom, who is curious",
+                "icon": "🕵️",
+                "detail": "Finds the case",
+                "tone": "bad"
+              },
+              {
+                "label": "Uma, who plans",
+                "icon": "📊",
+                "detail": "Knows it is incomplete",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sum": "vis",
+            "say": "no"
+          },
+          "output": "Tom learns nothing. Neither does Uma, who plans for 9 cases and gets 12.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom, who is curious",
+                "icon": "🕵️",
+                "detail": "Learns nothing",
+                "tone": "good"
+              },
+              {
+                "label": "Uma, who plans",
+                "icon": "📊",
+                "detail": "Plans with a wrong total",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "sum": "vis",
+            "say": "gen"
+          },
+          "output": "The sentence is there for everyone, on every page, hidden cases or not. So it tells Tom nothing, and Uma knows to ask.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Tom, who is curious",
+                "icon": "🕵️",
+                "detail": "Learns nothing",
+                "tone": "good"
+              },
+              {
+                "label": "Uma, who plans",
+                "icon": "📊",
+                "detail": "Knows it may be incomplete",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "The trick is the word *always*. A notice that only appears when something is hidden is a signal. One that's always there is a fact about the page. The price: people stop reading it. So where a wrong total does harm, have the owner release the true number, with its audience in mind."
+    },
+    {
+      "id": "test-pairs",
+      "type": "multi",
+      "prompt": "You test an airline app for existence leaks, with one hidden case and one case that never existed. For which of these must both give Tom the same result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The message he gets when he opens a direct link",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "The suggestions while he types the case number",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The reply when he tries to create that number",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "What the case's own investigator sees",
+          "correct": false
+        },
+        {
+          "id": "e",
+          "text": "The entry in the security team's log",
+          "correct": false
+        }
+      ],
+      "explanation": "Same request, same reply, for the person who shouldn't know. Response time belongs on the list too: a check that takes 200 ms only for real cases is a slow way of saying yes. The investigator and the security team are meant to see the difference."
+    }
+  ],
+  "takeaway": "Try one hidden thing and one that never existed. If you can tell the replies apart, so can everyone else."
+}

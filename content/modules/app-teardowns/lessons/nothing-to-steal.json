@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "id": "nothing-to-steal",
+  "kind": "lesson",
+  "title": "Nothing worth stealing",
+  "goal": "You'll be able to find what matters in an app that keeps no secrets at all.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "nothing",
+      "type": "choice",
+      "prompt": "**Forkful** shows restaurant menus from a QR code. Diners have no accounts, they pay at the till, and every menu is public. The founder says: \"There's nothing here to attack.\" Which reply moves the review forward most?",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Staff accounts still hold passwords worth stealing",
+          "correct": false,
+          "feedback": "True, and a smaller point. What could someone do with one? Follow that thought."
+        },
+        {
+          "id": "o4",
+          "text": "Card details may still cross the restaurant Wi-Fi",
+          "correct": false,
+          "feedback": "Not through Forkful. The till does that."
+        },
+        {
+          "id": "o2",
+          "text": "Public pages still attract the most bots",
+          "correct": false,
+          "feedback": "They do. A bot reading a public menu gets a public menu."
+        },
+        {
+          "id": "o1",
+          "text": "Public data can still hurt someone when it's wrong",
+          "correct": true
+        }
+      ],
+      "explanation": "Security protects three things: secrecy, **integrity** (is it correct?) and availability (is it there?). Forkful has no secrets. But its menus say which dish contains peanuts, and a stranger's dinner depends on that line."
+    },
+    {
+      "id": "wrong-line",
+      "type": "multi",
+      "prompt": "Forkful copies each kitchen's spreadsheet nightly, AI translates whole menus, and phones keep a copy for cellars without signal. When can a diner see a **wrong** allergen line although nobody broke in?",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Someone inserts a column in the kitchen's sheet",
+          "correct": true
+        },
+        {
+          "id": "o1",
+          "text": "A phone opens the menu it saved in March",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Anyone can open the menu without signing in",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "The kitchen changes its sauce and tells nobody",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "\"Peanuts\" is translated as \"nuts\"",
+          "correct": true
+        }
+      ],
+      "explanation": "Old copy, shifted column, a vague translation and a new sauce: all four are ordinary Tuesdays. The new sauce is wrong before Forkful even sees it, and no software can notice. Only open menus are harmless here. They are the point of the product."
+    },
+    {
+      "id": "design",
+      "type": "simulate",
+      "prompt": "Ola reads only Polish and has good signal. Tom sits in the cellar with a copy from last week. Both must be able to choose food, and neither may be told something wrong about allergens.",
+      "intro": "Forkful shows dish descriptions and a separate allergen line. Decide how that line behaves.",
+      "controls": [
+        {
+          "id": "lang",
+          "label": "Allergen line in other languages",
+          "options": [
+            {
+              "id": "ai",
+              "label": "AI translates it"
+            },
+            {
+              "id": "en",
+              "label": "English only"
+            },
+            {
+              "id": "fixed",
+              "label": "Fixed terms, checked by people"
+            }
+          ]
+        },
+        {
+          "id": "old",
+          "label": "If the copy is over a day old",
+          "options": [
+            {
+              "id": "show",
+              "label": "Show everything as usual"
+            },
+            {
+              "id": "hide",
+              "label": "Show dishes, \"ask staff\" for allergens"
+            },
+            {
+              "id": "none",
+              "label": "Show nothing"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "lang": "ai",
+            "old": "show"
+          },
+          "output": "Ola: may read the wrong allergen.\nTom: reads last week's allergens.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "May read the wrong allergen",
+                "tone": "bad"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Reads last week's allergens",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "ai",
+            "old": "hide"
+          },
+          "output": "Ola: may read the wrong allergen.\nTom: picks a dish, asks about nuts.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "May read the wrong allergen",
+                "tone": "bad"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Picks a dish, asks about nuts",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "ai",
+            "old": "none"
+          },
+          "output": "Ola: may read the wrong allergen.\nTom: has no menu at all.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "May read the wrong allergen",
+                "tone": "bad"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Has no menu at all",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "fixed",
+            "old": "show"
+          },
+          "output": "Ola: reads the right words.\nTom: reads last week's allergens.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "Reads the right words",
+                "tone": "good"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Reads last week's allergens",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "fixed",
+            "old": "hide"
+          },
+          "output": "Ola: reads the right words.\nTom: picks a dish, asks about nuts.\nBoth eat. Nobody guesses.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "Reads the right words",
+                "tone": "good"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Picks a dish, asks about nuts",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "lang": "fixed",
+            "old": "none"
+          },
+          "output": "Ola: reads the right words.\nTom: has no menu at all.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "Reads the right words",
+                "tone": "good"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Has no menu at all",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "en",
+            "old": "show"
+          },
+          "output": "Ola: can't read the line.\nTom: reads last week's allergens.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "Can't read the line",
+                "tone": "bad"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Reads last week's allergens",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "en",
+            "old": "hide"
+          },
+          "output": "Ola: can't read the line.\nTom: picks a dish, asks about nuts.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "Can't read the line",
+                "tone": "bad"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Picks a dish, asks about nuts",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "lang": "en",
+            "old": "none"
+          },
+          "output": "Ola: can't read the line.\nTom: has no menu at all.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Ola, upstairs",
+                "icon": "🇵🇱",
+                "detail": "Can't read the line",
+                "tone": "bad"
+              },
+              {
+                "label": "Tom, in the cellar",
+                "icon": "🕯️",
+                "detail": "Has no menu at all",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "There are 14 allergens on the UK list, so people can check those words once per language and AI can have the poetry. Old data should admit that it is old. The price: Tom must ask a waiter. UK guidance from 2025 wants that talk as well as written facts."
+    },
+    {
+      "id": "hops",
+      "type": "concept",
+      "title": "One line, four hands",
+      "body": "Every arrow is a place where the line \"contains peanuts\" can change or go stale. Where data passes to something with another owner or other rules, reviewers draw a **trust boundary**. No thief needed. Follow the claim, not the attacker.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "k",
+            "label": "Kitchen sheet",
+            "icon": "📋"
+          },
+          {
+            "id": "f",
+            "label": "Forkful",
+            "icon": "🍴"
+          },
+          {
+            "id": "ai",
+            "label": "AI translation",
+            "icon": "🌍"
+          },
+          {
+            "id": "p",
+            "label": "Saved on phone",
+            "icon": "📱"
+          }
+        ],
+        "edges": [
+          {
+            "from": "k",
+            "to": "f",
+            "label": "uploaded",
+            "animated": true
+          },
+          {
+            "from": "f",
+            "to": "ai",
+            "label": "14 languages",
+            "animated": true
+          },
+          {
+            "from": "ai",
+            "to": "p",
+            "label": "kept for cellars",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "applies",
+      "type": "swipe",
+      "prompt": "Forkful: menus are public, diners never sign in or order, and guests pay at the till. Each restaurant has **one** upload login that all its staff share. Does this risk apply?",
+      "leftLabel": "The brief rules it out",
+      "rightLabel": "It applies",
+      "cards": [
+        {
+          "id": "c2",
+          "text": "A script on the menu page copies card numbers",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "A cook who left in May still edits the menu",
+          "side": "right"
+        },
+        {
+          "id": "c3",
+          "text": "New guests can't check allergens during an outage",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Nobody can say who removed \"nuts\" from a dish",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A sticker over the QR code opens a fake menu",
+          "side": "right"
+        },
+        {
+          "id": "c1",
+          "text": "Diners' passwords leak",
+          "side": "left"
+        }
+      ],
+      "explanation": "Two worries die on a fact: no sign-in and no payment. The one shared login causes two others, because it outlives people and hides who did what. The sticker needs no login at all. And if the menu is down, a first-time guest has no list to check, so somebody needs one on paper."
+    },
+    {
+      "id": "correction",
+      "type": "choice",
+      "prompt": "At 19:02 a cook sees that a dish on Forkful wrongly says \"no nuts\". The spreadsheet is copied at 03:00, and some phones are offline in the cellar. What should the team build first for this moment?",
+      "options": [
+        {
+          "id": "o4",
+          "text": "A message to each phone that opened the menu this week",
+          "correct": false,
+          "feedback": "Those guests have gone home, and the phones in the cellar won't get it."
+        },
+        {
+          "id": "o3",
+          "text": "A record that shows who wrote \"no nuts\" and at what time",
+          "correct": false,
+          "feedback": "You want it tomorrow, to learn from. Tonight it warns nobody."
+        },
+        {
+          "id": "o2",
+          "text": "A copy of the spreadsheet every hour and not every night",
+          "correct": false,
+          "feedback": "Better, and the dish is still wrong for up to an hour. Dinner is now."
+        },
+        {
+          "id": "o1",
+          "text": "A button that marks a dish \"ask staff\" within seconds",
+          "correct": true
+        }
+      ],
+      "explanation": "In a hurry, a warning beats a correction: nobody has to find the right words at 19:02. It has a gap, though. Phones in the cellar keep the old copy until they reconnect, so the waiters must be told too. Ask of any design: **how fast can we take back a mistake, and whom does that not reach?**"
+    }
+  ],
+  "takeaway": "When someone says \"there's nothing to steal\", ask what happens if it's wrong. Some apps have no secrets and can still hurt people."
+}

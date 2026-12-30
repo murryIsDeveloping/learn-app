@@ -1,10 +1,12 @@
 /**
- * node outline.ts               every module, and the side quests that exist
- * node outline.ts <module-id>   its lessons, numbered in path order
+ * node outline.ts                              every module, and the side quests that exist
+ * node outline.ts <module-id>                  its lessons, numbered in path order
+ * node outline.ts <module-id> <lesson-id> ...  what those lessons say, with answers
  *
  * Reads the JSON as it is, so a half-written module elsewhere does not get in the way.
  */
 import { readContent } from '../../../../scripts/lib/read-content.ts'
+import { lessonSchema, type Lesson, type Step, type Visual } from '../../../../src/content/schema.ts'
 
 interface LooseModule {
   title?: string
@@ -31,7 +33,7 @@ const modules = readContent().map((files) => ({
 }))
 
 function describeSideQuest(id: string, quest: NonNullable<LooseModule['sideQuest']>): string {
-  const code = quest.bookmarks?.length ? ` [bookmarks ${quest.bookmarks.join(', ')}]` : ''
+  const code = quest.bookmarks?.length ? ` [bookmarks ${quest.bookmarks.join(', ')}]` : ' [no bookmark]'
   return `${id}, from ${quest.from?.module}/${quest.from?.lesson}${code}: ${quest.question}`
 }
 
@@ -70,6 +72,106 @@ function printModule(id: string): number {
   return 0
 }
 
-const [moduleId] = process.argv.slice(2)
+// --- One lesson --------------------------------------------------------------
+
+function visualText(visual: Visual): string {
+  switch (visual.kind) {
+    case 'flow': {
+      const label = new Map(visual.nodes.map((node) => [node.id, node.label]))
+      return visual.edges.map((edge) => `${label.get(edge.from)} -${edge.label ? ` ${edge.label} -` : ''}> ${label.get(edge.to)}`).join('; ')
+    }
+    case 'layers':
+      return visual.layers.map((layer) => (layer.detail ? `${layer.label} (${layer.detail})` : layer.label)).join(' > ')
+    case 'compare':
+      return [visual.left, visual.right].map((side) => `${side.title}: ${side.lines.join(', ')}`).join(' | ')
+    case 'code':
+      return visual.lines.join(' / ')
+    case 'terminal':
+      return visual.lines.map((line) => line.text).join(' / ')
+    case 'bars':
+      return visual.items.map((item) => `${item.label} ${item.value}`).join(', ')
+    case 'timeline':
+      return visual.events.map((event) => `${event.label}: ${event.detail}`).join('; ')
+  }
+}
+
+const tick = (isRight: boolean) => (isRight ? '+' : '-')
+
+/** "+" marks what is right, "-" what is wrong. */
+function stepLines(step: Step): string[] {
+  switch (step.type) {
+    case 'concept':
+      return [step.body]
+    case 'explore':
+      return [step.body, ...step.hotspots.map((spot) => `* ${spot.label}: ${spot.detail}`)]
+    case 'choice':
+      return step.options.map((option) => `${tick(option.correct)} ${option.text}${option.feedback ? ` (${option.feedback})` : ''}`)
+    case 'multi':
+      return step.options.map((option) => `${tick(option.correct)} ${option.text}`)
+    case 'swipe':
+      return (['left', 'right'] as const).map(
+        (side) => `${step[`${side}Label`]}: ${step.cards.filter((card) => card.side === side).map((card) => card.text).join('; ')}`,
+      )
+    case 'blank':
+      return [step.template.replace(/\{\{(\d+)\}\}/g, (_, marker) => `[${step.answers[Number(marker) - 1]}]`), `not: ${step.distractors.join(', ')}`]
+    case 'match':
+      return step.pairs.map((pair) => `${pair.left} = ${pair.right}`)
+    case 'order':
+      return step.items.map((item, index) => `${index + 1}. ${item.text}`)
+    case 'spot':
+      return step.code.map((line, index) => `${step.targets.includes(index + 1) ? '>' : ' '} ${line}`)
+    case 'scenario':
+      return [
+        ...step.nodes.flatMap((node) => [
+          `[${node.id}] ${node.text}`,
+          ...node.choices.map((choice) => `  ${choice.quality}: ${choice.text} -> ${choice.next} (${choice.feedback})`),
+        ]),
+        ...step.endings.map((ending) => `${tick(ending.success)} [${ending.id}] ${ending.title}: ${ending.text}`),
+      ]
+    case 'simulate': {
+      const label = (controlId: string, optionId: string) =>
+        step.controls.find((control) => control.id === controlId)?.options.find((option) => option.id === optionId)?.label
+      return [
+        step.intro,
+        ...step.outcomes.map((outcome) => `${tick(outcome.success)} ${Object.entries(outcome.when).map(([control, option]) => label(control, option)).join(' + ')}: ${outcome.output.replaceAll('\n', ' / ')}`),
+      ]
+    }
+  }
+}
+
+function lessonText(lesson: Lesson): string {
+  const steps = lesson.steps.map((step) =>
+    [
+      `\n#${step.id} ${step.type}: ${'prompt' in step ? step.prompt : step.title}`,
+      ...(step.visual ? [`(${step.visual.kind}: ${visualText(step.visual)})`] : []),
+      ...stepLines(step),
+      ...('explanation' in step ? [`why: ${step.explanation}`] : []),
+    ].join('\n'),
+  )
+  return [
+    `=== ${lesson.id} (${lesson.kind}): ${lesson.title}`,
+    lesson.goal,
+    ...steps,
+    `\ntakeaway: ${lesson.takeaway}`,
+    ...(lesson.mission ? [`mission: ${lesson.mission.title}. ${lesson.mission.brief}`] : []),
+  ].join('\n')
+}
+
+function printLessons(moduleId: string, lessonIds: readonly string[]): number {
+  const files = modules.find((candidate) => candidate.id === moduleId)?.files.lessons ?? []
+  let missing = 0
+  for (const lessonId of lessonIds) {
+    const parsed = lessonSchema.safeParse(parse<unknown>(files.find((file) => file.name === lessonId)?.text))
+    if (parsed.success) {
+      console.log(`${lessonText(parsed.data)}\n`)
+      continue
+    }
+    missing++
+    console.error(`"${moduleId}/${lessonId}" does not exist or has errors. Check with: npm run validate -- ${moduleId}`)
+  }
+  return missing > 0 ? 1 : 0
+}
+
+const [moduleId, ...lessonIds] = process.argv.slice(2)
 if (moduleId === undefined) printAll()
-else process.exitCode = printModule(moduleId)
+else process.exitCode = lessonIds.length > 0 ? printLessons(moduleId, lessonIds) : printModule(moduleId)

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "id": "rules-for-infrastructure",
+  "kind": "lesson",
+  "title": "Rules for the Ground You Stand On",
+  "goal": "You'll be able to test infrastructure files with policies, and test the policies too.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "bad-manifest",
+      "type": "spot",
+      "language": "yaml",
+      "code": [
+        "kind: Deployment",
+        "metadata: { name: gauge-api }",
+        "spec:",
+        "  replicas: 3",
+        "  template:",
+        "    spec:",
+        "      containers:",
+        "        - name: app",
+        "          image: isobar/gauge:4.2",
+        "          ports: [{ containerPort: 8080 }]",
+        "          securityContext: { privileged: true }"
+      ],
+      "targets": [
+        11
+      ],
+      "explanation": "A **privileged** container has nearly the same powers as the machine it runs on. One bug in the app, and the walls are gone. It was added to make one error message go away, which is how it's usually added.",
+      "prompt": "Isobar collects data from weather stations. This is how one service is deployed. Tap the line that would hand an intruder the whole machine."
+    },
+    {
+      "id": "policy-as-code",
+      "type": "concept",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "conftest test deploy.yaml"
+          },
+          {
+            "kind": "error",
+            "text": "FAIL - deploy.yaml - main -"
+          },
+          {
+            "kind": "error",
+            "text": "  app runs privileged"
+          },
+          {
+            "kind": "output",
+            "text": "1 test, 0 passed, 0 warnings,"
+          },
+          {
+            "kind": "output",
+            "text": "1 failure, 0 exceptions"
+          }
+        ]
+      },
+      "title": "A reviewer who reads every file",
+      "body": "**Policy as code** turns \"we never run privileged\" into a small program. **OPA** is the engine, **Rego** the language, and **Conftest** runs the rules on your YAML, Terraform plans and Dockerfiles. Before anything is deployed, and without getting tired."
+    },
+    {
+      "id": "rego-rule",
+      "type": "blank",
+      "code": true,
+      "template": "{{1}} contains msg if {\n  input.kind == \"Deployment\"\n  some c in input.spec.template.spec.containers\n  c.securityContext.{{2}}\n  msg := sprintf(\"%s runs privileged\", [c.name])\n}",
+      "answers": [
+        "deny",
+        "privileged"
+      ],
+      "distractors": [
+        "block",
+        "containers"
+      ],
+      "explanation": "Read it as \"deny, with this message, **if** all of these are true\". Conftest looks for `deny`, `violation` and `warn`. Call it `block` and it's a perfectly fine rule that nobody ever asks.",
+      "prompt": "Finish this Rego rule. Conftest looks for rules with certain names, and collects a message for each problem."
+    },
+    {
+      "id": "stateful-pass",
+      "type": "choice",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "$ head -1 db.yaml",
+          "kind: StatefulSet",
+          "",
+          "$ conftest test db.yaml",
+          "1 test, 1 passed, 0 warnings,",
+          "0 failures, 0 exceptions"
+        ],
+        "caption": "The rule needs kind == \"Deployment\""
+      },
+      "explanation": "\"1 passed\" doesn't mean \"checked and fine\". It means \"nothing objected\". The rule asked for a `Deployment`, saw something else and went home. This is a **vacuous pass**, and it's the most common way for policies to go wrong.",
+      "prompt": "Isobar's database is also privileged. The same rule checks its file and is happy. What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Conftest can't read files of the kind `StatefulSet`",
+          "correct": false,
+          "feedback": "It reads them fine. The rule isn't interested in them."
+        },
+        {
+          "id": "b",
+          "text": "The rule didn't apply, and that counts as a pass",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "The rule has a typo in the name of the setting",
+          "correct": false,
+          "feedback": "The very same rule caught the other file."
+        },
+        {
+          "id": "d",
+          "text": "The database needs to be privileged, so it's allowed",
+          "correct": false,
+          "feedback": "Nobody wrote such an exception. The rule never got that far."
+        }
+      ]
+    },
+    {
+      "id": "test-the-policy",
+      "type": "choice",
+      "explanation": "One example shows it **can** say no. The other shows it doesn't always say no. Add a third one of a different `kind`, and you'd have caught the `StatefulSet` as well.",
+      "prompt": "`conftest verify` runs tests for the rules themselves. You have time for two examples per rule. Which two?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A file it must accept, and an empty one it must accept",
+          "correct": false,
+          "feedback": "A rule that never says no would pass that."
+        },
+        {
+          "id": "b",
+          "text": "Two files it must reject, for two different reasons",
+          "correct": false,
+          "feedback": "A rule that rejects **everything** would pass that."
+        },
+        {
+          "id": "c",
+          "text": "The two largest files that you have in production",
+          "correct": false,
+          "feedback": "Big and real, but you don't know what the right answer is."
+        },
+        {
+          "id": "d",
+          "text": "A file it must reject, and a close one it must accept",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "where-to-ask",
+      "type": "match",
+      "explanation": "The pull request check is early and friendly, and never sees a change made by hand in the console. The live scan sees that, but only afterwards. The gap between the files and what's running is called **drift**.",
+      "prompt": "The same rule can be asked in different places. Match each place to what it really tells you.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Conftest in the pull request",
+          "right": "What someone is about to change"
+        },
+        {
+          "id": "b",
+          "left": "An admission controller",
+          "right": "What the cluster will accept right now"
+        },
+        {
+          "id": "c",
+          "left": "A scan of the live account",
+          "right": "What is running, whoever put it there"
+        },
+        {
+          "id": "d",
+          "left": "A container's outgoing test call",
+          "right": "Whether a network rule has any effect"
+        }
+      ]
+    },
+    {
+      "id": "exception-please",
+      "type": "scenario",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "text": "You look after the policies. What do you offer?",
+          "choices": [
+            {
+              "text": "An exception for this one container that ends in a week.",
+              "next": "expiry",
+              "quality": "good",
+              "feedback": "Small, visible, and it takes care of itself."
+            },
+            {
+              "text": "Turn the rule into a warning until the release is out, with a note to turn it back on Monday.",
+              "next": "off",
+              "quality": "bad",
+              "feedback": "It's for everybody then. And who turns it back?"
+            },
+            {
+              "text": "No exceptions. Find another way.",
+              "next": "refuse",
+              "quality": "ok",
+              "feedback": "Clear. She'll find another way tonight, in the console, where no policy can see it."
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "The container was started by hand last night. The live scan has just found it.",
+          "choices": [
+            {
+              "text": "Fair enough. Let's write it down as an exception with an end date.",
+              "next": "expiry",
+              "quality": "good",
+              "feedback": "Now it's visible again, and it'll end."
+            },
+            {
+              "text": "Switch the rule to a warning, since it can be avoided anyway.",
+              "next": "off",
+              "quality": "bad",
+              "feedback": "One person walked around the fence, so you take down the fence."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "expiry",
+          "title": "It ends on Tuesday",
+          "text": "The build reminds Pia the day before. She'd forgotten, naturally.",
+          "success": true
+        },
+        {
+          "id": "off",
+          "title": "Still a warning",
+          "text": "That was last year. There are nine privileged containers now, and 200 warnings.",
+          "success": false
+        }
+      ],
+      "explanation": "People need exceptions. Make it easy to ask for one that is **small, named and dated**. If the honest way takes a week, you'll get the other way by tonight.",
+      "prompt": "Pia's team needs one privileged container for a week, to debug a sensor driver. The policy blocks it. The release is tomorrow."
+    }
+  ],
+  "takeaway": "Give every policy a bad example that it must reject. A policy that has never said no may not be able to."
+}

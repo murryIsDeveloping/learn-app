@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "id": "ask-the-real-database",
+  "kind": "lesson",
+  "title": "Ask the Real Database",
+  "goal": "You'll be able to test row policies as the role your app really uses.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "three-roles",
+      "type": "choice",
+      "visual": {
+        "kind": "terminal",
+        "lines": [
+          {
+            "kind": "input",
+            "text": "SELECT school FROM bookings;"
+          },
+          {
+            "kind": "output",
+            "text": "as postgres:    elm, oak"
+          },
+          {
+            "kind": "output",
+            "text": "as star_owner:  elm, oak"
+          },
+          {
+            "kind": "output",
+            "text": "as star_app:    elm"
+          }
+        ]
+      },
+      "explanation": "**Row-level security** has three exceptions: superusers, roles with `BYPASSRLS`, and usually the table's **owner**. The account that ran the migrations is the owner. Using it for the app as well is a very common shortcut.",
+      "prompt": "Starbook books telescope time for schools. A row policy limits each school to its own bookings. Here's the same query, for school `elm`, as three roles. The live app connects as `star_owner`. What do schools see?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Everyone's bookings, as the owner skips the policy",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Nothing, since the owner was never given access",
+          "correct": false,
+          "feedback": "Owners always have access. That's what makes this one so easy to miss."
+        },
+        {
+          "id": "c",
+          "text": "Their own, because the policy is on the table itself",
+          "correct": false,
+          "feedback": "It's on the table, and the table's owner walks past it."
+        },
+        {
+          "id": "d",
+          "text": "Their own, unless someone logs in as `postgres`",
+          "correct": false,
+          "feedback": "`postgres` skips it. Look at the middle line, though."
+        }
+      ]
+    },
+    {
+      "id": "who-skips",
+      "type": "concept",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Superuser",
+            "icon": "👑",
+            "detail": "always skips policies"
+          },
+          {
+            "label": "BYPASSRLS role",
+            "icon": "🗝️",
+            "detail": "always skips policies"
+          },
+          {
+            "label": "Table owner",
+            "icon": "🏠",
+            "detail": "skips, unless FORCE is on"
+          },
+          {
+            "label": "The app's own role",
+            "icon": "🙋",
+            "detail": "policies apply"
+          }
+        ]
+      },
+      "title": "Who does the policy apply to?",
+      "body": "Give the app its own role: not the owner, not a superuser. `FORCE ROW LEVEL SECURITY` makes the policy apply to the owner too. Nothing makes it apply to a superuser, and in most test containers the default user **is** one."
+    },
+    {
+      "id": "masked-policy",
+      "type": "spot",
+      "language": "typescript",
+      "code": [
+        "const pg = await new PostgreSqlContainer(IMAGE)",
+        "  .start();",
+        "const db = await connect(pg.getConnectionUri());",
+        "await migrate(db);",
+        "await seed(db, [\"elm\", \"oak\"]);",
+        "",
+        "test(\"elm sees only its own\", async () => {",
+        "  await setSchool(db, \"elm\");",
+        "  const { rows } = await db.query(",
+        "    `SELECT id FROM bookings",
+        "     WHERE school = 'elm'`,",
+        "  );",
+        "  expect(rows).toEqual([{ id: 1 }]);",
+        "});"
+      ],
+      "targets": [
+        3,
+        11
+      ],
+      "explanation": "The container's default user is a superuser, so policies never applied. And the query filters by school **itself**, so it's right either way. To test the net, take away the tightrope: connect as the app's role and ask for everything.",
+      "prompt": "Row-level security was switched off on Starbook's `bookings` table by mistake in March. This test never noticed. Tap the **two** lines that hid it."
+    },
+    {
+      "id": "pgtap",
+      "type": "blank",
+      "code": true,
+      "template": "SET LOCAL ROLE {{1}};\nSELECT set_config('app.school', 'elm', true);\nSELECT results_eq(\n  'SELECT id FROM bookings', {{2}},\n  'elm sees only its own booking');",
+      "answers": [
+        "star_app",
+        "ARRAY[1]"
+      ],
+      "distractors": [
+        "star_owner",
+        "ARRAY[1,2]"
+      ],
+      "explanation": "No `WHERE` in the query: the policy has to do the work. With `star_owner` both bookings come back and the test goes red, which tells you the role is wrong and says nothing about the policy.",
+      "prompt": "**pgTAP** runs tests inside Postgres. Complete this one, which runs inside a transaction: school `elm` owns booking 1, `oak` owns booking 2."
+    },
+    {
+      "id": "four-verbs",
+      "type": "match",
+      "explanation": "The surprise is `UPDATE`: no error, just zero rows. A test that waits for an error will miss it, and an app that ignores the count tells the user \"Saved!\". The unset school depends on where you are: on a reused connection, or with `current_setting('app.school', true)`, you may get no rows and no error.",
+      "prompt": "School `elm` pokes at `oak`'s booking, as the app's role. Match each try to what Postgres does.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "`SELECT` oak's booking",
+          "right": "No rows, no error"
+        },
+        {
+          "id": "b",
+          "left": "`UPDATE` oak's booking",
+          "right": "Reports 0 rows changed"
+        },
+        {
+          "id": "c",
+          "left": "`INSERT` a booking for oak",
+          "right": "Error: violates row-level security"
+        },
+        {
+          "id": "d",
+          "left": "`SELECT`, school never set, new connection",
+          "right": "Error: unknown setting"
+        }
+      ]
+    },
+    {
+      "id": "one-missed-query",
+      "type": "simulate",
+      "intro": "400 schools, 50 bookings each. The bug stays. You choose what stands behind it.",
+      "controls": [
+        {
+          "id": "role",
+          "label": "The app connects as",
+          "options": [
+            {
+              "id": "owner",
+              "label": "star_owner"
+            },
+            {
+              "id": "app",
+              "label": "star_app"
+            }
+          ]
+        },
+        {
+          "id": "policy",
+          "label": "Row policy",
+          "options": [
+            {
+              "id": "on",
+              "label": "On, without FORCE"
+            },
+            {
+              "id": "off",
+              "label": "None"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "role": "owner",
+            "policy": "off"
+          },
+          "output": "20,000 bookings returned.\nAnd this role could drop the table as well.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "elm's own",
+                "value": 50
+              },
+              {
+                "label": "Other schools",
+                "value": 19950,
+                "tone": "bad"
+              }
+            ],
+            "unit": "bookings",
+            "caption": "What one bad query returned"
+          }
+        },
+        {
+          "when": {
+            "role": "owner",
+            "policy": "on"
+          },
+          "output": "20,000 bookings returned.\nThe policy is there. The owner walked past it.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "elm's own",
+                "value": 50
+              },
+              {
+                "label": "Other schools",
+                "value": 19950,
+                "tone": "bad"
+              }
+            ],
+            "unit": "bookings",
+            "caption": "What one bad query returned"
+          }
+        },
+        {
+          "when": {
+            "role": "app",
+            "policy": "off"
+          },
+          "output": "20,000 bookings returned.\nBut DROP TABLE says: must be owner of table bookings.",
+          "success": false,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "elm's own",
+                "value": 50
+              },
+              {
+                "label": "Other schools",
+                "value": 19950,
+                "tone": "bad"
+              }
+            ],
+            "unit": "bookings",
+            "caption": "What one bad query returned"
+          }
+        },
+        {
+          "when": {
+            "role": "app",
+            "policy": "on"
+          },
+          "output": "50 bookings returned. All elm's own.\nThe bug is still a bug. Today it was a dull one.",
+          "success": true,
+          "visual": {
+            "kind": "bars",
+            "items": [
+              {
+                "label": "elm's own",
+                "value": 50,
+                "tone": "good"
+              },
+              {
+                "label": "Other schools",
+                "value": 0
+              }
+            ],
+            "unit": "bookings",
+            "caption": "What one bad query returned"
+          }
+        }
+      ],
+      "explanation": "Each half does nothing for reading alone. Together they turn a leak into a non-event. It isn't a cure: someone who can inject SQL may also be able to change `app.school`. Fix the query. This buys you a quieter Monday.",
+      "prompt": "One Starbook query was missed and is injectable. Somebody at school `elm` sends a condition that's always true. Limit the damage."
+    },
+    {
+      "id": "sqlite-swap",
+      "type": "choice",
+      "explanation": "Test the database rules on the database that has them. Testcontainers starts a real Postgres for the test run and throws it away afterwards. Start it once for the whole suite and the cost per test is small.",
+      "prompt": "For speed, Starbook's team wants to run these tests on SQLite, while production stays on Postgres. What do they lose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Some realism, but a policy test would still run",
+          "correct": false,
+          "feedback": "`CREATE POLICY` is a syntax error there. It wouldn't get that far."
+        },
+        {
+          "id": "b",
+          "text": "Very little, since both of them speak standard SQL",
+          "correct": false,
+          "feedback": "Not for this. Roles and row policies are the part that isn't shared."
+        },
+        {
+          "id": "c",
+          "text": "The policies, as SQLite has no row-level security",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Only speed, because a file is slower than a server",
+          "correct": false,
+          "feedback": "The other way round, usually. That's why they were tempted."
+        }
+      ]
+    }
+  ],
+  "takeaway": "Make the first database test run `SELECT row_security_active('bookings')` as the app. If it says false, stop there: nothing after it counts."
+}

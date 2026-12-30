@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 1,
+  "id": "signed-by-whom",
+  "kind": "lesson",
+  "title": "Signed. By whom, for what?",
+  "goal": "You'll be able to say who may lower a label, what exactly they sign, and when a rule can sign for them.",
+  "minutes": 5,
+  "steps": [
+    {
+      "id": "two-owners",
+      "type": "choice",
+      "prompt": "An archaeology report was made from two guarded sources: the **site register** (heritage office) and a **donor file** (fundraising). The project lead wants all staff to read it. Whose signature is needed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The project lead's, as the report is hers",
+          "correct": false,
+          "feedback": "She owns the report, not the secrets in it."
+        },
+        {
+          "id": "b",
+          "text": "The heritage office's, as it is the stricter one",
+          "correct": false,
+          "feedback": "It can speak for the register. It has no say over the donor."
+        },
+        {
+          "id": "c",
+          "text": "The heritage office's and fundraising's",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "The platform team's, as they run the labels",
+          "correct": false,
+          "feedback": "They run the machinery. They can't judge what a donor was promised."
+        }
+      ],
+      "explanation": "Each owner can lift only their own part of the label. Palantir's Foundry works like this (December 2026): removing several inherited markings needs approval from someone with authority over each. One signature gives you a report with one label fewer, which is progress and not publication."
+    },
+    {
+      "id": "sign-latest",
+      "type": "spot",
+      "prompt": "A heritage office signs a report as safe for all staff. The platform stores this. Tap the line that lets text through that the signer never saw.",
+      "language": "yaml",
+      "code": [
+        "report: north-field",
+        "version: latest",
+        "lift: site-register",
+        "new_readers: all-staff",
+        "signed_by: heritage-office",
+        "reason: \"location removed\"",
+        "signed_on: 2026-05-04"
+      ],
+      "targets": [
+        2
+      ],
+      "explanation": "`latest` moves. She signed Monday's text, and Tuesday's edit inherits her blessing. A signature belongs to one fixed version, ideally with a hash of its content. All staff is a wide audience, but that part is what she meant to allow."
+    },
+    {
+      "id": "signer-screen",
+      "type": "choice",
+      "prompt": "An app asks an owner to sign off a report for all staff. The builder of the app may be hostile. What should the owner look at before signing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The app's own preview, as readers will see it there",
+          "correct": false,
+          "feedback": "The hostile app draws that preview. It will look lovely."
+        },
+        {
+          "id": "b",
+          "text": "The stored content, shown by the platform itself",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "A summary of the changes, written by the app",
+          "correct": false,
+          "feedback": "Written by the one party you can't rely on."
+        },
+        {
+          "id": "d",
+          "text": "The list of sources, with the date of each read",
+          "correct": false,
+          "feedback": "Useful, and it explains why it's red. It doesn't show what is in the text."
+        }
+      ],
+      "explanation": "Hidden columns, white text, a location in a photo's metadata: the app knows, the signer doesn't. So the platform shows the exact stored content, invisible fields included. The Hails authors warned that a malicious app can still talk users into declassifying."
+    },
+    {
+      "id": "who-can-be-a-rule",
+      "type": "concept",
+      "title": "Can a rule sign?",
+      "body": "People are slow, and tired people click yes. So owners can approve a **recipe** once, instead of each result: \"this code, on this data, for these readers\". It works when the output is so narrow that nothing else fits through: a fixed count, a fixed map, a yes or no.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Red data",
+            "icon": "🔒"
+          },
+          {
+            "id": "n2",
+            "label": "Approved recipe",
+            "icon": "🧾"
+          },
+          {
+            "id": "n3",
+            "label": "Narrow result",
+            "icon": "🔢"
+          },
+          {
+            "id": "n4",
+            "label": "All staff",
+            "icon": "👥"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "fixed shape",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-or-person",
+      "type": "swipe",
+      "prompt": "A heritage office wants to release things made from its secret site register. Can it approve a fixed recipe once, or does a person need to look at each result?",
+      "leftLabel": "Recipe is enough",
+      "rightLabel": "Person looks",
+      "cards": [
+        {
+          "id": "a",
+          "text": "A yearly total of finds in the whole country",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "text": "A free-text report that was checked for place names",
+          "side": "right"
+        },
+        {
+          "id": "c",
+          "text": "A fixed map with one colour per province",
+          "side": "left"
+        },
+        {
+          "id": "d",
+          "text": "An AI summary of the field notes",
+          "side": "right"
+        },
+        {
+          "id": "e",
+          "text": "Photos of the trench",
+          "side": "right"
+        },
+        {
+          "id": "f",
+          "text": "\"Is the season open?\" yes or no",
+          "side": "left"
+        }
+      ],
+      "explanation": "Ask how much could hide in the result. A colour per province has room for almost nothing. A paragraph, a photo or a summary has room for everything, including hills somebody recognises. Small groups, free filters or comparing two releases would spoil the recipes too."
+    },
+    {
+      "id": "monday-map",
+      "type": "simulate",
+      "prompt": "Publish the finds map every Monday without a person signing each one, and make sure nobody can quietly make it more precise.",
+      "intro": "The map blurs each find to a 10 km square. An app draws it from the secret register. The same app also has a page that shows raw locations to the register team.",
+      "controls": [
+        {
+          "id": "what",
+          "label": "The owner approves",
+          "options": [
+            {
+              "id": "app",
+              "label": "The app"
+            },
+            {
+              "id": "out",
+              "label": "This week's map"
+            },
+            {
+              "id": "code",
+              "label": "The map's code and settings"
+            }
+          ]
+        },
+        {
+          "id": "then",
+          "label": "If code or settings change",
+          "options": [
+            {
+              "id": "ask",
+              "label": "Approval ends, ask again"
+            },
+            {
+              "id": "stay",
+              "label": "Approval stays"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "what": "app",
+            "then": "stay"
+          },
+          "output": "Everything the app writes is now green, raw page included.\nThe looters send a thank-you card.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Map every Monday",
+                "icon": "🗺️",
+                "detail": "Published, plus the raw page",
+                "tone": "bad"
+              },
+              {
+                "label": "If the blur is changed",
+                "icon": "📐",
+                "detail": "Nobody is asked",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "app",
+            "then": "ask"
+          },
+          "output": "No code change was needed: the raw page was in the approved app from the start.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Map every Monday",
+                "icon": "🗺️",
+                "detail": "Published, plus the raw page",
+                "tone": "bad"
+              },
+              {
+                "label": "If the blur is changed",
+                "icon": "📐",
+                "detail": "Owner is asked",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "out",
+            "then": "stay"
+          },
+          "output": "Perfect for one Monday. Next week's map is a new version, and it's red again.\nThe owner is on holiday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Map every Monday",
+                "icon": "🗺️",
+                "detail": "Waits for a signature",
+                "tone": "bad"
+              },
+              {
+                "label": "If the blur is changed",
+                "icon": "📐",
+                "detail": "New map needs signing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "out",
+            "then": "ask"
+          },
+          "output": "Perfect for one Monday. Next week's map is a new version, and it's red again.\nThe owner is on holiday.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Map every Monday",
+                "icon": "🗺️",
+                "detail": "Waits for a signature",
+                "tone": "bad"
+              },
+              {
+                "label": "If the blur is changed",
+                "icon": "📐",
+                "detail": "New map needs signing",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "code",
+            "then": "stay"
+          },
+          "output": "Works for months. Then someone \"improves\" the blur from 10 km to 10 m.\nStill approved.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Map every Monday",
+                "icon": "🗺️",
+                "detail": "Published",
+                "tone": "good"
+              },
+              {
+                "label": "If the blur is changed",
+                "icon": "📐",
+                "detail": "10 m squares go out unseen",
+                "tone": "bad"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "what": "code",
+            "then": "ask"
+          },
+          "output": "The map goes out by itself. When the blur changes, publishing stops until the owner has seen it.",
+          "visual": {
+            "kind": "layers",
+            "layers": [
+              {
+                "label": "Map every Monday",
+                "icon": "🗺️",
+                "detail": "Published",
+                "tone": "good"
+              },
+              {
+                "label": "If the blur is changed",
+                "icon": "📐",
+                "detail": "Stops until approved",
+                "tone": "good"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Approve the smallest thing that makes the result, and tie the approval to that exact code, its settings and its inputs. A blur size in a settings file counts. Foundry lets you choose (December 2026): re-approve on changes, or not. Keep such code in a place of its own, so unrelated changes don't ring the bell."
+    },
+    {
+      "id": "sign-words",
+      "type": "blank",
+      "prompt": "Write the rule for lowering labels in a design document.",
+      "template": "Each {{1}} may lift only its own part of a label.\nA signature covers one fixed {{2}}.\nA recipe loses its approval with any change to its {{3}}.",
+      "answers": [
+        "source owner",
+        "version",
+        "code or settings"
+      ],
+      "distractors": [
+        "reader",
+        "project lead"
+      ],
+      "code": false,
+      "explanation": "Owner, version, code. Leave out the first and a project lead signs away someone else's secret. Leave out the second and tomorrow's edit is approved today. Leave out the third and the blur shrinks while everyone looks the other way."
+    }
+  ],
+  "takeaway": "When something was \"approved for sharing\", ask three things: by whose authority, which exact version, and what ends the approval?"
+}
