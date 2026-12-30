@@ -1,0 +1,2770 @@
+{
+  "schemaVersion": 1,
+  "id": "night-in-the-bathroom-boss",
+  "kind": "boss",
+  "title": "A night in the bathroom",
+  "goal": "Get everybody through a night in which everything tries to lure you out of the room.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "pick-the-room",
+      "type": "choice",
+      "prompt": "18:00. A big storm is due tonight. Marta's sister has a solid two-storey house, and there's no flood warning so far. Which room will the six of them take?",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Conservatory",
+          "tone": "neutral",
+          "lines": [
+            "Glass on three sides",
+            "Lots of room"
+          ]
+        },
+        "right": {
+          "title": "Bathroom",
+          "tone": "neutral",
+          "lines": [
+            "No window, inner walls",
+            "Very little room"
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "The conservatory: from there they see what's coming",
+          "correct": false,
+          "feedback": "Glass on three sides and above. They'd see it coming all right."
+        },
+        {
+          "id": "o2",
+          "text": "The garage, as six people have plenty of space there",
+          "correct": false,
+          "feedback": "Space, and the weakest door in the house."
+        },
+        {
+          "id": "o3",
+          "text": "The inner bathroom, even though it'll be a squeeze",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "One room each, so that everyone gets some sleep",
+          "correct": false,
+          "feedback": "Then six people are looking for each other in the dark."
+        }
+      ],
+      "explanation": "Tight is no fault, tight is the idea: many walls, little ceiling. Shoes under the washbasin, blankets on top. Otto gets the edge of the bath and complains until eight o'clock."
+    },
+    {
+      "id": "into-the-bathroom",
+      "type": "multi",
+      "prompt": "Six people, a dog, one bathroom. What comes in?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "A mattress to put around everyone, door kept free",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "The glass lamp, as it's brighter than a torch",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Sturdy shoes for all, even for the twins",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The twins' bike helmets",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "The gas heater, because the tiles are cold",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Biscuit, with his lead and an old towel",
+          "correct": true
+        }
+      ],
+      "explanation": "The heater stays out: a small shut room is the worst place for a flame. The lamp is glass. The helmets look silly until the first tile falls."
+    },
+    {
+      "id": "build-the-night",
+      "type": "simulate",
+      "prompt": "Find the setting that gets the family safely through the first half.",
+      "intro": "120 km/h outside. A solid house with an upper floor, and no flood warning so far.",
+      "controls": [
+        {
+          "id": "room",
+          "label": "Where do they lie?",
+          "options": [
+            {
+              "id": "living",
+              "label": "Living room, by the window"
+            },
+            {
+              "id": "inner",
+              "label": "Inner bathroom"
+            },
+            {
+              "id": "bed",
+              "label": "Bedroom, by the window"
+            }
+          ]
+        },
+        {
+          "id": "door",
+          "label": "The inside doors are…",
+          "options": [
+            {
+              "id": "open",
+              "label": "open, to hear each other"
+            },
+            {
+              "id": "shut",
+              "label": "shut"
+            }
+          ]
+        },
+        {
+          "id": "mat",
+          "label": "The big mattress is…",
+          "options": [
+            {
+              "id": "shield",
+              "label": "around them, door kept free"
+            },
+            {
+              "id": "window",
+              "label": "up against the living-room window"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "room": "living",
+            "door": "open",
+            "mat": "shield"
+          },
+          "output": "A branch comes through the glass.\nThe mattress is now full of splinters.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the left room, beside a window. Arrows show wind blowing through all rooms.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  18,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  13,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  19,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  24,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 40,
+                "look": "metal"
+              },
+              {
+                "id": "a2",
+                "shape": "arrow",
+                "from": [
+                  52,
+                  58
+                ],
+                "angle": 90,
+                "length": 36,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "living",
+            "door": "open",
+            "mat": "window"
+          },
+          "output": "A branch comes through the glass and\nbrings the mattress along.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the left room, beside a window. Arrows show wind blowing through all rooms.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  18,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  13,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  19,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  24,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 40,
+                "look": "metal"
+              },
+              {
+                "id": "a2",
+                "shape": "arrow",
+                "from": [
+                  52,
+                  58
+                ],
+                "angle": 90,
+                "length": 36,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "living",
+            "door": "shut",
+            "mat": "shield"
+          },
+          "output": "A branch comes through the glass.\nThe mattress is now full of splinters.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the left room, beside a window. An arrow shows wind that stops at the first inside wall.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  18,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  13,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  19,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  24,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "living",
+            "door": "shut",
+            "mat": "window"
+          },
+          "output": "A branch comes through the glass and\nbrings the mattress along.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the left room, beside a window. An arrow shows wind that stops at the first inside wall.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  18,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  13,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  19,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  24,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "inner",
+            "door": "open",
+            "mat": "shield"
+          },
+          "output": "The living-room window breaks.\nWith all doors open, the wind is\nin every room at once.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the middle room, which has no window. Arrows show wind blowing through all rooms.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  50,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  45,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  51,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  56,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 40,
+                "look": "metal"
+              },
+              {
+                "id": "a2",
+                "shape": "arrow",
+                "from": [
+                  52,
+                  58
+                ],
+                "angle": 90,
+                "length": 36,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "inner",
+            "door": "open",
+            "mat": "window"
+          },
+          "output": "The living-room window breaks.\nWith all doors open, the wind is\nin every room at once.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the middle room, which has no window. Arrows show wind blowing through all rooms.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  50,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  45,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  51,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  56,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 40,
+                "look": "metal"
+              },
+              {
+                "id": "a2",
+                "shape": "arrow",
+                "from": [
+                  52,
+                  58
+                ],
+                "angle": 90,
+                "length": 36,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "inner",
+            "door": "shut",
+            "mat": "shield"
+          },
+          "output": "A crash, somewhere at the front.\nThe doors hold. It's stuffy, loud\nand safe.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the middle room, which has no window. An arrow shows wind that stops at the first inside wall.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  50,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  45,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  51,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  56,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "room": "inner",
+            "door": "shut",
+            "mat": "window"
+          },
+          "output": "The window breaks, the mattress flies\nacross the room. In the bathroom a\ntile falls, and nobody has any cover.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the middle room, which has no window. An arrow shows wind that stops at the first inside wall.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  50,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  45,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  51,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  56,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "bed",
+            "door": "open",
+            "mat": "shield"
+          },
+          "output": "Quiet until eleven. Then the wind\nturns, and this is the side it hits.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the right room, beside a window. Arrows show wind blowing through all rooms.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  80,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  75,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  81,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  86,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 40,
+                "look": "metal"
+              },
+              {
+                "id": "a2",
+                "shape": "arrow",
+                "from": [
+                  52,
+                  58
+                ],
+                "angle": 90,
+                "length": 36,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "bed",
+            "door": "open",
+            "mat": "window"
+          },
+          "output": "Quiet until eleven. Then the wind\nturns, and this is the side it hits.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the right room, beside a window. Arrows show wind blowing through all rooms.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  80,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  75,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  81,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  86,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 40,
+                "look": "metal"
+              },
+              {
+                "id": "a2",
+                "shape": "arrow",
+                "from": [
+                  52,
+                  58
+                ],
+                "angle": 90,
+                "length": 36,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "bed",
+            "door": "shut",
+            "mat": "shield"
+          },
+          "output": "Quiet until eleven. Then the wind\nturns, and this is the side it hits.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the right room, beside a window. An arrow shows wind that stops at the first inside wall.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  80,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  75,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  81,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  86,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "room": "bed",
+            "door": "shut",
+            "mat": "window"
+          },
+          "output": "Quiet until eleven. Then the wind\nturns, and this is the side it hits.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A house from above with three rooms side by side. A mattress with three people lies in the right room, beside a window. An arrow shows wind that stops at the first inside wall.",
+            "height": 78,
+            "parts": [
+              {
+                "id": "fl",
+                "shape": "box",
+                "at": [
+                  50,
+                  4
+                ],
+                "size": [
+                  92,
+                  70
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "n",
+                "shape": "box",
+                "at": [
+                  50,
+                  3
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "s",
+                "shape": "box",
+                "at": [
+                  50,
+                  72
+                ],
+                "size": [
+                  92,
+                  2.4
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "w",
+                "shape": "box",
+                "at": [
+                  4,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "e",
+                "shape": "box",
+                "at": [
+                  96,
+                  3
+                ],
+                "size": [
+                  2.4,
+                  71
+                ],
+                "look": "dead"
+              },
+              {
+                "id": "v1",
+                "shape": "box",
+                "at": [
+                  34,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "v2",
+                "shape": "box",
+                "at": [
+                  66,
+                  4
+                ],
+                "size": [
+                  1.8,
+                  69
+                ],
+                "look": "wood"
+              },
+              {
+                "id": "g1",
+                "shape": "box",
+                "at": [
+                  4.4,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "g2",
+                "shape": "box",
+                "at": [
+                  95.6,
+                  24
+                ],
+                "size": [
+                  3.4,
+                  24
+                ],
+                "look": "water"
+              },
+              {
+                "id": "mat",
+                "shape": "box",
+                "at": [
+                  80,
+                  34
+                ],
+                "size": [
+                  18,
+                  12
+                ],
+                "look": "green"
+              },
+              {
+                "id": "p1",
+                "shape": "mass",
+                "at": [
+                  75,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p2",
+                "shape": "mass",
+                "at": [
+                  81,
+                  40
+                ],
+                "size": [
+                  6,
+                  6
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "p3",
+                "shape": "mass",
+                "at": [
+                  86,
+                  41
+                ],
+                "size": [
+                  4.5,
+                  4.5
+                ],
+                "look": "clay"
+              },
+              {
+                "id": "a1",
+                "shape": "arrow",
+                "from": [
+                  8,
+                  58
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        }
+      ],
+      "explanation": "Three settings, one idea: walls between you and the outside, and air for everyone. The mattress at the window protects a room with nobody in it. Around people it's worth more, but never on top of small children: it can take their air."
+    },
+    {
+      "id": "radio-in-the-dark",
+      "type": "spot",
+      "prompt": "01:10. The wind stops, all at once. The radio crackles. Which line tells you what this calm really is?",
+      "language": "text",
+      "code": [
+        "01:02 Wind in town: almost calm",
+        "01:04 Stars seen over the harbour",
+        "01:05 Bakery opens at six!",
+        "01:07 Centre is over the town now",
+        "01:09 Power still off everywhere"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "The centre is over you: this is the eye. The other half is still to come, from the other side. Calm and stars are true, and they're exactly what makes the eye such a good liar."
+    },
+    {
+      "id": "biscuit-has-to-go",
+      "type": "choice",
+      "prompt": "Biscuit whines at the door. It's dead calm. \"Only two minutes, just to the tree!\" whispers the Kerfuffle. One of the twins has cut a foot. What do you do with the calm?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Biscuit goes out on the lead, but only to the tree",
+          "correct": false,
+          "feedback": "A lead doesn't hold back a storm, and the calm has no clock."
+        },
+        {
+          "id": "o2",
+          "text": "Clean the foot, and a towel for Biscuit",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Drive to the hospital quickly, while the road is quiet",
+          "correct": false,
+          "feedback": "For a small cut? If it were bad, you'd call and follow their advice."
+        },
+        {
+          "id": "o4",
+          "text": "Do nothing at all, and don't let anyone move",
+          "correct": false,
+          "feedback": "Careful, but too careful: foot, toilet and a drink are possible now, inside."
+        }
+      ],
+      "explanation": "The calm is good for small things indoors. The foot needs water and a plaster. The towel will never be the same again."
+    },
+    {
+      "id": "water-from-below",
+      "type": "choice",
+      "prompt": "03:00. The second half is raging. Suddenly the bathroom floor is wet. It isn't rain through the roof: it's rising through the drain and under the door. The house has an upper floor. What now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Stay, because the bathroom was the right choice",
+          "correct": false,
+          "feedback": "It was. Then something changed."
+        },
+        {
+          "id": "o2",
+          "text": "All upstairs, away from windows, and call",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Outside to the car, before the wind turns again",
+          "correct": false,
+          "feedback": "Wind and water at once is the worst of both."
+        },
+        {
+          "id": "o4",
+          "text": "Into the bath, as its sides will keep the water out",
+          "correct": false,
+          "feedback": "For ten minutes. And Otto wouldn't get out of it again."
+        }
+      ],
+      "explanation": "**Safe** comes back whenever something changes. Low against wind, high against water. Rising water decides, but upstairs too they stay away from glass."
+    },
+    {
+      "id": "four-alarms",
+      "type": "match",
+      "prompt": "A week later, everyone has turned into an expert. What fits together?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Thunder while you're swimming",
+          "right": "Out of the water, into a building"
+        },
+        {
+          "id": "p2",
+          "left": "The ground shakes, you're in bed",
+          "right": "Stay, pillow over your head"
+        },
+        {
+          "id": "p3",
+          "left": "A long, soft quake on the beach",
+          "right": "Uphill on foot, at once"
+        },
+        {
+          "id": "p4",
+          "left": "The storm is suddenly silent",
+          "right": "Stay in until the all-clear"
+        }
+      ],
+      "explanation": "Four alarms, two directions: twice you go, twice you stay. That's why one rule for everything would be dangerous. The question is always what could hurt you *here*."
+    },
+    {
+      "id": "the-last-hour",
+      "type": "scenario",
+      "prompt": "05:30. Upstairs hall, six people, one dog. The wind is getting weaker, slowly this time. Bring the night to an end.",
+      "start": "slow",
+      "nodes": [
+        {
+          "id": "slow",
+          "text": "\"It's OVER!\" the Kerfuffle hammers. \"The baker opens at six!\" The radio is only crackling.",
+          "choices": [
+            {
+              "text": "Stay upstairs, and try the radio every ten minutes",
+              "next": "clear",
+              "quality": "good",
+              "feedback": "At ten past six a voice: the storm has moved off, floods are still possible."
+            },
+            {
+              "text": "Go down and open the front door for a look",
+              "next": "step",
+              "quality": "bad",
+              "feedback": "Black water stands on the bottom stair. You saw it at the last moment."
+            },
+            {
+              "text": "Stay in the hall until tomorrow, whatever they say",
+              "next": "long",
+              "quality": "ok",
+              "feedback": "Very safe. By noon the twins have painted the wall."
+            }
+          ]
+        },
+        {
+          "id": "clear",
+          "text": "The wind is over. Downstairs the water is standing ankle-deep, and the sockets are just above it.",
+          "choices": [
+            {
+              "text": "Walk through quickly in rubber boots and open the door",
+              "next": "step",
+              "quality": "bad",
+              "feedback": "Water and power in one room. Boots make no difference to what you can't see."
+            },
+            {
+              "text": "Stay up, call, and say there's power near the water",
+              "next": "ground",
+              "quality": "good",
+              "feedback": "They send someone, and tell you to stay where you are. Six people wave from the window."
+            }
+          ]
+        },
+        {
+          "id": "ground",
+          "text": "While you wait, the floor trembles. The lamp swings. Not again!",
+          "choices": [
+            {
+              "text": "Down the stairs and out",
+              "next": "step",
+              "quality": "bad",
+              "feedback": "Down there is the water, and stairs are a bad place in a quake."
+            },
+            {
+              "text": "Drop, arms over your heads, along the inner wall, hold the twins",
+              "next": "win",
+              "quality": "good",
+              "feedback": "Fifteen seconds. Then only Biscuit is trembling."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Pancakes at noon",
+          "text": "The Kerfuffle has nothing left to shout. It's small and white, and hangs over the kettle like steam.",
+          "success": true
+        },
+        {
+          "id": "step",
+          "title": "One step too soon",
+          "text": "It turned out all right, this time. All night long you waited, and then it was the last ten minutes that were too long.",
+          "success": false
+        },
+        {
+          "id": "long",
+          "title": "Safe, but stuck",
+          "text": "You mistrusted even the all-clear. It is the one thing you may believe. Caution also needs an end.",
+          "success": false
+        }
+      ],
+      "explanation": "Storm, water and quake each ask for something else, and still it's the same question every time: can this place hurt me now?"
+    }
+  ],
+  "takeaway": "Room, shoes, helmets, patience. And when something changes, ask again."
+}

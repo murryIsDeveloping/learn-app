@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "id": "if-this-then-we-go",
+  "kind": "lesson",
+  "title": "If this, then we go",
+  "goal": "You'll be able to turn \"we'd leave\" into a plan that works on a bad day.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "four-lines",
+      "type": "concept",
+      "title": "A trigger alone isn't a plan",
+      "body": "You know the trigger: *if this happens, we go.* Three more lines make it work. **Who** needs longest? **Where to?** Best is a home outside the danger, with a second one in case. **Which way?** And which way if that road is shut?",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "IF    first flood warning",
+          "WHO   my father, 20 min",
+          "TO    my aunt, on the hill",
+          "OR    friends, next town",
+          "WAY   hill road",
+          "ELSE  ring road"
+        ],
+        "caption": "Marta's plan fits on a sticky note"
+      }
+    },
+    {
+      "id": "weak-line",
+      "type": "spot",
+      "prompt": "Hattie has written a plan too. She will take her dog, Biscuit. One line may fall apart on the day itself. Which one?",
+      "language": "text",
+      "code": [
+        "IF    first flood warning",
+        "WHO   Hattie, 30 min to the car",
+        "TO    town shelter, with Biscuit",
+        "OR    my sister, in the hills",
+        "WAY   hill road",
+        "ELSE  ring road"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "Many shelters take no pets, so she finds out *now*, not at the door. (An assistance dog is usually treated differently. That is worth a phone call too.) Easy repair: her sister moves up to line 3."
+    },
+    {
+      "id": "count-backwards",
+      "type": "concept",
+      "title": "Count back from the road, not from the storm",
+      "body": "A storm due at midnight doesn't give you until midnight. Bridges close in strong wind, roads flood, and everyone leaves at once. So ask: **when could the road close?** Then count back: the drive, the queues, getting everyone into the car.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "15:30",
+            "detail": "Start getting into the car",
+            "icon": "🧳"
+          },
+          {
+            "label": "16:00",
+            "detail": "Drive off",
+            "icon": "🚗"
+          },
+          {
+            "label": "18:00",
+            "detail": "The bridge closes",
+            "icon": "🚧",
+            "tone": "warn"
+          },
+          {
+            "label": "24:00",
+            "detail": "The storm arrives",
+            "icon": "🌀",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hatties-clock",
+      "type": "blank",
+      "prompt": "The bridge will close at 19:00 because of the wind. Hattie needs 30 minutes to get into the car and 60 minutes to the bridge. She adds 60 minutes for queues.",
+      "template": "Together that is {{1}} minutes. So she starts at {{2}} at the latest.",
+      "answers": [
+        "150",
+        "16:30"
+      ],
+      "distractors": [
+        "90",
+        "17:30",
+        "18:00"
+      ],
+      "code": false,
+      "explanation": "30 + 60 + 60 = 150 minutes, two and a half hours before 19:00. At 17:30 there would be no room for the queue. And \"at the latest\" is not a goal: earlier is fine."
+    },
+    {
+      "id": "no-car-no-lift",
+      "type": "concept",
+      "title": "No car, no lift, no legs for stairs",
+      "body": "Someone who can't leave alone needs a **person**: a name, a number, and a second name. Arrange it on a calm day. In a tall building, go while the lift works. **Someone needs power for a medical device?** Then go before it can fail, and ask the power company and the doctor now. An ambulance can't be everyone's taxi.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Ask on a calm day",
+            "icon": "☕"
+          },
+          {
+            "id": "n2",
+            "label": "First warning: ring",
+            "icon": "📞"
+          },
+          {
+            "id": "n3",
+            "label": "Go while the lift works",
+            "icon": "🛗"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gwen-on-four",
+      "type": "choice",
+      "prompt": "A neighbour is 81 and lives on the fourth floor. She has no car, and stairs are hard for her. A severe storm is due tomorrow night, and the power may fail for days. Which plan is best?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "She stays: water never climbs to the fourth floor",
+          "correct": false,
+          "feedback": "True for the water, and worth knowing. But for days she'd have no lift, and perhaps no tap."
+        },
+        {
+          "id": "o2",
+          "text": "She books a taxi as soon as the order to leave comes",
+          "correct": false,
+          "feedback": "A driver is a good idea. By then everyone wants one, and the lift may be dead."
+        },
+        {
+          "id": "o3",
+          "text": "A friend fetches her tomorrow morning, before the power fails",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "She calls an ambulance once the lift has stopped",
+          "correct": false,
+          "feedback": "It may be busy with people who are hurt."
+        }
+      ],
+      "explanation": "High up is good against water and bad without power. The plan has a name in it, and it happens while the lift still runs. If that friend falls ill, there should be a second name on the note."
+    },
+    {
+      "id": "breathing-machine",
+      "type": "choice",
+      "prompt": "Faisal's father sleeps with a machine that helps him breathe. A storm is due on Friday night, and the power may fail for days. The house itself is safe. When should he leave?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "When the power fails, as the house is safe until then",
+          "correct": false,
+          "feedback": "The house is. The machine isn't, and by then it's night and storm."
+        },
+        {
+          "id": "o2",
+          "text": "Not at all: a power bank for phones will carry it",
+          "correct": false,
+          "feedback": "It's a good question to ask before. Most are far too small for a whole night."
+        },
+        {
+          "id": "o3",
+          "text": "On Friday morning, to a place that will have power",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "When an ambulance has time to take him",
+          "correct": false,
+          "feedback": "They come if he struggles for breath. They can't come for everyone who has a plug."
+        }
+      ],
+      "explanation": "Two things could send him away: the storm, and the plug. For him the plug comes first. Which place, and for how long a battery would last, the doctor and the power company can say, on a calm day. If he struggles for breath, that's an emergency: call."
+    },
+    {
+      "id": "when-do-they-go",
+      "type": "simulate",
+      "prompt": "Find the plan that gets Marta, her father and the twins out, this time and next time too.",
+      "intro": "One-storey house by the river. It rains hard here several times a year.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "They leave…",
+          "options": [
+            {
+              "id": "rain",
+              "label": "whenever rain is forecast"
+            },
+            {
+              "id": "warn",
+              "label": "at the first flood warning"
+            },
+            {
+              "id": "order",
+              "label": "when the order to leave comes"
+            }
+          ]
+        },
+        {
+          "id": "bags",
+          "label": "The bags are…",
+          "options": [
+            {
+              "id": "packed",
+              "label": "packed the evening before"
+            },
+            {
+              "id": "then",
+              "label": "packed when it starts"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "rain",
+            "bags": "packed"
+          },
+          "output": "Third trip this month. Nothing ever\nhappened. The fourth time, nobody\ngets into the car.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "rain",
+            "bags": "then"
+          },
+          "output": "Packing, unpacking, packing. After\nthree false starts they give up.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "warn",
+            "bags": "packed"
+          },
+          "output": "In the car after 20 minutes.\nThe roads are dry and empty.",
+          "success": true
+        },
+        {
+          "when": {
+            "when": "warn",
+            "bags": "then"
+          },
+          "output": "An hour of searching for keys,\npills and shoes. The hill road\nis already full.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "order",
+            "bags": "packed"
+          },
+          "output": "In the car after 20 minutes. But\nthe whole town is on the hill road.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "order",
+            "bags": "then"
+          },
+          "output": "An hour of packing, then the queue,\nthen water at the dip. They turn back.",
+          "success": false
+        }
+      ],
+      "explanation": "Too late is dangerous, that's no surprise. But too *early*, too often, breaks a plan as well: nobody follows it any more. A good trigger is rare enough to be believed and early enough for the slowest. An order to leave still beats every plan: go."
+    },
+    {
+      "id": "missed-it",
+      "type": "concept",
+      "title": "You missed your trigger",
+      "body": "Slept through it? Then it is **not** automatically too late. Ask the thumb's question again: is the road dry and open, *right now*? Yes: go at once, with what you're holding. No: don't try it. Get to the safest place you have, call, and say who is with you."
+    },
+    {
+      "id": "slept-through",
+      "type": "choice",
+      "prompt": "19:00. Faisal has slept through the flood warning of 16:00. The radio says the hill road is still open and dry. The river is rising. Noor is asleep, and nothing is packed. What now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Stay, since his trigger was at 16:00 and he missed it",
+          "correct": false,
+          "feedback": "A missed trigger isn't a locked door. The road is still open."
+        },
+        {
+          "id": "o2",
+          "text": "Pack properly first, so they have everything they need",
+          "correct": false,
+          "feedback": "Things are nice to have. That hour may cost him the road."
+        },
+        {
+          "id": "o3",
+          "text": "Noor, shoes, phone, medicine, and off by the hill road",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Take the river road, because it saves ten minutes",
+          "correct": false,
+          "feedback": "It saves ten minutes until the river gets there."
+        }
+      ],
+      "explanation": "Dry and open *right now* means go right now. The bag would have been good, but it isn't the ticket. If the radio had said \"closed\", the answer would be different: stay out of the water, up as high as possible, and call."
+    }
+  ],
+  "takeaway": "Write your plan in six short lines: if, who, to, or, way, else.",
+  "mission": {
+    "title": "The way out, once",
+    "brief": "Travel your way out while the weather is fine.",
+    "minutes": 30,
+    "steps": [
+      "On a dry, calm day, go to the place in your plan the way you'd really go: by car, on foot or by bus.",
+      "Note where the road dips, crosses a bridge or runs beside water.",
+      "Go back another way. Is it a real second route, or does it cross the same bridge?"
+    ],
+    "done": "You have two ways out, and you know the weak spot of each.",
+    "caution": "Only in good weather. Never go to look at a river, a fire or the sea when there's a warning."
+  }
+}

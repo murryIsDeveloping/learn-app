@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "id": "what-a-warning-asks",
+  "kind": "lesson",
+  "title": "Yellow, orange, red",
+  "goal": "You'll be able to work out what a warning asks of you, whatever its colour.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "colours-dont-travel",
+      "type": "concept",
+      "title": "Colours don't travel",
+      "body": "Most warnings climb a ladder of colours, numbers or words. But every country builds its own ladder. On one, orange means \"be prepared\". On another, everyone should have left *before* the top step. So don't learn a colour. **Learn what each step of your own service asks you to do.**",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "A storm ladder",
+          "tone": "neutral",
+          "lines": [
+            "Yellow: watch out",
+            "Orange: be prepared",
+            "Red: act now"
+          ]
+        },
+        "right": {
+          "title": "A flood ladder",
+          "tone": "neutral",
+          "lines": [
+            "Level 3: slow people leave",
+            "Level 4: everyone leaves",
+            "Level 5: may be too late"
+          ]
+        }
+      }
+    },
+    {
+      "id": "orange-abroad",
+      "type": "choice",
+      "prompt": "You're on holiday abroad. The hotel's screen says: \"Flood: level 4 of 5.\" At home, the level below the top means \"be prepared\". What do you do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Be prepared, and wait for level 5 before you act",
+          "correct": false,
+          "feedback": "That's your ladder at home. On some ladders, level 5 means it may be too late to leave."
+        },
+        {
+          "id": "o2",
+          "text": "Look up or ask right now what level 4 means *here*",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Compare it with orange at home, since 4 is like orange",
+          "correct": false,
+          "feedback": "Same height on the ladder, different message. Nobody has agreed on the steps."
+        },
+        {
+          "id": "o4",
+          "text": "Do nothing, because warnings are meant for people who live here",
+          "correct": false,
+          "feedback": "The water doesn't check passports."
+        }
+      ],
+      "explanation": "Numbers and colours look international and aren't. In Japan, for example, level 4 of 5 means that everyone leaves the danger area. One question at the desk clears it up: \"What should we do at this level?\""
+    },
+    {
+      "id": "know-ready-act",
+      "type": "concept",
+      "title": "Three questions for any warning",
+      "body": "**Know:** something may come. Look again tonight, tidy up, charge things. **Get ready:** it's likely. Pack the car, call your people. **Act:** do what the warning says, now. Small children, a wheelchair, a caravan, a low coast? **Then you move one step earlier.**",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Know",
+            "icon": "👀"
+          },
+          {
+            "id": "n2",
+            "label": "Get ready",
+            "icon": "🎒"
+          },
+          {
+            "id": "n3",
+            "label": "Act",
+            "icon": "👟"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-does-it-ask",
+      "type": "match",
+      "prompt": "Four warnings, each from a different country. What does each one ask you to do?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"Heavy rain possible from Thursday\"",
+          "right": "Look again tonight, bring loose things in"
+        },
+        {
+          "id": "p2",
+          "left": "\"Be ready to leave at short notice\"",
+          "right": "Bags in the car, shoes by the door"
+        },
+        {
+          "id": "p3",
+          "left": "\"Leave now if you need extra time\"",
+          "right": "Families with babies and people who walk badly go"
+        },
+        {
+          "id": "p4",
+          "left": "\"Leave the area immediately\"",
+          "right": "Everybody goes, packed or not"
+        }
+      ],
+      "explanation": "None of them has a colour, and you still know what to do. The third one is easy to miss: nobody has said \"everyone\", so it sounds like \"not yet\". If you have a baby or a bad knee, it means you."
+    },
+    {
+      "id": "yellow-can-bite",
+      "type": "concept",
+      "title": "A low colour can hide a big storm",
+      "body": "Some services mix two things into one colour: **how bad** it would be and **how likely** it is. Then yellow can mean \"a nuisance, almost certainly\" or \"severe, but unlikely\". The colour won't tell you which. The few lines under it will: what, where, when."
+    },
+    {
+      "id": "two-yellows",
+      "type": "choice",
+      "prompt": "Two yellow wind warnings are on Theo's phone. Saturday: \"Very likely. Bins may blow over.\" Sunday: \"Unlikely. If it comes: damaged roofs, blocked roads.\" What does he make of them?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Both are yellow, so both ask the same of him",
+          "correct": false,
+          "feedback": "Same colour, very different day. Services that mix two things into one colour say so themselves: read each warning."
+        },
+        {
+          "id": "o2",
+          "text": "Bins in for Saturday, a plan ready for Sunday",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Sunday is unlikely, so only Saturday matters",
+          "correct": false,
+          "feedback": "Unlikely isn't never. A plan costs him ten minutes."
+        },
+        {
+          "id": "o4",
+          "text": "Wait for orange, since yellow is only a hint",
+          "correct": false,
+          "feedback": "For a storm that moves fast, orange can come late."
+        }
+      ],
+      "explanation": "Saturday is nearly certain and small. Sunday is unlikely and big. You prepare for both, only differently: with your hands for one, with a plan for the other."
+    },
+    {
+      "id": "one-line-for-hattie",
+      "type": "spot",
+      "prompt": "Hattie uses a wheelchair and lives close to the river. It takes her half an hour to get into the car. Which line of this warning is about her?",
+      "language": "text",
+      "code": [
+        "FLOOD WARNING. River Elm",
+        "Where: lower town, both banks",
+        "Rain: 90 mm by midnight",
+        "Peak: about 02:00",
+        "Need extra time? Leave now",
+        "Everyone else: be ready",
+        "Next update: 18:00"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "\"Peak: about 02:00\" is the tempting line: it sounds like ten hours left. But the peak is the *end* of the story. The road can be gone long before. She has her answer in line 5: now."
+    },
+    {
+      "id": "silent-phone",
+      "type": "concept",
+      "title": "When the phone says nothing",
+      "body": "Warnings can come late. Masts fail, and a small stream may have no warning at all. **No warning is not an all-clear.** Do you see, hear or smell the danger yourself? Then don't wait for a colour. Do what the danger asks, and check later."
+    },
+    {
+      "id": "stream-without-warning",
+      "type": "choice",
+      "prompt": "The stream behind Faisal's bungalow has left its bed and is creeping across the garden. The road at the front is dry. His warning app is empty. What now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Reload the app every five minutes and pack slowly",
+          "correct": false,
+          "feedback": "Checking is a good habit. But the water is a better source than the app."
+        },
+        {
+          "id": "o2",
+          "text": "Leave with Noor by the dry road, now",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Wait, because a real flood would have a warning",
+          "correct": false,
+          "feedback": "That sounds logical, and it's how people get stuck. Small streams rise fast and often unannounced."
+        },
+        {
+          "id": "o4",
+          "text": "Stack towels at the back door and watch the garden",
+          "correct": false,
+          "feedback": "They may keep a puddle out. A stream just comes round to the front."
+        }
+      ],
+      "explanation": "He can see the danger, he has no upstairs, and the road is still dry. All three can change within minutes. The app may catch up when he is somewhere dry."
+    }
+  ],
+  "takeaway": "Look up what each step on your own warning service's ladder asks you to do.",
+  "mission": {
+    "title": "Find your colour",
+    "brief": "Find out how your own area warns you, and what your address is at risk of.",
+    "minutes": 10,
+    "steps": [
+      "Find your official weather and flood warning service. Write down its steps, with one word for each: know, get ready or act.",
+      "Look for an official map of floods, storm surge or wildfire risk, and look up your address.",
+      "Write on your family page which dangers can reach you. If there's no map, write down who would know."
+    ],
+    "done": "Your page says what each warning step asks of you, and which dangers your address has."
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "id": "drop-cover-hold",
+  "kind": "lesson",
+  "title": "Drop, cover, hold on",
+  "goal": "You'll be able to act in the first seconds of an earthquake, and know when to run uphill.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-words",
+      "type": "concept",
+      "title": "Three words, no thinking",
+      "body": "An earthquake gives no warning. The harm comes mostly from what falls. So: **Drop** to hands and knees. **Cover** head and neck, best under a sturdy table. **Hold on** to it until the shaking stops. Don't run out: glass and bricks come down along the outside walls. The doorway is an old myth.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Drop",
+            "icon": "🧎"
+          },
+          {
+            "id": "n2",
+            "label": "Cover",
+            "icon": "🛡️"
+          },
+          {
+            "id": "n3",
+            "label": "Hold on",
+            "icon": "✊"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-seconds",
+      "type": "order",
+      "prompt": "The lamp swings and the shelves rattle. What do you do, from the first second on?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Down on hands and knees"
+        },
+        {
+          "id": "i2",
+          "text": "Under the table, arm over your neck"
+        },
+        {
+          "id": "i3",
+          "text": "Hold on to the table leg"
+        },
+        {
+          "id": "i4",
+          "text": "Wait until the shaking stops"
+        },
+        {
+          "id": "i5",
+          "text": "Shoes on, look around, then move"
+        }
+      ],
+      "explanation": "Down first, because strong shaking throws you down anyway. Hold on, because tables wander. And shoes before the first step: the floor may be covered in glass."
+    },
+    {
+      "id": "if-you-cant",
+      "type": "explore",
+      "title": "No table? Not on your feet?",
+      "body": "Same idea, different shape. Tap six situations.",
+      "hotspots": [
+        {
+          "id": "bed",
+          "label": "In bed",
+          "icon": "🛏️",
+          "detail": "Stay there. Lie face down, pillow over head and neck."
+        },
+        {
+          "id": "chair",
+          "label": "In a wheelchair",
+          "icon": "🦽",
+          "detail": "Lock the wheels, bend forward, cover head and neck. With a walking frame: get as low as you safely can."
+        },
+        {
+          "id": "baby",
+          "label": "With a small child",
+          "icon": "👶",
+          "detail": "Hold a baby against your chest, face free to breathe. Crouch over a bigger child. Cover your own head too. In another room? Drop first, call to them, and go when it stops."
+        },
+        {
+          "id": "none",
+          "label": "No table near",
+          "icon": "🧱",
+          "detail": "Crawl to an inner wall, away from windows. Both arms over head and neck."
+        },
+        {
+          "id": "out",
+          "label": "Outside",
+          "icon": "🌳",
+          "detail": "Stay outside. Away from walls, trees and wires, then down."
+        },
+        {
+          "id": "car",
+          "label": "In the car",
+          "icon": "🚗",
+          "detail": "Pull over and stop, away from bridges and wires if you can. Handbrake on, stay in."
+        }
+      ]
+    },
+    {
+      "id": "where-are-you",
+      "type": "match",
+      "prompt": "It's shaking. What is the best move from here?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Asleep in bed",
+          "right": "Stay, face down, pillow on top"
+        },
+        {
+          "id": "p2",
+          "left": "On the pavement by tall houses",
+          "right": "Away from the walls, then down"
+        },
+        {
+          "id": "p3",
+          "left": "In a wheelchair in the hall",
+          "right": "Brakes on, bend, cover your head"
+        },
+        {
+          "id": "p4",
+          "left": "At the desk in the office",
+          "right": "Under it, and hold on"
+        }
+      ],
+      "explanation": "In bed you'd have to cross a dark floor full of glass, so you stay. On the pavement it's the other way round: there, the houses throw things at you. There is one exception: on the ground floor of an old mud-brick house with a heavy ceiling, get out quickly."
+    },
+    {
+      "id": "noor-next-door",
+      "type": "choice",
+      "prompt": "It starts to shake hard. Faisal is in the kitchen, and Noor, two, is playing in the next room. He can hardly stand. What is best?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Run to her and carry her outside",
+          "correct": false,
+          "feedback": "Every parent's legs want to. But he may fall on the way, and by the front wall the bricks come down."
+        },
+        {
+          "id": "o2",
+          "text": "Drop where he is, call to her, and go when it stops",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Stand in the doorway, so that he can see both rooms",
+          "correct": false,
+          "feedback": "In most houses the doorway is no stronger than the rest. And both his hands are busy holding on."
+        },
+        {
+          "id": "o4",
+          "text": "Wait until it's clear how strong it gets",
+          "correct": false,
+          "feedback": "Then the first seconds are gone, and they are the useful ones."
+        }
+      ],
+      "explanation": "Almost unbearable, and still right: he can only help her if he isn't hurt. If she's within arm's reach, he takes her under the table with him. Most of the work is done before: shelves fixed to the wall, cot away from windows."
+    },
+    {
+      "id": "after-the-shaking",
+      "type": "concept",
+      "title": "When it stops",
+      "body": "**Aftershocks are coming.** Drop, cover and hold on again each time. Shoes on. Smell gas, see big cracks? Everybody out, well away from walls, and don't go back in. Trapped? Don't shout yourself hoarse: text, knock on a pipe or whistle, and cover your mouth against the dust.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Now",
+            "detail": "Shoes, a look at everyone",
+            "icon": "👟"
+          },
+          {
+            "label": "Cracks or gas",
+            "detail": "Out, and away from walls",
+            "icon": "🚪",
+            "tone": "warn"
+          },
+          {
+            "label": "For days",
+            "detail": "Aftershocks: drop again",
+            "icon": "🔁"
+          }
+        ]
+      }
+    },
+    {
+      "id": "it-has-stopped",
+      "type": "swipe",
+      "prompt": "The shaking has stopped. A good idea now, or not?",
+      "leftLabel": "Better not",
+      "rightLabel": "Good idea",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Shoes on, then look at everyone",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Back in for the bags: only a few cracks",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "It shakes again: drop, cover, hold on",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Smell gas: everybody out",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Wait right beside the front wall",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Trapped: knock on a pipe",
+          "side": "right"
+        }
+      ],
+      "explanation": "The bags are the tempting one, because the house is still standing. An aftershock can finish what the first quake began. And outside, keep well away from the walls: that's where things come down."
+    },
+    {
+      "id": "long-or-strong",
+      "type": "concept",
+      "title": "Near the sea: long or strong, get gone",
+      "body": "A quake under the sea can send a **tsunami**: a series of powerful waves. Did it last **longer than a minute**, or was it **hard to stand**? Does the sea suddenly run out, rise or roar? Then uphill or inland **at once** after the shaking. Don't wait for a warning. On foot or by bike if you can.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Drop, cover, hold",
+            "icon": "🧎"
+          },
+          {
+            "id": "n2",
+            "label": "Long or strong?",
+            "icon": "⏱️"
+          },
+          {
+            "id": "n3",
+            "label": "Uphill, on foot",
+            "icon": "⛰️"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "hotel-by-the-beach",
+      "type": "choice",
+      "prompt": "Juno is in a small hotel by the beach. The ground rolls gently, nothing falls down, but it goes on for well over a minute. Then all is quiet. No siren, no message. What is right?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "All fine: weak quakes don't make big waves",
+          "correct": false,
+          "feedback": "Weak *here*. Far out it may have been huge. Long counts, even if it's gentle."
+        },
+        {
+          "id": "o2",
+          "text": "Up the hill on foot, straight away",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Down to the beach, to see if the sea runs out",
+          "correct": false,
+          "feedback": "If it does, there may be only minutes left, and she's in the worst place."
+        },
+        {
+          "id": "o4",
+          "text": "Wait in the lobby until a warning comes",
+          "correct": false,
+          "feedback": "A wave from close by can be faster than any warning."
+        }
+      ],
+      "explanation": "Long *or* strong, one is enough. She walks, because cars get stuck. If someone can't get far: as high or as far inland as they can. And she stays up there until officials say it's over: the first wave is often not the last or the biggest."
+    }
+  ],
+  "takeaway": "Drop, cover, hold on. By the sea: long or strong, then uphill at once."
+}

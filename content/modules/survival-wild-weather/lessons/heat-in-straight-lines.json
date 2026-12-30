@@ -1,0 +1,689 @@
+{
+  "schemaVersion": 1,
+  "id": "heat-in-straight-lines",
+  "kind": "lesson",
+  "title": "Heat in straight lines",
+  "goal": "You'll be able to say what a wildfire sends ahead, and take away what it feeds on.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-messengers",
+      "type": "concept",
+      "title": "Three things arrive before the flames",
+      "body": "**Embers:** glowing bits of leaf and bark. Wind can carry them for kilometres, and they start new small fires. **Smoke:** you can't see, and it's hard to breathe. **Heat:** flames give it off in all directions, in straight lines, like the sun. So a fire can reach a house long before its flames do.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Embers",
+            "icon": "✨",
+            "detail": "Far ahead, for hours",
+            "tone": "warn"
+          },
+          {
+            "label": "Smoke",
+            "icon": "🌫️",
+            "detail": "No view, bad air",
+            "tone": "warn"
+          },
+          {
+            "label": "Heat",
+            "icon": "☀️",
+            "detail": "In straight lines",
+            "tone": "warn"
+          },
+          {
+            "label": "Flames",
+            "icon": "🔥",
+            "detail": "They come last",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "where-embers-land",
+      "type": "explore",
+      "title": "Where would an ember land?",
+      "body": "An ember needs something dry and small. Tap five places at this house.",
+      "hotspots": [
+        {
+          "id": "gutter",
+          "label": "Leaves in the gutter",
+          "icon": "🍂",
+          "detail": "Dry leaves right under the roof. From there the fire is inside quickly. Someone who can work safely at that height clears it before the season."
+        },
+        {
+          "id": "wood",
+          "label": "Firewood by the wall",
+          "icon": "🪵",
+          "detail": "A campfire that nobody has lit yet. It belongs well away from the house."
+        },
+        {
+          "id": "mat",
+          "label": "The doormat",
+          "icon": "🚪",
+          "detail": "Natural fibre burns well, and it's right in front of the door. On hot, windy days: bring it in."
+        },
+        {
+          "id": "window",
+          "label": "The open window",
+          "icon": "🪟",
+          "detail": "One gap is enough. Shut windows, and vents if you can."
+        },
+        {
+          "id": "bush",
+          "label": "The dry bush",
+          "icon": "🌿",
+          "detail": "If it burns, it heats the glass until it cracks. Nothing dry grows below windows."
+        }
+      ],
+      "visual": {
+        "kind": "drawing",
+        "alt": "A house with a gutter full of leaves. Firewood is stacked against the left wall. A doormat lies at the front door. A window on the right is open a little. A dry bush stands right under that window. On the far left, a line of trees.",
+        "height": 84,
+        "parts": [
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              70
+            ],
+            "size": [
+              100,
+              14
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "t1",
+            "shape": "stem",
+            "from": [
+              7,
+              70
+            ],
+            "angle": 0,
+            "length": 34,
+            "width": [
+              3,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "c1",
+            "shape": "mass",
+            "at": [
+              7,
+              30
+            ],
+            "size": [
+              12,
+              26
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "t2",
+            "shape": "stem",
+            "from": [
+              15,
+              70
+            ],
+            "angle": 0,
+            "length": 28,
+            "width": [
+              3,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "c2",
+            "shape": "mass",
+            "at": [
+              15,
+              38
+            ],
+            "size": [
+              11,
+              22
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "roof",
+            "shape": "box",
+            "at": [
+              56,
+              16
+            ],
+            "size": [
+              58,
+              18
+            ],
+            "foot": 1.7,
+            "look": "clay"
+          },
+          {
+            "id": "gut",
+            "shape": "box",
+            "at": [
+              56,
+              33.4
+            ],
+            "size": [
+              54,
+              2
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "g1",
+            "shape": "mass",
+            "at": [
+              34,
+              32.4
+            ],
+            "size": [
+              7,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "g2",
+            "shape": "mass",
+            "at": [
+              41,
+              32.6
+            ],
+            "size": [
+              6,
+              3
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "wall",
+            "shape": "box",
+            "at": [
+              56,
+              36
+            ],
+            "size": [
+              48,
+              34
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "door",
+            "shape": "box",
+            "at": [
+              50,
+              48
+            ],
+            "size": [
+              9,
+              22
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "mat",
+            "shape": "box",
+            "at": [
+              50,
+              69
+            ],
+            "size": [
+              13,
+              2
+            ],
+            "look": "green"
+          },
+          {
+            "id": "win",
+            "shape": "box",
+            "at": [
+              72,
+              46
+            ],
+            "size": [
+              11,
+              11
+            ],
+            "look": "water"
+          },
+          {
+            "id": "gap",
+            "shape": "box",
+            "at": [
+              72,
+              55.5
+            ],
+            "size": [
+              11,
+              1.8
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "bush",
+            "shape": "mass",
+            "at": [
+              74,
+              64
+            ],
+            "size": [
+              13,
+              13
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "w1",
+            "shape": "box",
+            "at": [
+              28,
+              64
+            ],
+            "size": [
+              8,
+              2.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "w2",
+            "shape": "box",
+            "at": [
+              28,
+              60.6
+            ],
+            "size": [
+              8,
+              2.6
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "w3",
+            "shape": "box",
+            "at": [
+              28,
+              57.2
+            ],
+            "size": [
+              8,
+              2.6
+            ],
+            "look": "wood"
+          }
+        ],
+        "marks": [
+          {
+            "id": "gutter",
+            "at": [
+              38,
+              32
+            ],
+            "side": "up"
+          },
+          {
+            "id": "wood",
+            "at": [
+              28,
+              62
+            ],
+            "side": "left"
+          },
+          {
+            "id": "mat",
+            "at": [
+              46,
+              68
+            ],
+            "side": "left"
+          },
+          {
+            "id": "window",
+            "at": [
+              72,
+              51
+            ],
+            "side": "up"
+          },
+          {
+            "id": "bush",
+            "at": [
+              75,
+              64
+            ],
+            "side": "right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-hour-saturday",
+      "type": "multi",
+      "prompt": "Saturday, a cool morning, no fire anywhere. Juno's aunt lives at the edge of a dry forest and has one hour. What helps most against embers?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Move the firewood away from the wall",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Water the lawn on the far side of the road",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Rake up the dry leaves around the house",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Take the dry bush out from under the window",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Put up a high fence of wood right beside the house",
+          "correct": false
+        }
+      ],
+      "explanation": "Most of the work is raking and carrying, close to the house. A wooden fence looks like protection and leads the fire right up to the wall."
+    },
+    {
+      "id": "something-solid",
+      "type": "concept",
+      "title": "Something solid in between",
+      "body": "Heat travels in straight lines, so two things help: **distance**, and **something solid between you and the fire**. A wall is good. Glass isn't: heat comes through it, and it can crack. In a house that means: to the side *away* from the fire, and not at the window.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A wall of flames on the left sends out three arrows to the right. The upper arrow stops at a thick wall, behind which a person stands. The lower arrow goes on through a thin window and reaches a second person.",
+        "height": 76,
+        "parts": [
+          {
+            "id": "f1",
+            "shape": "mass",
+            "at": [
+              9,
+              16
+            ],
+            "size": [
+              16,
+              26
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "f2",
+            "shape": "mass",
+            "at": [
+              8,
+              40
+            ],
+            "size": [
+              16,
+              26
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "f3",
+            "shape": "mass",
+            "at": [
+              9,
+              62
+            ],
+            "size": [
+              16,
+              24
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "a1",
+            "shape": "arrow",
+            "from": [
+              20,
+              20
+            ],
+            "angle": 90,
+            "length": 24,
+            "look": "clay"
+          },
+          {
+            "id": "a2",
+            "shape": "arrow",
+            "from": [
+              20,
+              56
+            ],
+            "angle": 90,
+            "length": 54,
+            "look": "clay"
+          },
+          {
+            "id": "wall",
+            "shape": "box",
+            "at": [
+              50,
+              4
+            ],
+            "size": [
+              7,
+              32
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "win",
+            "shape": "box",
+            "at": [
+              50,
+              40
+            ],
+            "size": [
+              2,
+              32
+            ],
+            "look": "water"
+          },
+          {
+            "id": "h1",
+            "shape": "mass",
+            "at": [
+              70,
+              14
+            ],
+            "size": [
+              7,
+              7
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b1",
+            "shape": "box",
+            "at": [
+              70,
+              18
+            ],
+            "size": [
+              7,
+              17
+            ],
+            "look": "green"
+          },
+          {
+            "id": "h2",
+            "shape": "mass",
+            "at": [
+              84,
+              50
+            ],
+            "size": [
+              7,
+              7
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "b2",
+            "shape": "box",
+            "at": [
+              84,
+              54
+            ],
+            "size": [
+              7,
+              17
+            ],
+            "look": "green"
+          }
+        ],
+        "marks": [
+          {
+            "id": "m1",
+            "at": [
+              56,
+              20
+            ],
+            "side": "right",
+            "label": "Wall: protected",
+            "tone": "good"
+          },
+          {
+            "id": "m2",
+            "at": [
+              52,
+              66
+            ],
+            "side": "right",
+            "label": "Glass: not",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "watching-the-fire",
+      "type": "choice",
+      "prompt": "The fire is close, and there's no longer a way out. The house is solid. Marta's cousin stands at the big front window: \"I have to see where it is.\" What do you tell him?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Stay there: somebody has to keep watch",
+          "correct": false,
+          "feedback": "He's right that you need to know. But he's standing exactly where the heat comes in."
+        },
+        {
+          "id": "o2",
+          "text": "A brief look, then back behind a wall",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Open the window, so that you can hear it as well",
+          "correct": false,
+          "feedback": "That lets in embers and smoke too."
+        },
+        {
+          "id": "o4",
+          "text": "Stand further back in the same room, that's enough",
+          "correct": false,
+          "feedback": "Better. But it's still one straight line between him and the fire."
+        }
+      ],
+      "explanation": "Seeing is important, standing there isn't. A quick look, then back behind something solid. Later you'll need to know when the front has passed."
+    },
+    {
+      "id": "what-to-wear",
+      "type": "concept",
+      "title": "Dressed for sparks",
+      "body": "Whatever the weather: **long sleeves, long trousers, closed shoes, made of cotton or wool.** Not nylon, not flip-flops, even at 38 degrees. Lay them out in the morning, small sizes too. It isn't armour. It keeps off sparks and some of the heat on the way to the car."
+    },
+    {
+      "id": "lay-it-out",
+      "type": "swipe",
+      "prompt": "A hot, windy day with fire danger. What goes on the \"if we have to go\" chair?",
+      "leftLabel": "Leave it",
+      "rightLabel": "Lay it out",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Cotton shirt with long sleeves",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Nylon sports jacket",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Jeans",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Flip-flops, because of the heat",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Wool or cotton blanket",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Leather shoes",
+          "side": "right"
+        },
+        {
+          "id": "c7",
+          "text": "Shorts",
+          "side": "left"
+        }
+      ],
+      "explanation": "It feels wrong to lay out jeans at 38 degrees. You only wear them if you have to leave. And for the children the chair works like a game: whose pile is complete?"
+    },
+    {
+      "id": "messenger-and-answer",
+      "type": "match",
+      "prompt": "A fire is a long way off, but the wind is blowing this way. What helps against which messenger?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Embers",
+          "right": "Leaves raked up, vents shut"
+        },
+        {
+          "id": "p2",
+          "left": "Heat",
+          "right": "A solid wall between you and it"
+        },
+        {
+          "id": "p3",
+          "left": "Smoke from far away",
+          "right": "Windows shut, one clean room"
+        },
+        {
+          "id": "p4",
+          "left": "The flames themselves",
+          "right": "To be somewhere else by then"
+        }
+      ],
+      "explanation": "Three of them can be held off for a while. For the fourth there's no trick, only an early start. That's what the next lesson is about."
+    }
+  ],
+  "takeaway": "Embers need fuel, heat needs a straight line. Take both away."
+}

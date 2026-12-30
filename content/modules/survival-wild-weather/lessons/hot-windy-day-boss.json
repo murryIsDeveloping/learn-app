@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "id": "hot-windy-day-boss",
+  "kind": "boss",
+  "title": "The hot, windy day",
+  "goal": "Get two families through a day with fire danger, and decide in time each time.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "the-morning-forecast",
+      "type": "spot",
+      "prompt": "07:00. Marta's family has rented a wooden hut in the forest for the holidays, with one road out. Which line should decide what they do today?",
+      "language": "text",
+      "code": [
+        "07:00 No fires reported",
+        "Today: 39 degrees, no clouds",
+        "Wind: 70 km/h from noon",
+        "Fire danger: extreme",
+        "The pool in town is open until 20:00",
+        "Tomorrow: cooler, some rain"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "\"No fires reported\" is the most comfortable line and is true at seven o'clock. Extreme danger, a wooden hut and one road: that's a day for town. The evening before would have been better still. The pool isn't the reason, but it makes it easier."
+    },
+    {
+      "id": "hut-or-pool",
+      "type": "choice",
+      "prompt": "Otto grumbles: \"In some countries you're told to stay in the house!\" He really did read that. What do you answer?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"Right. Then we shut the windows and stay here.\"",
+          "correct": false,
+          "feedback": "That advice is meant for solid houses with cleared ground."
+        },
+        {
+          "id": "o2",
+          "text": "\"That's for solid houses. This is a wooden hut.\"",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "\"Other countries are wrong, everyone always has to leave.\"",
+          "correct": false,
+          "feedback": "No, there it's meant seriously, for certain houses."
+        },
+        {
+          "id": "o4",
+          "text": "\"Then let's wait and see what the neighbours do.\"",
+          "correct": false,
+          "feedback": "They may have a solid house, or no plan."
+        }
+      ],
+      "explanation": "Good advice always has a house attached. For solid houses it can be right to stay in, though not at the very highest danger level. A hut between dry trees isn't one, and the road is free at the moment."
+    },
+    {
+      "id": "on-the-chair",
+      "type": "multi",
+      "prompt": "They're going to town for the day. What comes along, in case they can't get back tonight?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Medicine, papers, chargers",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Long cotton things and closed shoes for all",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The pet rabbit in its travel box",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The gas bottle from the barbecue, for safety",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "Drinking water for the way",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "Swimming things only, since it's just for the day",
+          "correct": false
+        }
+      ],
+      "explanation": "A gas bottle in a hot car is a new danger. And \"only for the day\" is the sentence with which people later stand in the sports hall in their swimming trunks."
+    },
+    {
+      "id": "smoke-on-the-road",
+      "type": "choice",
+      "prompt": "15:20. Their friends, the Lanes, stayed in the forest. Now comes the order to leave. After two bends, smoke hides the road. Behind them it's still clear, and 300 metres back is a stone farmhouse. What now?",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "15:00",
+            "detail": "Fire breaks out near the forest",
+            "icon": "🔥"
+          },
+          {
+            "label": "15:15",
+            "detail": "Order to leave",
+            "icon": "📱",
+            "tone": "warn"
+          },
+          {
+            "label": "15:20",
+            "detail": "Smoke across the road ahead",
+            "icon": "🌫️",
+            "tone": "bad"
+          },
+          {
+            "label": "Behind them",
+            "detail": "Clear road, stone farmhouse",
+            "icon": "🏠"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "On, slowly, with headlights: the exit is only 2 km away",
+          "correct": false,
+          "feedback": "Two kilometres without seeing anything, and nobody knows what's standing in there."
+        },
+        {
+          "id": "o2",
+          "text": "Back to the stone farmhouse, inside, and call",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Stop here and wait until the smoke clears",
+          "correct": false,
+          "feedback": "It may not clear, but get hot."
+        },
+        {
+          "id": "o4",
+          "text": "Out of the car, and through the woods on foot",
+          "correct": false,
+          "feedback": "Slower than a car, and with nothing around you."
+        }
+      ],
+      "explanation": "The order to leave was right, and the road is gone all the same. Then the best solid building in reach counts. They say on the phone: stone farmhouse, five people, a baby of eight months."
+    },
+    {
+      "id": "farmhouse-jobs",
+      "type": "match",
+      "prompt": "The stone farmhouse. Fifteen minutes. What is each thing good for?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Wet towels along the doors",
+          "right": "Keeps out sparks and smoke"
+        },
+        {
+          "id": "p2",
+          "left": "The room on the far side",
+          "right": "A wall between you and the heat"
+        },
+        {
+          "id": "p3",
+          "left": "A second door to outside",
+          "right": "A way out if the house burns"
+        },
+        {
+          "id": "p4",
+          "left": "An adult beside the full bath",
+          "right": "The children can't fall in"
+        }
+      ],
+      "explanation": "Each one answers a different danger: sparks, heat, a burning house, and the water you've just let in yourselves."
+    },
+    {
+      "id": "fire-front-order",
+      "type": "order",
+      "prompt": "It's getting dark and loud. Put the next half hour in order.",
+      "items": [
+        {
+          "id": "i1",
+          "text": "All low in the far room, long clothes on"
+        },
+        {
+          "id": "i2",
+          "text": "The front passes. They stay in"
+        },
+        {
+          "id": "i3",
+          "text": "Outside the ground is black, flames gone"
+        },
+        {
+          "id": "i4",
+          "text": "Out, and look at the roof and gutters for embers"
+        }
+      ],
+      "explanation": "The waiting is the hardest part. Going out too early means heat, going out too late means missing the little fire in the gutter. The black ground is the sign."
+    },
+    {
+      "id": "evening-in-town",
+      "type": "choice",
+      "prompt": "21:00, in town. The fire is far away, but its smoke has come along. Marta's friend has a bedroom with an air conditioner. It's 31 degrees, and the twins, who are five, cough a little. What is the best night?",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Outside",
+            "icon": "🌫️",
+            "detail": "Smoke, no fire nearby"
+          },
+          {
+            "label": "The bedroom",
+            "icon": "🛏️",
+            "detail": "Two windows, one air conditioner"
+          },
+          {
+            "label": "The buttons",
+            "icon": "🎛️",
+            "detail": "Outside air, recirculate, off"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "All in one room, windows shut, on recirculate",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Windows open, because of the heat",
+          "correct": false,
+          "feedback": "It's hot, true. But the room can be cooled without letting smoke in."
+        },
+        {
+          "id": "o3",
+          "text": "Adult masks for the twins, a wet cloth as well",
+          "correct": false,
+          "feedback": "Neither fits: the masks are too big, and the cloth doesn't filter."
+        },
+        {
+          "id": "o4",
+          "text": "Air conditioner off, so that no smoke gets in",
+          "correct": false,
+          "feedback": "On recirculate it brings in none, and 31 degrees isn't harmless."
+        }
+      ],
+      "explanation": "A bit of coughing goes with smoke, and you keep an eye on it. If one of them struggled for breath, it would be a call, not a question of rooms."
+    },
+    {
+      "id": "fire-zombie-check",
+      "type": "choice",
+      "prompt": "**Zombie check.** Next morning, blue sky, everyone's fine. A message says: \"Zombies in the forest. They hate walls and love campsites.\" The Kerfuffle is back and trembling. The hut or the stone farmhouse?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "The hut: zombies would never think of looking there",
+          "correct": false,
+          "feedback": "It says campsites. The hut is one with a door."
+        },
+        {
+          "id": "o2",
+          "text": "Neither: if the road is free, back to town",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "The farmhouse, since it was the right answer yesterday",
+          "correct": false,
+          "feedback": "It was right because the *road was gone*. Today it's free."
+        },
+        {
+          "id": "o4",
+          "text": "Climb a tree and wait until they get bored",
+          "correct": false,
+          "feedback": "Nobody knows how patient zombies are."
+        }
+      ],
+      "explanation": "Is the road free? Then early and away. The building is only for when you can't get out. The question stays the same, whether it's fire or zombies. The Kerfuffle turns white and asks if the pool is open."
+    }
+  ],
+  "takeaway": "Early and boring beats late and brave. And if it is too late: solid, low, two doors."
+}

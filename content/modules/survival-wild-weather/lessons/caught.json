@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "id": "caught",
+  "kind": "lesson",
+  "title": "Caught",
+  "goal": "You'll be able to do the right thing when the water is there and you can't get away.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "up-and-seen",
+      "type": "concept",
+      "title": "Up, and be seen",
+      "body": "Water all round you? Then the way out is closed. **Go to the highest level of the building and call at once.** Take phone, torch, warm things, drinking water and something bright. **Never into a closed roof space.** If the water keeps rising: onto the roof, *before* it closes your way out.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Highest level",
+            "icon": "⬆️"
+          },
+          {
+            "id": "n2",
+            "label": "Call at once",
+            "icon": "📞"
+          },
+          {
+            "id": "n3",
+            "label": "Still rising: roof",
+            "icon": "🏠"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "where-to-wait",
+      "type": "choice",
+      "prompt": "One floor, water up to the seat of the chair, and rising slowly. The way out is flooded. Tap the place where the family should wait *now*, after the call.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A one-storey house in a flood, cut open. The floor is under water. A table stands in the room, its top above the water, next to a window. A ladder leads up to a dark closed space under the roof. Outside, a car stands in the water. The roof has a chimney.",
+        "height": 84,
+        "parts": [
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              70
+            ],
+            "size": [
+              100,
+              14
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "roof",
+            "shape": "box",
+            "at": [
+              40,
+              14
+            ],
+            "size": [
+              56,
+              18
+            ],
+            "foot": 1.7,
+            "look": "clay"
+          },
+          {
+            "id": "rin",
+            "shape": "box",
+            "at": [
+              40,
+              20
+            ],
+            "size": [
+              34,
+              11.5
+            ],
+            "foot": 1.4,
+            "look": "dead"
+          },
+          {
+            "id": "wall",
+            "shape": "box",
+            "at": [
+              40,
+              32
+            ],
+            "size": [
+              50,
+              38
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "chim",
+            "shape": "box",
+            "at": [
+              57,
+              8
+            ],
+            "size": [
+              6,
+              15
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "la",
+            "shape": "stem",
+            "from": [
+              22,
+              69
+            ],
+            "angle": 2,
+            "length": 38,
+            "width": [
+              1.2,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "lb",
+            "shape": "stem",
+            "from": [
+              27,
+              69
+            ],
+            "angle": 2,
+            "length": 38,
+            "width": [
+              1.2,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "wi",
+            "shape": "box",
+            "at": [
+              60,
+              38
+            ],
+            "size": [
+              7,
+              9
+            ],
+            "look": "water"
+          },
+          {
+            "id": "tab",
+            "shape": "box",
+            "at": [
+              45,
+              48
+            ],
+            "size": [
+              20,
+              2.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "t1",
+            "shape": "box",
+            "at": [
+              37,
+              48
+            ],
+            "size": [
+              2,
+              22
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "t2",
+            "shape": "box",
+            "at": [
+              53,
+              48
+            ],
+            "size": [
+              2,
+              22
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "car",
+            "shape": "box",
+            "at": [
+              84,
+              54
+            ],
+            "size": [
+              22,
+              11
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "cab",
+            "shape": "box",
+            "at": [
+              84,
+              46
+            ],
+            "size": [
+              13,
+              8
+            ],
+            "foot": 1.4,
+            "look": "metal"
+          },
+          {
+            "id": "wa",
+            "shape": "box",
+            "at": [
+              50,
+              58
+            ],
+            "size": [
+              100,
+              12.5
+            ],
+            "look": "water"
+          }
+        ],
+        "marks": [
+          {
+            "id": "attic",
+            "at": [
+              40,
+              26
+            ],
+            "side": "up"
+          },
+          {
+            "id": "table",
+            "at": [
+              45,
+              47
+            ],
+            "side": "right"
+          },
+          {
+            "id": "car",
+            "at": [
+              88,
+              49
+            ],
+            "side": "up"
+          },
+          {
+            "id": "top",
+            "at": [
+              22,
+              20
+            ],
+            "side": "left"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "attic",
+          "text": "Up the ladder, in the dry space under the roof",
+          "correct": false,
+          "feedback": "It's dry, dark and feels safe. If the water follows, there's no way out."
+        },
+        {
+          "id": "table",
+          "text": "On the table in the room, near the window",
+          "correct": true
+        },
+        {
+          "id": "car",
+          "text": "In the car, with the engine running",
+          "correct": false,
+          "feedback": "It can be carried off, and exhaust gas has nowhere to go."
+        },
+        {
+          "id": "top",
+          "text": "On the roof, already now",
+          "correct": false,
+          "feedback": "That's the next step, while you can still get out through the window. Until then it's cold, slippery and windy."
+        }
+      ],
+      "explanation": "High, inside, and with a way out through the window. Water still rising? Then onto the roof **before it reaches that window**, not after. So think now about how everyone would get there. Someone can't climb? They say so in the call."
+    },
+    {
+      "id": "five-things-to-say",
+      "type": "concept",
+      "title": "Say five things",
+      "body": "The person on the phone can't see you. Tell them: **where** you are, **how many** you are, **who can't climb** or is ill or very small, **how high** the water is, and **where exactly** in the building. Then stay reachable. No connection? Try again, send a text, and show light and bright cloth.",
+      "visual": {
+        "kind": "code",
+        "language": "text",
+        "lines": [
+          "WHERE    7 Elm Lane, bungalow",
+          "HOW MANY 5, and a dog",
+          "WHO      twins of 5, Otto can't climb",
+          "WATER    knee-high, rising",
+          "PLACE    kitchen, back window"
+        ],
+        "caption": "Marta has it on a note by the phone"
+      }
+    },
+    {
+      "id": "missing-in-the-call",
+      "type": "spot",
+      "prompt": "This is Gwen's nephew calling for help. One line gives the crew something that changes *how* they come. Which one?",
+      "language": "text",
+      "code": [
+        "Hello, it's terrible here!",
+        "We are at 12 Mill Road",
+        "There are three of us",
+        "The water is up to the plugs",
+        "My aunt can't climb stairs",
+        "Please come quickly",
+        "We never had this before"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "Address, number and water are all needed too. But someone who can't climb needs a different boat, more people, or simply an earlier turn. If you don't say it, nobody knows it."
+    },
+    {
+      "id": "water-and-plugs",
+      "type": "concept",
+      "title": "Water in the room, power in the wall",
+      "body": "When water gets near sockets or devices, **stay out of the water, even indoors**, and don't touch switches or plugs. If you could still reach the board *dry*, you'd have done that before. Tell the emergency service if there's power in the wet. Keep everyone up high, and small children within reach.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Up high, dry",
+            "icon": "🪑",
+            "detail": "Everyone, all the time",
+            "tone": "good"
+          },
+          {
+            "label": "Water near sockets",
+            "icon": "🔌",
+            "detail": "May be live. Stay out",
+            "tone": "bad"
+          },
+          {
+            "label": "Wet switches",
+            "icon": "⛔",
+            "detail": "Don't touch",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-comes-up",
+      "type": "multi",
+      "prompt": "You're moving to the upper floor, and nobody knows for how long. Which of these are worth carrying up?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Drinking water and something to eat",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Phone, power bank and torch",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Daily medicines and nappies",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "The camping stove, to make tea up there",
+          "correct": false
+        },
+        {
+          "id": "o5",
+          "text": "A bright towel or jacket",
+          "correct": true
+        },
+        {
+          "id": "o6",
+          "text": "The television, so that it stays dry",
+          "correct": false
+        }
+      ],
+      "explanation": "The stove feels like comfort: it makes the gas that nobody smells. The television is for later, if there's time. The bright towel weighs nothing and shows a boat which window is yours."
+    },
+    {
+      "id": "after-the-water",
+      "type": "concept",
+      "title": "When the water goes",
+      "body": "**Wait for the official word before you go back.** Walls, floors and wires may be damaged. Don't switch anything on that was wet. The tap may not be safe until your water company says so. Food that flood water has touched goes in the bin. Children and dogs stay away from mud and clean-up.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Officials say yes",
+            "detail": "Then go back, in daylight",
+            "icon": "✅"
+          },
+          {
+            "label": "Look first",
+            "detail": "Cracks, wires, smell of gas",
+            "icon": "👀"
+          },
+          {
+            "label": "Then clean",
+            "detail": "Boots, gloves, no children",
+            "icon": "🧤"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-day-back",
+      "type": "swipe",
+      "prompt": "The water has gone, and the street is open again. A good idea or not?",
+      "leftLabel": "Not a good idea",
+      "rightLabel": "Good idea",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Boots and gloves on before clearing up",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Switch on the wet fridge, to see if it works",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Let the twins splash in the last puddles",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "Smell gas: out, and call from outside",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "Wash the flooded apples and eat them",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Wait for word before drinking from the tap",
+          "side": "right"
+        }
+      ],
+      "explanation": "Puddles look like fun, and they are what's left of the sewage. The fridge may work and still kill: water stays in plugs and motors for a long time. An electrician looks first."
+    }
+  ],
+  "takeaway": "Caught by water: highest level, call, stay visible. Never a closed roof space."
+}

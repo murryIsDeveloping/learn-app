@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "id": "when-thunder-roars",
+  "kind": "lesson",
+  "title": "When thunder roars",
+  "goal": "You'll be able to choose a safe place in a thunderstorm, and know when it's over.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "hear-it-go-in",
+      "type": "concept",
+      "title": "Hear it? Go in",
+      "body": "If you can hear thunder, lightning can reach you, even under blue sky. **Outside, no place is safe.** Go into a real building, one with wires and water pipes in its walls, or into a car with a hard metal roof, windows up. No counting seconds to win another ten minutes. In you go.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Thunder",
+            "icon": "👂"
+          },
+          {
+            "id": "n2",
+            "label": "Building or car",
+            "icon": "🏠"
+          },
+          {
+            "id": "n3",
+            "label": "Wait",
+            "icon": "⏳"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "where-to",
+      "type": "explore",
+      "title": "Which roof counts?",
+      "body": "Dry isn't the same as safe. Tap five places.",
+      "hotspots": [
+        {
+          "id": "house",
+          "label": "A real building",
+          "icon": "🏠",
+          "detail": "Wires and pipes in the walls lead the lightning into the ground. The best place. Go right in: an open garage or a porch doesn't count."
+        },
+        {
+          "id": "car",
+          "label": "A car with a metal roof",
+          "icon": "🚗",
+          "detail": "The metal shell leads it around you. Windows up, hands off metal. Open-top cars don't count."
+        },
+        {
+          "id": "hut",
+          "label": "Picnic hut, tent, bus shelter",
+          "icon": "⛺",
+          "detail": "They keep the rain off, not the lightning."
+        },
+        {
+          "id": "tree",
+          "label": "The tree",
+          "icon": "🌳",
+          "detail": "A lone tree is among the worst places of all. It draws the lightning, and you're standing beside it."
+        },
+        {
+          "id": "kennel",
+          "label": "The kennel",
+          "icon": "🐕",
+          "detail": "No protection, and a chained dog can't get away. Bring animals in."
+        }
+      ]
+    },
+    {
+      "id": "safe-roof",
+      "type": "swipe",
+      "prompt": "Thunder in the distance. Is this a safe place to wait?",
+      "leftLabel": "Not safe",
+      "rightLabel": "Safe",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Library",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Tent at the campsite",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Closed car, windows up",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Under the only oak in the field",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Open garage, standing at the front",
+          "side": "left"
+        },
+        {
+          "id": "c6",
+          "text": "Golf cart with a roof",
+          "side": "left"
+        },
+        {
+          "id": "c7",
+          "text": "Shopping centre",
+          "side": "right"
+        }
+      ],
+      "explanation": "The open garage is the tricky one: it's part of a house. But standing at the opening you're half outside. Go right in and shut the door behind you."
+    },
+    {
+      "id": "inside-too",
+      "type": "concept",
+      "title": "And inside?",
+      "body": "Lightning can travel through **wires and pipes**. So until it's over: no shower, no bath, no washing up. Nothing that hangs on a cable. A phone without a cable is fine. Stay away from windows and doors. Pull plugs out **before** the storm arrives, not when it's already here.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Fine",
+          "tone": "good",
+          "lines": [
+            "Phone, no cable",
+            "Board game",
+            "Sofa, away from the window"
+          ]
+        },
+        "right": {
+          "title": "Wait with it",
+          "tone": "bad",
+          "lines": [
+            "Shower, bath, dishes",
+            "Pulling plugs out",
+            "Balcony, porch"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bath-time",
+      "type": "choice",
+      "prompt": "Bath time for the twins. The water is running, the thunder is close. The computer is still plugged in. What does Marta do first?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pull the computer's plug, then bath the children quickly",
+          "correct": false,
+          "feedback": "The plug was a job for an hour ago. Now her hand is on the wire."
+        },
+        {
+          "id": "o2",
+          "text": "Out of the bath. The computer has to take its chances",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Water off, but the children can stay in and play",
+          "correct": false,
+          "feedback": "The pipe still ends in the bath, whether it's running or not."
+        },
+        {
+          "id": "o4",
+          "text": "Carry on, because lightning can't come into a house",
+          "correct": false,
+          "feedback": "It rarely hurts anyone indoors. But pipes are one of the ways it does."
+        }
+      ],
+      "explanation": "Dirty children keep until morning, and a computer can be replaced. If you want to save it, pull the plug when the forecast says \"thunderstorms\", not when they're overhead."
+    },
+    {
+      "id": "thirty-minutes",
+      "type": "concept",
+      "title": "Thirty minutes after the last one",
+      "body": "Lightning can still strike when the rain has stopped and the sun is out. So: **wait thirty minutes after the last thunder.** If you hear another one, the clock starts again. Someone has been hit? They carry no charge, you can touch them. Call at once and do what they tell you, even if that means pressing on the chest."
+    },
+    {
+      "id": "football-clock",
+      "type": "blank",
+      "prompt": "The match has been stopped. The last thunder is at 15:10. At 15:30 there's another one, far away. After that, nothing.",
+      "template": "The children can go back out at {{1}} at the earliest, because the clock started {{2}}.",
+      "answers": [
+        "16:00",
+        "again"
+      ],
+      "distractors": [
+        "15:40",
+        "15:45",
+        "once"
+      ],
+      "code": false,
+      "explanation": "The faint, distant thunder counts exactly as much as a loud one. 15:30 plus thirty minutes is 16:00. At 15:40 someone will say \"it's gone\". That's the moment for biscuits."
+    },
+    {
+      "id": "nowhere-to-go",
+      "type": "concept",
+      "title": "No building, no car",
+      "body": "Nothing here is really safe, only less bad. **Down from hills and ridges. Away from water, from single trees, from fences and other long metal.** Don't lie flat. Keep going towards the nearest building or car. The best trick comes before that: look at the forecast, and turn back early.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Off the ridge",
+            "icon": "⛰️"
+          },
+          {
+            "label": "Away from water, lone trees, metal",
+            "icon": "🌳"
+          },
+          {
+            "label": "Not lying flat",
+            "icon": "🚶",
+            "detail": "Lightning runs along the ground"
+          },
+          {
+            "label": "On to a building or car",
+            "icon": "🏠"
+          }
+        ]
+      }
+    },
+    {
+      "id": "on-the-ridge",
+      "type": "choice",
+      "prompt": "Theo and Ravi, three, are on a bare hilltop when it thunders. The car is fifteen minutes away, down in the valley. Nearer are a lone pine tree and a hollow with a pond. What is best?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Lie flat on the grass until it has passed",
+          "correct": false,
+          "feedback": "It makes them low, that's right. But lightning runs along the ground, and lying down gives it more of you."
+        },
+        {
+          "id": "o2",
+          "text": "Wait under the pine, because it's taller than they are",
+          "correct": false,
+          "feedback": "That's exactly why it's hit."
+        },
+        {
+          "id": "o3",
+          "text": "Down to the hollow by the pond",
+          "correct": false,
+          "feedback": "Lower is good. Water isn't."
+        },
+        {
+          "id": "o4",
+          "text": "Straight on down towards the car",
+          "correct": true
+        }
+      ],
+      "explanation": "Down is right, further down is better, and the car is the only real shelter. He carries Ravi and doesn't stop. Next time he looks at the sky before the top, and not on it."
+    }
+  ],
+  "takeaway": "Hear thunder, go in. Come out thirty minutes after the last one."
+}

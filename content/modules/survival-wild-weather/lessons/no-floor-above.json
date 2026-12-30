@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 1,
+  "id": "no-floor-above",
+  "kind": "lesson",
+  "title": "No floor above",
+  "goal": "You'll be able to say who has to leave first when water comes, and why.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "three-buildings",
+      "type": "explore",
+      "title": "Water fills from below",
+      "body": "The same flood, four different evenings. Tap them.",
+      "hotspots": [
+        {
+          "id": "cellar",
+          "label": "The cellar",
+          "icon": "⬇️",
+          "detail": "It fills first, and fast. The water outside can press the door shut. If you live below street level, you move first, even if it's only up to a neighbour."
+        },
+        {
+          "id": "bungalow",
+          "label": "The bungalow",
+          "icon": "🏠",
+          "detail": "No upstairs, so no plan B. That's why a one-storey house leaves early, while the houses beside it can still wait."
+        },
+        {
+          "id": "upper",
+          "label": "The upper floor",
+          "icon": "🪜",
+          "detail": "A good plan B. You stay dry, but you may be cut off: no power, no tap, perhaps for days."
+        },
+        {
+          "id": "block",
+          "label": "The fifth floor",
+          "icon": "🏢",
+          "detail": "Water won't get there. The lift, the pumps and the garage may stop all the same."
+        }
+      ],
+      "visual": {
+        "kind": "drawing",
+        "alt": "Three buildings side by side, cut open. On the left a bungalow with one floor. In the middle a house with a ground floor, an upper floor and a cellar below the ground. On the right a tall block with five floors. Water stands above the ground, as high as a table. The cellar is full.",
+        "height": 88,
+        "parts": [
+          {
+            "id": "soil",
+            "shape": "box",
+            "at": [
+              50,
+              70
+            ],
+            "size": [
+              100,
+              18
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "r1",
+            "shape": "box",
+            "at": [
+              17,
+              42
+            ],
+            "size": [
+              30,
+              11
+            ],
+            "foot": 1.8,
+            "look": "clay"
+          },
+          {
+            "id": "b1",
+            "shape": "box",
+            "at": [
+              17,
+              53
+            ],
+            "size": [
+              24,
+              17
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "r2",
+            "shape": "box",
+            "at": [
+              50,
+              20
+            ],
+            "size": [
+              30,
+              11
+            ],
+            "foot": 1.8,
+            "look": "clay"
+          },
+          {
+            "id": "b2",
+            "shape": "box",
+            "at": [
+              50,
+              31
+            ],
+            "size": [
+              24,
+              39
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "f2",
+            "shape": "box",
+            "at": [
+              50,
+              49
+            ],
+            "size": [
+              24,
+              1.4
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "cel",
+            "shape": "box",
+            "at": [
+              50,
+              70
+            ],
+            "size": [
+              24,
+              15
+            ],
+            "look": "water"
+          },
+          {
+            "id": "b3",
+            "shape": "box",
+            "at": [
+              84,
+              6
+            ],
+            "size": [
+              24,
+              64
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "f3a",
+            "shape": "box",
+            "at": [
+              84,
+              18
+            ],
+            "size": [
+              24,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "f3b",
+            "shape": "box",
+            "at": [
+              84,
+              30
+            ],
+            "size": [
+              24,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "f3c",
+            "shape": "box",
+            "at": [
+              84,
+              42
+            ],
+            "size": [
+              24,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "f3d",
+            "shape": "box",
+            "at": [
+              84,
+              54
+            ],
+            "size": [
+              24,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "wa",
+            "shape": "box",
+            "at": [
+              50,
+              62
+            ],
+            "size": [
+              100,
+              8
+            ],
+            "look": "water"
+          }
+        ],
+        "marks": [
+          {
+            "id": "cellar",
+            "at": [
+              58,
+              78
+            ],
+            "side": "right"
+          },
+          {
+            "id": "bungalow",
+            "at": [
+              17,
+              57
+            ],
+            "side": "up"
+          },
+          {
+            "id": "upper",
+            "at": [
+              50,
+              40
+            ],
+            "side": "left"
+          },
+          {
+            "id": "block",
+            "at": [
+              84,
+              24
+            ],
+            "side": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-b-or-go",
+      "type": "swipe",
+      "prompt": "The river may leave its banks tonight. No order to leave yet. Is there a plan B upstairs, or is leaving early the only good plan?",
+      "leftLabel": "Has a plan B",
+      "rightLabel": "Leave early",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "Bungalow, two streets from the river",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "Terraced house with bedrooms upstairs",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "Caravan by the river",
+          "side": "right"
+        },
+        {
+          "id": "c4",
+          "text": "Flat on the third floor, stairs are no trouble",
+          "side": "left"
+        },
+        {
+          "id": "c5",
+          "text": "Two floors, but Otto can't climb stairs",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "Flat below street level",
+          "side": "right"
+        }
+      ],
+      "explanation": "Otto's house has an upstairs, but he hasn't. A plan B only counts if *everyone* can get to it. And if an order to leave comes, it's for the houses with stairs too."
+    },
+    {
+      "id": "cellar-stays-empty",
+      "type": "concept",
+      "title": "Nobody goes down any more",
+      "body": "When a flood is on its way, or rain is pouring in, **cellars and underground garages are out of bounds**. Water can fill them quickly and hold the door shut from outside. Not for the car, not for the photos, not \"just quickly\". Does someone sleep down there? Then up, *before* the night.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Water runs down",
+            "icon": "🌊"
+          },
+          {
+            "id": "n2",
+            "label": "Door won't open",
+            "icon": "🚪",
+            "tone": "bad"
+          },
+          {
+            "id": "n3",
+            "label": "Trapped",
+            "icon": "⛔",
+            "tone": "bad"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "car-in-the-garage",
+      "type": "choice",
+      "prompt": "The rain has never been this heavy. Theo's new car is in the underground garage, and water is running down the ramp. It's three minutes by the stairs. What should he do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Quickly drive it out while the water is still low",
+          "correct": false,
+          "feedback": "Three minutes sound short. The ramp is where all the water of the street is going."
+        },
+        {
+          "id": "o2",
+          "text": "Go down with a friend who waits at the top",
+          "correct": false,
+          "feedback": "A good idea for many things. But the friend can't open a door that water is holding shut."
+        },
+        {
+          "id": "o3",
+          "text": "Let the car go, and warn the neighbours",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Take the lift, as it's faster than the stairs",
+          "correct": false,
+          "feedback": "It takes him down to the water, and stops there if the power fails."
+        }
+      ],
+      "explanation": "It hurts, because it's a new car. The right time to move it was with the first warning, when the ramp was dry. Now the most useful thing is to stop others from going down."
+    },
+    {
+      "id": "last-quarter-hour",
+      "type": "concept",
+      "title": "If there is time before you go",
+      "body": "First people and animals. Only if the road is safe and time is left: **precious things up high**, then electricity, gas and water off, if you know how. The electricity board only if you're standing dry and it's dry too. **If you'd have to stand in water to reach it, leave it.**",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "People and animals",
+            "icon": "🧒",
+            "detail": "Always first"
+          },
+          {
+            "label": "Medicine, papers, phone",
+            "icon": "💊",
+            "detail": "In the bag"
+          },
+          {
+            "label": "Things up high",
+            "icon": "⬆️",
+            "detail": "If time is left"
+          },
+          {
+            "label": "Power, gas, water off",
+            "icon": "🔌",
+            "detail": "Only if you know how and all is dry"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fifteen-minutes-left",
+      "type": "multi",
+      "prompt": "Marta is ready, everyone's in the car, and the road will be open for a while. She has fifteen minutes. What is worth it?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Put the box of papers on top of the wardrobe",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Switch the power off at the board in the dry hall, which she has practised",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Fetch the old photos from the cellar, where water is already coming in",
+          "correct": false
+        },
+        {
+          "id": "o4",
+          "text": "Check once more that the medicine is in the bag",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Carry the sofa up to the neighbours",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Wait with the engine running, to see if it gets bad",
+          "correct": false
+        }
+      ],
+      "explanation": "The papers and the power switch cost minutes and can save a lot. The sofa is heavy, slow, and only a sofa. And whoever waits to see if it gets bad is the last on the road."
+    },
+    {
+      "id": "bedtime-or-now",
+      "type": "choice",
+      "prompt": "17:00. The river will peak at 03:00. Faisal's bungalow is on the official map of the area that floods. Noor goes to bed at 19:00. When should they leave?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "At 02:00, as she'll sleep until then",
+          "correct": false,
+          "feedback": "In the dark, on roads that may already be under water."
+        },
+        {
+          "id": "o2",
+          "text": "Now, while it's light and the road is dry",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Tomorrow, once the peak has passed",
+          "correct": false,
+          "feedback": "That's the one time when it is certainly too late."
+        },
+        {
+          "id": "o4",
+          "text": "When water reaches the garden, so it isn't for nothing",
+          "correct": false,
+          "feedback": "It's a comfortable rule. But the road may dip lower than the garden."
+        }
+      ],
+      "explanation": "A tired two-year-old in the car is annoying. In the water she'd be in danger. If the river stays in its bed, he had pancakes for nothing. That's the price of a good plan, and it's a low one."
+    }
+  ],
+  "takeaway": "No floor above everyone in your home? Then you leave while the others still wait."
+}

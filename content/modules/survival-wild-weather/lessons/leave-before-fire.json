@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "leave-before-fire",
+  "kind": "lesson",
+  "title": "Leave before there is a fire",
+  "goal": "You'll be able to choose a leaving time so early that it feels silly.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "the-best-hour",
+      "type": "concept",
+      "title": "The best hour is the boring one",
+      "body": "Late leaving is dangerous everywhere: smoke, queues, trees across the road. So for homes in dry forest or on wooded hills, some fire services advise this on days of extreme danger: **leave the evening before or in the morning, before there is any fire.** Spend the day in town: library, friends, a pool.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Evening before",
+            "detail": "Extreme danger forecast",
+            "icon": "📻"
+          },
+          {
+            "label": "Morning",
+            "detail": "To town, bags along",
+            "icon": "🚗",
+            "tone": "good"
+          },
+          {
+            "label": "Afternoon",
+            "detail": "Fire? The road is full",
+            "icon": "🌫️",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nothing-is-burning",
+      "type": "choice",
+      "prompt": "Extreme fire danger is forecast for tomorrow. Juno's aunt lives in the forest, on a road with one way out. \"Nothing's burning!\" she says. What do you suggest?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Keep the bags by the door and wait for smoke",
+          "correct": false,
+          "feedback": "Bags are good. But on a windy day, smoke may mean the only road is next."
+        },
+        {
+          "id": "o2",
+          "text": "Spend the day in town, from the morning on",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Stay, and spray the roof with a hose all day",
+          "correct": false,
+          "feedback": "That's a lot of water for a roof that's dry again in a few minutes. And she's still there."
+        },
+        {
+          "id": "o4",
+          "text": "Drive up to the viewpoint and look out for smoke",
+          "correct": false,
+          "feedback": "Then she's even higher up in the forest."
+        }
+      ],
+      "explanation": "Nothing burning is exactly what makes it a good time: free road, clear view, no rush. If nothing happens, it was a day at the library."
+    },
+    {
+      "id": "ask-your-service",
+      "type": "concept",
+      "title": "Two schools, one road",
+      "body": "Services differ. Some: leave early, don't wait for an order. Others: in a **solid house with cleared ground**, stay in unless told to go. But **at the highest danger level, trust no house: be gone the night before or early that morning.** The road at the last moment is the worst place. Follow *your* fire service.",
+      "visual": {
+        "kind": "compare",
+        "left": {
+          "title": "Leave early",
+          "tone": "neutral",
+          "lines": [
+            "Long before the fire",
+            "Road free and clear",
+            "Light building: always this"
+          ]
+        },
+        "right": {
+          "title": "Stay in only if",
+          "tone": "neutral",
+          "lines": [
+            "Solid house, cleared ground",
+            "Your service advises it",
+            "No order to leave",
+            "Not at the highest danger level"
+          ]
+        }
+      }
+    },
+    {
+      "id": "house-in-the-heat",
+      "type": "match",
+      "prompt": "Extreme danger tomorrow, no order to leave. What fits each home best?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Caravan at the edge of the forest",
+          "right": "Away early: it burns quickly"
+        },
+        {
+          "id": "p2",
+          "left": "Flat in the middle of town, far from trees",
+          "right": "Stay, windows shut if there's smoke"
+        },
+        {
+          "id": "p3",
+          "left": "House on a wooded hill, one road out",
+          "right": "One road: be gone in the morning"
+        },
+        {
+          "id": "p4",
+          "left": "Someone who needs two hours to leave",
+          "right": "Start before all the others"
+        }
+      ],
+      "explanation": "It isn't about courage. A caravan burns quickly, one road is quickly full, and two hours are two hours. Only the flat in town can spend tomorrow like any other day."
+    },
+    {
+      "id": "trigger-that-is-too-late",
+      "type": "spot",
+      "prompt": "The aunt has written a fire plan after all. One line can cost her the road. Which one?",
+      "language": "text",
+      "code": [
+        "EXTREME DAY  to town by 10:00",
+        "OTHER HOT DAYS  bags at the door",
+        "GO WHEN  I can see flames",
+        "WAY 1  valley road, west",
+        "WAY 2  forest track, east",
+        "WITH ME  cat, medicine, papers"
+      ],
+      "targets": [
+        3
+      ],
+      "explanation": "When flames can be seen, embers and smoke are there already. Better: \"when a fire is reported in the forest, or I smell smoke, whichever comes first\". That's for the days in between. On extreme days even that can come too late, so there the first line counts: gone by 10:00."
+    },
+    {
+      "id": "when-does-she-go",
+      "type": "simulate",
+      "prompt": "A fire can break out on a windy afternoon. Get the aunt and her cat into town.",
+      "intro": "One road through the forest. At 15:00 a fire starts, and at 15:40 the road is closed.",
+      "controls": [
+        {
+          "id": "when",
+          "label": "She leaves…",
+          "options": [
+            {
+              "id": "every",
+              "label": "on every summer day"
+            },
+            {
+              "id": "extreme",
+              "label": "on extreme days, at 10:00"
+            },
+            {
+              "id": "report",
+              "label": "at the first report, 15:10"
+            },
+            {
+              "id": "flames",
+              "label": "when she sees flames"
+            }
+          ]
+        },
+        {
+          "id": "cat",
+          "label": "The cat is…",
+          "options": [
+            {
+              "id": "in",
+              "label": "shut in the house since breakfast"
+            },
+            {
+              "id": "out",
+              "label": "somewhere in the garden"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "when": "every",
+            "cat": "in"
+          },
+          "output": "Ninety days in town. In August she\nhas had enough and stays at home,\non the wrong day.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "every",
+            "cat": "out"
+          },
+          "output": "Ninety days in town, and ninety\nmornings of looking for the cat.\nIn August she gives up.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "extreme",
+            "cat": "in"
+          },
+          "output": "Dry road, clear view. The cat hates\nthe library. In the evening both\nare safe.",
+          "success": true
+        },
+        {
+          "when": {
+            "when": "extreme",
+            "cat": "out"
+          },
+          "output": "Half an hour of calling the cat.\nBut at 10:00 she has that half hour.\nShe is in town by eleven.",
+          "success": true
+        },
+        {
+          "when": {
+            "when": "report",
+            "cat": "in"
+          },
+          "output": "Away at 15:25. Smoke on the road,\na long queue, ten minutes to spare.\nThis time it was enough.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "report",
+            "cat": "out"
+          },
+          "output": "At 15:40 she's still calling the cat.\nThe road is closed.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "flames",
+            "cat": "in"
+          },
+          "output": "The cat is in the box. The road has\nbeen closed for a while.",
+          "success": false
+        },
+        {
+          "when": {
+            "when": "flames",
+            "cat": "out"
+          },
+          "output": "No cat, no road, no view.",
+          "success": false
+        }
+      ],
+      "explanation": "At 10:00 the plan can even take a missing cat. At 15:10 everything has to go right. And \"every day\" isn't safer: nobody keeps that up. Going at the first report is the right plan for ordinary hot days. On an extreme one, ten minutes to spare was luck."
+    },
+    {
+      "id": "on-the-road",
+      "type": "concept",
+      "title": "If you have to drive through smoke",
+      "body": "**Any order to leave: go at once.** Windows up, air on recirculate, headlights on, drive slowly. Take the way the officials name, even if your map shows a shorter one. **If smoke hides the road ahead, don't drive into it.** Turn round while you can, and go to the next solid building.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Windows up",
+            "icon": "🚗"
+          },
+          {
+            "id": "n2",
+            "label": "Official route",
+            "icon": "🪧"
+          },
+          {
+            "id": "n3",
+            "label": "Can't see? Turn round",
+            "icon": "↩️",
+            "tone": "warn"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "map-says-shorter",
+      "type": "choice",
+      "prompt": "Order to leave. The officials send everybody west, and it's slow going. Theo's map shows an empty road to the north, eight minutes quicker. What does he do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "North, because a moving car is safer than a queue",
+          "correct": false,
+          "feedback": "Often true. But the road may be empty for a reason."
+        },
+        {
+          "id": "o2",
+          "text": "West, with everybody else",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Wait at home until the queue has gone",
+          "correct": false,
+          "feedback": "The fire doesn't wait in line."
+        },
+        {
+          "id": "o4",
+          "text": "North, but only as far as he can see",
+          "correct": false,
+          "feedback": "And then? Turning on a narrow road in smoke is the bad moment."
+        }
+      ],
+      "explanation": "The map knows how fast cars are moving. It may not know where the fire is going. An empty road beside a long queue is a question, not a gift."
+    }
+  ],
+  "takeaway": "On extreme days the best time to leave is a boring morning."
+}

@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "id": "calm-tuesday-boss",
+  "kind": "boss",
+  "title": "The calm Tuesday",
+  "goal": "Get a whole street ready in three days, neither too early nor too late.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "tuesday-warning",
+      "type": "spot",
+      "prompt": "Tuesday, blue sky. Faisal and Noor live in a solid brick bungalow at the lower end of Harbour Street. Which line means that *they* can't sit this storm out at home?",
+      "language": "text",
+      "code": [
+        "STORM WATCH, issued Tue 08:00",
+        "Arrives: Friday, about 20:00",
+        "Wind: up to 140 km/h",
+        "Heavy rain, blocked roads",
+        "Sea may flood Harbour Street",
+        "Power cuts are likely",
+        "Next update: Tue 20:00"
+      ],
+      "targets": [
+        5
+      ],
+      "explanation": "140 km/h sounds worse, but solid brick and an inner room are made for that. The sea is what a bungalow at the lower end can't take. Water that can reach you decides."
+    },
+    {
+      "id": "four-homes",
+      "type": "match",
+      "prompt": "The same warning, four doors. What fits whom?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Theo and his wife, in a caravan on the hill",
+          "right": "Out because of the wind alone"
+        },
+        {
+          "id": "p2",
+          "left": "Gwen, 81, fourth floor, solid block, no car",
+          "right": "Fetched while the lift works"
+        },
+        {
+          "id": "p3",
+          "left": "Marta, solid house at the top of the street",
+          "right": "Stay in: inner room, supplies"
+        },
+        {
+          "id": "p4",
+          "left": "Faisal, bungalow by the sea wall",
+          "right": "Away on Friday, well before the road closes"
+        }
+      ],
+      "explanation": "Theo is high and dry, and still goes: a caravan can turn over. Gwen's block will stand, but without a lift she'd be stuck for days. Only Marta stays, if no order says otherwise."
+    },
+    {
+      "id": "too-early",
+      "type": "choice",
+      "prompt": "\"TOO EARLY!\" laughs the Kerfuffle on Tuesday. \"Not a cloud in the sky, except me!\" What is worth doing *today*?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Leave at once, all of them, to be on the safe side",
+          "correct": false,
+          "feedback": "Three days early, for a storm that may still turn. Next time fewer people would come along."
+        },
+        {
+          "id": "o2",
+          "text": "Nothing yet, as the forecast can still change",
+          "correct": false,
+          "feedback": "It can. But the calm needed for the yard and the phone calls is here now."
+        },
+        {
+          "id": "o3",
+          "text": "The yard, the phone calls and a clear trigger",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Fill the car and drive round to see the sea wall",
+          "correct": false,
+          "feedback": "It's calm today, so it wouldn't hurt. It wouldn't help either."
+        }
+      ],
+      "explanation": "Know, get ready, act. Tuesday is for getting ready: work that needs calm air, and calls that need people with time. If the storm turns away, the yard is tidy."
+    },
+    {
+      "id": "what-will-fly",
+      "type": "multi",
+      "prompt": "Wednesday, still calm. The street helps each other. What should they do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Turn the trampoline over at number 9 and tie it",
+          "correct": true
+        },
+        {
+          "id": "o2",
+          "text": "Tape up the windows at number 4",
+          "correct": false
+        },
+        {
+          "id": "o3",
+          "text": "Agree who fetches Gwen, and who does if they can't",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Phone the shelter to ask if it takes dogs",
+          "correct": true
+        },
+        {
+          "id": "o5",
+          "text": "Prop the garage doors open, so the pressure can escape",
+          "correct": false
+        },
+        {
+          "id": "o6",
+          "text": "Cut the old oak back themselves, from a ladder",
+          "correct": false
+        }
+      ],
+      "explanation": "Tape and open doors are two old friends that don't help. An open garage door invites the wind in to push at the roof. The most useful thing on the list is Gwen's second name."
+    },
+    {
+      "id": "faisals-clock",
+      "type": "blank",
+      "prompt": "Friday. The coast road will close at 16:00. Faisal needs 20 minutes to get Noor and the bags into the car, and 40 minutes to drive. He adds 60 minutes for queues.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Morning",
+            "detail": "Calm, blue, a little wind",
+            "icon": "🌤️"
+          },
+          {
+            "label": "16:00",
+            "detail": "The coast road closes",
+            "icon": "🚧",
+            "tone": "warn"
+          },
+          {
+            "label": "20:00",
+            "detail": "The storm arrives",
+            "icon": "🌀",
+            "tone": "bad"
+          }
+        ]
+      },
+      "template": "He needs {{1}} minutes and starts at {{2}} at the latest.",
+      "answers": [
+        "120",
+        "14:00"
+      ],
+      "distractors": [
+        "60",
+        "15:00",
+        "20:00"
+      ],
+      "code": false,
+      "explanation": "20 + 40 + 60 = 120. The storm comes at 20:00, but the *road* ends at 16:00, and it's the road he needs. 14:00 is the last moment, not the plan: in the morning would be better."
+    },
+    {
+      "id": "too-late",
+      "type": "choice",
+      "prompt": "Friday, 14:30. Faisal's tyre was flat, and now it's fixed. The coast road is open, dry and not busy. \"TOO LATE!\" howls the Kerfuffle. \"Two o'clock was the limit! Hide in the bathroom!\" What is right?",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "14:00",
+            "detail": "His limit, with an hour for queues",
+            "icon": "⏱️"
+          },
+          {
+            "label": "14:30",
+            "detail": "Now. Road open, no queue",
+            "icon": "🚗"
+          },
+          {
+            "label": "16:00",
+            "detail": "The coast road closes",
+            "icon": "🚧",
+            "tone": "warn"
+          },
+          {
+            "label": "17:00",
+            "detail": "The wind gets strong",
+            "icon": "💨",
+            "tone": "warn"
+          },
+          {
+            "label": "20:00",
+            "detail": "The storm arrives",
+            "icon": "🌀",
+            "tone": "bad"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Stay, since a limit that is ignored isn't a limit",
+          "correct": false,
+          "feedback": "It was his limit for a road with queues. There are none, and the sea is still coming."
+        },
+        {
+          "id": "o2",
+          "text": "Drive now, and turn back if it closes",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Bathroom, with a mattress, as solid brick can take it",
+          "correct": false,
+          "feedback": "Good against the wind. But the sea comes in at the bottom."
+        },
+        {
+          "id": "o4",
+          "text": "First ask the neighbours what they would do",
+          "correct": false,
+          "feedback": "By the time everybody has answered, the road is shut."
+        }
+      ],
+      "explanation": "20 minutes to load, 40 to drive, no queue: there by 15:30, before the road closes and before the wind gets strong. The hour for queues has kept half an hour free. Without that half hour, or with a queue, the answer would be no: then the highest solid house he can still reach, and call."
+    },
+    {
+      "id": "storm-at-marta",
+      "type": "choice",
+      "prompt": "21:00. The storm is here. In Marta's house a window in the living room breaks. Everyone is in the inner hall, on mattresses. Rain blows in. What should Marta do?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Hold a table against the window until it calms down",
+          "correct": false,
+          "feedback": "Glass, wind and flying things all arrive exactly there."
+        },
+        {
+          "id": "o2",
+          "text": "Shut the living-room door and stay in the hall",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Open another window, so that the wind can get out",
+          "correct": false,
+          "feedback": "That only gives it a second way in."
+        },
+        {
+          "id": "o4",
+          "text": "Get everyone into the car and drive to the shelter",
+          "correct": false,
+          "feedback": "The inner hall is far better than any road tonight."
+        }
+      ],
+      "explanation": "The room is lost for tonight, the house isn't. A shut door keeps the wind in one room. That's why the inside doors were closed before."
+    },
+    {
+      "id": "morning-in-harbour-street",
+      "type": "scenario",
+      "prompt": "Saturday, 07:00. The wind has dropped, and the official all-clear for wind has come. Get the street through its first hour.",
+      "start": "door",
+      "nodes": [
+        {
+          "id": "door",
+          "text": "Everyone wants to go out and look. The Kerfuffle pushes from behind: \"QUICK! Look what's broken!\"",
+          "choices": [
+            {
+              "text": "Look from the doorway first: ground, wires, branches",
+              "next": "wire",
+              "quality": "good",
+              "feedback": "Ten seconds. And there it is: a wire across the wet path at number 9."
+            },
+            {
+              "text": "Shoes on and out, there's plenty to do",
+              "next": "close",
+              "quality": "bad",
+              "feedback": "You see the wire when you're three steps away from it. Sideways and back."
+            },
+            {
+              "text": "Stay in for the whole day, to be safe",
+              "next": "alone",
+              "quality": "ok",
+              "feedback": "Safe, yes. But Gwen's neighbour on the third floor has been without water since midnight."
+            }
+          ]
+        },
+        {
+          "id": "wire",
+          "text": "A boy from number 11 is coming along the path with his dog, straight towards the wire.",
+          "choices": [
+            {
+              "text": "Shout: \"Stop! Go back the way you came!\"",
+              "next": "call",
+              "quality": "good",
+              "feedback": "He stops, and the dog does too. A loud voice reaches further than you should walk."
+            },
+            {
+              "text": "Run over and pull him away",
+              "next": "close",
+              "quality": "bad",
+              "feedback": "You'd be running towards it yourself. Your voice is faster."
+            }
+          ]
+        },
+        {
+          "id": "call",
+          "text": "The wire is still lying there, half on the garden fence. What now?",
+          "choices": [
+            {
+              "text": "Call, give the exact place, and keep everybody indoors on that side",
+              "next": "win",
+              "quality": "good",
+              "feedback": "The power company knows the street. Someone puts tea on."
+            },
+            {
+              "text": "Lay a plank over it so people can get past",
+              "next": "close",
+              "quality": "bad",
+              "feedback": "Nobody has to get past. And the wood is wet."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "The street has breakfast",
+          "text": "Faisal texts: \"All fine at my cousin's.\" The Kerfuffle has nothing left to push, turns white and asks for toast.",
+          "success": true
+        },
+        {
+          "id": "close",
+          "title": "That was close",
+          "text": "Nobody is hurt, but only because of luck. After a storm, eyes go first, then feet.",
+          "success": false
+        },
+        {
+          "id": "alone",
+          "title": "Safe but not finished",
+          "text": "Nothing happened to you. A look from the doorway would have been possible, and a few people were waiting for it.",
+          "success": false
+        }
+      ],
+      "explanation": "The storm is over when the all-clear comes, and the danger is over when somebody has looked. Neither too early nor too late: that was the whole week."
+    }
+  ],
+  "takeaway": "Calm days are for deciding. Then the storm finds a street that has already answered."
+}

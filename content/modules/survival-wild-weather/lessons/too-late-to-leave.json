@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 1,
+  "id": "too-late-to-leave",
+  "kind": "lesson",
+  "title": "Too late to leave",
+  "goal": "You'll be able to choose the best place left when the road is gone.",
+  "minutes": 4,
+  "steps": [
+    {
+      "id": "road-is-gone",
+      "type": "concept",
+      "title": "When the road is gone",
+      "body": "Smoke across the road, a fallen tree, flames. Then **don't try to break through**. Go into the most solid building you can reach *without* going through smoke or fire, a neighbour's too. Caravan, shed and tent don't count. **Call your emergency number**, say where you are and how many. Lights on, so you can be seen.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Don't break through",
+            "icon": "⛔"
+          },
+          {
+            "id": "n2",
+            "label": "Solid building",
+            "icon": "🏠"
+          },
+          {
+            "id": "n3",
+            "label": "Call, lights on",
+            "icon": "📞"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "tree-across-the-road",
+      "type": "choice",
+      "prompt": "Smoke is near, and a fallen tree blocks the only road. Behind Theo's car: a caravan, a new garden shed, and a neighbour's stone house. The path to it is clear, and the neighbour is waving. Where to?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Into the shed: it's closest, and brand new",
+          "correct": false,
+          "feedback": "New wood burns just as well. And closest only counts if the walls are any good."
+        },
+        {
+          "id": "o2",
+          "text": "Round the tree through the grass, and on",
+          "correct": false,
+          "feedback": "Dry grass and a hot car, and nobody knows what's behind the smoke."
+        },
+        {
+          "id": "o3",
+          "text": "Into the stone house, then call from there",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Stay by the tree, so that the fire crew finds them",
+          "correct": false,
+          "feedback": "The crew may not get through. A call from inside tells them more."
+        }
+      ],
+      "explanation": "Solid, in reach, and the way there is free of smoke. All three count. If the path to the stone house were full of smoke, it wouldn't be in reach."
+    },
+    {
+      "id": "make-it-tight",
+      "type": "concept",
+      "title": "Ten minutes to get ready",
+      "body": "**Shut** all windows, doors and vents. Wet towels along the gaps. **Water** in buckets, sinks and the bath, for small fires, with an adult beside it: a small child can drown in it. **Clothes:** long, cotton or wool, closed shoes. Animals in, on a lead or in a box. Then all of you into *one* room.",
+      "visual": {
+        "kind": "layers",
+        "layers": [
+          {
+            "label": "Shut everything",
+            "icon": "🪟",
+            "detail": "Not locked: you may need to get out"
+          },
+          {
+            "label": "Wet towels in the gaps",
+            "icon": "🧺"
+          },
+          {
+            "label": "Buckets of water",
+            "icon": "🪣",
+            "detail": "An adult stays with it"
+          },
+          {
+            "label": "Long clothes, shoes",
+            "icon": "👖"
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-room-in-a-fire",
+      "type": "choice",
+      "prompt": "The fire is coming from the left. Where should they wait? Tap the place.",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A house from above, without its roof. A line of flames burns on the left outside. On the left side of the house is a room with a large window. In the middle is a small bathroom with one door. On the right is a room with two doors: one leads into the house, one leads outside on the side away from the fire. On the far right there is an open garden without a wall.",
+        "height": 80,
+        "parts": [
+          {
+            "id": "f1",
+            "shape": "mass",
+            "at": [
+              5,
+              14
+            ],
+            "size": [
+              8,
+              16
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "f2",
+            "shape": "mass",
+            "at": [
+              4,
+              34
+            ],
+            "size": [
+              8,
+              18
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "f3",
+            "shape": "mass",
+            "at": [
+              5,
+              54
+            ],
+            "size": [
+              8,
+              16
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "f4",
+            "shape": "mass",
+            "at": [
+              4,
+              70
+            ],
+            "size": [
+              8,
+              14
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "fl",
+            "shape": "box",
+            "at": [
+              52,
+              6
+            ],
+            "size": [
+              72,
+              66
+            ],
+            "look": "plain"
+          },
+          {
+            "id": "n",
+            "shape": "box",
+            "at": [
+              52,
+              5
+            ],
+            "size": [
+              74,
+              2.4
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "s",
+            "shape": "box",
+            "at": [
+              52,
+              71
+            ],
+            "size": [
+              74,
+              2.4
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "w",
+            "shape": "box",
+            "at": [
+              15.5,
+              5
+            ],
+            "size": [
+              2.4,
+              68
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "e",
+            "shape": "box",
+            "at": [
+              88.5,
+              5
+            ],
+            "size": [
+              2.4,
+              68
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "v1",
+            "shape": "box",
+            "at": [
+              40,
+              6
+            ],
+            "size": [
+              1.8,
+              66
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "v2",
+            "shape": "box",
+            "at": [
+              62,
+              6
+            ],
+            "size": [
+              1.8,
+              66
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "g1",
+            "shape": "box",
+            "at": [
+              15.7,
+              22
+            ],
+            "size": [
+              3.4,
+              30
+            ],
+            "look": "water"
+          },
+          {
+            "id": "d1",
+            "shape": "box",
+            "at": [
+              62,
+              30
+            ],
+            "size": [
+              3,
+              10
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "d2",
+            "shape": "box",
+            "at": [
+              88.3,
+              44
+            ],
+            "size": [
+              3.4,
+              12
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "d3",
+            "shape": "box",
+            "at": [
+              40,
+              54
+            ],
+            "size": [
+              3,
+              10
+            ],
+            "look": "clay"
+          },
+          {
+            "id": "tub",
+            "shape": "box",
+            "at": [
+              51,
+              12
+            ],
+            "size": [
+              14,
+              9
+            ],
+            "look": "metal"
+          }
+        ],
+        "marks": [
+          {
+            "id": "front",
+            "at": [
+              27,
+              40
+            ],
+            "side": "up"
+          },
+          {
+            "id": "bath",
+            "at": [
+              51,
+              30
+            ],
+            "side": "down"
+          },
+          {
+            "id": "far",
+            "at": [
+              76,
+              30
+            ],
+            "side": "up"
+          },
+          {
+            "id": "garden",
+            "at": [
+              94,
+              34
+            ],
+            "side": "down"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "front",
+          "text": "The front room, to see the fire",
+          "correct": false,
+          "feedback": "The big window lets the heat straight in."
+        },
+        {
+          "id": "bath",
+          "text": "The small bathroom, as in a storm",
+          "correct": false,
+          "feedback": "In a storm it's perfect. In a fire it's a room with one door and no view."
+        },
+        {
+          "id": "far",
+          "text": "The room on the far side, with a second door",
+          "correct": true
+        },
+        {
+          "id": "garden",
+          "text": "In the garden behind the house",
+          "correct": false,
+          "feedback": "No roof against embers and no wall against heat."
+        }
+      ],
+      "explanation": "Far from the fire, a solid wall between, a door outside, and a way to see what's going on. In a storm you look for a room with no way in. In a fire you look for one with **two ways out**."
+    },
+    {
+      "id": "while-it-passes",
+      "type": "concept",
+      "title": "While it passes",
+      "body": "It gets loud, dark and hot. **Stay in while the front goes by, and stay low:** the air is better there. Look for embers indoors, and put small ones out with water. When it has passed outside, **go out to ground that has already burned**, or where nothing burns, and check the house for embers.",
+      "visual": {
+        "kind": "timeline",
+        "events": [
+          {
+            "label": "Before",
+            "detail": "All in one room, low",
+            "icon": "🏠"
+          },
+          {
+            "label": "The front",
+            "detail": "Stay in, watch for sparks",
+            "icon": "🔥",
+            "tone": "bad"
+          },
+          {
+            "label": "After",
+            "detail": "Out to burnt ground, look",
+            "icon": "👣",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "id": "front-is-coming",
+      "type": "order",
+      "prompt": "The road is closed, and the fire is twenty minutes away. What comes first, what last?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Into the most solid house nearby"
+        },
+        {
+          "id": "i2",
+          "text": "Call, say where you are and who's with you"
+        },
+        {
+          "id": "i3",
+          "text": "Shut everything, towels, water, clothes"
+        },
+        {
+          "id": "i4",
+          "text": "Together in the far room, low down"
+        },
+        {
+          "id": "i5",
+          "text": "When the front has passed: out, and check for embers"
+        }
+      ],
+      "explanation": "First the building, because in twenty minutes nobody can change it. The call comes early, because later the line may be dead. And at the end you do go out: a small fire in the roof can grow for hours if nobody looks."
+    },
+    {
+      "id": "if-the-house-burns",
+      "type": "concept",
+      "title": "If the house starts to burn",
+      "body": "A small fire: water, at once. **If you can't put it out, you can't stay.** Shut the door on it and go to the other end. Front still outside? Stay there, low, while the air is still good enough. Then out by the door **furthest from the fire**, low, in cotton or wool, to burnt ground. Children held tight. Call again.",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Too big to put out",
+            "icon": "🔥",
+            "tone": "bad"
+          },
+          {
+            "id": "n2",
+            "label": "Shut that door",
+            "icon": "🚪"
+          },
+          {
+            "id": "n3",
+            "label": "Out, far side, low",
+            "icon": "🧥"
+          },
+          {
+            "id": "n4",
+            "label": "Burnt ground",
+            "icon": "👣",
+            "tone": "good"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "animated": true
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "animated": true
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "animated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "roof-is-burning",
+      "type": "choice",
+      "prompt": "The front has just passed. The garden is black, only the fence still glows. Now there's a crackling above the ceiling, and smoke is coming through the lamp. Six people are in the far room. What now?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Stay, because they were told to stay inside",
+          "correct": false,
+          "feedback": "That was for the front. It has passed, and now the danger is *in* the house."
+        },
+        {
+          "id": "o2",
+          "text": "Into the bathroom, and run the shower",
+          "correct": false,
+          "feedback": "Water helps against sparks. Not against a burning roof above you."
+        },
+        {
+          "id": "o3",
+          "text": "Out by the far door, low, to burnt ground",
+          "correct": true
+        },
+        {
+          "id": "o4",
+          "text": "Up into the roof with a bucket, to put it out",
+          "correct": false,
+          "feedback": "That's smoke, heat and one way out."
+        }
+      ],
+      "explanation": "**Safe** comes back when something changes. Burnt ground has nothing left to feed a fire, so black is good here. If the front hadn't passed yet, they'd stay at the other end of the house, low and close to the door, while the air is still good enough."
+    },
+    {
+      "id": "car-as-last",
+      "type": "concept",
+      "title": "In the car with fire around",
+      "body": "A car protects badly, but better than the open. No building in reach? Call. **Stop where least can burn**, off the road, front towards the fire. Windows and vents shut, lights on. All below the windows, under wool or cotton blankets. Engine on or off? Services disagree: ask now. Stay in until the front has passed."
+    },
+    {
+      "id": "best-place-left",
+      "type": "swipe",
+      "prompt": "The road is gone, and the fire is coming. Would you shelter here?",
+      "leftLabel": "Not here",
+      "rightLabel": "Yes",
+      "cards": [
+        {
+          "id": "c1",
+          "text": "A neighbour's brick house, 50 m away, path clear",
+          "side": "right"
+        },
+        {
+          "id": "c2",
+          "text": "A caravan",
+          "side": "left"
+        },
+        {
+          "id": "c3",
+          "text": "A garden shed",
+          "side": "left"
+        },
+        {
+          "id": "c4",
+          "text": "The car on a big, bare car park",
+          "side": "right"
+        },
+        {
+          "id": "c5",
+          "text": "A field that has already burned black",
+          "side": "right"
+        },
+        {
+          "id": "c6",
+          "text": "A dry wood with thick bushes",
+          "side": "left"
+        }
+      ],
+      "explanation": "The brick house is best by far. The shed looks like a building and is made of firewood. Black ground looks terrible and has already burned. Some areas also have an official place of last resort. Look yours up now: it may be just an open field, and may not take pets."
+    }
+  ],
+  "takeaway": "No road? Solid house, far room, two doors. Then out to burnt ground."
+}

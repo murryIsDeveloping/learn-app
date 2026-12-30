@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": 1,
+  "id": "road-home-boss",
+  "kind": "boss",
+  "title": "The road home",
+  "goal": "Get through the evening when every single road has a good reason to drive on.",
+  "minutes": 6,
+  "steps": [
+    {
+      "id": "the-status-board",
+      "type": "spot",
+      "prompt": "17:20. Faisal is at work, twelve kilometres away from Noor's childcare. It has been pouring for hours. Which line tells him which road to take?",
+      "language": "text",
+      "code": [
+        "River: rising 20 cm an hour",
+        "Childcare open until 18:00",
+        "River road: slow, but moving",
+        "Hill road: open, dry, +25 min",
+        "Rain until about 22:00",
+        "Two people still online"
+      ],
+      "targets": [
+        4
+      ],
+      "explanation": "\"Slow, but moving\" is the line that sounds like \"quickly now\". With a river rising 20 cm an hour, moving can turn into standing within one bend. The hill road costs 25 minutes and has no water."
+    },
+    {
+      "id": "who-fetches-noor",
+      "type": "choice",
+      "prompt": "Even over the hill it will be 18:20, if everything goes well. The childcare is on higher ground and has an upper floor. What does he do before he drives off?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Drive off at once and explain it when he's there",
+          "correct": false,
+          "feedback": "Every minute counts, it feels like. But now nobody knows when he'll come or which way."
+        },
+        {
+          "id": "o2",
+          "text": "Write to the childcare: \"Hill road, about 18:20. Can Noor stay?\"",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "Ask a colleague nearby, who isn't on the pick-up list",
+          "correct": false,
+          "feedback": "A kind person, but the childcare can't hand Noor over to her."
+        },
+        {
+          "id": "o4",
+          "text": "Take the river road, so that he's there by 18:00",
+          "correct": false,
+          "feedback": "Being on time is worth nothing if he gets stuck between them."
+        }
+      ],
+      "explanation": "Noor is safe and dry where she is. That takes the hurry out of it. One text and there's no reason left to drive fast. The pick-up list you know already: next time a second name is on it."
+    },
+    {
+      "id": "which-way-and-when",
+      "type": "simulate",
+      "prompt": "Get Faisal and Noor safely through the evening.",
+      "intro": "The hill road is still open. The river is rising. The childcare can keep Noor overnight if it has to.",
+      "controls": [
+        {
+          "id": "way",
+          "label": "What is his plan?",
+          "options": [
+            {
+              "id": "stay",
+              "label": "Stay at work until morning"
+            },
+            {
+              "id": "river",
+              "label": "River road, 15 minutes"
+            },
+            {
+              "id": "hill",
+              "label": "Hill road, 40 minutes"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "label": "If there is water on the road…",
+          "options": [
+            {
+              "id": "on",
+              "label": "slowly through"
+            },
+            {
+              "id": "back",
+              "label": "turn round"
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "way": "stay",
+            "water": "on"
+          },
+          "output": "A quiet night. At eight there's still\nwater in the dip, and he drives in.\nThe engine dies in the middle.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A dry building with a window, some way from the water.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "soil",
+                "shape": "box",
+                "at": [
+                  50,
+                  66
+                ],
+                "size": [
+                  100,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  30,
+                  64
+                ],
+                "angle": 60,
+                "length": 48,
+                "width": [
+                  14,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hm",
+                "shape": "mass",
+                "at": [
+                  72,
+                  42
+                ],
+                "size": [
+                  36,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  88,
+                  59
+                ],
+                "size": [
+                  24,
+                  7
+                ],
+                "look": "water"
+              },
+              {
+                "id": "ho",
+                "shape": "box",
+                "at": [
+                  18,
+                  38
+                ],
+                "size": [
+                  22,
+                  27
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "hor",
+                "shape": "box",
+                "at": [
+                  18,
+                  30
+                ],
+                "size": [
+                  28,
+                  9
+                ],
+                "foot": 1.7,
+                "look": "clay"
+              },
+              {
+                "id": "win",
+                "shape": "box",
+                "at": [
+                  18,
+                  44
+                ],
+                "size": [
+                  8,
+                  8
+                ],
+                "look": "water"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "way": "stay",
+            "water": "back"
+          },
+          "output": "He's safe, she's safe. He texts\ngoodnight, sleeps on the office sofa,\nand fetches her when the road is clear.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A dry building with a window, some way from the water.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "soil",
+                "shape": "box",
+                "at": [
+                  50,
+                  66
+                ],
+                "size": [
+                  100,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  30,
+                  64
+                ],
+                "angle": 60,
+                "length": 48,
+                "width": [
+                  14,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hm",
+                "shape": "mass",
+                "at": [
+                  72,
+                  42
+                ],
+                "size": [
+                  36,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  88,
+                  59
+                ],
+                "size": [
+                  24,
+                  7
+                ],
+                "look": "water"
+              },
+              {
+                "id": "ho",
+                "shape": "box",
+                "at": [
+                  18,
+                  38
+                ],
+                "size": [
+                  22,
+                  27
+                ],
+                "look": "plain"
+              },
+              {
+                "id": "hor",
+                "shape": "box",
+                "at": [
+                  18,
+                  30
+                ],
+                "size": [
+                  28,
+                  9
+                ],
+                "foot": 1.7,
+                "look": "clay"
+              },
+              {
+                "id": "win",
+                "shape": "box",
+                "at": [
+                  18,
+                  44
+                ],
+                "size": [
+                  8,
+                  8
+                ],
+                "look": "water"
+              }
+            ]
+          },
+          "success": true
+        },
+        {
+          "when": {
+            "way": "river",
+            "water": "on"
+          },
+          "output": "At the second dip the engine stops.\nBrown water comes under the door.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A car in brown water on a low road.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "soil",
+                "shape": "box",
+                "at": [
+                  50,
+                  66
+                ],
+                "size": [
+                  100,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  30,
+                  64
+                ],
+                "angle": 60,
+                "length": 48,
+                "width": [
+                  14,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hm",
+                "shape": "mass",
+                "at": [
+                  72,
+                  42
+                ],
+                "size": [
+                  36,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  50,
+                  58
+                ],
+                "size": [
+                  100,
+                  9
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  40,
+                  52
+                ],
+                "size": [
+                  16,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  40,
+                  46
+                ],
+                "size": [
+                  10,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  50,
+                  52
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "way": "river",
+            "water": "back"
+          },
+          "output": "Water at the first dip. He turns,\nloses 40 minutes, and now the hill\nroad has closed too.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A car in brown water on a low road.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "soil",
+                "shape": "box",
+                "at": [
+                  50,
+                  66
+                ],
+                "size": [
+                  100,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  30,
+                  64
+                ],
+                "angle": 60,
+                "length": 48,
+                "width": [
+                  14,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hm",
+                "shape": "mass",
+                "at": [
+                  72,
+                  42
+                ],
+                "size": [
+                  36,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  50,
+                  58
+                ],
+                "size": [
+                  100,
+                  9
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  40,
+                  52
+                ],
+                "size": [
+                  16,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  40,
+                  46
+                ],
+                "size": [
+                  10,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              },
+              {
+                "id": "go",
+                "shape": "arrow",
+                "from": [
+                  50,
+                  52
+                ],
+                "angle": 90,
+                "length": 20,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "way": "hill",
+            "water": "on"
+          },
+          "output": "One dip, halfway. \"It's only a\npuddle.\" It isn't. The car drifts\ninto the fence.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A car on a green hill, above the water.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "soil",
+                "shape": "box",
+                "at": [
+                  50,
+                  66
+                ],
+                "size": [
+                  100,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  30,
+                  64
+                ],
+                "angle": 60,
+                "length": 48,
+                "width": [
+                  14,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hm",
+                "shape": "mass",
+                "at": [
+                  72,
+                  42
+                ],
+                "size": [
+                  36,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  50,
+                  60
+                ],
+                "size": [
+                  100,
+                  7
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  68,
+                  29
+                ],
+                "size": [
+                  16,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  68,
+                  23
+                ],
+                "size": [
+                  10,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": false
+        },
+        {
+          "when": {
+            "way": "hill",
+            "water": "back"
+          },
+          "output": "One dip, halfway. He turns, takes\nthe farm track above it, and is\nthere at 18:35. Noor is eating soup.",
+          "visual": {
+            "kind": "drawing",
+            "alt": "A car on a green hill, above the water.",
+            "height": 80,
+            "parts": [
+              {
+                "id": "soil",
+                "shape": "box",
+                "at": [
+                  50,
+                  66
+                ],
+                "size": [
+                  100,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hill",
+                "shape": "stem",
+                "from": [
+                  30,
+                  64
+                ],
+                "angle": 60,
+                "length": 48,
+                "width": [
+                  14,
+                  12
+                ],
+                "look": "soil"
+              },
+              {
+                "id": "hm",
+                "shape": "mass",
+                "at": [
+                  72,
+                  42
+                ],
+                "size": [
+                  36,
+                  20
+                ],
+                "look": "green"
+              },
+              {
+                "id": "riv",
+                "shape": "box",
+                "at": [
+                  50,
+                  60
+                ],
+                "size": [
+                  100,
+                  7
+                ],
+                "look": "water"
+              },
+              {
+                "id": "car",
+                "shape": "box",
+                "at": [
+                  68,
+                  29
+                ],
+                "size": [
+                  16,
+                  8
+                ],
+                "look": "metal"
+              },
+              {
+                "id": "cab",
+                "shape": "box",
+                "at": [
+                  68,
+                  23
+                ],
+                "size": [
+                  10,
+                  6
+                ],
+                "foot": 1.4,
+                "look": "metal"
+              }
+            ]
+          },
+          "success": true
+        }
+      ],
+      "explanation": "Two plans work: the hill road, ready to turn round, or staying put. Noor is dry and looked after, so nobody has to drive tonight. The river road fails even if he turns round, because it costs him the time he needs. And \"slowly through\" spoils every plan, the next morning too."
+    },
+    {
+      "id": "good-reasons",
+      "type": "match",
+      "prompt": "On the way he hears four good reasons to drive through. What is the answer to each?",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "\"The bus just got through\"",
+          "right": "It was heavier, and lucky"
+        },
+        {
+          "id": "p2",
+          "left": "\"The road behind the barrier is dry\"",
+          "right": "You can't see behind the bend"
+        },
+        {
+          "id": "p3",
+          "left": "\"It was dry ten minutes ago\"",
+          "right": "That shows how fast it rises"
+        },
+        {
+          "id": "p4",
+          "left": "\"It's only up to the hubcaps\"",
+          "right": "It takes less to lift a car"
+        }
+      ],
+      "explanation": "Each one is true and still no reason. That's what makes them good: nobody drives into water because of a stupid argument."
+    },
+    {
+      "id": "cellar-at-the-childcare",
+      "type": "choice",
+      "prompt": "18:40. While he puts Noor's shoes on, water runs down the outside steps to the cellar. The childcare's papers are down there, and the light is on. A carer already has a foot on the stairs. What does Faisal say?",
+      "options": [
+        {
+          "id": "o1",
+          "text": "\"I'll go. I'm stronger, and you stay with the children.\"",
+          "correct": false,
+          "feedback": "That's brave. But the water isn't impressed by his arms, and the door can jam for him as well."
+        },
+        {
+          "id": "o2",
+          "text": "\"Leave the papers. Nobody goes down.\"",
+          "correct": true
+        },
+        {
+          "id": "o3",
+          "text": "\"Quickly, but I'll hold the door open for you.\"",
+          "correct": false,
+          "feedback": "He can't hold it against a stairwell full of water."
+        },
+        {
+          "id": "o4",
+          "text": "\"Switch the light off down there first, then go.\"",
+          "correct": false,
+          "feedback": "The switch is down there with the water."
+        }
+      ],
+      "explanation": "Papers can be printed again. A cellar can fill in minutes, and the light says that there is power down there as well."
+    },
+    {
+      "id": "car-on-the-bridge",
+      "type": "choice",
+      "prompt": "19:10, on the way home. In front of them is the small bridge before their village. The river is touching its beams from below. There's no barrier. What now?",
+      "visual": {
+        "kind": "drawing",
+        "alt": "A small bridge over a river, seen from the side. Brown water reaches up to the beams of the bridge. A car stands on the road on the left. A branch is stuck against the bridge.",
+        "height": 70,
+        "parts": [
+          {
+            "id": "l",
+            "shape": "box",
+            "at": [
+              16,
+              46
+            ],
+            "size": [
+              32,
+              23
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "r",
+            "shape": "box",
+            "at": [
+              84,
+              46
+            ],
+            "size": [
+              32,
+              23
+            ],
+            "look": "soil"
+          },
+          {
+            "id": "wa",
+            "shape": "box",
+            "at": [
+              50,
+              42
+            ],
+            "size": [
+              38,
+              27
+            ],
+            "look": "water"
+          },
+          {
+            "id": "deck",
+            "shape": "box",
+            "at": [
+              50,
+              38
+            ],
+            "size": [
+              46,
+              4.5
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "p1",
+            "shape": "box",
+            "at": [
+              42,
+              42
+            ],
+            "size": [
+              3,
+              26
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "p2",
+            "shape": "box",
+            "at": [
+              58,
+              42
+            ],
+            "size": [
+              3,
+              26
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "br",
+            "shape": "stem",
+            "from": [
+              44,
+              48
+            ],
+            "angle": 64,
+            "length": 26,
+            "width": [
+              3,
+              1.2
+            ],
+            "look": "wood"
+          },
+          {
+            "id": "car",
+            "shape": "box",
+            "at": [
+              15,
+              35
+            ],
+            "size": [
+              18,
+              7
+            ],
+            "look": "metal"
+          },
+          {
+            "id": "cab",
+            "shape": "box",
+            "at": [
+              15,
+              29
+            ],
+            "size": [
+              10,
+              6
+            ],
+            "foot": 1.4,
+            "look": "metal"
+          },
+          {
+            "id": "w1",
+            "shape": "mass",
+            "at": [
+              10,
+              44
+            ],
+            "size": [
+              4.5,
+              4.5
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "w2",
+            "shape": "mass",
+            "at": [
+              20,
+              44
+            ],
+            "size": [
+              4.5,
+              4.5
+            ],
+            "look": "dead"
+          },
+          {
+            "id": "fl",
+            "shape": "arrow",
+            "from": [
+              34,
+              62
+            ],
+            "angle": 90,
+            "length": 30,
+            "look": "metal"
+          }
+        ],
+        "marks": [
+          {
+            "id": "k1",
+            "at": [
+              50,
+              40
+            ],
+            "side": "up",
+            "label": "Water touches the beams",
+            "tone": "warn"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "o1",
+          "text": "Quickly across, before somebody closes it",
+          "correct": false,
+          "feedback": "If a bridge ought to be closed, it doesn't get safer because nobody has done it yet."
+        },
+        {
+          "id": "o2",
+          "text": "Let the car in front go first, and watch",
+          "correct": false,
+          "feedback": "That's a test with other people on board."
+        },
+        {
+          "id": "o3",
+          "text": "Get out and look whether the bridge is moving",
+          "correct": false,
+          "feedback": "It can go without any warning, with him on it."
+        },
+        {
+          "id": "o4",
+          "text": "Turn round, and spend the night on this side",
+          "correct": true
+        }
+      ],
+      "explanation": "No barrier only means that nobody has been here yet. This side is high, dry and has a cousin with a sofa. He calls it in, so the next driver finds a barrier."
+    },
+    {
+      "id": "marta-floats",
+      "type": "order",
+      "prompt": "Marta wasn't so lucky: a wave from the side has lifted her car. She's alone with Otto, whose knee is bad. What comes first?",
+      "items": [
+        {
+          "id": "i1",
+          "text": "Take off both belts"
+        },
+        {
+          "id": "i2",
+          "text": "Open the windows"
+        },
+        {
+          "id": "i3",
+          "text": "Help Otto out and hold on to the car together"
+        },
+        {
+          "id": "i4",
+          "text": "Phone for help and say that Otto can't climb"
+        }
+      ],
+      "explanation": "The phone comes last again, even though Otto would need help most. If the windows are open, they have a way out. The call then says the important thing: someone here can't climb."
+    },
+    {
+      "id": "the-night-on-this-side",
+      "type": "scenario",
+      "prompt": "20:00. Faisal and Noor are with Cousin Bo, in a bungalow on this side of the river. The Kerfuffle has come along in the boot. Get them through the night.",
+      "start": "map",
+      "nodes": [
+        {
+          "id": "map",
+          "text": "Bo shrugs: \"It has never flooded here.\" The road uphill is dry.",
+          "choices": [
+            {
+              "text": "Look Bo's address up on the official flood map",
+              "next": "go",
+              "quality": "good",
+              "feedback": "Light blue: rare, but possible. And Bo has no upstairs."
+            },
+            {
+              "text": "Believe him: he has lived here for twenty years",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "Twenty dry years are a nice thing. It's 02:00 when the garden gets wet, and by then the road is gone too."
+            },
+            {
+              "text": "Drive four hours to be really far away",
+              "next": "tired",
+              "quality": "ok",
+              "feedback": "You're safe. But the sports hall up the hill was ten minutes away."
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "text": "The first flood warning for this side comes at 21:00. Noor is just asleep.",
+          "choices": [
+            {
+              "text": "Wake her and go up to the sports hall now, all of you",
+              "next": "win",
+              "quality": "good",
+              "feedback": "She complains for four minutes. The road is dry, and there's room in the hall."
+            },
+            {
+              "text": "Let her sleep and look at the river every hour",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "At one o'clock you look and see nothing. It's dark. At two you hear it."
+            },
+            {
+              "text": "Go out and check how high the river is first",
+              "next": "late",
+              "quality": "bad",
+              "feedback": "A walk to a rising river in the dark. The warning had told you already."
+            }
+          ]
+        },
+        {
+          "id": "late",
+          "text": "02:00. Water in the hall, and the road is under water. The Kerfuffle roars: \"INTO THE ROOF! CLOSE THE HATCH!\"",
+          "choices": [
+            {
+              "text": "Onto the table by the window, everyone together, and call",
+              "next": "saved",
+              "quality": "ok",
+              "feedback": "\"Bungalow, three people, one is two years old, knee-high.\" If it climbs towards the window, the roof is next. The boat comes at half past three."
+            },
+            {
+              "text": "Up into the roof space, it's dry there",
+              "next": "saved",
+              "quality": "bad",
+              "feedback": "The ladder shakes. Bo says: \"And how do we get out again?\" You climb down and call from the table."
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "win",
+          "title": "Everyone upstairs",
+          "text": "The hall smells of soup. The Kerfuffle wanted to stay outside and is now small, white and wet.",
+          "success": true
+        },
+        {
+          "id": "tired",
+          "title": "Far too far",
+          "text": "Four hours of driving with a tired child. Safe, but the car was more dangerous than the hill would have been. Out of the area on the map is enough.",
+          "success": false
+        },
+        {
+          "id": "saved",
+          "title": "Fetched by boat",
+          "text": "You did the right thing in the end. But it began at eight o'clock with \"never flooded here\".",
+          "success": false
+        }
+      ],
+      "explanation": "No upstairs, a warning, a dry road: then you go, even if the child has just fallen asleep. And if it's too late: up, call, never a closed roof space."
+    }
+  ],
+  "takeaway": "Every wrong road has a good reason. Turn round anyway."
+}
