@@ -6,7 +6,7 @@ import { packFinished, unpackFinished } from './finished.ts'
 const module = { id: 'm', title: 'M', icon: 'x', units: [{ id: 'u', title: 'U', lessons: ['one'], boss: 'boss' }] } as unknown as Module
 const badge = (id: string) => allBadges([module]).find((candidate) => candidate.id === id)!
 const rewards: LessonRewards = {
-  xp: { base: 10, correct: 6, perfect: 5, total: 21, isReplay: false },
+  xp: { base: 10, correct: 6, spoken: 0, perfect: 5, total: 21, isReplay: false },
   streak: { streak: { current: 4, best: 9, freezes: 1, lastDay: '2026-01-02', lastTimeZone: 'UTC' }, extended: true, lost: false, freezesUsed: 0, freezeEarned: false },
   levelBefore: 1, levelAfter: 2, goalReached: true, stars: 3, isNewBest: true, isFirstCompletion: true,
   quests: [QUEST_GROUPS[1]![0]!], badges: [badge('first-steps'), badge('module/m')],

@@ -109,6 +109,10 @@ export function usePlay(options: {
       const next = make(given)
       if (next?.result) cue(next.result.grade.correct ? 'correct' : 'wrong', Math.min(next.session.combo, 10))
     },
+    /** The phrase on screen was understood. Saying it again changes nothing. */
+    noteSpoken: () => {
+      make({ type: 'spoken' })
+    },
     advance: () => {
       make({ type: 'continue' })
     },

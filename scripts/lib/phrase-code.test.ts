@@ -9,7 +9,7 @@ import { renderPhrases } from './phrase-code.ts'
 import { looksLikeAudio } from './read-audio.ts'
 import { readContent } from './read-content.ts'
 
-const phrase = (id: string, slow?: string): Phrase => ({ id, lang: 'es-ES', text: 'T', say: 'S', meaning: 'M', audio: `${id}.ogg`, ...(slow && { slow }) })
+const phrase = (id: string, slow?: string): Phrase => ({ id, lang: 'es-ES', text: 'T', say: 'S', meaning: 'M', use: 'say', audio: `${id}.ogg`, ...(slow && { slow }) })
 
 it('keeps phrases out of the index and loads them with the lessons', () => {
   const speaking = { ...fixtureModule('tea'), phrases: [phrase('hi')], audioCredit: 'Me' }
@@ -22,10 +22,10 @@ it('keeps phrases out of the index and loads them with the lessons', () => {
 
 it('gives each recording an address, and shared ones only once', () => {
   expect(renderPhrases(undefined, '/c')).toBe('')
-  const code = renderPhrases([phrase('hi', 'slow.ogg'), { ...phrase('bye'), audio: 'hi.ogg' }], 'C:\\c\\audio')
+  const code = renderPhrases([{ ...phrase('hi', 'slow.ogg'), voices: [{ audio: 'hi-2.ogg' }] }, { ...phrase('bye'), audio: 'hi.ogg' }], 'C:\\c\\audio')
   expect(code.split('\n').filter((line) => !line.startsWith('export const phrases'))).toEqual([
-    'import audio0 from "C:/c/audio/hi.ogg?url"', 'import audio1 from "C:/c/audio/slow.ogg?url"',
-    'export const audio = {', '  "hi.ogg": audio0,', '  "slow.ogg": audio1,', '}',
+    'import audio0 from "C:/c/audio/hi.ogg?url"', 'import audio1 from "C:/c/audio/slow.ogg?url"', 'import audio2 from "C:/c/audio/hi-2.ogg?url"',
+    'export const audio = {', '  "hi.ogg": audio0,', '  "slow.ogg": audio1,', '  "hi-2.ogg": audio2,', '}',
   ])
 })
 

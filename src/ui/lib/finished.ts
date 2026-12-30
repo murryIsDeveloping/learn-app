@@ -11,7 +11,7 @@ const savedSchema = z.object({
   runId: z.string(),
   // The app may have been updated since, so nothing here is certain.
   rewards: z.object({
-    xp: z.object({ base: count, correct: count, perfect: count, total: count, isReplay: z.boolean() }),
+    xp: z.object({ base: count, correct: count, spoken: count.default(0), perfect: count, total: count, isReplay: z.boolean() }),
     streak: z.object({
       streak: z.object({ current: count, best: count, freezes: count, lastDay: z.string().nullable(), lastTimeZone: z.string().nullable() }),
       extended: z.boolean(),

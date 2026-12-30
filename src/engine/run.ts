@@ -12,6 +12,7 @@ import {
   createSession,
   currentStep,
   isRetry,
+  noteSpoken,
   submitAnswer,
   type Session,
   type SessionKind,
@@ -22,7 +23,8 @@ export interface RunItem {
   step: Step
 }
 
-export type Move = Answer | { type: 'continue' }
+/** `spoken`: the phrase of the say step on screen was understood. */
+export type Move = Answer | { type: 'continue' } | { type: 'spoken' }
 
 export interface Run {
   session: Session
@@ -48,6 +50,11 @@ export function applyMove(run: Run, items: readonly RunItem[], move: Move): Run 
   }
   const key = currentStep(session)?.key
   const step = items.find((item) => item.key === key)?.step
+  if (move.type === 'spoken') {
+    if (step?.type !== 'say') return run
+    const next = noteSpoken(session, step.phrase)
+    return next === session ? run : { ...run, session: next }
+  }
   if (run.result || !step || !isGraded(step)) return run
   const grade = gradeStep(step, move)
   return {

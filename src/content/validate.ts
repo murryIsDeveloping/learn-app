@@ -15,6 +15,7 @@ import {
   type StepOf,
   type World,
 } from './schema.ts'
+import { checkTaught } from './validate-taught.ts'
 import { checkSpeech, type AudioFolder } from './validate-speech.ts'
 import { findCycle, positionWins } from './step-checks.ts'
 import { checkModuleWorlds, validateWorlds } from './validate-worlds.ts'
@@ -129,7 +130,8 @@ export function checkVariety(lesson: Lesson): LessonFinding[] {
       fix: 'turn some questions into another type, e.g. swipe, blank, match, spot or simulate',
     })
   }
-  if (countVisuals(lesson.steps) === 0) {
+  // Meeting a phrase by ear, with its meaning and parts, explains more than a picture of it would.
+  if (countVisuals(lesson.steps) === 0 && !lesson.steps.some((step) => step.type === 'concept' && step.phrase !== undefined)) {
     findings.push({
       severity,
       problem: 'has no visual',
@@ -654,6 +656,8 @@ export function validateContent(input: readonly ModuleFiles[], worldFiles?: read
     // Under its folder name: a wrong id is already an error of its own.
     if (module) findings.push(...checkSideQuest(`${files.path}/module.json`, { ...module, id: files.folder }, lessonNames, parents))
   }
+
+  findings.push(...checkTaught(modules, (folder) => input.find((files) => files.folder === folder)?.path ?? folder))
 
   const cycle = findCycle(prerequisites)
   if (cycle) {

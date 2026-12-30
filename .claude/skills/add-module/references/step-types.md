@@ -15,8 +15,9 @@ Every JSON block here is valid against the real schema (`node .claude/skills/add
 | find an error in something real | `spot` | |
 | handle people, trade-offs, consequences | `scenario` | a long `choice` prompt |
 | feel how causes change a result | `simulate` | a `concept` card with a formula |
-| say something aloud | `say`, then a graded step on the same phrase | |
-| understand something by ear | `build` | `choice` with the meaning, if they can already build it |
+| meet a new phrase | `concept` with `phrase` | testing it first |
+| say something aloud | `say`, after the phrase was met | |
+| understand something by ear | `choice` with `phrase`, then `build` | |
 | know the parts of a thing | `explore`, then a graded step on them | a list in a `concept` |
 | get one idea they cannot work out alone | `concept` | two ideas in one card |
 
@@ -285,27 +286,74 @@ content/modules/<id>/audio/where-station-slow.ogg     optional, the app can play
 content/modules/<id>/audio/LICENSE.txt                required: who or what made them, the terms, a link
 ```
 
-In `module.json`, next to `units`. `audioCredit` is shown in the app. `text` is never shown, `parts` are only for the optional speech check:
+In `module.json`, next to `units`. `audioCredit` is shown in the app. `text` is never shown:
 
 ```jsonc
 "audioCredit": "Recorded by the author",
 "phrases": [
-  { "id": "where-station", "lang": "es-ES", "text": "¿Dónde está la estación?",
-    "say": "¿Dónde está la estación?", "meaning": "Where is the station?",
-    "audio": "where-station.ogg", "slow": "where-station-slow.ogg",
-    "parts": [ { "say": "dónde está", "accept": ["dónde está"] }, { "say": "la estación", "accept": ["la estación"] } ] }
+  { "id": "station", "lang": "es-ES", "text": "la estación", "say": "la estación", "meaning": "the station",
+    "use": "say", "audio": "station.ogg" },
+  { "id": "where-is", "lang": "es-ES", "text": "¿Dónde está?", "say": "¿Dónde está?", "meaning": "Where is it?",
+    "use": "say", "audio": "where-is.ogg", "slow": "where-is-slow.ogg",
+    "parts": [ { "say": "dónde", "meaning": "where", "accept": ["dónde", "donde"] }, { "say": "está", "meaning": "is", "accept": ["está", "esta"] } ] },
+  { "id": "where-station", "lang": "es-ES", "text": "¿Dónde está la estación?", "say": "¿Dónde está la estación?",
+    "meaning": "Where is the station?", "use": "say", "madeOf": ["where-is", "station"],
+    "audio": "where-station.ogg", "voices": [ { "audio": "where-station-2.ogg" } ],
+    "parts": [ { "say": "dónde está", "accept": ["dónde está"] }, { "say": "la estación", "accept": ["la estación"] } ],
+    "mixUps": [ { "say": "el baño (the toilet)", "accept": ["el baño"] } ] }
 ]
 ```
 
+- **`use`** is required: `say` is right for the learner to say, `hear` is for understanding others, `hear-rude` is understood and never said. A `say` step only takes `say`.
+- **`parts`** decide the verdict, so give them to every phrase that is said and has more than one word. In `accept` list every way a speech service may write that part: numbers, other spellings, for Japanese kanji and kana. Leave out small words that can be dropped. A `meaning` is shown when the phrase is met.
+- **`orders`** lists other orders that are right as well, for example `[[2, 1]]`.
+- **`mixUps`** names likely wrong words, in the learner's letters. The app never shows the script of the service, so what is not listed cannot be named. When one phrase is another plus a small word, the validator asks for that word here.
+- **`madeOf`** is for a new sentence of known phrases. It counts as taught when they all were, and no word in it may be new. Ids are of this module, so a phrase from an earlier module needs a copy.
+- **`voices`** are the same words by other people. The app takes turns. Different words are a different phrase.
 - Ogg Opus, mono, about 32 kbit/s: 5 to 10 KB for a short phrase. Every phone downloads all of it, so record only what steps use.
 - Let someone who speaks the language check every recording. A wrong model is worse than none.
-- Teach a phrase in this order: `say` with `repeat`, then `blank` or `build`, and later `say` with `recall`.
-- `say` is not graded, so it does not count towards the 3 graded step types and never comes back in a review. `build` and `blank` do.
 
-### say: repeat a phrase, or recall it (language)
+**Teach first, in small steps:** `concept` with the phrase, `choice` by ear, `say` with `repeat`, `build` or `blank`, later `say` with `recall`, then an answer with `replyTo`. The validator refuses any use of a phrase that no earlier `concept` introduced, in this lesson, this module or one it requires.
+
+`say` is not graded, so it does not count towards the 3 graded step types and never comes back in a review. `choice`, `build` and `blank` do.
+
+### concept with a phrase: meet it (language)
+
+The app shows the words, the meaning, the parts and how it is used. The body says when to use it, or gives the one rule it shows.
+
+```json
+{ "id": "meet-where", "type": "concept", "phrase": "where-is", "title": "Where is it?", "body": "Start any question about a place with this. Name the place after it, and people will point." }
+```
+
+### choice with a phrase: recognise it (language)
+
+The phrase plays first, and its words appear after the answer. Do not write them in the prompt. Wrong options are meanings of phrases that were taught.
+
+```json
+{
+  "id": "hear-where",
+  "type": "choice",
+  "phrase": "where-is",
+  "prompt": "What did you hear?",
+  "options": [
+    { "id": "where", "text": "Where is it?", "correct": true },
+    { "id": "how", "text": "How are you?", "correct": false, "feedback": "That starts with *cómo*." },
+    { "id": "time", "text": "What time is it?", "correct": false }
+  ],
+  "explanation": "*Dónde* asks for a place. *Está* is \"is\", for where something is right now."
+}
+```
+
+### say: repeat a phrase, recall it, or answer (language)
 
 ```json
 { "id": "say-station", "type": "say", "phrase": "where-station", "mode": "repeat", "listenFor": "One smooth line: *está* runs into *la*." }
+```
+
+With `replyTo` the other person speaks first. `situation` sets the scene, also without `replyTo`. Neither may give the answer away.
+
+```json
+{ "id": "ask-way", "type": "say", "phrase": "where-station", "mode": "recall", "replyTo": "can-i-help", "situation": "You stand in Seville with a map. A woman stops. You need your train." }
 ```
 
 ### build: understand by ear (language)

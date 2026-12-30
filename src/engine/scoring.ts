@@ -14,13 +14,15 @@ export function starsFor(firstTryCorrect: number, graded: number): Stars {
  * A mission takes longer than a lesson, but nobody can check that it was done. So it pays more than
  * finishing a lesson does, and less than the lowest daily goal: ticking one off never makes a day.
  */
-export const XP = { lesson: 10, boss: 25, mission: 15, perCorrect: 1, perfect: 6 } as const
+export const XP = { lesson: 10, boss: 25, mission: 15, perCorrect: 1, perSpoken: 1, perfect: 6 } as const
 
 export interface XpAward {
   /** For finishing. */
   base: number
   /** For answers that were right first time. */
   correct: number
+  /** For phrases that were said and understood. Never needed for the perfect bonus. */
+  spoken: number
   /** Bonus for no mistakes at all. */
   perfect: number
   /** What is really awarded: half of the parts, rounded down, for a replay. */
@@ -32,15 +34,19 @@ export function lessonXp(result: {
   kind: LessonKind
   firstTryCorrect: number
   graded: number
+  /** Different phrases that were understood. */
+  spoken: number
   isReplay: boolean
 }): XpAward {
   const base = XP[result.kind]
   const correct = result.firstTryCorrect * XP.perCorrect
+  const spoken = result.spoken * XP.perSpoken
   const perfect = result.firstTryCorrect >= result.graded ? XP.perfect : 0
-  const full = base + correct + perfect
+  const full = base + correct + spoken + perfect
   return {
     base,
     correct,
+    spoken,
     perfect,
     total: result.isReplay ? Math.floor(full / 2) : full,
     isReplay: result.isReplay,
@@ -50,7 +56,7 @@ export function lessonXp(result: {
 /** A review has no base or perfect bonus, only XP per answer that was right first time. */
 export function reviewXp(firstTryCorrect: number): XpAward {
   const correct = firstTryCorrect * XP.perCorrect
-  return { base: 0, correct, perfect: 0, total: correct, isReplay: false }
+  return { base: 0, correct, spoken: 0, perfect: 0, total: correct, isReplay: false }
 }
 
 export const RANKS = [

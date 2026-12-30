@@ -1,19 +1,15 @@
-import { useContext, useEffect, useState } from 'react'
-import type { PlayablePhrase, StepOf } from '../../content/index.ts'
+import { useState } from 'react'
+import type { StepOf } from '../../content/index.ts'
 import { buildTiles, closestAnswer, createRng, shuffle } from '../../engine/index.ts'
 import { Icon } from '../components/Icon.tsx'
-import { cue, isSoundOn } from '../lib/feel.ts'
-import { PhraseContext } from '../speech/context.ts'
-import { PhrasePlayer } from '../speech/PhrasePlayer.tsx'
-import { getQuiet, useQuiet } from '../speech/quiet.ts'
-import { useVoice } from '../speech/useVoice.ts'
+import { cue } from '../lib/feel.ts'
+import { ListenFirst } from '../speech/ListenFirst.tsx'
 import { StepAction } from './StepAction.tsx'
 import type { StepProps } from './types.ts'
 
 /** Hear a phrase and build what it means. Who cannot listen now reads it instead, for the same credit. */
 export function BuildStep(props: StepProps<StepOf<'build'>>) {
   const { step, seed, result, onAnswer } = props
-  const phrase = useContext(PhraseContext)(step.phrase)
   const [bank] = useState(() => shuffle(buildTiles(step), createRng(seed)))
   /** Positions in the bank, because two tiles can say the same. */
   const [placed, setPlaced] = useState<readonly number[]>([])
@@ -25,7 +21,7 @@ export function BuildStep(props: StepProps<StepOf<'build'>>) {
 
   return (
     <div className="build">
-      {phrase && <Listen phrase={phrase} isDone={result !== null} />}
+      <ListenFirst phraseId={step.phrase} isDone={result !== null} />
       {result?.answer.type === 'build' ? (
         <Built tiles={result.answer.tiles} isRight={result.grade.correct} right={closestAnswer(step.answers, result.answer.tiles)} />
       ) : (
@@ -48,17 +44,6 @@ export function BuildStep(props: StepProps<StepOf<'build'>>) {
       )}
     </div>
   )
-}
-
-function Listen({ phrase, isDone }: { phrase: PlayablePhrase; isDone: boolean }) {
-  const voice = useVoice(phrase)
-  const { canListen } = useQuiet()
-  useEffect(() => {
-    if (!isDone && isSoundOn() && getQuiet().canListen) void voice.play('model', false)
-  }, [])
-  // A recording that does not play must not make the question impossible.
-  const showWords = isDone || !canListen || voice.problem === 'no-sound'
-  return <PhrasePlayer phrase={phrase} voice={voice} showWords={showWords} showMeaning={isDone} isDone={isDone} onShowWords={() => {}} />
 }
 
 function Built({ tiles, isRight, right }: { tiles: readonly string[]; isRight: boolean; right: readonly string[] }) {

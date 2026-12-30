@@ -1,6 +1,8 @@
 /** Rules that tie phrases, their audio files and the steps that use them together. */
-import type { Lesson, Module } from './schema.ts'
-import { phraseUses } from './speech-checks.ts'
+import type { Lesson, Module, Phrase } from './schema.ts'
+import { judge, plainSpeech } from '../engine/judge.ts'
+import { checkMadeOf } from './made-of.ts'
+import { phraseUses, recordingsOf } from './speech-checks.ts'
 import type { Finding } from './validate.ts'
 
 export interface AudioFile {
@@ -26,6 +28,37 @@ export const MAX_AUDIO_BYTES = 8_000_000
 
 const inKb = (bytes: number) => `${Math.ceil(bytes / 1000)} KB`
 
+/**
+ * Tries the speech check on the phrases themselves. Each must be understood when it is said as written,
+ * and not when another one is said, unless the author knows about that and named the difference.
+ */
+export function checkJudging(phrases: readonly Phrase[]): Pick<Finding, 'field' | 'problem' | 'fix'>[] {
+  return phrases.flatMap((phrase, index) => {
+    // Nobody is asked to say it.
+    if (phrase.use !== 'say') return []
+    const field = `phrases[${index}].parts`
+    const own = judge(phrase, [phrase.text])
+    if (own.kind !== 'understood') {
+      const missed = own.parts.filter((part) => !part.isHeard).map((part) => `"${part.say}"`)
+      return [{
+        field,
+        problem: `would reject its own "text"${missed.length > 0 ? `: ${missed.join(', ')} is not in it` : ', because the parts cover too little of it'}`,
+        fix: 'add the spelling that "text" uses to "accept", and keep the parts in the order of the text',
+      }]
+    }
+    return phrases.flatMap((other) => {
+      if (other.lang !== phrase.lang || plainSpeech(other.text) === plainSpeech(phrase.text)) return []
+      const verdict = judge(phrase, [other.text])
+      if (verdict.kind !== 'understood' || verdict.also.length > 0) return []
+      return [{
+        field,
+        problem: `"${other.id}" would also pass as "${phrase.id}"`,
+        fix: 'make "accept" stricter, or list the word that makes the difference in "mixUps", so that the result names it',
+      }]
+    })
+  })
+}
+
 export function checkSpeech(
   files: { folder: string; path: string; lessons: readonly { name: string; path: string }[]; audio?: AudioFolder },
   module: Pick<Module, 'phrases' | 'audioCredit'>,
@@ -42,9 +75,7 @@ export function checkSpeech(
   // Files that phrases need.
   const wanted = new Set<string>()
   phrases.forEach((phrase, index) => {
-    for (const field of ['audio', 'slow'] as const) {
-      const name = phrase[field]
-      if (name === undefined) continue
+    for (const { field, name } of recordingsOf(phrase)) {
       wanted.add(name)
       if (audio.some((file) => file.name === name)) continue
       add({
@@ -55,6 +86,8 @@ export function checkSpeech(
       })
     }
   })
+
+  findings.push(...[...checkJudging(phrases), ...checkMadeOf(phrases)].map((finding) => ({ severity: 'error' as const, module: files.folder, file: moduleFile, ...finding })))
 
   // Files that are there.
   for (const file of audio) {
@@ -97,15 +130,26 @@ export function checkSpeech(
 
   // Steps that play phrases.
   const known = new Set(phrases.map((phrase) => phrase.id))
-  const used = new Set<string>()
+  // Being a part of another phrase is a use as well.
+  const used = new Set(phrases.flatMap((phrase) => phrase.madeOf ?? []))
   for (const [name, lesson] of lessons) {
-    for (const { step, phrase } of phraseUses(lesson.steps)) {
+    for (const { step, field, phrase } of phraseUses(lesson.steps)) {
       used.add(phrase)
+      const use = phrases.find(({ id }) => id === phrase)?.use
+      if (step.type === 'say' && field === 'phrase' && use !== undefined && use !== 'say') {
+        add({
+          file: files.lessons.find((file) => file.name === name)?.path ?? name,
+          step: `step "${step.id}" (${step.type})`,
+          field,
+          problem: `asks the learner to say "${phrase}", which has "use": "${use}"`,
+          fix: 'use a phrase that is safe to say, or test this one with choice or build. It may be the line in "replyTo"',
+        })
+      }
       if (known.has(phrase)) continue
       add({
         file: files.lessons.find((file) => file.name === name)?.path ?? name,
         step: `step "${step.id}" (${step.type})`,
-        field: 'phrase',
+        field,
         problem: `there is no phrase "${phrase}"`,
         fix: known.size > 0 ? `use one of: ${[...known].join(', ')}` : 'add it to "phrases" in module.json',
       })
@@ -119,7 +163,7 @@ export function checkSpeech(
         file: moduleFile,
         field: `phrases[${index}]`,
         problem: `"${phrase.id}" is not used by any step`,
-        fix: 'use it in a say, build or blank step, or remove it with its audio',
+        fix: 'use it in a step, or remove it with its audio',
       })
     })
   }

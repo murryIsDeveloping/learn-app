@@ -19,7 +19,7 @@ import {
   checkUniqueTexts,
   type Problem,
 } from './step-checks.ts'
-import { checkBuild } from './speech-checks.ts'
+import { checkBuild, checkOrders } from './speech-checks.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
 
@@ -262,6 +262,8 @@ const conceptStep = z.strictObject({
   type: z.literal('concept'),
   title: plainText,
   body: richText.max(320),
+  /** Introduces this phrase: how it sounds, what it means and what it is made of. `body` says when to use it. */
+  phrase: id.optional(),
 })
 
 const exploreStep = z
@@ -281,6 +283,8 @@ const choiceStep = z
   .strictObject({
     ...gradedBase,
     type: z.literal('choice'),
+    /** Played before the answer: hear it, then pick what it means. */
+    phrase: id.optional(),
     options: z
       .array(
         z.strictObject({ id, text: richText, correct: z.boolean(), feedback: richText.optional() }),
@@ -452,6 +456,10 @@ const sayStep = z.strictObject({
   phrase: id,
   /** `repeat`: hear it first. `recall`: see what it means and say it from memory. */
   mode: z.enum(['repeat', 'recall']),
+  /** Another phrase, said to the learner first. The step is then an answer to it, in an exchange. */
+  replyTo: id.optional(),
+  /** Where the learner is and what is going on, for an exchange. */
+  situation: richText.max(160).optional(),
   /** One thing to compare in the recording. */
   listenFor: richText.max(160).optional(),
 })
@@ -675,26 +683,47 @@ export const worldSchema = z.strictObject({
   ranks: z.array(plainText.max(24)).min(1).optional(),
 })
 
+const audioName = z.string().regex(AUDIO_NAME, { error: 'must be a kebab-case file name ending in .ogg or .mp3' })
+
+/** What a learner does with a phrase: say it, understand it when others say it, or understand it and never say it. */
+export const PHRASE_USES = ['say', 'hear', 'hear-rude'] as const
+
 /** Something to hear and say. Any language: nothing here is about one of them. */
 export const phraseSchema = z.strictObject({
   id,
-  /** A language tag such as es-ES. Only the optional speech check needs it. */
+  /** A language tag such as es-ES. Only the speech check needs it. */
   lang: z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/, { error: 'must be a language tag such as "es-ES"' }),
-  /** As it is normally written in that language. Never shown. */
+  /** As it is normally written in that language. Never shown. Two people who say the same are two phrases, each with a voice. */
   text: plainText,
   /** As the learner reads it, in Latin letters. */
   say: plainText.max(80),
   meaning: plainText.max(120),
   /** File names in the module's audio folder. Without `slow`, the normal one is played slower. */
-  audio: z.string().regex(AUDIO_NAME, { error: 'must be a kebab-case file name ending in .ogg or .mp3' }),
-  slow: z.string().regex(AUDIO_NAME, { error: 'must be a kebab-case file name ending in .ogg or .mp3' }).optional(),
+  audio: audioName,
+  slow: audioName.optional(),
+  /** The same words in other voices. The app takes turns when the phrase comes back. */
+  voices: z.array(z.strictObject({ audio: audioName, slow: audioName.optional() })).min(1).max(5).optional(),
+  /** Shown with the phrase. Required, because a guess could teach someone to be rude. */
+  use: z.enum(PHRASE_USES),
+  /** Other phrases of this module that it is put together from. It counts as taught when they all were. */
+  madeOf: z.array(id).min(1).max(8).optional(),
   /** The phrase in pieces, so that the speech check can say which ones it understood. */
   parts: z
-    .array(z.strictObject({ say: plainText, /** Spellings that count. */ accept: z.array(plainText).min(1) }))
+    .array(z.strictObject({
+      say: plainText,
+      /** Shown when the phrase is introduced. */
+      meaning: plainText.max(60).optional(),
+      /** Spellings that count. */
+      accept: z.array(plainText).min(1),
+    }))
     .min(1)
     .max(8)
     .optional(),
-})
+  /** Other orders of the parts that are just as right, each with every part by its number, from 1. */
+  orders: z.array(z.array(z.number().int().min(1)).min(2).max(8)).min(1).max(6).optional(),
+  /** Words that are easily said or heard instead or on top. When they are heard, the result names them. */
+  mixUps: z.array(z.strictObject({ say: plainText.max(40), accept: z.array(plainText).min(1) })).min(1).max(8).optional(),
+}).superRefine(verify(checkOrders))
 
 export const moduleSchema = z
   .strictObject({
@@ -714,7 +743,7 @@ export const moduleSchema = z
     units: z.array(unitSchema).min(1),
     phrases: z.array(phraseSchema).min(1).optional(),
     /** Who made the audio, shown in the app. Required with phrases. */
-    audioCredit: plainText.max(80).optional(),
+    audioCredit: plainText.max(200).optional(),
     glossary: z.array(z.strictObject({ term: plainText, definition: richText })),
     sources: z.array(
       z.strictObject({

@@ -112,7 +112,7 @@ const list = (texts: readonly string[]) => texts.toSorted((a, b) => a.localeComp
 function questionBody(step: GradedStep, name: string): string[] {
   switch (step.type) {
     case 'choice':
-      return ['Pick one:', ...list(step.options.map((option) => option.text))]
+      return [step.phrase === undefined ? 'Pick one:' : `Hear the phrase "${step.phrase}", then pick one:`, ...list(step.options.map((option) => option.text))]
     case 'multi':
       return ['Pick all that apply:', ...list(step.options.map((option) => option.text))]
     case 'swipe':

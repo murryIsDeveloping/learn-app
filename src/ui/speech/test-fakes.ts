@@ -71,6 +71,7 @@ class FakeAudioContext {
 
 export class FakeRecogniser {
   static last: FakeRecogniser
+  static made = 0
   lang = ''
   isAborted = false
   isStopped = false
@@ -80,6 +81,7 @@ export class FakeRecogniser {
   onend: (() => void) | null = null
   constructor() {
     FakeRecogniser.last = this
+    FakeRecogniser.made++
   }
   start() {}
   stop() {
@@ -112,6 +114,8 @@ export function installFakes() {
   FakeAudio.played = []
   FakeAudio.failWith = null
   FakeRecorder.size = 2000
+  FakeRecogniser.made = 0
+  HTMLDialogElement.prototype.showModal ??= function () {}
   room.loudness = 0.5
   room.state = 'running'
   mic.tracks = []

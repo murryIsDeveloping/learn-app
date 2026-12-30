@@ -15,6 +15,8 @@ export type VoiceProblem =
   | 'check-language'
   | 'check-failed'
 
+const CANNOT_JUDGE = 'I can’t judge this right now'
+
 export const PROBLEM_TEXT: Record<VoiceProblem, { title: string; help: string }> = {
   'no-sound': { title: 'This recording did not play', help: 'Try once more. If you are not online, open the app with a connection first, so that it can save everything.' },
   refused: {
@@ -28,11 +30,11 @@ export const PROBLEM_TEXT: Record<VoiceProblem, { title: string; help: string }>
   silent: { title: 'That recording is silent', help: 'Swipe down from the top of the screen and check that microphone access is not switched off. Then come closer and try again.' },
   short: { title: 'That was too short', help: 'Tap once to start, speak, then tap Stop.' },
   failed: { title: 'The recording did not work', help: 'Try again. If it keeps failing, close the app and open it again.' },
-  'check-offline': { title: 'The speech service cannot be reached', help: 'It needs a connection. Everything else works without one.' },
-  'check-refused': { title: 'The speech service was refused', help: 'It needs the microphone, and speech recognition must be allowed on this phone.' },
-  'check-nothing': { title: 'It heard nothing', help: 'Start speaking right after you tap, close to the phone.' },
-  'check-language': { title: 'It does not know this language', help: 'The speech service of this phone cannot check this one. Comparing by ear still works.' },
-  'check-failed': { title: 'The check did not work', help: 'Try again later. Nothing depends on it.' },
+  'check-offline': { title: CANNOT_JUDGE, help: 'The speech service needs a connection, and it cannot be reached.' },
+  'check-refused': { title: CANNOT_JUDGE, help: 'The speech service may not use the microphone, or another app has it. Look in the settings of this site and of the phone.' },
+  'check-nothing': { title: 'I heard nothing', help: 'Tap the button, wait until it says "Say it now", then speak close to the phone.' },
+  'check-language': { title: CANNOT_JUDGE, help: 'The speech service of this phone does not know this language.' },
+  'check-failed': { title: CANNOT_JUDGE, help: 'The speech service did not answer. That is not your fault.' },
 }
 
 /** From an error of `getUserMedia` or `MediaRecorder`. */
@@ -64,11 +66,10 @@ export function checkProblem(code: string): VoiceProblem {
       return 'check-offline'
     case 'not-allowed':
     case 'service-not-allowed':
+    case 'audio-capture':
       return 'check-refused'
     case 'no-speech':
       return 'check-nothing'
-    case 'audio-capture':
-      return 'missing'
     case 'language-not-supported':
       return 'check-language'
     default:

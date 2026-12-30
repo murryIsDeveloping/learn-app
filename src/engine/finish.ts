@@ -161,7 +161,7 @@ export function finishLesson(
   const isReplay = isCompleted(record)
   const firstTryCorrect = countFirstTryCorrect(session)
   const stars = starsFor(firstTryCorrect, session.gradedTotal)
-  const xp = lessonXp({ kind, firstTryCorrect, graded: session.gradedTotal, isReplay })
+  const xp = lessonXp({ kind, firstTryCorrect, graded: session.gradedTotal, spoken: session.spoken.length, isReplay })
 
   const applied = applySession(
     { ...progress, lessons: { ...progress.lessons, [key]: completeRecord(record, stars, clock.now) } },

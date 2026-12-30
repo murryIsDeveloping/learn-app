@@ -16,6 +16,8 @@ export interface StepProps<S extends Step> {
    */
   result: StepResult | null
   onAnswer: (answer: Answer) => void
+  /** The phrase of a say step was understood. */
+  onSpoken?: (() => void) | undefined
   /** For steps without an answer. */
   onContinue: () => void
 }

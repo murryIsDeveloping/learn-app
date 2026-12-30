@@ -8,7 +8,7 @@ import { Flame, Icon } from '../components/Icon.tsx'
 import { setLeaveGuard } from '../lib/router.ts'
 import { useProgress } from '../lib/store.ts'
 import { useScene } from '../lib/world.ts'
-import { PhraseContext } from '../speech/context.ts'
+import { AllPhrases, PhraseContext } from '../speech/context.ts'
 import { StepView } from '../steps/index.tsx'
 import { ActionBarContext } from '../steps/StepAction.tsx'
 import { SaveWarning } from '../components/Notices.tsx'
@@ -54,7 +54,7 @@ export function Player({
   const bookmarks = waitingBookmarks(useProgress(), catalog.modules)
   const scroller = useRef<HTMLElement>(null)
   const { seed } = start
-  const { session, turn, result, isSaved, item, answer, advance } = usePlay({
+  const { session, turn, result, isSaved, item, answer, noteSpoken, advance } = usePlay({
     kind,
     items,
     start,
@@ -96,6 +96,7 @@ export function Player({
   // From the step, because a review has questions from many lessons.
   const place = parseStepKey(item.key)
   const findPhrase = (phraseId: string) => (place ? catalog.getPhrase(place.moduleId, phraseId) : undefined)
+  const allPhrases = () => (place ? catalog.getPhrases(place.moduleId) : [])
   const isMarked = bookmarks.some((bookmark) => bookmark.module === place?.moduleId && bookmark.lesson === place.lessonId)
   return (
     <div className={`player is-${kind} ${session.shields !== null && session.shields <= 1 ? 'is-last-shield' : ''}`}>
@@ -127,7 +128,9 @@ export function Player({
         {item.source && !isRetry(session) && <p className="player-tag">{item.source}</p>}
         <ActionBarContext value={bar}>
           <PhraseContext value={findPhrase}>
-            <StepView key={turn} step={step} seed={seed + turn * 7919} result={result} onAnswer={answer} onContinue={advance} />
+            <AllPhrases value={allPhrases}>
+              <StepView key={turn} step={step} seed={seed + turn * 7919} result={result} onAnswer={answer} onSpoken={noteSpoken} onContinue={advance} />
+            </AllPhrases>
           </PhraseContext>
         </ActionBarContext>
       </main>

@@ -204,7 +204,7 @@ describe('finishReview', () => {
     const session = playSession('review', 'qqqqqq', 'yyyyyn')
     expect(session).toMatchObject({ combo: 1, bestCombo: 5 })
     const { progress, rewards } = finishReview(SEASONED_VIEW, session, modules, clock)
-    expect(rewards.xp).toEqual({ base: 0, correct: 5, perfect: 0, total: 5, isReplay: false })
+    expect(rewards.xp).toEqual({ base: 0, correct: 5, spoken: 0, perfect: 0, total: 5, isReplay: false })
     expect(progress.xp).toBe(125)
     expect(progress.days).toEqual({ ...SEASONED_VIEW.days, [today]: { xp: 10, lessons: 2, reviews: 4, correct: 9, perfects: 1, goodRuns: 1, bestCombo: 5 } })
     expect(progress.streak.current).toBe(5)

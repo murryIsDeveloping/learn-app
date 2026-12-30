@@ -97,7 +97,7 @@ it('any first perfect lesson reaches the default daily goal', () => {
   for (const { lessons } of content.values()) {
     for (const lesson of lessons.values()) {
       const graded = lesson.steps.filter(isGraded).length
-      const { total } = lessonXp({ kind: lesson.kind, firstTryCorrect: graded, graded, isReplay: false })
+      const { total } = lessonXp({ kind: lesson.kind, firstTryCorrect: graded, graded, spoken: 0, isReplay: false })
       expect(total, lesson.id).toBeGreaterThanOrEqual(DEFAULT_SETTINGS.dailyGoal)
     }
   }

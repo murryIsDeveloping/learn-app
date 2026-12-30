@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "thanks-im-fine",
+  "kind": "lesson",
+  "title": "Thanks, I'm fine",
+  "goal": "Thank someone, and ask if they are all right.",
+  "minutes": 4,
+  "steps": [
+    { "id": "warm-up", "type": "say", "phrase": "excuse-me", "mode": "recall",
+      "listenFor": "Five even beats: *su-mi-ma-se-n*." },
+
+    { "id": "meet-thanks", "type": "concept", "phrase": "thank-you",
+      "title": "Thank you",
+      "body": "Safe with anyone: staff, strangers, someone who holds a door. The first part means **thankful**. The second makes it polite." },
+
+    { "id": "say-thanks", "type": "say", "phrase": "thank-you", "mode": "repeat",
+      "listenFor": "Hold the **ō**. The very last *u* almost disappears." },
+
+    { "id": "meet-fine", "type": "concept", "phrase": "im-fine",
+      "title": "I'm fine. Also: no, thanks",
+      "body": "*Daijōbu* is all right. *Desu* is like \"is\" and makes it polite. Say it when someone worries about you, or when you don't need what they offer, such as a bag." },
+
+    { "id": "hear-fine", "type": "choice", "phrase": "im-fine",
+      "prompt": "What did you hear?",
+      "options": [
+        { "id": "fine", "text": "I'm fine", "correct": true },
+        { "id": "thanks", "text": "Thank you", "correct": false, "feedback": "That one is much longer: *arigatō gozaimasu*." },
+        { "id": "excuse", "text": "Excuse me", "correct": false, "feedback": "That is *sumimasen*, from the last lesson." }
+      ],
+      "explanation": "*Daijōbu desu*: all right, is. Nobody says who is all right. It is clear from the situation." },
+
+    { "id": "meet-ka", "type": "concept", "phrase": "are-you-ok",
+      "title": "One small word makes a question",
+      "body": "Put **ka** at the end and it asks. The order of the words stays the same. *Daijōbu desu*: I'm all right. *Daijōbu desu ka?*: are you all right?" },
+
+    { "id": "build-worried", "type": "build", "phrase": "excuse-me-are-you-ok",
+      "prompt": "A woman has stopped beside you. What does she say?",
+      "answers": [["Excuse me,", "are you", "all right?"]],
+      "distractors": ["thank you", "I'm"],
+      "explanation": "You know both halves: *sumimasen*, then *daijōbu desu ka?* The *ka* at the end tells you she is asking." },
+
+    { "id": "gap-ka", "type": "blank", "phrase": "are-you-ok",
+      "prompt": "A man slips on the stairs. Ask if he is all right.",
+      "template": "Daijōbu desu {{1}}?",
+      "answers": ["ka"], "distractors": ["hai", "sumimasen"], "code": false,
+      "explanation": "*Ka* turns it into a question. Without it you would tell him that all is fine." },
+
+    { "id": "answer-her", "type": "say", "phrase": "yes-im-fine", "mode": "recall", "replyTo": "are-you-ok",
+      "listenFor": "*Desu* sounds like *dess*." },
+
+    { "id": "no-bag", "type": "choice",
+      "prompt": "A shop assistant holds up a bag. You don't need one. What do you say?",
+      "options": [
+        { "id": "fine", "text": "Daijōbu desu", "correct": true },
+        { "id": "yes", "text": "Hai", "correct": false, "feedback": "Now you have a bag." },
+        { "id": "ask", "text": "Daijōbu desu ka?", "correct": false, "feedback": "You just asked if the assistant is all right." }
+      ],
+      "explanation": "*Daijōbu desu* here means \"I'm fine without one\". A small wave of the hand makes it clear." }
+  ],
+  "takeaway": "*Daijōbu desu*: I'm fine. Add *ka* and you ask."
+}

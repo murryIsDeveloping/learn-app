@@ -1,4 +1,5 @@
 /** Rules for phrases and for the steps that use them. Pure, like step-checks.ts. */
+import type { Phrase } from './schema.ts'
 import { findDuplicates, normaliseText, type Problem } from './step-checks.ts'
 
 /** How often each text is there. */
@@ -52,9 +53,43 @@ export function checkBuild(step: {
   return problems
 }
 
-/** The phrase each step plays, for steps that have one. */
-export function phraseUses(
-  steps: readonly { id: string; type: string; phrase?: string | undefined }[],
-): { step: { id: string; type: string }; phrase: string }[] {
-  return steps.flatMap((step) => (step.phrase === undefined ? [] : [{ step, phrase: step.phrase }]))
+/** Another order must use every part once, and differ from the normal one. */
+export function checkOrders(phrase: { parts?: readonly unknown[] | undefined; orders?: readonly (readonly number[])[] | undefined }): Problem[] {
+  const normal = (phrase.parts ?? []).map((_, index) => index + 1)
+  const seen = new Set([normal.join()])
+  return (phrase.orders ?? []).flatMap((order, index) => {
+    const path = ['orders', index]
+    if (order.toSorted((a, b) => a - b).join() !== normal.join()) {
+      return [{ path, problem: `does not have each of the ${normal.length} parts once`, fix: 'list the number of every part, counted from 1, for example [2, 1, 3]' }]
+    }
+    if (seen.has(order.join())) return [{ path, problem: 'is the normal order, or one that is already listed', fix: 'remove it' }]
+    seen.add(order.join())
+    return []
+  })
+}
+
+/** Every audio file of a phrase, and the field that names it. */
+export function recordingsOf(phrase: Pick<Phrase, 'audio' | 'slow' | 'voices'>): { field: string; name: string }[] {
+  return [phrase, ...(phrase.voices ?? [])].flatMap(({ audio, slow }, index) => {
+    const path = index === 0 ? '' : `voices[${index - 1}].`
+    return [{ field: `${path}audio`, name: audio }, ...(slow === undefined ? [] : [{ field: `${path}slow`, name: slow }])]
+  })
+}
+
+export interface PhraseUse<S> {
+  step: S
+  field: 'phrase' | 'replyTo'
+  phrase: string
+}
+
+/** Every phrase that a step plays or asks for. The line to answer comes before the answer. */
+export function phraseUses<S extends { id: string; type: string; phrase?: string | undefined; replyTo?: string | undefined }>(
+  steps: readonly S[],
+): PhraseUse<S>[] {
+  return steps.flatMap((step) =>
+    (['replyTo', 'phrase'] as const).flatMap((field) => {
+      const phrase = step[field]
+      return phrase === undefined ? [] : [{ step, field, phrase }]
+    }),
+  )
 }

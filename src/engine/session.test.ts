@@ -12,7 +12,7 @@ describe('createSession', () => {
   it('starts at the first step', () => {
     expect(createSession('lesson', [card('c'), q('a'), q('b')])).toEqual({
       kind: 'lesson', phase: 'showing', queue: [card('c'), q('a'), q('b')], total: 3, gradedTotal: 2,
-      firstTry: {}, mistakes: 0, combo: 0, bestCombo: 0, shields: null,
+      firstTry: {}, mistakes: 0, combo: 0, bestCombo: 0, shields: null, spoken: [],
     })
   })
   it('gives shields to bosses only', () => {

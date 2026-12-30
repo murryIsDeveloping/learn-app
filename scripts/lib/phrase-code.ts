@@ -4,6 +4,7 @@
  */
 import type { ModuleEntry } from '../../src/content/catalog.ts'
 import type { Phrase } from '../../src/content/schema.ts'
+import { recordingsOf } from '../../src/content/speech-checks.ts'
 
 export function withoutPhrases(entry: ModuleEntry): ModuleEntry {
   const { phrases: _, ...module } = entry.module
@@ -20,7 +21,7 @@ export function renderPhraseLoaders(entries: readonly ModuleEntry[], lessonsId: 
 /** `?url` makes every recording a file of its own, with a name that changes with its content. */
 export function renderPhrases(phrases: readonly Phrase[] | undefined, directory: string): string {
   if (!phrases) return ''
-  const names = [...new Set(phrases.flatMap(({ audio, slow }) => (slow === undefined ? [audio] : [audio, slow])))]
+  const names = [...new Set(phrases.flatMap((phrase) => recordingsOf(phrase).map(({ name }) => name)))]
   const folder = directory.replaceAll('\\', '/')
   return [
     ...names.map((name, n) => `import audio${n} from ${JSON.stringify(`${folder}/${name}?url`)}`),

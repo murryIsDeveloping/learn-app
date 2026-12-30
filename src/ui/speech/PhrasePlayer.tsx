@@ -1,7 +1,8 @@
 import { Icon } from '../components/Icon.tsx'
 import type { PlayablePhrase } from '../../content/index.ts'
 import { setQuiet, useQuiet } from './quiet.ts'
-import type { Voice } from './useVoice.ts'
+import { isSpeaking, type Voice } from './useVoice.ts'
+import { UseTag } from './UseTag.tsx'
 import { VoiceProblemNote } from './VoiceProblemNote.tsx'
 
 /** Hear a phrase, normal or slow. The words are for `showWords`, or for who cannot listen now. */
@@ -28,7 +29,7 @@ export function PhrasePlayer({
   const { canListen } = useQuiet()
   const isPlaying = voice.doing === 'model' || voice.doing === 'compare-model'
   const isSlow = voice.doing === 'slow'
-  const isBusy = voice.doing === 'asking' || voice.doing === 'recording'
+  const isBusy = isSpeaking(voice.doing)
   return (
     <div className="phrase">
       <div className="phrase-main">
@@ -44,6 +45,7 @@ export function PhrasePlayer({
         <div className="phrase-words">
           {showWords ? <strong className="phrase-say">{phrase.say}</strong> : <span className="phrase-hidden">{placeholder}</span>}
           {showMeaning && <span className="phrase-meaning">{phrase.meaning}</span>}
+          {showWords && <UseTag use={phrase.use} />}
         </div>
       </div>
       <div className="phrase-row">

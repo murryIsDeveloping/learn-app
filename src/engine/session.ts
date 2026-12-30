@@ -26,6 +26,8 @@ export interface Session {
   gradedTotal: number
   /** Whether each answered step was right the first time. */
   firstTry: Readonly<Record<string, boolean>>
+  /** Phrases that were said and understood, each once. They only ever add. */
+  spoken: readonly string[]
   mistakes: number
   combo: number
   bestCombo: number
@@ -44,6 +46,7 @@ export function createSession(kind: SessionKind, steps: readonly SessionStep[]):
     total: steps.length,
     gradedTotal: steps.filter((step) => step.graded).length,
     firstTry: {},
+    spoken: [],
     mistakes: 0,
     combo: 0,
     bestCombo: 0,
@@ -74,6 +77,12 @@ export function submitAnswer(session: Session, correct: boolean): Session {
     bestCombo: Math.max(session.bestCombo, combo),
     shields: session.shields === null || correct ? session.shields : session.shields - 1,
   }
+}
+
+/** Notes a phrase that was understood. The same phrase counts once in a run, however often it is said. */
+export function noteSpoken(session: Session, phrase: string): Session {
+  if (session.phase !== 'showing' || session.spoken.includes(phrase)) return session
+  return { ...session, spoken: [...session.spoken, phrase] }
 }
 
 /** Moves on. Ignored while a graded step still needs an answer. */

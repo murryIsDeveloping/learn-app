@@ -11,20 +11,24 @@ describe('starsFor', () => {
 })
 
 describe('lessonXp', () => {
-  const lesson = { kind: 'lesson', graded: 6, isReplay: false } as const
+  const lesson = { kind: 'lesson', graded: 6, spoken: 0, isReplay: false } as const
   it('adds base, correct answers and the perfect bonus', () => {
-    expect(lessonXp({ ...lesson, firstTryCorrect: 6 })).toEqual({ base: 10, correct: 6, perfect: 6, total: 22, isReplay: false })
-    expect(lessonXp({ ...lesson, firstTryCorrect: 5 })).toEqual({ base: 10, correct: 5, perfect: 0, total: 15, isReplay: false })
-    expect(lessonXp({ kind: 'boss', graded: 10, firstTryCorrect: 10, isReplay: false }).total).toBe(41)
+    expect(lessonXp({ ...lesson, firstTryCorrect: 6 })).toEqual({ base: 10, correct: 6, spoken: 0, perfect: 6, total: 22, isReplay: false })
+    expect(lessonXp({ ...lesson, firstTryCorrect: 5 })).toEqual({ base: 10, correct: 5, spoken: 0, perfect: 0, total: 15, isReplay: false })
+    expect(lessonXp({ kind: 'boss', graded: 10, firstTryCorrect: 10, isReplay: false, spoken: 0 }).total).toBe(41)
+  })
+  it('adds 1 XP per phrase that was understood, apart from the perfect bonus', () => {
+    expect(lessonXp({ ...lesson, firstTryCorrect: 5, spoken: 3 })).toMatchObject({ spoken: 3, perfect: 0, total: 18 })
+    expect(lessonXp({ ...lesson, firstTryCorrect: 6, spoken: 3, isReplay: true })).toMatchObject({ spoken: 3, total: 12 })
   })
   it('halves replays and rounds down', () => {
-    expect(lessonXp({ ...lesson, firstTryCorrect: 6, isReplay: true })).toEqual({ base: 10, correct: 6, perfect: 6, total: 11, isReplay: true })
+    expect(lessonXp({ ...lesson, firstTryCorrect: 6, isReplay: true })).toEqual({ base: 10, correct: 6, spoken: 0, perfect: 6, total: 11, isReplay: true })
     expect(lessonXp({ ...lesson, firstTryCorrect: 4, isReplay: true }).total).toBe(7)
   })
 })
 
 it('gives reviews 1 XP per right answer', () => {
-  expect(reviewXp(7)).toEqual({ base: 0, correct: 7, perfect: 0, total: 7, isReplay: false })
+  expect(reviewXp(7)).toEqual({ base: 0, correct: 7, spoken: 0, perfect: 0, total: 7, isReplay: false })
 })
 
 describe('levels', () => {

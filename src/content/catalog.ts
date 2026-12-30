@@ -54,6 +54,8 @@ export interface Catalog {
   loadLesson(moduleId: string, lessonId: string): Promise<Lesson>
   /** Known once a lesson that uses it is loaded. */
   getPhrase(moduleId: string, phraseId: string): PlayablePhrase | undefined
+  /** All of a module, once a lesson that uses one was loaded. */
+  getPhrases(moduleId: string): PlayablePhrase[]
   /** False for steps that were removed from the content. Pass this to dueSteps(). */
   hasStep(key: StepKey): boolean
   /** Loads steps for a review, in the given order. Steps that no longer exist are left out. */
@@ -118,6 +120,7 @@ export function createCatalog(entries: readonly ModuleEntry[], loaders: LessonLo
     worldOf: (moduleId) => worlds.find((content) => content.modules.some(({ id }) => id === moduleId)) ?? defaultWorld,
     getSummary: (moduleId, lessonId) => byId.get(moduleId)?.lessons[lessonId],
     loadLesson,
+    getPhrases: (moduleId) => [...(phrases.get(moduleId)?.values() ?? [])],
     getPhrase: (moduleId, phraseId) => phrases.get(moduleId)?.get(phraseId),
     hasStep: (key) => knownSteps.has(key),
     async loadReviewSteps(keys) {

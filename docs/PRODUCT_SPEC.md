@@ -44,7 +44,7 @@ Reward effort, never lock the learner out.
 - **Mistakes**: show the explanation, then requeue the step at the end of the lesson until it is answered correctly. No hearts, no paywall-style blocking.
 - **Boss**: mixed questions from the unit with 3 shields. Each mistake costs one. Losing all three ends the attempt; retry is immediate and free.
 - **Stars**: 1-3 per lesson from first-try accuracy: 3 at 100%, 2 at 80% or more, otherwise 1. Best result is kept.
-- **XP**: 10 per lesson, 25 per boss, plus 1 per first-try correct answer, plus 6 for a perfect run. Replaying an already completed lesson gives half, rounded down.
+- **XP**: 10 per lesson, 25 per boss, plus 1 per first-try correct answer, plus 6 for a perfect run, plus 1 per phrase that was understood (section 12). Replaying an already completed lesson gives half, rounded down.
 - **Missions**: some lessons unlock one real-world task. Ticking it off gives 15 XP, once ever. It counts for the day's XP, but not for the streak. Never needed to go on.
 - **Levels**: increasing XP thresholds with fun, topic-neutral rank names.
 - **Combo**: consecutive correct answers build a visible combo. Cosmetic only.
@@ -91,7 +91,7 @@ IDs are kebab-case and permanent, because progress is keyed to them. Unknown fie
       "place": { "name": "Kyoto", "local": "きょうと", "motif": "gate" } }  // optional, only for journey worlds: see section 13
   ],
   "phrases": [ /* optional, see section 12 */ ],
-  "audioCredit": "...",          // who made the recordings, required with phrases, max 80 chars
+  "audioCredit": "...",          // who made the recordings, required with phrases, max 200 chars
   "glossary": [ { "term": "...", "definition": "..." } ],
   "sources": [ { "title": "...", "url": "https://..." } ]
 }
@@ -131,9 +131,9 @@ Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` an
 
 | type | Extra fields | Interaction |
 |---|---|---|
-| `concept` | `title`, `body` (max 320 chars) | Read a card |
+| `concept` | `title`, `body` (max 320 chars), `phrase?` | Read a card. With a phrase, meet it: hear it, see its words, meaning and parts |
 | `explore` | `title`, `body`, `hotspots: [{id, label, icon, detail}]` (3-6) | Tap every hotspot to continue |
-| `choice` | `options: [{id, text, correct, feedback?}]` (2-4, exactly one correct) | Pick one |
+| `choice` | `options: [{id, text, correct, feedback?}]` (2-4, exactly one correct), `phrase?` | Pick one. With a phrase, hear it first |
 | `multi` | `options: [{id, text, correct}]` (3-6, at least 2 correct and 1 wrong) | Pick all that apply |
 | `swipe` | `leftLabel`, `rightLabel`, `cards: [{id, text, side: "left"/"right"}]` (4-8, both sides used) | Swipe each card, with button alternative |
 | `blank` | `template` with `{{1}}`, `{{2}}` markers, `answers: [string]` in marker order, `distractors: [string]` (1-4), `code: boolean`, `phrase?` | Tap words from a bank into gaps |
@@ -142,7 +142,7 @@ Text fields support a small safe subset: `**bold**`, `*italic*`, `` `code` `` an
 | `spot` | `language`, `code: [string]` (one per line, 3-24 lines, max 60 chars each), `targets: [lineNumber]` (1-based, 1-3) | Tap the faulty lines |
 | `scenario` | `start`, `nodes: [{id, text, choices: [{text, next, quality: "good"/"ok"/"bad", feedback}]}]`, `endings: [{id, title, text, success}]` | Branching story. `next` is a node or ending id. No cycles, all reachable. Correct when a success ending is reached |
 | `simulate` | `intro`, `controls: [{id, label, options: [{id, label}]}]` (1-3 controls, 2-4 options each), `outcomes: [{when: {controlId: optionId}, output, visual?, success}]`, `defaultOutput` | Playground: change controls, run, see what happens. Correct once a success outcome is found. First matching outcome wins; `when` may be partial. Every control starts with nothing chosen, and its options are shown in the written or reversed order. Run works once every control has a choice; choices stay after a run. Trying things is not a mistake |
-| `say` | `phrase`, `mode: "repeat"/"recall"`, `listenFor?` (max 160 chars) | Say a phrase, record it, compare by ear. See section 12 |
+| `say` | `phrase`, `mode: "repeat"/"recall"`, `listenFor?` and `situation?` (max 160 chars each), `replyTo?` (a phrase) | Say a phrase and see whether it was understood. With `replyTo`, answer that phrase. See section 12 |
 | `build` | `phrase`, `answers: [[string]]` (1-8 orders of the same 2-8 tiles), `distractors: [string]` (1-4) | Hear a phrase, build its meaning from tiles. Any listed order is right |
 
 Options, cards, banks, pairs and order items are shuffled by the app. Never refer to "option A" or "the first one".
@@ -169,7 +169,7 @@ A `drawing` is a schematic picture on a canvas 100 wide, for shapes that words c
 ### Quality bar for content
 
 - Accurate, current, and checked against primary sources. No invented statistics, CVEs or incidents.
-- Every lesson uses at least 3 graded step types and at least 1 visual. A module uses all the step types that suit it.
+- Every lesson uses at least 3 graded step types and at least 1 visual. A `concept` with a phrase counts as one. A module uses all the step types that suit it.
 - Wrong answers are plausible misconceptions. The right answer must not stand out by being longest or most detailed.
 - Each question is answerable from what was taught so far, or by sensible reasoning.
 - Explanations teach why, including why the tempting answer fails.
@@ -376,45 +376,74 @@ A blind tester scored 123/123 on the first advanced module, partly by tone, leng
 
 ## 12. Speaking and listening
 
-The app speaks, the learner copies it aloud, fills a gap, or hears a sentence and builds its meaning. Nothing in it is about one language.
+The learner meets a phrase, recognises it, says it and gets a verdict, then uses it in an exchange. Nothing in it is about one language.
 
 ### Phrases
 
 ```jsonc
 "phrases": [{
   "id": "where-station",          // unique in the module
-  "lang": "ja-JP",                // for the optional speech check
+  "lang": "ja-JP",                // for the speech check
   "text": "駅はどこですか。",       // as normally written. Never shown
   "say": "Eki wa doko desu ka",   // in Latin letters, max 80 chars
   "meaning": "Where is the station?", // max 120 chars
+  "use": "say",                   // "say", "hear" (understand it, others say it) or "hear-rude" (never say it)
   "audio": "where-station.ogg",   // in audio/, .ogg or .mp3
   "slow": "where-station-slow.ogg", // optional. Without it, the normal one plays at 70% speed
-  "parts": [{ "say": "Eki wa", "accept": ["駅は", "えきは"] }] // optional, 1-8: what the speech check looks for
+  "voices": [{ "audio": "where-station-2.ogg" }], // optional, 1-5: the same words in other voices, each with its own "slow?"
+  "parts": [                      // optional, 1-8, in the order they are said: what the verdict is about
+    { "say": "eki wa", "meaning": "the station", "accept": ["駅", "えき"] }, // meaning is optional, max 60 chars
+    { "say": "doko", "meaning": "where", "accept": ["どこ", "何処"] },
+    { "say": "desu ka", "accept": ["ですか"] }
+  ],
+  "orders": [[2, 3, 1]],          // optional: other orders of the parts that are right too, from 1
+  "mixUps": [{ "say": "basu (bus)", "accept": ["バス"] }], // optional: words to name when they were heard instead
+  "madeOf": ["station", "where-is"] // optional: phrases of this module that it joins
 }]
 ```
 
-The validator refuses: a missing or unused audio file, an unused or unknown phrase, a file that is not the audio its name says, a recording over 60 KB, more than 8 MB in one module (a warning from 3 MB), a missing `audio/LICENSE.txt` or `audioCredit`, and answers of `build` that need other tiles than the first one.
+The validator refuses: a missing or unused audio file, an unused or unknown phrase, a file that is not the audio its name says, a recording over 60 KB, more than 8 MB in one module (a warning from 3 MB), a missing `audio/LICENSE.txt` or `audioCredit`, and answers of `build` that need other tiles than the first one. It also refuses what "Taught first" and "The verdict" below ask for.
 
 Phrases are built into the file with the module's lessons, not into the index, so they do not slow down opening the app.
 
+- **`use`** has no default, because a guess could teach someone to be rude. It is shown wherever the words are. A `say` step may only ask for a phrase with `"use": "say"`. Its `replyTo` may be any.
+- **`voices`** take turns each time the phrase comes back, starting with the main one. Within a step the voice stays. The turn is kept until the app closes.
+
+### Taught first
+
+A phrase is taught by a `concept` step with that `phrase`. Every other use of it, `replyTo` and bosses included, must come later in the same lesson, in a later lesson, or in a module that requires the one that teaches it. A side quest may build on the module it grew from. Anything else is an error. Across modules the same phrase is the one with the same `lang` and `text`, whatever its id.
+
+A phrase with `madeOf` also counts as taught once all of those are, so a learner can work out a new sentence. The validator checks that the `text`, or the `accept` spellings of the parts, of those phrases cover the new `text`. Only single letters may be left over, such as a particle or *y*, and a Chinese character is not one of them. It looks at spelling, so a word that is a piece of a longer known word can slip through: a reviewer still reads each one.
+
 ### Steps
 
-- `say` is not graded, because only the learner can judge it. `repeat` hides the words until the first listen. `recall` shows only the meaning until the learner has recorded or asked.
+- `say` is not graded. `repeat` hides the words until the first listen. `recall` shows only the meaning until the learner has tried or asked. `situation` sets the scene, and with `replyTo` the other person speaks first.
 - `build` is graded. After a mistake the closest correct order is shown.
-- `blank` with a `phrase` lets the learner hear it after the answer.
-- **Review:** `build` and `blank` come back like every graded step, with their phrase. `say` never does.
-- **Who can't speak or listen now:** "I can't speak now" moves on, and later `say` steps offer Continue at once. "Can't listen now" shows the words in Latin letters, so `build` becomes reading, for the same credit. Both last until the app closes and can be undone in any of these steps.
+- `choice` with a `phrase` plays it first and shows its words after the answer. `blank` with a `phrase` offers it only after the answer.
+- **Review:** graded steps come back with their phrase. `say` never does.
+- **Who can't speak or listen now:** "I can't speak now" moves on, and later `say` steps offer Continue at once. "Can't listen now" shows the words in Latin letters, so listening becomes reading, for the same credit. Both last until the app closes and can be undone in any of these steps.
 - The app plays by itself only when Sound is on in the settings.
 
-### Microphone
+### The verdict
 
-- Asked for only when the learner taps Record. Let go as soon as the recording ends, also when the learner leaves, the app goes to the background or 10 seconds have passed.
-- Recordings are in memory only, never saved or sent, and gone with the step.
-- "Was I understood?" uses the browser's speech recognition, so the voice goes to the phone's speech service. Off until the learner turns it on after a notice that says so (`learn-app:understood`, outside the progress format). It never changes XP, stars or the way on, and shows its answer in Latin letters.
+One button: Speak. Then "Understood", "Partly understood" with the parts that were and were not heard, or "It heard something else". The next move is the main button: continue, or try again. After two misses it is continue. A part that was missed is marked while the whole phrase plays slowly.
+
+- It says whether a machine understood the words, and says so on screen. It does not judge accent or pitch.
+- **The rule** (`src/engine/judge.ts`): all parts, in the order of the phrase or one of `orders`, with little else. The first 3 guesses of the service count, and what is left over may be 30% of the phrase. Both limits are in `JUDGE`. Case, width, spaces, signs, and katakana or hiragana make no difference. Long and short vowels do.
+- **`accept`** lists every way a service may write the part. The validator refuses parts that would reject the phrase's own `text`, and a phrase that would also pass as another one of the module. When two differ by one small word, name it in `mixUps` of the shorter one: it still passes, and the app says what else it heard.
+- **What was heard** is shown only in letters that an author gave, from `parts` and `mixUps`. Otherwise it is left out. The learner never sees the script of the service, except in the result box of Try speaking.
+- **Points:** 1 XP per phrase that was understood, once per phrase in a run. It can only add: not speaking never costs stars, the perfect bonus or the way on.
+- **When it can't judge:** offline, no service, or a failure. The app says that it can't judge right now, never counts it against the learner, and offers recording and comparing by ear. After two failures in a row it starts with that.
+
+### Microphone and consent
+
+- The first Speak asks in plain words whether the voice may go to the phone's speech service. Nothing is sent before a yes. The answer is remembered (`learn-app:speech-check`, outside the progress format) and can be changed in the settings. A no means comparing by ear.
+- To compare by ear the app records. It asks for the microphone only when the learner taps Record, and lets it go as soon as the recording ends, also when the learner leaves, the app goes to the background or 10 seconds have passed.
+- Recordings are in memory only, never saved or sent, and gone with the step. A try that is judged is not recorded, because phones may not let two listeners use the microphone at once.
 
 ### Try speaking
 
-You, Settings, Try speaking: every exercise type with test phrases that belong to no module, no XP, nothing saved, and a result box for a screenshot. Its content is in `src/ui/speech/trial/` and follows the same rules as a module.
+You, Settings, Try speaking: a mini lesson in Japanese that belongs to no module. It introduces three phrases, tests them by ear, has them said with a verdict, and ends with an exchange. No XP, and only the answer about the check is saved. The result box for a screenshot says what the service heard, which guess matched, how long it took and which error it gave. Its content is in `src/ui/speech/trial/` and follows the same rules as a module.
 
 ## 13. Worlds
 

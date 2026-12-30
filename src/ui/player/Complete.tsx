@@ -176,6 +176,7 @@ function xpParts({ xp }: Rewards): string {
   const parts = [
     xp.base > 0 ? `${xp.base} finish` : null,
     `${xp.correct} first try`,
+    xp.spoken > 0 ? `${xp.spoken} spoken` : null,
     xp.perfect > 0 ? `${xp.perfect} perfect` : null,
   ]
   return parts.filter(Boolean).join(', ')

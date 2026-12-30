@@ -103,11 +103,14 @@ const tick = (isRight: boolean) => (isRight ? '+' : '-')
 function stepLines(step: Step): string[] {
   switch (step.type) {
     case 'concept':
-      return [step.body]
+      return [...(step.phrase === undefined ? [] : [`meet "${step.phrase}"`]), step.body]
     case 'explore':
       return [step.body, ...step.hotspots.map((spot) => `* ${spot.label}: ${spot.detail}`)]
     case 'choice':
-      return step.options.map((option) => `${tick(option.correct)} ${option.text}${option.feedback ? ` (${option.feedback})` : ''}`)
+      return [
+        ...(step.phrase === undefined ? [] : [`hear "${step.phrase}"`]),
+        ...step.options.map((option) => `${tick(option.correct)} ${option.text}${option.feedback ? ` (${option.feedback})` : ''}`),
+      ]
     case 'multi':
       return step.options.map((option) => `${tick(option.correct)} ${option.text}`)
     case 'swipe':
@@ -117,7 +120,7 @@ function stepLines(step: Step): string[] {
     case 'blank':
       return [step.template.replace(/\{\{(\d+)\}\}/g, (_, marker) => `[${step.answers[Number(marker) - 1]}]`), `not: ${step.distractors.join(', ')}`]
     case 'say':
-      return [`say "${step.phrase}"${step.listenFor ? `, listen for: ${step.listenFor}` : ''}`]
+      return [...(step.situation ? [step.situation] : []), `say "${step.phrase}"${step.replyTo ? ` to answer "${step.replyTo}"` : ''}${step.listenFor ? `, listen for: ${step.listenFor}` : ''}`]
     case 'build':
       return [`hear "${step.phrase}"`, ...step.answers.map((answer) => `+ ${answer.join(' | ')}`), `not: ${step.distractors.join(', ')}`]
     case 'match':

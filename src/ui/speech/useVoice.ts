@@ -1,10 +1,12 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { PlayablePhrase } from '../../content/index.ts'
-import { heardParts, type HeardPart } from '../../engine/index.ts'
-import { SpeechLog } from './context.ts'
+import { JUDGE, judge, type Verdict } from '../../engine/index.ts'
+import { AllPhrases, SpeechLog } from './context.ts'
 import { checkProblem, micProblem, type VoiceProblem } from './problems.ts'
 import { recognise, RecognitionError } from './recognise.ts'
+import { noteService } from './service.ts'
 import { startRecording, type Recording } from './recorder.ts'
+import { takeTurn, voiceFor } from './turns.ts'
 import { playSound, SLOW_RATE, stopSound } from './sound.ts'
 
 /** One thing at a time, so sound can never end up in a recording. */
@@ -18,29 +20,36 @@ export type Doing =
   | 'compare-mine'
   | 'asking'
   | 'recording'
-  /** The speech service is starting, and then listening. */
+  /** The speech service is starting, then listening, then thinking. */
   | 'check-starting'
   | 'checking'
+  | 'check-waiting'
+
+/** The microphone is on, or about to be. Nothing may play then. */
+export const isSpeaking = (doing: Doing): boolean => doing === 'asking' || doing === 'recording' || doing.startsWith('check')
 
 export interface VoiceState {
   doing: Doing
   /** The model was played, or it could not be. Then the words may show. */
   hasHeard: boolean
   recording: Recording | null
-  heard: HeardPart[] | null
+  verdict: Verdict | null
+  /** How often it was not understood, or nothing was heard. Decides when to stop asking for more. */
+  misses: number
   problem: VoiceProblem | null
 }
 
 /** Shorter is a slip of the finger. */
 const MIN_SECONDS = 0.4
 const PAUSE_MS = 350
-const START: VoiceState = { doing: 'nothing', hasHeard: false, recording: null, heard: null, problem: null }
+const START: VoiceState = { doing: 'nothing', hasHeard: false, recording: null, verdict: null, misses: 0, problem: null }
 
 const nameOf = (error: unknown) => (error instanceof RecognitionError ? error.code : error instanceof Error || error instanceof DOMException ? error.name : 'unknown')
 
 /** Everything a step can do with one phrase. Leaving the step stops it all and forgets the recording. */
 export function useVoice(phrase: PlayablePhrase) {
   const log = useContext(SpeechLog)
+  const others = useContext(AllPhrases)
   const [state, setState] = useState(START)
   const change = (changes: Partial<VoiceState>) => setState((before) => ({ ...before, ...changes }))
   const current = useRef(new AbortController())
@@ -67,7 +76,7 @@ export function useVoice(phrase: PlayablePhrase) {
     return current.current.signal
   }
   const fail = (problem: VoiceProblem, error: unknown, changes: Partial<VoiceState> = {}) => {
-    log({ kind: 'problem', problem, detail: nameOf(error) })
+    log({ kind: 'problem', problem, detail: nameOf(error), say: phrase.say })
     change({ doing: 'nothing', problem, ...changes })
   }
 
@@ -80,8 +89,13 @@ export function useVoice(phrase: PlayablePhrase) {
     [interrupt],
   )
 
+  const miss = () => setState((before) => ({ ...before, misses: before.misses + 1 }))
+
+  // One voice as long as the step is on screen, so that comparing is fair.
+  const [{ audioUrl, slowUrl }] = useState(() => voiceFor(phrase))
+  useEffect(() => takeTurn(phrase), [])
   const playModel = (isSlow: boolean) =>
-    isSlow && phrase.slowUrl === null ? playSound(phrase.audioUrl, SLOW_RATE) : playSound(isSlow ? (phrase.slowUrl ?? '') : phrase.audioUrl)
+    isSlow && slowUrl === null ? playSound(audioUrl, SLOW_RATE) : playSound(isSlow ? (slowUrl ?? '') : audioUrl)
 
   /** `isAsked` is false when the app starts by itself, which browsers may refuse. */
   const play = async (kind: 'model' | 'slow', isAsked = true) => {
@@ -121,6 +135,8 @@ export function useVoice(phrase: PlayablePhrase) {
 
   const record = async () => {
     const signal = begin('asking')
+    // It was about another try.
+    change({ verdict: null })
     try {
       const active = await startRecording(signal, (level) => meter.current?.style.setProperty('--level', level.toFixed(2)))
       finish.current = active.finish
@@ -136,25 +152,52 @@ export function useVoice(phrase: PlayablePhrase) {
       recorded.current = recording
       const { seconds, bytes, type } = recording
       log({ kind: 'recorded', seconds, bytes, type })
-      if (recording.isSilent) fail('silent', null, { recording, heard: null })
-      else change({ doing: 'nothing', recording, heard: null })
+      if (recording.isSilent) fail('silent', null, { recording })
+      else change({ doing: 'nothing', recording })
     } catch (error) {
       if (!signal.aborted) fail(micProblem(error), error)
     }
   }
 
-  const check = async () => {
+  /** Lets the speech service listen, and judges what it heard. Only call this after a yes. */
+  const check = async (): Promise<Verdict | null> => {
     const signal = begin('check-starting')
-    change({ heard: null })
+    change({ verdict: null })
+    let startedAt = performance.now()
     try {
-      const guesses = await recognise(phrase.lang, signal, () => !signal.aborted && change({ doing: 'checking' }))
-      if (signal.aborted) return
-      const heard = heardParts(phrase, guesses)
-      const missed = heard.filter((part) => !part.isHeard).map((part) => part.say)
-      log({ kind: 'checked', say: phrase.say, heard: heard.length - missed.length, of: heard.length, missed })
-      change({ doing: 'nothing', heard })
+      const listening = recognise(phrase.lang, signal, () => {
+        startedAt = performance.now()
+        if (!signal.aborted) change({ doing: 'checking' })
+      })
+      finish.current = () => {
+        listening.finish()
+        change({ doing: 'check-waiting' })
+      }
+      const guesses = await listening.answer
+      if (signal.aborted) return null
+      finish.current = null
+      noteService(true)
+      const verdict = judge(phrase, guesses, others())
+      log({
+        kind: 'checked',
+        say: phrase.say,
+        verdict: verdict.kind,
+        missed: verdict.parts.filter((part) => !part.isHeard).map((part) => part.say),
+        guess: judge(phrase, guesses, [], { ...JUDGE, guesses: guesses.length }).guess,
+        guesses,
+        seconds: (performance.now() - startedAt) / 1000,
+      })
+      if (verdict.kind !== 'understood') miss()
+      change({ doing: 'nothing', verdict, hasHeard: true })
+      return verdict
     } catch (error) {
-      if (!signal.aborted) fail(checkProblem(nameOf(error)), error)
+      if (signal.aborted) return null
+      finish.current = null
+      const problem = checkProblem(nameOf(error))
+      if (problem === 'check-nothing') miss()
+      else noteService(false)
+      fail(problem, error)
+      return null
     }
   }
 
@@ -165,7 +208,7 @@ export function useVoice(phrase: PlayablePhrase) {
     playMine,
     record,
     check,
-    /** Keeps what was recorded so far. */
+    /** The learner is done speaking. Keeps what was said so far. */
     finishRecording: () => finish.current?.(),
     /** Stops playing, or throws away what is being recorded. */
     stop: () => {

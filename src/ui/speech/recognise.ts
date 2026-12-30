@@ -1,5 +1,5 @@
 /**
- * The optional check whether a speech service understands the learner. The voice then leaves this app:
+ * Lets a speech service write down what the learner says. The voice then leaves this app:
  * Chrome hands it to the phone's speech service, on Android normally Google's.
  */
 interface SpeechResult extends ArrayLike<{ transcript: string }> {
@@ -38,6 +38,8 @@ export class RecognitionError extends Error {
 
 /** Services sometimes never answer. */
 export const GIVE_UP_MS = 15_000
+/** The same, once the learner said that they are done. */
+export const FINISH_MS = 5_000
 
 /** Everything the service thinks it heard, best guess first. */
 export function readGuesses(results: ArrayLike<SpeechResult>): string[] {
@@ -47,13 +49,23 @@ export function readGuesses(results: ArrayLike<SpeechResult>): string[] {
   return [best, ...others].filter((guess) => guess.trim() !== '')
 }
 
-/** Listens once. `onReady` is the moment to start speaking. Rejects with a RecognitionError. */
-export function recognise(lang: string, signal: AbortSignal, onReady: () => void): Promise<string[]> {
-  return new Promise((resolve, reject) => {
-    const Recogniser = findRecogniser()
-    if (!Recogniser) return reject(new RecognitionError('service-not-allowed'))
-    const recogniser = new Recogniser()
+export interface Listening {
+  /** What was heard, best guess first. Rejects with a RecognitionError. */
+  answer: Promise<string[]>
+  /** The learner is done speaking. */
+  finish: () => void
+}
+
+/** Listens once. `onReady` is the moment to start speaking. */
+export function recognise(lang: string, signal: AbortSignal, onReady: () => void): Listening {
+  const Recogniser = findRecogniser()
+  if (!Recogniser) return { answer: Promise.reject(new RecognitionError('service-not-allowed')), finish: () => {} }
+  const recogniser = new Recogniser()
+  let giveUpIn: (milliseconds: number) => void = () => {}
+  const answer = new Promise<string[]>((resolve, reject) => {
     let guesses: string[] = []
+    let isReady = false
+    let limit: ReturnType<typeof setTimeout>
     recogniser.lang = lang
     // Some phones never mark a result as final, so the latest one counts when it ends.
     recogniser.interimResults = true
@@ -63,6 +75,7 @@ export function recognise(lang: string, signal: AbortSignal, onReady: () => void
     const settle = (error: string | null) => {
       clearTimeout(limit)
       signal.removeEventListener('abort', cancel)
+      document.removeEventListener('visibilitychange', onHidden)
       if (guesses.length > 0) resolve(guesses)
       else reject(new RecognitionError(error ?? 'no-speech'))
     }
@@ -71,13 +84,24 @@ export function recognise(lang: string, signal: AbortSignal, onReady: () => void
       guesses = []
       settle('aborted')
     }
-    const limit = setTimeout(() => {
-      recogniser.abort()
-      settle('no-speech')
-    }, GIVE_UP_MS)
+    // Nobody should be listened to by an app they left. Before it listens, a question of the phone can hide the page.
+    const onHidden = () => document.hidden && isReady && cancel()
+    giveUpIn = (milliseconds) => {
+      clearTimeout(limit)
+      limit = setTimeout(() => {
+        recogniser.abort()
+        // A service that never even listened is broken. That is not the learner being silent.
+        settle(isReady ? 'no-speech' : 'no-answer')
+      }, milliseconds)
+    }
+    giveUpIn(GIVE_UP_MS)
     signal.addEventListener('abort', cancel)
+    document.addEventListener('visibilitychange', onHidden)
 
-    recogniser.onaudiostart = onReady
+    recogniser.onaudiostart = () => {
+      isReady = true
+      onReady()
+    }
     recogniser.onresult = ({ results }) => {
       guesses = readGuesses(results)
       if (results[results.length - 1]?.isFinal && guesses.length > 0) {
@@ -93,4 +117,11 @@ export function recognise(lang: string, signal: AbortSignal, onReady: () => void
       settle('start')
     }
   })
+  return {
+    answer,
+    finish: () => {
+      recogniser.stop()
+      giveUpIn(FINISH_MS)
+    },
+  }
 }
